@@ -190,7 +190,7 @@ export function handleOrderButtons(order) {
     // 查看物流
     order.buttons.push('express');
   }
-  if (order.status === 0) {
+  if (order.status === 0 && ![10, 20, 30].includes(order.payOrderStatus)) {
     // 取消订单 / 发起支付
     order.buttons.push('cancel');
     order.buttons.push('pay');

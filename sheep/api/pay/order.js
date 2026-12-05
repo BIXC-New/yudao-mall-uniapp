@@ -2,7 +2,7 @@ import request from '@/sheep/request';
 
 const PayOrderApi = {
   // 获得支付订单
-  getOrder: (id, sync, no) => {
+  getOrder: (id, sync, no, quiet = false) => {
     const params = {};
     if (id) params.id = id;
     if (no) params.no = no;
@@ -11,6 +11,7 @@ const PayOrderApi = {
       url: '/pay/order/get',
       method: 'GET',
       params,
+      ...(quiet && { custom: { showLoading: false, showError: false } }),
     });
   },
   // 提交支付订单

@@ -80,16 +80,18 @@ const OrderApi = {
     });
   },
   // 获得订单详细：sync 是可选参数
-  getOrderDetail: (id, sync) => {
+  getOrderDetail: (id, sync, quiet = false) => {
     return request({
       url: `/trade/order/get-detail`,
       method: 'GET',
       params: {
         id,
-        sync,
+        sync: sync === 'local' ? true : sync,
+        ...(sync === true && { syncChannel: true }),
       },
       custom: {
         showLoading: false,
+        ...(quiet && { showError: false }),
       },
     });
   },
