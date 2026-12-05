@@ -11,6 +11,9 @@ export default (command, mode) => {
 	const env = loadEnv(mode, __dirname, 'SHOPRO_');
 	return {
 		envPrefix: "SHOPRO_",
+		optimizeDeps: {
+			noDiscovery: true,
+		},
 		plugins: [
 			uni(),
 			// viteCompression({
