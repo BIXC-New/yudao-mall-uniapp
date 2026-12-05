@@ -59,14 +59,14 @@
           检测支付环境中
         </button>
         <button v-else-if="state.payStatus === -1" class="ss-reset-button past-due-btn" disabled>
-          支付已过期
+          {{ state.orderInfo.status === 30 ? '支付已关闭' : '支付已过期' }}
         </button>
         <button
           v-else
           class="ss-reset-button save-btn"
           @tap="onPay"
-          :disabled="state.payStatus !== 1"
-          :class="{ 'disabled-btn': state.payStatus !== 1 }"
+          :disabled="state.payStatus !== 1 || state.paying"
+          :class="{ 'disabled-btn': state.payStatus !== 1 || state.paying }"
         >
           立即支付
         </button>
@@ -92,32 +92,43 @@
     payStatus: 0, // 0=检测支付环境, -2=未查询到支付单信息， -1=支付已过期， 1=待支付，2=订单已支付
     payMethods: [], // 可选的支付方式
     payment: '', // 选中的支付方式
+    paying: false,
   });
 
-  const onPay = () => {
-    if (state.payment === '') {
+  async function onPay() {
+    if (state.payStatus !== 1 || state.paying) return;
+    if (!state.payment) {
       sheep.$helper.toast('请选择支付方式');
       return;
     }
-    if (state.payment === 'wallet') {
-      uni.showModal({
-        title: '提示',
-        content: '确定要支付吗?',
-        success: function (res) {
-          if (res.confirm) {
-            sheep.$platform.pay(state.payment, state.orderType, state.orderInfo.id);
-          }
-        },
-      });
-    } else {
-      sheep.$platform.pay(state.payment, state.orderType, state.orderInfo.id);
+    if (useDurationTime(state.orderInfo.expireTime).ms <= 0) {
+      state.payStatus = -1;
+      return;
     }
-  };
+
+    state.paying = true;
+    try {
+      if (state.payment === 'wallet') {
+        const confirmed = await new Promise((resolve) => {
+          uni.showModal({
+            title: '提示',
+            content: '确定要支付吗?',
+            success: ({ confirm }) => resolve(confirm),
+            fail: () => resolve(false),
+          });
+        });
+        if (!confirmed) return;
+      }
+      await sheep.$platform.pay(state.payment, state.orderType, state.orderInfo.id).completion;
+    } finally {
+      state.paying = false;
+    }
+  }
 
   // 支付文案提示
   const payDescText = computed(() => {
     if (state.payStatus === 2) {
-      return '该订单已支付';
+      return '正在查看支付结果';
     }
     if (state.payStatus === 1) {
       const time = useDurationTime(state.orderInfo.expireTime);
@@ -135,26 +146,12 @@
 
   // 状态转换：payOrder.status => payStatus
   function checkPayStatus() {
-    if (state.orderInfo.status === 10 || state.orderInfo.status === 20) {
-      // 支付成功
+    if ([10, 20, 30].includes(state.orderInfo.status)) {
       state.payStatus = 2;
-      // 跳转回支付成功页
-      uni.showModal({
-        title: '提示',
-        content: '订单已支付',
-        showCancel: false,
-        success: function () {
-          goPayResult(state.orderInfo.id, state.orderType);
-        },
-      });
+      goPayResult(state.orderInfo.id, state.orderType);
       return;
     }
-    if (state.orderInfo.status === 30) {
-      // 支付关闭
-      state.payStatus = -1;
-      return;
-    }
-    state.payStatus = 1; // 待支付
+    state.payStatus = state.orderInfo.status === 0 ? 1 : -2;
   }
 
   // 切换支付方式
@@ -165,16 +162,16 @@
   // 设置支付订单信息
   async function setOrder(id) {
     // 获得支付订单信息
-    const { data, code } = await PayOrderApi.getOrder(id, true);
-    if (code !== 0 || !data) {
+    const response = id ? await PayOrderApi.getOrder(id, true).catch(() => null) : null;
+    if (response?.code !== 0 || !response.data) {
       state.payStatus = -2;
       return;
     }
-    state.orderInfo = data;
+    state.orderInfo = response.data;
     // 设置支付状态
     checkPayStatus();
     // 获得支付方式
-    await setPayMethods();
+    if (state.payStatus === 1) await setPayMethods();
   }
 
   // 获得支付方式

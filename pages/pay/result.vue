@@ -2,46 +2,42 @@
 <template>
   <s-layout :bgStyle="{ color: '#FFF' }" title="支付结果">
     <view class="pay-result-box ss-flex-col ss-row-center ss-col-center">
-      <!-- 信息展示 -->
-      <view class="pay-waiting ss-m-b-30" v-if="payResult === 'waiting'" />
+      <view class="pay-waiting ss-m-b-30" v-if="checking && result === 'waiting'" />
       <image
         class="pay-img ss-m-b-30"
-        v-if="payResult === 'success'"
+        v-if="result === 'success'"
         :src="sheep.$url.static('/static/img/shop/order/order_pay_success.gif')"
       />
       <image
         class="pay-img ss-m-b-30"
-        v-if="['failed', 'closed'].includes(payResult)"
+        v-if="result === 'closed'"
         :src="sheep.$url.static('/static/img/shop/order/order_paty_fail.gif')"
       />
-      <view class="tip-text ss-m-b-30" v-if="payResult === 'success'">支付成功</view>
-      <view class="tip-text ss-m-b-30" v-if="payResult === 'failed'">支付失败</view>
-      <view class="tip-text ss-m-b-30" v-if="payResult === 'closed'">该订单已关闭</view>
-      <view class="tip-text ss-m-b-30" v-if="payResult === 'waiting'">正在查询支付结果...</view>
-      <view class="pay-total-num ss-flex" v-if="payResult === 'success'">
+      <view class="tip-text ss-m-b-30">{{ resultText }}</view>
+      <view v-if="result === 'waiting' && state.hint" class="ss-m-b-30">{{ state.hint }}</view>
+      <view v-if="tradeUpdating" class="ss-m-b-30">订单状态更新中，请勿重复支付</view>
+      <view class="pay-total-num ss-flex" v-if="result === 'success'">
         <view>￥{{ fen2yuan(state.orderInfo.price) }}</view>
       </view>
 
-      <!-- 操作区 -->
       <view class="btn-box ss-flex ss-row-center ss-m-t-50">
         <button class="back-btn ss-reset-button" @tap="sheep.$router.go('/pages/index/index')">
           返回首页
         </button>
         <button
+          v-if="state.id && (!confirmed || tradeUpdating)"
           class="check-btn ss-reset-button"
-          v-if="payResult === 'failed'"
-          @tap="
-            sheep.$router.redirect('/pages/pay/index', { id: state.id, orderType: state.orderType })
-          "
+          :disabled="checking"
+          @tap="beginQuery(true)"
         >
-          重新支付
+          刷新结果
         </button>
-        <button class="check-btn ss-reset-button" v-if="payResult === 'success'" @tap="onOrder">
-          查看订单
+        <button class="check-btn ss-reset-button" @tap="onOrder">
+          {{ state.orderType === 'recharge' ? '充值记录' : '查看订单' }}
         </button>
         <button
           class="check-btn ss-reset-button"
-          v-if="payResult === 'success' && state.tradeOrder.type === 3"
+          v-if="result === 'success' && !tradeUpdating && state.tradeOrder?.type === 3"
           @tap="sheep.$router.redirect('/pages/activity/groupon/order')"
         >
           我的拼团
@@ -51,7 +47,7 @@
       <!-- #ifdef MP -->
       <view
         class="subscribe-box ss-flex ss-m-t-44"
-        v-if="showSubscribeBtn && state.orderType === 'goods'"
+        v-if="result === 'success' && showSubscribeBtn && state.orderType === 'goods'"
       >
         <image class="subscribe-img" :src="sheep.$url.static('/static/img/shop/order/cargo.png')" />
         <view class="subscribe-title ss-m-r-48 ss-m-l-16">获取实时发货信息与订单状态</view>
@@ -63,181 +59,183 @@
 </template>
 
 <script setup>
-  import { onHide, onLoad, onShow } from '@dcloudio/uni-app';
+  import { onHide, onLoad, onShow, onUnload } from '@dcloudio/uni-app';
   import { computed, reactive, ref } from 'vue';
-  import { isEmpty } from '@/sheep/helper/lodash';
   import sheep from '@/sheep';
   import PayOrderApi from '@/sheep/api/pay/order';
   import { fen2yuan } from '@/sheep/hooks/useGoods';
+  import { getPaymentResult } from '@/sheep/helper/paymentResult.mjs';
   import OrderApi from '@/sheep/api/trade/order';
   import { WxaSubscribeTemplate } from '@/sheep/helper/const';
 
+  const POLL_INTERVAL = 2000;
+  const MAX_ATTEMPTS = 5;
+  const CHANNEL_SYNC_INTERVAL = 4000;
   const state = reactive({
-    id: 0, // 支付单号
-    orderType: 'goods', // 订单类型
-    result: 'unpaid', // 支付状态
-    orderInfo: {}, // 支付订单信息
-    tradeOrder: {}, // 商品订单信息，只有在 orderType 为 goods 才会请求。目的：【我的拼团】按钮的展示
-    counter: 0, // 获取结果次数
+    id: '',
+    orderType: 'goods',
+    hint: '',
+    orderInfo: null,
+    tradeOrder: null,
   });
+  const result = ref('waiting');
+  const checking = ref(false);
+  const confirmed = computed(() =>
+    ['success', 'closed', 'partialRefund', 'refunded', 'refund'].includes(result.value),
+  );
+  const tradeUpdating = computed(
+    () =>
+      result.value === 'success' &&
+      state.orderType === 'goods' &&
+      state.tradeOrder?.payStatus !== true,
+  );
+  const resultText = computed(
+    () =>
+      ({
+        waiting: '支付结果确认中',
+        success: '支付成功',
+        closed: '支付已关闭',
+        partialRefund: '已部分退款',
+        refunded: '已退款',
+        refund: '退款金额待确认，请查看订单或退款记录',
+        unavailable: '暂无法确认支付结果，请刷新或查看订单',
+        missing: '暂无法查看支付单',
+      }[result.value]),
+  );
 
-  // 支付结果 result => payResult
-  const payResult = computed(() => {
-    if (state.result === 'unpaid') {
-      return 'waiting';
-    }
-    if (state.result === 'paid') {
-      return 'success';
-    }
-    if (state.result === 'failed') {
-      return 'failed';
-    }
-    if (state.result === 'closed') {
-      return 'closed';
-    }
-  });
+  let visible = false;
+  let round = 0;
+  let attempts = 0;
+  let timer;
+  let lastChannelSync = -Infinity;
+  let syncRequested = false;
 
-  function showRepayModal() {
-    if (state.result !== 'failed') return;
-    uni.showModal({
-      title: '确认支付',
-      content: '未检测到您的支付结果,请确认您是否已经支付完成？',
-      cancelText: '取消',
-      confirmText: '我已支付',
-      success: function (res) {
-        if (res.confirm) {
-          state.counter = 0;
-          setTimeout(() => {
-            getOrderInfo(state.id);
-          }, 100);
-        }
-      },
-    });
+  function beginQuery(sync) {
+    clearTimeout(timer);
+    round++;
+    attempts = 0;
+    syncRequested = sync;
+    if (!checking.value) queryResult(round);
   }
 
-  // 获得订单信息
-  async function getOrderInfo(id) {
-    state.counter++;
-    // 1. 加载订单信息
-    const { data, code } = await PayOrderApi.getOrder(id, true);
-    if (code === 0) {
-      state.orderInfo = data;
-      if (!state.orderInfo || state.orderInfo.status === 30) {
-        // 支付关闭
-        state.result = 'closed';
-        return;
+  async function queryResult(currentRound) {
+    if (!visible || !state.id) return;
+    checking.value = true;
+    attempts++;
+    const sync =
+      syncRequested && !confirmed.value && Date.now() - lastChannelSync >= CHANNEL_SYNC_INTERVAL;
+    syncRequested = false;
+    if (sync) lastChannelSync = Date.now();
+    try {
+      const response = await PayOrderApi.getOrder(state.id, sync, undefined, true);
+      if (!visible || currentRound !== round) return;
+      const nextResult = getPaymentResult(response);
+      if (!confirmed.value || !['missing', 'unavailable', 'waiting'].includes(nextResult)) {
+        result.value = nextResult;
+        if (response?.code === 0 && response.data) state.orderInfo = response.data;
       }
-      if (state.orderInfo.status !== 0) {
-        // 非待支付，可能是已支付，可能是已退款
-        state.result = 'paid';
-        // #ifdef MP
-        uni.showModal({
-          title: '支付结果',
-          showCancel: false, // 不要取消按钮
-          content: '支付成功',
-          success: () => {
-            // 订阅只能由用户主动触发，只能包一层 showModal 诱导用户点击
-            autoSubscribeMessage();
-          },
-        });
-
-        // #endif
-        // 特殊：获得商品订单信息
-        if (state.orderType === 'goods') {
-          const { data, code } = await OrderApi.getOrderDetail(
+      if (
+        result.value === 'success' &&
+        state.orderType === 'goods' &&
+        state.orderInfo?.merchantOrderId
+      ) {
+        if (state.tradeOrder?.payStatus !== true) {
+          const trade = await OrderApi.getOrderDetail(
             state.orderInfo.merchantOrderId,
+            'local',
             true,
           );
-          if (code === 0) {
-            state.tradeOrder = data;
-          }
+          if (!visible || currentRound !== round) return;
+          if (trade?.code === 0 && trade.data) state.tradeOrder = trade.data;
         }
-        return;
+        // #ifdef MP
+        offerSubscription();
+        // #endif
       }
-    }
-    // 2.1 情况三一：未支付，且轮询次数小于五次，则继续轮询
-    if (state.counter < 5 && state.result === 'unpaid') {
-      setTimeout(() => {
-        getOrderInfo(id);
-      }, 2000);
-    }
-    // 2.2 情况二：超过五次检测才判断为支付失败
-    if (state.counter >= 5) {
-      state.result = 'failed';
-      showRepayModal();
+    } catch {
+      if (visible && currentRound === round && !confirmed.value) result.value = 'unavailable';
+    } finally {
+      checking.value = false;
+      if (visible && currentRound !== round) {
+        queryResult(round);
+      } else if (
+        visible &&
+        attempts < MAX_ATTEMPTS &&
+        ['waiting', 'unavailable'].includes(result.value)
+      ) {
+        timer = setTimeout(() => queryResult(currentRound), POLL_INTERVAL);
+      }
     }
   }
 
   function onOrder() {
     if (state.orderType === 'recharge') {
       sheep.$router.redirect('/pages/pay/recharge-log');
+    } else if (state.orderInfo?.merchantOrderId) {
+      sheep.$router.redirect('/pages/order/detail', {
+        id: state.orderInfo.merchantOrderId,
+        ...(!confirmed.value && { checkPayment: '1' }),
+      });
     } else {
       sheep.$router.redirect('/pages/order/list');
     }
   }
 
   // #ifdef MP
-  const showSubscribeBtn = ref(false); // 默认隐藏
+  const showSubscribeBtn = ref(false);
   const SUBSCRIBE_BTN_STATUS_STORAGE_KEY = 'subscribe_btn_status';
+  let subscriptionOffered = false;
   function subscribeMessage() {
-    if (state.orderType !== 'goods') {
-      return;
-    }
+    if (!visible || state.orderType !== 'goods' || result.value !== 'success') return;
     const event = [WxaSubscribeTemplate.TRADE_ORDER_DELIVERY];
-    if (state.tradeOrder.type === 3) {
+    if (state.tradeOrder?.type === 3) {
       event.push(WxaSubscribeTemplate.PROMOTION_COMBINATION_SUCCESS);
     }
     sheep.$platform.useProvider('wechat').subscribeMessage(event, () => {
-      // 订阅后记录一下订阅状态
-      uni.removeStorageSync(SUBSCRIBE_BTN_STATUS_STORAGE_KEY);
       uni.setStorageSync(SUBSCRIBE_BTN_STATUS_STORAGE_KEY, '已订阅');
-      // 隐藏订阅按钮
       showSubscribeBtn.value = false;
     });
   }
-  async function autoSubscribeMessage() {
-    // 1. 校验是否手动订阅过
-    const subscribeBtnStatus = uni.getStorageSync(SUBSCRIBE_BTN_STATUS_STORAGE_KEY);
-    if (!subscribeBtnStatus) {
+
+  function offerSubscription() {
+    if (subscriptionOffered || !state.tradeOrder?.payStatus) return;
+    subscriptionOffered = true;
+    if (!uni.getStorageSync(SUBSCRIBE_BTN_STATUS_STORAGE_KEY)) {
       showSubscribeBtn.value = true;
       return;
     }
-
-    // 2. 订阅消息
-    subscribeMessage();
+    uni.showModal({
+      title: '支付结果',
+      showCancel: false,
+      content: '支付成功',
+      success: ({ confirm }) => {
+        if (confirm) subscribeMessage();
+      },
+    });
   }
   // #endif
 
-  onLoad(async (options) => {
-    // 支付订单号
-    if (options.id) {
-      state.id = options.id;
-    }
-    // 订单类型
-    if (options.orderType) {
-      state.orderType = options.orderType;
-    }
-
-    // 支付结果传值过来是失败，则直接显示失败界面
-    if (options.payState === 'fail') {
-      state.result = 'failed';
-    } else {
-      // 轮询五次检测订单支付结果
-      await getOrderInfo(state.id);
-    }
+  onLoad((options) => {
+    state.id = options.id || '';
+    state.orderType = options.orderType === 'recharge' ? 'recharge' : 'goods';
+    if (options.payState === 'cancel') state.hint = '本次支付操作已取消';
+    if (options.payState === 'fail') state.hint = '支付操作暂未完成，以查单结果为准';
+    if (!state.id) result.value = 'missing';
   });
 
   onShow(() => {
-    if (isEmpty(state.orderInfo)) {
-      return;
-    }
-    getOrderInfo(state.id);
+    visible = true;
+    beginQuery(true);
   });
 
-  onHide(() => {
-    state.result = 'unpaid';
-    state.counter = 0;
-  });
+  function stopQuery() {
+    visible = false;
+    round++;
+    clearTimeout(timer);
+  }
+
+  onHide(stopQuery);
+  onUnload(stopQuery);
 </script>
 
 <style lang="scss" scoped>

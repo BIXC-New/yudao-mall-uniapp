@@ -238,7 +238,6 @@
   import AddressSelection from '@/pages/order/addressSelection.vue';
   import sheep from '@/sheep';
   import OrderApi from '@/sheep/api/trade/order';
-  import TradeConfigApi from '@/sheep/api/trade/config';
   import { fen2yuan } from '@/sheep/hooks/useGoods';
   import { DeliveryTypeEnum } from '@/sheep/helper/const';
   import { formatDate } from '@/sheep/helper/utils';
@@ -262,7 +261,7 @@
   const addressState = ref({
     addressInfo: {}, // 选择的收货地址
     deliveryType: undefined, // 收货方式：1-快递配送，2-门店自提
-    isPickUp: true, // 门店自提是否开启
+    isPickUp: false, // 首发仅支持普通快递
     isLocal: false,
     deliveryOptions: [],
     pickUpInfo: {}, // 选择的自提门店信息
@@ -413,24 +412,17 @@
       return;
     }
     state.orderPayload = JSON.parse(options.data);
-    const { data, code } = await TradeConfigApi.getTradeConfig();
-    if (code === 0) {
-      addressState.value.isPickUp = data.deliveryPickUpEnabled;
-    }
-
     if ((await getOrderInfo()) !== 0) return;
-    const availableTypes = Object.values(DeliveryTypeEnum).filter(({ type }) =>
-      state.orderInfo.items.every((item) => item.deliveryTypes?.includes(type)),
-    ).filter(({ type }) => type !== DeliveryTypeEnum.PICK_UP.type || addressState.value.isPickUp);
-    addressState.value.deliveryOptions = availableTypes;
-    addressState.value.isLocal = availableTypes.some(({ type }) => type === DeliveryTypeEnum.LOCAL.type);
-    addressState.value.isPickUp = availableTypes.some(({ type }) => type === DeliveryTypeEnum.PICK_UP.type);
-    addressState.value.deliveryType = availableTypes[0]?.type;
+    const express = DeliveryTypeEnum.EXPRESS;
+    const supportsExpress = state.orderInfo.items.length > 0 &&
+      state.orderInfo.items.every((item) => item.deliveryTypes?.includes(express.type));
+    addressState.value.deliveryOptions = supportsExpress ? [express] : [];
+    addressState.value.deliveryType = supportsExpress ? express.type : undefined;
     initialized = true;
     if (addressState.value.deliveryType) {
       await getOrderInfo();
     } else {
-      sheep.$helper.toast('所选商品没有共同可用的配送方式');
+      sheep.$helper.toast('所选商品无法使用普通快递配送');
     }
   });
 

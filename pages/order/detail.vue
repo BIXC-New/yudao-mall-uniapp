@@ -17,11 +17,19 @@
             <text v-else-if="state.orderInfo.status === 40" class="state-mark-close">×</text>
             <text v-else class="state-mark-dot"></text>
           </view>
-          <text class="state-title">{{ formatOrderStatus(state.orderInfo) }}</text>
+          <text class="state-title">{{ orderStatusText }}</text>
         </view>
         <text class="state-description">
-          {{ formatOrderStatusDescription(state.orderInfo) }}
+          {{ orderStatusDescription }}
         </text>
+        <button
+          v-if="orderId && (state.paymentCheckPending || state.detailUnavailable || paymentSyncPending)"
+          class="ss-reset-button ss-m-t-16"
+          :disabled="state.refreshing"
+          @tap="getOrderDetail(orderId)"
+        >
+          刷新订单
+        </button>
 
         <view v-if="statusProgress.length" class="status-progress">
           <view
@@ -227,14 +235,14 @@
       <view class="footer-box ss-flex ss-col-center ss-row-right">
         <button
           class="ss-reset-button cancel-btn"
-          v-if="state.orderInfo.buttons?.includes('cancel')"
+          v-if="state.orderInfo.buttons?.includes('cancel') && !state.paymentCheckPending && !state.detailUnavailable"
           @tap="onCancel(state.orderInfo.id)"
         >
           取消订单
         </button>
         <button
           class="ss-reset-button pay-btn ui-BG-Main-Gradient"
-          v-if="state.orderInfo.buttons?.includes('pay')"
+          v-if="state.orderInfo.buttons?.includes('pay') && !state.paymentCheckPending && !state.detailUnavailable"
           @tap="onPay(state.orderInfo.payOrderId)"
         >
           继续支付
@@ -298,6 +306,26 @@
 
   const state = reactive({
     orderInfo: {},
+    paymentCheckPending: false,
+    detailUnavailable: false,
+    refreshing: false,
+  });
+  const paymentSyncPending = computed(() =>
+    state.orderInfo.status === 0 && [10, 20, 30].includes(state.orderInfo.payOrderStatus),
+  );
+  const orderStatusText = computed(() => {
+    if (!state.orderInfo.id) return state.detailUnavailable ? '暂无法查看订单' : '正在加载订单';
+    if (state.orderInfo.payOrderStatus === 10) return '已付款，订单状态更新中';
+    if (state.orderInfo.payOrderStatus === 20) return '该订单已有退款';
+    if (state.orderInfo.payOrderStatus === 30) return '支付已关闭';
+    if (state.paymentCheckPending && state.orderInfo.status === 0) return '支付结果确认中';
+    return formatOrderStatus(state.orderInfo);
+  });
+  const orderStatusDescription = computed(() => {
+    if (state.detailUnavailable) return '请刷新后查看最新状态';
+    if (!state.orderInfo.id) return '';
+    if (paymentSyncPending.value || state.paymentCheckPending) return '请刷新订单，避免重复支付';
+    return formatOrderStatusDescription(state.orderInfo);
   });
 
   const localStatusText = (status) => LocalDeliveryStatusText[status] || '待下单';
@@ -462,66 +490,93 @@
 
   const pickUpVerifyRef = ref();
 
+  let orderId;
+  let visible = false;
+  let unloaded = false;
+  let lastChannelSync = -Infinity;
+  let requestedRefresh = false;
+  let lastStoreId;
+
   async function getOrderDetail(id) {
-    // 对详情数据进行适配
-    let res;
-    if (state.comeinType === 'wechat') {
-      // TODO 芋艿：【微信物流】微信场景下
-      res = await OrderApi.getOrderDetail(id, {
-        merchant_trade_no: state.merchantTradeNo,
-      });
-    } else {
-      res = await OrderApi.getOrderDetail(id);
+    if (!id || unloaded) return;
+    if (state.refreshing) {
+      requestedRefresh = true;
+      return;
     }
-    if (res.code === 0) {
-      state.orderInfo = res.data;
+    state.refreshing = true;
+    const pending = !state.orderInfo.id || state.orderInfo.status === 0;
+    let sync;
+    if (pending) {
+      const syncChannel = Date.now() - lastChannelSync >= 4000;
+      sync = syncChannel ? true : 'local';
+      if (syncChannel) lastChannelSync = Date.now();
+    }
+    try {
+      const response = await OrderApi.getOrderDetail(id, sync, true);
+      if (unloaded || id !== orderId) return;
+      if (response?.code !== 0 || !response.data) {
+        state.detailUnavailable = true;
+        return;
+      }
+      state.detailUnavailable = false;
+      state.orderInfo = response.data;
+      if (response.data.status !== 0 || paymentSyncPending.value) state.paymentCheckPending = false;
       handleOrderButtons(state.orderInfo);
-      // 配送方式：门店自提
-      if (res.data.pickUpStoreId) {
-        const { data } = await DeliveryApi.getDeliveryPickUpStore(res.data.pickUpStoreId);
-        systemStore.value = data || {};
+      const storeId = response.data.pickUpStoreId;
+      if (storeId && storeId !== lastStoreId) {
+        const store = await DeliveryApi.getDeliveryPickUpStore(storeId);
+        if (unloaded) return;
+        if (store?.code === 0) {
+          systemStore.value = store.data || {};
+          lastStoreId = storeId;
+        }
       }
-      if (state.orderInfo.deliveryType === 2 && state.orderInfo.payStatus) {
-        pickUpVerifyRef.value && pickUpVerifyRef.value.markCode(res.data.pickUpVerifyCode);
+      if (response.data.deliveryType === 2 && response.data.payStatus) {
+        pickUpVerifyRef.value?.markCode(response.data.pickUpVerifyCode);
       }
-    } else {
-      sheep.$router.back();
+    } catch {
+      if (!unloaded) state.detailUnavailable = true;
+    } finally {
+      state.refreshing = false;
+      if (requestedRefresh && visible && !unloaded) {
+        requestedRefresh = false;
+        getOrderDetail(orderId);
+      }
     }
   }
 
-  onShow(async () => {
+  onShow(() => {
+    visible = true;
     stopDeliveryRefresh();
     deliveryRefreshTimer = setInterval(() => {
-      if (activeLocalDelivery.value && state.orderInfo.id) getOrderDetail(state.orderInfo.id);
+      if (activeLocalDelivery.value) getOrderDetail(orderId);
     }, 30000);
-    // onShow 中获取订单列表,保证跳转后页面为最新状态
-    // 有几率在 onLoad 完成 state.orderInfo.id 赋值前进入 onShow
-    if (state.orderInfo.id) {
-      await getOrderDetail(state.orderInfo.id);
-    }
+    if (orderId) getOrderDetail(orderId);
   });
 
-  onHide(stopDeliveryRefresh);
-  onUnload(stopDeliveryRefresh);
+  onHide(() => {
+    visible = false;
+    stopDeliveryRefresh();
+  });
+  onUnload(() => {
+    unloaded = true;
+    visible = false;
+    stopDeliveryRefresh();
+  });
 
   onLoad(async (options) => {
-    let id = 0;
-    if (options.id) {
-      id = options.id;
-    }
-    // 场景：例如说“微信小程序购物订单”
-    // https://developers.weixin.qq.com/miniprogram/dev/platform-capabilities/business-capabilities/order_center/order_center.html
-    // （小程序商品订单详情 path）配置参考：pages/order/detail?payOrderNo=${商品订单号} 。其中：${商品订单号} out_trade_no 为 payOrderNo
-    if (!id && options.payOrderNo) {
-      // 查询支付订单：根据 payOrderNo 取 merchantOrderId ，merchantOrderId 即 tradeOrderId
-      const payOrder = await PayOrderApi.getOrder(undefined, undefined, options.payOrderNo);
-      if (payOrder.code === 0) {
-        id = payOrder.data?.merchantOrderId;
+    orderId = options.id;
+    state.paymentCheckPending = options.checkPayment === '1';
+    if (!orderId && options.payOrderNo) {
+      try {
+        const payOrder = await PayOrderApi.getOrder(undefined, undefined, options.payOrderNo, true);
+        if (payOrder?.code === 0) orderId = payOrder.data?.merchantOrderId;
+      } catch {
+        // 未取得订单号时，统一展示详情不可用。
       }
+      if (visible && orderId) getOrderDetail(orderId);
     }
-    state.orderInfo.id = id;
-    // 完成 state.orderInfo.id 赋值后加载一次detail，但有几率与 onShow 重复可能导致 detail 会加载两次。
-    await getOrderDetail(state.orderInfo.id);
+    if (!orderId && !unloaded) state.detailUnavailable = true;
   });
 </script>
 
