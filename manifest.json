@@ -181,8 +181,12 @@
     "plugins": {},
     "lazyCodeLoading": "requiredComponents",
     "usingComponents": {},
-    "permission": {},
-    "requiredPrivateInfos": ["chooseAddress"]
+    "permission": {
+      "scope.userLocation": {
+        "desc": "用于预判当前位置是否在商品的同城配送范围内"
+      }
+    },
+    "requiredPrivateInfos": ["chooseAddress", "getLocation"]
   },
   "mp-alipay": {
     "usingComponents": true,

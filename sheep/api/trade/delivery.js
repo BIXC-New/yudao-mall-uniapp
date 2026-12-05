@@ -1,5 +1,13 @@
 import request from '@/sheep/request';
 
+export const previewLocalDelivery = (spuId, latitude, longitude) =>
+  request({
+    url: '/trade/delivery/local/preview',
+    method: 'POST',
+    data: { spuId, latitude, longitude },
+    custom: { auth: true },
+  });
+
 const DeliveryApi = {
   // 获得快递公司列表
   getDeliveryExpressList: () => {

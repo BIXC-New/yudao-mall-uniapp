@@ -190,34 +190,9 @@
     }
   }
 
-  /**
-   * 检查配送方式列表中是否存在冲突
-   * @description
-   * 示例场景:
-   * A 商品支持：[快递, 自提]
-   * B 商品支持：[快递]
-   * C 商品支持：[自提]
-   *
-   * 对比结果:
-   * A 和 B：不冲突 (有交集：快递)
-   * A 和 C：不冲突 (有交集：自提)
-   * B 和 C：冲突 (无交集)
-   * @param {Array<Array<number>>} deliveryTypesList - 配送方式列表的数组
-   * @returns {boolean} 是否存在冲突
-   */
   function checkDeliveryConflicts(deliveryTypesList) {
-    for (let i = 0; i < deliveryTypesList.length - 1; i++) {
-      const currentTypes = deliveryTypesList[i];
-      for (let j = i + 1; j < deliveryTypesList.length; j++) {
-        const nextTypes = deliveryTypesList[j];
-        // 检查是否没有交集（即冲突）
-        const hasNoIntersection = !currentTypes.some((type) => nextTypes.includes(type));
-        if (hasNoIntersection) {
-          return true;
-        }
-      }
-    }
-    return false;
+    const [first = [], ...rest] = deliveryTypesList;
+    return !(first || []).some((type) => rest.every((types) => types?.includes(type)));
   }
 
   function onNumberChange(e, cartItem) {

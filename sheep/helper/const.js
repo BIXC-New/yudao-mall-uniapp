@@ -104,6 +104,17 @@ export const PromotionActivityTypeEnum = {
 export const DeliveryTypeEnum = {
   EXPRESS: { type: 1, name: '快递发货' },
   PICK_UP: { type: 2, name: '用户自提' },
+  LOCAL: { type: 3, name: '同城配送' },
+};
+export const LocalDeliveryStatusText = {
+  WAITING_PAYMENT: '待付款',
+  WAITING_SUBMISSION: '待下单',
+  WAITING_ACCEPTANCE: '待接单',
+  WAITING_PICKUP: '待取货',
+  DELIVERING: '配送中',
+  DELIVERED: '已送达',
+  CANCELLED: '已取消',
+  EXCEPTION: '配送异常',
 };
 export const getTimeStatusEnum = (startTime, endTime) => {
   const now = dayjs();

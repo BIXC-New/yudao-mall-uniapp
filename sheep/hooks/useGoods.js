@@ -1,4 +1,5 @@
 import { ref } from 'vue';
+import { LocalDeliveryStatusText } from '@/sheep/helper/const';
 import dayjs from 'dayjs';
 import $url from '@/sheep/url';
 import { formatDate } from '@/sheep/helper/utils';
@@ -118,6 +119,9 @@ export function formatOrderStatus(order) {
   if (order.status === 0) {
     return '待付款';
   }
+  if ((order.status === 10 || order.status === 20) && order.deliveryType === 3) {
+    return LocalDeliveryStatusText[order.localDelivery?.status || order.localDeliveryStatus] || '待下单';
+  }
   if (order.status === 10 && order.deliveryType === 1) {
     return '待发货';
   }
@@ -146,9 +150,15 @@ export function formatOrderStatusDescription(order) {
     return `请在 ${formatDate(order.payExpireTime)} 前完成支付`;
   }
   if (order.status === 10) {
-    return '商家未发货，请耐心等待';
+    return order.deliveryType === 3
+      ? LocalDeliveryStatusText[order.localDelivery?.status || order.localDeliveryStatus] || '等待同城配送'
+      : '商家未发货，请耐心等待';
   }
   if (order.status === 20) {
+    if (order.deliveryType === 3) {
+      const deliveryStatus = order.localDelivery?.status || order.localDeliveryStatus;
+      return deliveryStatus === 'DELIVERED' ? '同城配送已送达，请确认收货' : '请查看同城配送进度';
+    }
     return '商家已发货，请耐心等待';
   }
   if (order.status === 30 && !order.commentStatus) {
@@ -171,7 +181,8 @@ export function handleOrderButtons(order) {
     // 查看拼团
     order.buttons.push('combination');
   }
-  if (order.status === 20) {
+  const localDeliveryStatus = order.localDelivery?.status || order.localDeliveryStatus;
+  if (order.status === 20 && (order.deliveryType !== 3 || localDeliveryStatus === 'DELIVERED')) {
     // 确认收货
     order.buttons.push('confirm');
   }

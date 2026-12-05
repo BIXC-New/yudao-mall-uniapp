@@ -136,6 +136,10 @@
             </view>
             <view class="title-text ss-line-2 ss-m-b-6">{{ state.goodsInfo.name }}</view>
             <view class="subtitle-text ss-line-1">{{ state.goodsInfo.introduction }}</view>
+            <view v-if="state.goodsInfo.deliveryTypes?.includes(3)" class="ss-font-24 ss-m-t-12">
+              <text>支持同城配送</text>
+              <text class="ss-m-l-12" @tap.stop="checkLocalDelivery">检查当前位置</text>
+            </view>
           </view>
 
           <!-- 功能卡片 -->
@@ -208,6 +212,7 @@
   import { reactive, computed } from 'vue';
   import { onLoad, onPageScroll } from '@dcloudio/uni-app';
   import sheep from '@/sheep';
+  import { previewLocalDelivery } from '@/sheep/api/trade/delivery';
   import CouponApi from '@/sheep/api/promotion/coupon';
   import ActivityApi from '@/sheep/api/promotion/activity';
   import FavoriteApi from '@/sheep/api/product/favorite';
@@ -265,6 +270,17 @@
     rewardActivity: {}, // 【满减送】活动
     activityList: [], // 【秒杀/拼团/砍价】可参与的 Activity 营销活动的列表
   });
+
+  function checkLocalDelivery() {
+    uni.getLocation({
+      type: 'gcj02',
+      success: async ({ latitude, longitude }) => {
+        const { code, data } = await previewLocalDelivery(state.goodsInfo.id, latitude, longitude);
+        if (code === 0) sheep.$helper.toast(data);
+      },
+      fail: () => sheep.$helper.toast('无法获取当前位置，可在结算时手动选择收货地址'),
+    });
+  }
 
   // 规格变更
   function onSkuChange(e) {

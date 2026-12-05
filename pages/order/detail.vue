@@ -56,6 +56,31 @@
       </view>
     </view>
 
+    <view v-if="state.orderInfo.localDelivery" class="order-address-box local-delivery-card">
+      <view class="ss-flex ss-row-between ss-col-center">
+        <text class="address-username">同城配送</text>
+        <text>{{ localStatusText(state.orderInfo.localDelivery.status) }}</text>
+      </view>
+      <view v-if="state.orderInfo.localDelivery.platformOrderId">
+        配送单号 {{ state.orderInfo.localDelivery.platformOrderId }}
+      </view>
+      <view v-if="state.orderInfo.localDelivery.estimatedArrival && activeLocalDelivery">
+        预计 {{ formatDate(state.orderInfo.localDelivery.estimatedArrival, 'MM-DD HH:mm') }} 送达
+      </view>
+      <view v-if="state.orderInfo.localDelivery.riderName || state.orderInfo.localDelivery.riderContact">
+        骑手 {{ state.orderInfo.localDelivery.riderName || '' }}
+        <text v-if="state.orderInfo.localDelivery.riderContact" class="ss-m-l-10" @tap="contactRider">
+          {{ state.orderInfo.localDelivery.riderContact }}
+        </text>
+      </view>
+      <view v-if="localTimeline.length" class="local-delivery-timeline">
+        <view v-for="(event, index) in localTimeline" :key="index" class="ss-flex ss-row-between">
+          <text>{{ localStatusText(event.status) }}</text>
+          <text>{{ formatDate(event.time, 'MM-DD HH:mm') }}</text>
+        </view>
+      </view>
+    </view>
+
     <view
       class="detail-goods"
       :style="[{ marginTop: state.orderInfo.receiverAreaId > 0 ? '0' : '-40rpx' }]"
@@ -253,7 +278,7 @@
 
 <script setup>
   import sheep from '@/sheep';
-  import { onLoad, onShow } from '@dcloudio/uni-app';
+  import { onHide, onLoad, onShow, onUnload } from '@dcloudio/uni-app';
   import { computed, reactive, ref, watch } from 'vue';
   import { isEmpty } from '@/sheep/helper/lodash';
   import {
@@ -266,12 +291,36 @@
   import DeliveryApi from '@/sheep/api/trade/delivery';
   import PayOrderApi from '@/sheep/api/pay/order';
   import PickUpVerify from '@/pages/order/pickUpVerify.vue';
+  import { LocalDeliveryStatusText } from '@/sheep/helper/const';
+  import { formatDate } from '@/sheep/helper/utils';
 
   const statusBarHeight = sheep.$platform.device.statusBarHeight * 2;
 
   const state = reactive({
     orderInfo: {},
   });
+
+  const localStatusText = (status) => LocalDeliveryStatusText[status] || '待下单';
+  const localTimeline = computed(() =>
+    (state.orderInfo.localDelivery?.events || [])
+      .filter((event, index, events) => index === 0 || event.status !== events[index - 1].status)
+      .slice()
+      .reverse(),
+  );
+  const activeLocalDelivery = computed(() => {
+    const status = state.orderInfo.localDelivery?.status;
+    return status && !['WAITING_PAYMENT', 'DELIVERED', 'CANCELLED'].includes(status);
+  });
+  let deliveryRefreshTimer;
+  function stopDeliveryRefresh() {
+    clearInterval(deliveryRefreshTimer);
+  }
+  function contactRider() {
+    const phoneNumber = state.orderInfo.localDelivery?.riderContact;
+    if (phoneNumber && /^[+\d\-]+$/.test(phoneNumber)) {
+      uni.makePhoneCall({ phoneNumber });
+    }
+  }
 
   const statusProgress = computed(() => {
     const { status, deliveryType } = state.orderInfo;
@@ -282,7 +331,7 @@
     const currentIndex = status === 0 ? 0 : status === 10 ? 1 : status === 20 ? 2 : 3;
     const labels = [
       '待付款',
-      deliveryType === 2 ? '待核销' : '待发货',
+      deliveryType === 2 ? '待核销' : deliveryType === 3 ? '同城配送' : '待发货',
       '待收货',
       '已完成',
     ];
@@ -441,12 +490,19 @@
   }
 
   onShow(async () => {
+    stopDeliveryRefresh();
+    deliveryRefreshTimer = setInterval(() => {
+      if (activeLocalDelivery.value && state.orderInfo.id) getOrderDetail(state.orderInfo.id);
+    }, 30000);
     // onShow 中获取订单列表,保证跳转后页面为最新状态
     // 有几率在 onLoad 完成 state.orderInfo.id 赋值前进入 onShow
     if (state.orderInfo.id) {
       await getOrderDetail(state.orderInfo.id);
     }
   });
+
+  onHide(stopDeliveryRefresh);
+  onUnload(stopDeliveryRefresh);
 
   onLoad(async (options) => {
     let id = 0;
@@ -470,6 +526,19 @@
 </script>
 
 <style lang="scss" scoped>
+
+  .local-delivery-card {
+    margin-bottom: 16rpx;
+    font-size: 26rpx;
+    line-height: 1.8;
+  }
+
+  .local-delivery-timeline {
+    margin-top: 14rpx;
+    padding-top: 10rpx;
+    border-top: 1rpx solid var(--ui-Border);
+    color: var(--ui-TC-2);
+  }
   .score-img {
     width: 36rpx;
     height: 36rpx;

@@ -2,6 +2,14 @@
   <s-layout title="确认订单">
     <!-- 头部地址选择【配送地址】【自提地址】 -->
     <AddressSelection v-model="addressState" />
+    <view v-if="addressState.deliveryType === DeliveryTypeEnum.LOCAL.type" class="ss-p-20">
+      <text v-if="state.orderInfo.localDeliveryUnavailableReason">
+        {{ state.orderInfo.localDeliveryUnavailableReason }}
+      </text>
+      <text v-else-if="state.orderInfo.localDeliveryEstimatedArrival">
+        预计 {{ formatDate(state.orderInfo.localDeliveryEstimatedArrival, 'MM-DD HH:mm') }} 送达
+      </text>
+    </view>
 
     <!-- 商品信息 -->
     <view class="order-card-box ss-m-b-14">
@@ -87,9 +95,9 @@
         <!-- 快递配置时，信息的展示 -->
         <view
           class="order-item ss-flex ss-col-center ss-row-between"
-          v-if="addressState.deliveryType === 1"
+          v-if="addressState.deliveryType === 1 || (addressState.deliveryType === 3 && state.quoteReady)"
         >
-          <view class="item-title">运费</view>
+          <view class="item-title">{{ addressState.deliveryType === 3 ? '配送费' : '运费' }}</view>
           <view class="ss-flex ss-col-center">
             <text class="item-value price-emphasis ss-m-r-24" v-if="state.orderInfo.price.deliveryPrice > 0">
               +￥{{ fen2yuan(state.orderInfo.price.deliveryPrice) }}
@@ -215,6 +223,7 @@
         <button
           class="ss-reset-button ui-BG-Main-Gradient ss-r-40 submit-btn ui-Shadow-Main"
           @tap="onConfirm"
+          :disabled="state.loading || state.submitting || !state.quoteReady"
         >
           提交订单
         </button>
@@ -232,9 +241,13 @@
   import TradeConfigApi from '@/sheep/api/trade/config';
   import { fen2yuan } from '@/sheep/hooks/useGoods';
   import { DeliveryTypeEnum } from '@/sheep/helper/const';
+  import { formatDate } from '@/sheep/helper/utils';
 
   const state = reactive({
     orderPayload: {},
+    loading: true,
+    submitting: false,
+    quoteReady: false,
     orderInfo: {
       items: [], // 商品项列表
       price: {}, // 价格信息
@@ -250,6 +263,8 @@
     addressInfo: {}, // 选择的收货地址
     deliveryType: undefined, // 收货方式：1-快递配送，2-门店自提
     isPickUp: true, // 门店自提是否开启
+    isLocal: false,
+    deliveryOptions: [],
     pickUpInfo: {}, // 选择的自提门店信息
     receiverName: '', // 收件人名称
     receiverMobile: '', // 收件人手机
@@ -273,7 +288,8 @@
 
   // 提交订单
   function onConfirm() {
-    if (addressState.value.deliveryType === 1 && !addressState.value.addressInfo.id) {
+    if (!state.quoteReady || state.loading || state.submitting) return;
+    if (addressState.value.deliveryType !== 2 && !addressState.value.addressInfo.id) {
       sheep.$helper.toast('请选择收货地址');
       return;
     }
@@ -300,10 +316,22 @@
 
   // 创建订单&跳转
   async function submitOrder() {
+    state.submitting = true;
+    try {
+      await createOrder();
+    } finally {
+      state.submitting = false;
+    }
+  }
+
+  async function createOrder() {
     const { code, data } = await OrderApi.createOrder({
       items: state.orderPayload.items,
       couponId: state.orderPayload.couponId,
       remark: state.orderPayload.remark,
+      expectedLocalDeliveryFee: addressState.value.deliveryType === DeliveryTypeEnum.LOCAL.type
+        ? state.orderInfo.price.deliveryPrice
+        : undefined,
       deliveryType: addressState.value.deliveryType,
       addressId: addressState.value.addressInfo.id, // 收件地址编号
       pickUpStoreId: addressState.value.pickUpInfo.id, //自提门店编号
@@ -313,9 +341,11 @@
       combinationActivityId: state.orderPayload.combinationActivityId,
       combinationHeadId: state.orderPayload.combinationHeadId,
       seckillActivityId: state.orderPayload.seckillActivityId,
+      bargainRecordId: state.orderPayload.bargainRecordId,
       pointActivityId: state.orderPayload.pointActivityId,
     });
     if (code !== 0) {
+      if (addressState.value.deliveryType === DeliveryTypeEnum.LOCAL.type) await getOrderInfo();
       return;
     }
     // 更新购物车列表，如果来自购物车
@@ -335,79 +365,86 @@
     }
   }
 
-  // 检查库存 & 计算订单价格
+  let settlementRequest = 0;
+  let updatingAddress = false;
+  let initialized = false;
+
+  // 地址、运费和提交条件始终使用最后一次结算的结果。
   async function getOrderInfo() {
-    // 计算价格
-    const { data, code } = await OrderApi.settlementOrder({
-      items: state.orderPayload.items,
-      couponId: state.orderPayload.couponId,
-      deliveryType: addressState.value.deliveryType,
-      addressId: addressState.value.addressInfo.id, // 收件地址编号
-      pickUpStoreId: addressState.value.pickUpInfo.id, //自提门店编号
-      receiverName: addressState.value.receiverName, // 选择门店自提时，该字段为联系人名
-      receiverMobile: addressState.value.receiverMobile, // 选择门店自提时，该字段为联系人手机
-      pointStatus: state.pointStatus,
-      combinationActivityId: state.orderPayload.combinationActivityId,
-      combinationHeadId: state.orderPayload.combinationHeadId,
-      seckillActivityId: state.orderPayload.seckillActivityId,
-      pointActivityId: state.orderPayload.pointActivityId,
-    });
-    if (code !== 0) {
+    const request = ++settlementRequest;
+    state.loading = true;
+    state.quoteReady = false;
+    const deliveryType = addressState.value.deliveryType;
+    try {
+      const { data, code } = await OrderApi.settlementOrder({
+        items: state.orderPayload.items,
+        couponId: state.orderPayload.couponId,
+        deliveryType,
+        addressId: addressState.value.addressInfo.id,
+        pickUpStoreId: addressState.value.pickUpInfo.id,
+        receiverName: addressState.value.receiverName,
+        receiverMobile: addressState.value.receiverMobile,
+        pointStatus: state.pointStatus,
+        combinationActivityId: state.orderPayload.combinationActivityId,
+        combinationHeadId: state.orderPayload.combinationHeadId,
+        seckillActivityId: state.orderPayload.seckillActivityId,
+        bargainRecordId: state.orderPayload.bargainRecordId,
+        pointActivityId: state.orderPayload.pointActivityId,
+      });
+      if (request !== settlementRequest || code !== 0) return code;
+      state.orderInfo = data;
+      state.couponInfo = data.coupons || [];
+      state.quoteReady = Boolean(deliveryType) && !data.localDeliveryUnavailableReason;
+      if (data.address && data.address.id !== addressState.value.addressInfo.id) {
+        updatingAddress = true;
+        addressState.value.addressInfo = data.address;
+        updatingAddress = false;
+      }
       return code;
+    } finally {
+      if (request === settlementRequest) state.loading = false;
     }
-    state.orderInfo = data;
-    state.couponInfo = data.coupons || [];
-    // 设置收货地址
-    if (state.orderInfo.address) {
-      addressState.value.addressInfo = state.orderInfo.address;
-    }
-    return code;
   }
 
   onLoad(async (options) => {
-    // 解析参数
     if (!options.data) {
       sheep.$helper.toast('参数不正确，请检查！');
+      state.loading = false;
       return;
     }
     state.orderPayload = JSON.parse(options.data);
-
-    // 获取交易配置
     const { data, code } = await TradeConfigApi.getTradeConfig();
     if (code === 0) {
       addressState.value.isPickUp = data.deliveryPickUpEnabled;
     }
 
-    // 价格计算
-    // 情况一：先自动选择“快递物流”
-    addressState.value.deliveryType = DeliveryTypeEnum.EXPRESS.type;
-    let orderCode = await getOrderInfo();
-    if (orderCode === 0) {
-      return;
+    if ((await getOrderInfo()) !== 0) return;
+    const availableTypes = Object.values(DeliveryTypeEnum).filter(({ type }) =>
+      state.orderInfo.items.every((item) => item.deliveryTypes?.includes(type)),
+    ).filter(({ type }) => type !== DeliveryTypeEnum.PICK_UP.type || addressState.value.isPickUp);
+    addressState.value.deliveryOptions = availableTypes;
+    addressState.value.isLocal = availableTypes.some(({ type }) => type === DeliveryTypeEnum.LOCAL.type);
+    addressState.value.isPickUp = availableTypes.some(({ type }) => type === DeliveryTypeEnum.PICK_UP.type);
+    addressState.value.deliveryType = availableTypes[0]?.type;
+    initialized = true;
+    if (addressState.value.deliveryType) {
+      await getOrderInfo();
+    } else {
+      sheep.$helper.toast('所选商品没有共同可用的配送方式');
     }
-    // 情况二：失败，再自动选择“门店自提”
-    if (addressState.value.isPickUp) {
-      addressState.value.deliveryType = DeliveryTypeEnum.PICK_UP.type;
-      let orderCode = await getOrderInfo();
-      if (orderCode === 0) {
-        return;
-      }
-    }
-    // 情况三：都失败，则不选择
-    addressState.value.deliveryType = undefined;
-    await getOrderInfo();
   });
 
-  // 使用 watch 监听地址和配送方式的变化
-  watch(addressState, async (newAddress, oldAddress) => {
-    // 如果收货地址或配送方式有变化，则重新计算价格
-    if (
-      newAddress.addressInfo.id !== oldAddress.addressInfo.id ||
-      newAddress.deliveryType !== oldAddress.deliveryType
-    ) {
-      await getOrderInfo();
-    }
-  });
+  watch(
+    [
+      () => addressState.value.addressInfo,
+      () => addressState.value.pickUpInfo.id,
+      () => addressState.value.deliveryType,
+    ],
+    () => {
+      if (initialized && !updatingAddress) getOrderInfo();
+    },
+    { flush: 'sync' },
+  );
 </script>
 
 <style lang="scss" scoped>

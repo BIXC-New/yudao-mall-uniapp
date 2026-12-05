@@ -19,6 +19,7 @@
       >
         <view class="order-card-header ss-flex ss-col-center ss-row-between ss-p-x-20">
           <view class="order-no">订单号：{{ order.no }}</view>
+          <text v-if="order.deliveryType === 3" class="ss-font-24">同城配送</text>
           <view class="order-state ss-font-26" :class="formatOrderColor(order)">
             {{ formatOrderStatus(order) }}
           </view>

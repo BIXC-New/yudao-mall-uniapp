@@ -1,7 +1,18 @@
 <!-- 下单界面，收货地址 or 自提门店的选择组件 -->
 <template>
   <view class="allAddress" :style="state.isPickUp ? '' : 'padding-top:10rpx;'">
-    <view class="nav flex flex-wrap">
+    <view v-if="state.isLocal" class="local-nav">
+      <view
+        v-for="type in state.deliveryOptions"
+        :key="type.type"
+        class="local-nav-item"
+        :class="{ selected: state.deliveryType === type.type }"
+        @tap="switchDeliveryType(type.type)"
+      >
+        {{ type.name }}
+      </view>
+    </view>
+    <view v-else class="nav flex flex-wrap">
       <view
         class="item font-color"
         :class="state.deliveryType === 1 ? 'on' : 'on2'"
@@ -19,7 +30,7 @@
     <view
       class="address flex flex-wrap flex-center ss-row-between"
       @tap="onSelectAddress"
-      v-if="state.deliveryType === 1"
+      v-if="state.deliveryType === 1 || state.deliveryType === 3"
       :style="state.isPickUp ? '' : 'border-top-left-radius: 14rpx;border-top-right-radius: 14rpx;'"
     >
       <view class="addressCon" v-if="state.addressInfo.name">
@@ -121,7 +132,7 @@
   // 更改收货人地址&计算订单信息
   async function changeConsignee(addressInfo = {}) {
     if (!isEmpty(addressInfo)) {
-      if (state.value.deliveryType === 1) {
+      if (state.value.deliveryType === 1 || state.value.deliveryType === 3) {
         state.value.addressInfo = addressInfo;
       }
       if (state.value.deliveryType === 2) {
@@ -137,6 +148,26 @@
 </script>
 
 <style scoped lang="scss">
+  .local-nav {
+    display: flex;
+    background: var(--ui-BG);
+    border-radius: 14rpx 14rpx 0 0;
+  }
+
+  .local-nav-item {
+    flex: 1;
+    padding: 22rpx 0;
+    color: var(--ui-TC-1);
+    text-align: center;
+    border-bottom: 4rpx solid transparent;
+  }
+
+  .local-nav-item.selected {
+    color: var(--shop-accent-text, var(--ui-BG-Main));
+    border-bottom-color: currentColor;
+    font-weight: 600;
+  }
+
   .allAddress .font-color {
     color: var(--shop-accent-text, var(--ui-BG-Main)) !important;
   }
