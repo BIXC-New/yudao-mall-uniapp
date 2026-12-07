@@ -133,8 +133,8 @@
             <view class="title-text ss-line-2 ss-m-b-6">{{ state.goodsInfo.name }}</view>
             <view class="subtitle-text ss-line-1">{{ state.goodsInfo.introduction }}</view>
             <view v-if="state.goodsInfo.deliveryTypes?.includes(3)" class="ss-font-24 ss-m-t-12">
-              <text>支持同城配送</text>
-              <text class="ss-m-l-12" @tap.stop="checkLocalDelivery">检查当前位置</text>
+              <text>{{ t('支持同城配送') }}</text>
+              <text class="ss-m-l-12" @tap.stop="checkLocalDelivery">{{ t('检查当前位置') }}</text>
             </view>
           </view>
 
@@ -205,7 +205,7 @@
 </template>
 
 <script setup>
-  import { t } from '@/sheep/i18n';
+  import { localizeServerMessage, t } from '@/sheep/i18n';
   import { reactive, computed } from 'vue';
   import { onLoad, onPageScroll } from '@dcloudio/uni-app';
   import sheep from '@/sheep';
@@ -272,9 +272,9 @@
       type: 'gcj02',
       success: async ({ latitude, longitude }) => {
         const { code, data } = await previewLocalDelivery(state.goodsInfo.id, latitude, longitude);
-        if (code === 0) sheep.$helper.toast(data);
+        if (code === 0) sheep.$helper.toast(localizeServerMessage(data, '请在结算时确认配送范围'));
       },
-      fail: () => sheep.$helper.toast('无法获取当前位置，可在结算时手动选择收货地址'),
+      fail: () => sheep.$helper.toast(t('无法获取当前位置，可在结算时手动选择收货地址')),
     });
   }
 

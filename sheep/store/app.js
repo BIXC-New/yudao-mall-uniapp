@@ -10,6 +10,9 @@ import user from './user';
 import sys from './sys';
 import { baseUrl, h5Url } from '@/sheep/config';
 
+let activeTemplateId;
+let templateRequestId = 0;
+
 const app = defineStore('app', {
   state: () => ({
     paramsForTabbar: {}, // 为全局tabbar跳转传参用。原因是 tabbar 无法传参，只能通过全局状态传递
@@ -46,17 +49,19 @@ const app = defineStore('app', {
     localizedTemplate: (state) => (state.templateLocale === getLocale() ? state.template : {}),
   },
   actions: {
-    async refreshTemplate(templateId = null) {
+    async refreshTemplate(templateId = activeTemplateId) {
+      activeTemplateId = templateId;
+      const requestId = ++templateRequestId;
       const requestedLocale = getLocale();
       const template = await adaptTemplate(templateId);
-      if (requestedLocale !== getLocale()) {
+      if (requestId !== templateRequestId || requestedLocale !== getLocale()) {
         return;
       }
       this.template = template;
       this.templateLocale = requestedLocale;
     },
     // 获取Shopro应用配置和模板
-    async init(templateId = null) {
+    async init(templateId) {
       // 在加载商城数据前，先确定当前租户和其默认语言。
       const localeReady = loadMallLocale(async () => {
         await adaptTenant();

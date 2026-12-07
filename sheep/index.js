@@ -22,9 +22,9 @@ const sheep = {
 };
 
 // 加载Shopro底层依赖
-export async function ShoproInit() {
+export async function ShoproInit(templateId) {
   // 应用初始化
-  await $store('app').init();
+  await $store('app').init(templateId);
 
   // 平台初始化加载(各平台provider提供不同的加载流程)
   $platform.load();

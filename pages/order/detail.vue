@@ -28,7 +28,7 @@
           :disabled="state.refreshing"
           @tap="getOrderDetail(orderId)"
         >
-          刷新订单
+          {{ t('刷新订单') }}
         </button>
 
         <view v-if="statusProgress.length" class="status-progress">
@@ -66,17 +66,17 @@
 
     <view v-if="state.orderInfo.localDelivery" class="order-address-box local-delivery-card">
       <view class="ss-flex ss-row-between ss-col-center">
-        <text class="address-username">同城配送</text>
+        <text class="address-username">{{ t('同城配送') }}</text>
         <text>{{ localStatusText(state.orderInfo.localDelivery.status) }}</text>
       </view>
       <view v-if="state.orderInfo.localDelivery.platformOrderId">
-        配送单号 {{ state.orderInfo.localDelivery.platformOrderId }}
+        {{ t('配送单号 {number}', { number: state.orderInfo.localDelivery.platformOrderId }) }}
       </view>
       <view v-if="state.orderInfo.localDelivery.estimatedArrival && activeLocalDelivery">
-        预计 {{ formatDate(state.orderInfo.localDelivery.estimatedArrival, 'MM-DD HH:mm') }} 送达
+        {{ t('预计 {time} 送达', { time: formatDate(state.orderInfo.localDelivery.estimatedArrival, 'MM-DD HH:mm') }) }}
       </view>
       <view v-if="state.orderInfo.localDelivery.riderName || state.orderInfo.localDelivery.riderContact">
-        骑手 {{ state.orderInfo.localDelivery.riderName || '' }}
+        {{ t('骑手 {name}', { name: state.orderInfo.localDelivery.riderName || '' }) }}
         <text v-if="state.orderInfo.localDelivery.riderContact" class="ss-m-l-10" @tap="contactRider">
           {{ state.orderInfo.localDelivery.riderContact }}
         </text>
@@ -315,21 +315,21 @@
     state.orderInfo.status === 0 && [10, 20, 30].includes(state.orderInfo.payOrderStatus),
   );
   const orderStatusText = computed(() => {
-    if (!state.orderInfo.id) return state.detailUnavailable ? '暂无法查看订单' : '正在加载订单';
-    if (state.orderInfo.payOrderStatus === 10) return '已付款，订单状态更新中';
-    if (state.orderInfo.payOrderStatus === 20) return '该订单已有退款';
-    if (state.orderInfo.payOrderStatus === 30) return '支付已关闭';
-    if (state.paymentCheckPending && state.orderInfo.status === 0) return '支付结果确认中';
+    if (!state.orderInfo.id) return state.detailUnavailable ? t('暂无法查看订单') : t('正在加载订单');
+    if (paymentSyncPending.value && state.orderInfo.payOrderStatus === 10) return t('已付款，订单状态更新中');
+    if (state.orderInfo.payOrderStatus === 20) return t('该订单已有退款');
+    if (state.orderInfo.payOrderStatus === 30) return t('支付已关闭');
+    if (state.paymentCheckPending && state.orderInfo.status === 0) return t('支付结果确认中');
     return formatOrderStatus(state.orderInfo);
   });
   const orderStatusDescription = computed(() => {
-    if (state.detailUnavailable) return '请刷新后查看最新状态';
+    if (state.detailUnavailable) return t('请刷新后查看最新状态');
     if (!state.orderInfo.id) return '';
-    if (paymentSyncPending.value || state.paymentCheckPending) return '请刷新订单，避免重复支付';
+    if (paymentSyncPending.value || state.paymentCheckPending) return t('请刷新订单，避免重复支付');
     return formatOrderStatusDescription(state.orderInfo);
   });
 
-  const localStatusText = (status) => LocalDeliveryStatusText[status] || '待下单';
+  const localStatusText = (status) => t(LocalDeliveryStatusText[status] || '待下单');
   const localTimeline = computed(() =>
     (state.orderInfo.localDelivery?.events || [])
       .filter((event, index, events) => index === 0 || event.status !== events[index - 1].status)
@@ -359,10 +359,10 @@
 
     const currentIndex = status === 0 ? 0 : status === 10 ? 1 : status === 20 ? 2 : 3;
     const labels = [
-      '待付款',
-      deliveryType === 2 ? '待核销' : deliveryType === 3 ? '同城配送' : '待发货',
-      '待收货',
-      '已完成',
+      t('待付款'),
+      deliveryType === 2 ? t('待核销') : deliveryType === 3 ? t('同城配送') : t('待发货'),
+      t('待收货'),
+      t('已完成'),
     ];
     return labels.map((label, index) => ({
       label,

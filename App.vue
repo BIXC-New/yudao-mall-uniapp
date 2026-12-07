@@ -1,27 +1,25 @@
 <script setup>
-  import { onLaunch, onShow, onError } from '@dcloudio/uni-app';
+  import { onLaunch, onShow } from '@dcloudio/uni-app';
   import { ShoproInit } from './sheep';
   import { initializeLocale } from './sheep/i18n';
 
   onLaunch((options) => {
-    const query = options?.query || {};
+    const query = { ...(options?.query || {}) };
     // #ifdef H5
     const urlQuery = new URLSearchParams(window.location.search);
-    initializeLocale({
-      templateId: query.templateId || urlQuery.get('templateId'),
-      locale: query.locale || urlQuery.get('locale'),
-    });
+    query.templateId ||= urlQuery.get('templateId');
+    query.locale ||= urlQuery.get('locale');
+    query.id ||= urlQuery.get('id');
+    query.diyPagePreviewId ||= urlQuery.get('diyPagePreviewId');
     // #endif
-    // #ifndef H5
-    initializeLocale();
-    // #endif
+    initializeLocale(query);
     // 隐藏原生导航栏 使用自定义底部导航
     uni.hideTabBar({
       fail: () => {},
     });
 
     // 加载Shopro底层依赖
-    ShoproInit();
+    ShoproInit(query.templateId);
   });
 
   onShow(() => {

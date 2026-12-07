@@ -10,7 +10,9 @@
     <view v-if="state.list.length" class="cart-box ss-flex ss-flex-col ss-row-between">
       <su-fixed placeholder>
         <view class="cart-header ss-flex ss-col-center ss-row-between">
-          <text class="cart-item-count">{{ t('共') }}{{ state.list.length }} 件商品</text>
+          <text class="cart-item-count">
+            {{ t('共 {count} 件商品', { count: state.list.length }) }}
+          </text>
           <button class="ss-reset-button cart-edit" @tap="onChangeEditMode(!state.editMode)">
             {{ state.editMode ? t('取消') : t('编辑') }}
           </button>
@@ -35,20 +37,14 @@
               {{ t('该商品无库存') }}
             </view>
             <s-goods-item
-              :img="item.spu.picUrl || item.goods.image"
-              :price="item.sku.price"
-              :skuText="
-                item.sku.properties.length > 1
-                  ? item.sku.properties.reduce(
-                      (items2, items) => items2.valueName + ' ' + items.valueName,
-                    )
-                  : item.sku.properties[0].valueName
-              "
-              :title="item.spu.name"
+              :img="item.spu?.picUrl || item.sku?.picUrl || item.goods?.image"
+              :price="item.sku?.price"
+              :skuText="item.sku?.properties?.map(({ valueName }) => valueName).join(' ')"
+              :title="item.spu?.name || t('该商品已下架')"
               :titleWidth="400"
               priceColor="var(--shop-price, var(--shop-accent-text))"
             >
-              <template v-if="!state.editMode" v-slot:tool>
+              <template v-if="!state.editMode && item.sku" v-slot:tool>
                 <su-number-box
                   v-model="item.count"
                   :max="item.sku.stock"

@@ -114,10 +114,12 @@
     }
     // #endif
 
-    // 预览模板
+    // #ifndef H5
+    // 小程序二维码的 scene 参数需要在页面加载时解析。
     if (options.templateId) {
       sheep.$store('app').init(options.templateId);
     }
+    // #endif
 
     // 解析分享信息
     if (options.spm) {

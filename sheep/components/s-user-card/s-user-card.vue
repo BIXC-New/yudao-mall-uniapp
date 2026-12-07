@@ -21,7 +21,7 @@
             <view
               class="nick-name ss-m-r-20"
               @tap="isLogin ? sheep.$router.go('/pages/user/info') : showAuthModal()"
-              >{{ isLogin ? userInfo?.nickname || '我的账户' : nickname }}</view
+              >{{ isLogin ? userInfo?.nickname || t('我的账户') : nickname }}</view
             >
           </view>
         </view>

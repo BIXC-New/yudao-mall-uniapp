@@ -71,7 +71,10 @@ function applyLocale(value) {
 }
 
 export function initializeLocale(query = {}) {
-  previewLocale = query.templateId && isSupported(query.locale) ? query.locale : undefined;
+  const pagePreview = query.diyPagePreviewId && String(query.id) === String(query.diyPagePreviewId);
+  previewLocale = (query.templateId || pagePreview) && isSupported(query.locale)
+    ? query.locale
+    : undefined;
   applyPreferredLocale();
 }
 

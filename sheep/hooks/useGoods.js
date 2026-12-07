@@ -122,7 +122,7 @@ export function formatOrderStatus(order) {
     return t('待付款');
   }
   if ((order.status === 10 || order.status === 20) && order.deliveryType === 3) {
-    return LocalDeliveryStatusText[order.localDelivery?.status || order.localDeliveryStatus] || '待下单';
+    return t(LocalDeliveryStatusText[order.localDelivery?.status || order.localDeliveryStatus] || '待下单');
   }
   if (order.status === 10 && order.deliveryType === 1) {
     return t('待发货');
@@ -153,13 +153,13 @@ export function formatOrderStatusDescription(order) {
   }
   if (order.status === 10) {
     return order.deliveryType === 3
-      ? LocalDeliveryStatusText[order.localDelivery?.status || order.localDeliveryStatus] || '等待同城配送'
+      ? t(LocalDeliveryStatusText[order.localDelivery?.status || order.localDeliveryStatus] || '等待同城配送')
       : t('商家未发货，请耐心等待');
   }
   if (order.status === 20) {
     if (order.deliveryType === 3) {
       const deliveryStatus = order.localDelivery?.status || order.localDeliveryStatus;
-      return deliveryStatus === 'DELIVERED' ? '同城配送已送达，请确认收货' : '请查看同城配送进度';
+      return deliveryStatus === 'DELIVERED' ? t('同城配送已送达，请确认收货') : t('请查看同城配送进度');
     }
     return t('商家已发货，请耐心等待');
   }

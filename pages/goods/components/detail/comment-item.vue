@@ -14,7 +14,7 @@
         <uni-icons v-else type="person" size="20" color="var(--ui-TC-2, #777777)" />
       </view>
       <view class="author-info">
-        <view class="nickname">{{ item.userNickname || '匿名用户' }}</view>
+        <view class="nickname">{{ item.userNickname || t('匿名用户') }}</view>
         <uni-rate
           :readonly="true"
           :touchable="false"

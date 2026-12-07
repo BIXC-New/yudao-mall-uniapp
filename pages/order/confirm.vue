@@ -4,10 +4,10 @@
     <AddressSelection v-model="addressState" />
     <view v-if="addressState.deliveryType === DeliveryTypeEnum.LOCAL.type" class="ss-p-20">
       <text v-if="state.orderInfo.localDeliveryUnavailableReason">
-        {{ state.orderInfo.localDeliveryUnavailableReason }}
+        {{ localizeServerMessage(state.orderInfo.localDeliveryUnavailableReason, '同城配送暂不可用') }}
       </text>
       <text v-else-if="state.orderInfo.localDeliveryEstimatedArrival">
-        预计 {{ formatDate(state.orderInfo.localDeliveryEstimatedArrival, 'MM-DD HH:mm') }} 送达
+        {{ t('预计 {time} 送达', { time: formatDate(state.orderInfo.localDeliveryEstimatedArrival, 'MM-DD HH:mm') }) }}
       </text>
     </view>
 
@@ -233,7 +233,7 @@
 </template>
 
 <script setup>
-  import { t } from '@/sheep/i18n';
+  import { localizeServerMessage, t } from '@/sheep/i18n';
   import { reactive, ref, watch } from 'vue';
   import { onLoad } from '@dcloudio/uni-app';
   import AddressSelection from '@/pages/order/addressSelection.vue';
@@ -423,7 +423,7 @@
     if (addressState.value.deliveryType) {
       await getOrderInfo();
     } else {
-      sheep.$helper.toast('所选商品无法使用普通快递配送');
+      sheep.$helper.toast(t('所选商品无法使用普通快递配送'));
     }
   });
 

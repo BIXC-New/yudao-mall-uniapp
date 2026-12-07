@@ -20,7 +20,7 @@
             </view>
             <view>{{ t('该商品正在参与') }}{{ activity.name }}{{ t('活动') }}</view>
           </view>
-          <button v-if="[1, 3].includes(activity.type)" class="ss-reset-button activity-go" @tap="onActivity(activity)">查看</button>
+          <button v-if="[1, 3].includes(activity.type)" class="ss-reset-button activity-go" @tap="onActivity(activity)">{{ t('查看') }}</button>
         </view>
       </view>
   </view>

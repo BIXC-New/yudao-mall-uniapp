@@ -65,7 +65,7 @@
       <!-- 签到说明 -->
       <view class="activity-card ss-m-t-16 ss-p-t-30 ss-p-b-60 ss-p-x-40">
         <view class="activity-title ss-m-b-30">{{ t('签到说明') }}</view>
-        <view class="activity-des">{{ t('1.已累计签到') }}{{ state.signInfo.totalDay }}天</view>
+        <view class="activity-des">{{ t('1.已累计签到 {days} 天', { days: state.signInfo.totalDay }) }}</view>
         <view class="activity-des">
           {{ t('2.据说连续签到第') }} {{ state.maxDay }} {{ t('天可获得超额积分，要坚持签到哦~~') }}
         </view>

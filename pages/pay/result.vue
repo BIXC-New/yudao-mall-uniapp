@@ -14,8 +14,8 @@
         :src="sheep.$url.static('/static/img/shop/order/order_paty_fail.gif')"
       />
       <view class="tip-text ss-m-b-30">{{ resultText }}</view>
-      <view v-if="result === 'waiting' && state.hint" class="ss-m-b-30">{{ state.hint }}</view>
-      <view v-if="tradeUpdating" class="ss-m-b-30">订单状态更新中，请勿重复支付</view>
+      <view v-if="result === 'waiting' && state.hint" class="ss-m-b-30">{{ t(state.hint) }}</view>
+      <view v-if="tradeUpdating" class="ss-m-b-30">{{ t('订单状态更新中，请勿重复支付') }}</view>
       <view class="pay-total-num ss-flex" v-if="result === 'success'">
         <view>￥{{ fen2yuan(state.orderInfo.price) }}</view>
       </view>
@@ -30,7 +30,7 @@
           :disabled="checking"
           @tap="beginQuery(true)"
         >
-          刷新结果
+          {{ t('刷新结果') }}
         </button>
         <button class="check-btn ss-reset-button" @tap="onOrder">
           {{ state.orderType === 'recharge' ? t('充值记录') : t('查看订单') }}
@@ -93,14 +93,14 @@
   const resultText = computed(
     () =>
       ({
-        waiting: '支付结果确认中',
-        success: '支付成功',
-        closed: '支付已关闭',
-        partialRefund: '已部分退款',
-        refunded: '已退款',
-        refund: '退款金额待确认，请查看订单或退款记录',
-        unavailable: '暂无法确认支付结果，请刷新或查看订单',
-        missing: '暂无法查看支付单',
+        waiting: t('支付结果确认中'),
+        success: t('支付成功'),
+        closed: t('支付已关闭'),
+        partialRefund: t('已部分退款'),
+        refunded: t('已退款'),
+        refund: t('退款金额待确认，请查看订单或退款记录'),
+        unavailable: t('暂无法确认支付结果，请刷新或查看订单'),
+        missing: t('暂无法查看支付单'),
       }[result.value]),
   );
 
@@ -219,8 +219,8 @@
   onLoad((options) => {
     state.id = options.id || '';
     state.orderType = options.orderType === 'recharge' ? 'recharge' : 'goods';
-    if (options.payState === 'cancel') state.hint = t('本次支付操作已取消');
-    if (options.payState === 'fail') state.hint = t('支付操作暂未完成，以查单结果为准');
+    if (options.payState === 'cancel') state.hint = '本次支付操作已取消';
+    if (options.payState === 'fail') state.hint = '支付操作暂未完成，以查单结果为准';
     if (!state.id) result.value = 'missing';
   });
 

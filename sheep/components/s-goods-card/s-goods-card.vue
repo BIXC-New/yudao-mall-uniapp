@@ -6,7 +6,7 @@
       v-if="state.loaded && !state.goodsList.length"
       class="ss-p-30 ui-TC-2"
       style="text-align: center"
-      >好物正在准备中，试试搜索或浏览分类</view
+      >{{ t('好物正在准备中，试试搜索或浏览分类') }}</view
     >
     <!-- 布局1. 单列大图（上图，下内容）-->
     <view
@@ -144,6 +144,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   /**
    * 商品卡片
    */
