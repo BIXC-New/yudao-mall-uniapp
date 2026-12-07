@@ -1,6 +1,6 @@
 <!-- 页面 -->
 <template>
-  <s-layout title="我的团队" :class="state.scrollTop ? 'team-wrap' : ''" navbar="inner">
+  <s-layout :title="t('我的团队')" :class="state.scrollTop ? 'team-wrap' : ''" navbar="inner">
     <view
       class="header-box"
       :style="[
@@ -14,7 +14,7 @@
       <view class="team-data-box ss-flex ss-col-center ss-row-between" style="width: 100%">
         <view class="data-card" style="width: 100%">
           <view class="total-item" style="width: 100%">
-            <view class="item-title" style="text-align: center">推广人数</view>
+            <view class="item-title" style="text-align: center">{{ t('推广人数') }}</view>
             <view class="total-num" style="text-align: center">
               {{
                 state.summary.firstBrokerageUserCount + state.summary.secondBrokerageUserCount || 0
@@ -48,10 +48,10 @@
       <view style="padding: 0 20rpx">
         <view class="nav acea-row row-around l1" style="margin-top: 20rpx">
           <view :class="state.level == 1 ? 'item on' : 'item'" @click="setType(1)">
-            一级({{ state.summary.firstBrokerageUserCount || 0 }})
+            {{ t('一级(') }}{{ state.summary.firstBrokerageUserCount || 0 }})
           </view>
           <view :class="state.level == 2 ? 'item on' : 'item'" @click="setType(2)">
-            二级({{ state.summary.secondBrokerageUserCount || 0 }})
+            {{ t('二级(') }}{{ state.summary.secondBrokerageUserCount || 0 }})
           </view>
         </view>
         <view
@@ -60,7 +60,7 @@
         >
           <view class="input">
             <input
-              placeholder="点击搜索会员名称"
+              :placeholder="t('点击搜索会员名称')"
               v-model="state.nickname"
               confirm-type="search"
               name="search"
@@ -81,7 +81,7 @@
               @click="setSort('userCount', 'asc')"
               v-if="sort === 'userCountDESC'"
             >
-              团队排序
+              {{ t('团队排序') }}
               <image :src="sheep.$url.static('/static/img/shop/sort1.png')" />
             </view>
             <view
@@ -89,15 +89,15 @@
               @click="setSort('userCount', 'desc')"
               v-else-if="sort === 'userCountASC'"
             >
-              团队排序
+              {{ t('团队排序') }}
               <image :src="sheep.$url.static('/static/img/shop/sort3.png')" />
             </view>
             <view class="sortItem" @click="setSort('userCount', 'desc')" v-else>
-              团队排序
+              {{ t('团队排序') }}
               <image :src="sheep.$url.static('/static/img/shop/sort2.png')" />
             </view>
             <view class="sortItem" @click="setSort('price', 'asc')" v-if="sort === 'priceDESC'">
-              金额排序
+              {{ t('金额排序') }}
               <image :src="sheep.$url.static('/static/img/shop/sort1.png')" />
             </view>
             <view
@@ -105,11 +105,11 @@
               @click="setSort('price', 'desc')"
               v-else-if="sort === 'priceASC'"
             >
-              金额排序
+              {{ t('金额排序') }}
               <image :src="sheep.$url.static('/static/img/shop/sort3.png')" />
             </view>
             <view class="sortItem" @click="setSort('price', 'desc')" v-else>
-              金额排序
+              {{ t('金额排序') }}
               <image :src="sheep.$url.static('/static/img/shop/sort2.png')" />
             </view>
             <view
@@ -117,7 +117,7 @@
               @click="setSort('orderCount', 'asc')"
               v-if="sort === 'orderCountDESC'"
             >
-              订单排序
+              {{ t('订单排序') }}
               <image :src="sheep.$url.static('/static/img/shop/sort1.png')" />
             </view>
             <view
@@ -125,11 +125,11 @@
               @click="setSort('orderCount', 'desc')"
               v-else-if="sort === 'orderCountASC'"
             >
-              订单排序
+              {{ t('订单排序') }}
               <image :src="sheep.$url.static('/static/img/shop/sort3.png')" />
             </view>
             <view class="sortItem" @click="setSort('orderCount', 'desc')" v-else>
-              订单排序
+              {{ t('订单排序') }}
               <image :src="sheep.$url.static('/static/img/shop/sort2.png')" />
             </view>
           </view>
@@ -145,7 +145,7 @@
                 <view class="text">
                   <view class="name line1">{{ item.nickname }}</view>
                   <view>
-                    加入时间:
+                    {{ t('加入时间:') }}
                     {{ sheep.$helper.timeFormat(item.brokerageTime, 'yyyy-mm-dd hh:MM:ss') }}
                   </view>
                 </view>
@@ -160,21 +160,21 @@
                 "
               >
                 <view>
-                  <text class="num font-color">{{ item.brokerageUserCount || 0 }} </text>人
+                  <text class="num font-color">{{ item.brokerageUserCount || 0 }} </text>{{ t('人') }}
                 </view>
                 <view>
                   <text class="num">{{ item.brokerageOrderCount || 0 }}</text
-                  >单</view
+                  >{{ t('单') }}</view
                 >
                 <view>
                   <text class="num">{{ fen2yuan(item.brokeragePrice) || 0 }}</text
-                  >元
+                  >{{ t('元') }}
                 </view>
               </view>
             </view>
           </block>
           <block v-if="state.pagination.list.length === 0">
-            <view style="text-align: center; margin-top: 30rpx">暂无推广人数</view>
+            <view style="text-align: center; margin-top: 30rpx">{{ t('暂无推广人数') }}</view>
           </block>
         </view>
       </view>
@@ -254,6 +254,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import sheep from '@/sheep';
   import { onLoad, onReachBottom } from '@dcloudio/uni-app';
   import { computed, reactive, ref } from 'vue';
@@ -292,7 +293,7 @@
     if (isNil(num)) {
       return '';
     }
-    return `下级团队${num}人`;
+    return t('下级团队{count}人', { count: num });
   }
 
   function submitForm() {

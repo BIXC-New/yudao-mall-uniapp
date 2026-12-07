@@ -2,7 +2,7 @@
   <view class="order-details">
     <!--  自提商品核销  -->
     <view v-if="orderInfo.deliveryType === 2 && orderInfo.payStatus" class="writeOff borRadius14">
-      <view class="title">核销信息</view>
+      <view class="title">{{ t('核销信息') }}</view>
       <view class="grayBg flex-center">
         <view class="pictrue">
           <image
@@ -19,18 +19,18 @@
       <view class="num">{{ orderInfo.pickUpVerifyCode }}</view>
       <view class="rules">
         <view class="item">
-          <view class="rulesTitle flex flex-wrap align-center"> 核销时间 </view>
+          <view class="rulesTitle flex flex-wrap align-center"> {{ t('核销时间') }} </view>
           <view class="info">
-            每日：
+            {{ t('每日：') }}
             <text class="time">{{ systemStore.openingTime }} - {{ systemStore.closingTime }}</text>
           </view>
         </view>
         <view class="item">
           <view class="rulesTitle flex flex-wrap align-center">
             <text class="iconfont icon-shuoming1"></text>
-            使用说明
+            {{ t('使用说明') }}
           </view>
-          <view class="info">可将二维码出示给店员扫描或提供数字核销码</view>
+          <view class="info">{{ t('可将二维码出示给店员扫描或提供数字核销码') }}</view>
         </view>
       </view>
     </view>
@@ -38,9 +38,9 @@
       v-if="orderInfo.deliveryType === 2"
       class="map flex flex-wrap align-center ss-row-between borRadius14"
     >
-      <view>自提地址信息</view>
+      <view>{{ t('自提地址信息') }}</view>
       <view class="place cart-color flex flex-wrap flex-center" @tap="showMaoLocation">
-        查看位置
+        {{ t('查看位置') }}
       </view>
     </view>
     <!--  海报画板：默认隐藏只用来生成海报。生成方式为主动调用  -->
@@ -56,6 +56,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import sheep from '@/sheep';
   import { reactive, ref } from 'vue';
 
@@ -78,7 +79,7 @@
    */
   const showMaoLocation = () => {
     if (!props.systemStore.latitude || !props.systemStore.longitude) {
-      sheep.$helper.toast('缺少经纬度信息无法查看地图!');
+      sheep.$helper.toast(t('缺少经纬度信息无法查看地图!'));
       return;
     }
     uni.openLocation({

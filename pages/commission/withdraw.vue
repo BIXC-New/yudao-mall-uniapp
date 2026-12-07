@@ -1,6 +1,6 @@
 <!-- 分佣提现 -->
 <template>
-  <s-layout title="申请提现" class="withdraw-wrap" navbar="inner">
+  <s-layout :title="t('申请提现')" class="withdraw-wrap" navbar="inner">
     <view class="page-bg"></view>
     <view
       class="wallet-num-box ss-flex ss-col-center ss-row-between"
@@ -12,32 +12,32 @@
       ]"
     >
       <view class="">
-        <view class="num-title">可提现金额（元）</view>
+        <view class="num-title">{{ t('可提现金额（元）') }}</view>
         <view class="wallet-num">{{ fen2yuan(state.brokerageInfo.brokeragePrice) }}</view>
       </view>
       <button
         class="ss-reset-button log-btn"
         @tap="sheep.$router.go('/pages/commission/wallet', { type: 2 })"
       >
-        提现记录
+        {{ t('提现记录') }}
       </button>
     </view>
     <!-- 提现输入卡片-->
     <view class="draw-card">
       <view class="bank-box ss-flex ss-col-center ss-row-between ss-m-b-30">
-        <view class="name">提现至</view>
+        <view class="name">{{ t('提现至') }}</view>
         <view class="bank-list ss-flex ss-col-center" @tap="onAccountSelect(true)">
-          <view v-if="!state.accountInfo.type" class="empty-text">请选择提现方式</view>
-          <view v-if="state.accountInfo.type === '1'" class="empty-text">钱包余额</view>
-          <view v-if="state.accountInfo.type === '2'" class="empty-text">银行卡转账</view>
-          <view v-if="state.accountInfo.type === '3'" class="empty-text">微信账户</view>
-          <view v-if="state.accountInfo.type === '4'" class="empty-text">支付宝账户</view>
-          <view v-if="state.accountInfo.type === '5'" class="empty-text">微信零钱</view>
+          <view v-if="!state.accountInfo.type" class="empty-text">{{ t('请选择提现方式') }}</view>
+          <view v-if="state.accountInfo.type === '1'" class="empty-text">{{ t('钱包余额') }}</view>
+          <view v-if="state.accountInfo.type === '2'" class="empty-text">{{ t('银行卡转账') }}</view>
+          <view v-if="state.accountInfo.type === '3'" class="empty-text">{{ t('微信账户') }}</view>
+          <view v-if="state.accountInfo.type === '4'" class="empty-text">{{ t('支付宝账户') }}</view>
+          <view v-if="state.accountInfo.type === '5'" class="empty-text">{{ t('微信零钱') }}</view>
           <text class="cicon-forward" />
         </view>
       </view>
       <!-- 提现金额 -->
-      <view class="card-title">提现金额</view>
+      <view class="card-title">{{ t('提现金额') }}</view>
       <view class="input-box ss-flex ss-col-center border-bottom">
         <view class="unit">￥</view>
         <uni-easyinput
@@ -45,12 +45,12 @@
           class="ss-flex-1 ss-p-l-10"
           v-model="state.accountInfo.price"
           type="number"
-          placeholder="请输入提现金额"
+          :placeholder="t('请输入提现金额')"
         />
       </view>
       <!-- 提现账号 -->
       <view class="card-title" v-show="['2', '6'].includes(state.accountInfo.type)">
-        提现账号
+        {{ t('提现账号') }}
       </view>
       <view
         class="input-box ss-flex ss-col-center border-bottom"
@@ -61,11 +61,11 @@
           :inputBorder="false"
           class="ss-flex-1 ss-p-l-10"
           v-model="state.accountInfo.userAccount"
-          placeholder="请输入提现账号"
+          :placeholder="t('请输入提现账号')"
         />
       </view>
       <!-- 收款码 -->
-      <view class="card-title" v-show="['3', '4'].includes(state.accountInfo.type)">收款码</view>
+      <view class="card-title" v-show="['3', '4'].includes(state.accountInfo.type)">{{ t('收款码') }}</view>
       <view
         class="input-box ss-flex ss-col-center"
         v-show="['3', '4'].includes(state.accountInfo.type)"
@@ -84,7 +84,7 @@
       </view>
       <!-- 持卡人姓名 -->
       <view class="card-title" v-show="['2', '5', '6'].includes(state.accountInfo.type)">
-        收款真名
+        {{ t('收款真名') }}
       </view>
       <view
         class="input-box ss-flex ss-col-center border-bottom"
@@ -95,11 +95,11 @@
           :inputBorder="false"
           class="ss-flex-1 ss-p-l-10"
           v-model="state.accountInfo.userName"
-          placeholder="请输入收款真名"
+          :placeholder="t('请输入收款真名')"
         />
       </view>
       <!-- 提现银行 -->
-      <view class="card-title" v-show="state.accountInfo.type === '2'">提现银行</view>
+      <view class="card-title" v-show="state.accountInfo.type === '2'">{{ t('提现银行') }}</view>
       <view
         class="input-box ss-flex ss-col-center border-bottom"
         v-show="state.accountInfo.type === '2'"
@@ -116,7 +116,7 @@
           <uni-easyinput
             :inputBorder="false"
             :value="bankNameLabel"
-            placeholder="请选择银行"
+            :placeholder="t('请选择银行')"
             suffixIcon="right"
             disabled
             :styles="{ disableColor: 'var(--ui-BG)', borderColor: 'var(--ui-Border)', color: 'var(--ui-TC)' }"
@@ -124,7 +124,7 @@
         </picker>
       </view>
       <!-- 开户地址 -->
-      <view class="card-title" v-show="state.accountInfo.type === '2'">开户地址</view>
+      <view class="card-title" v-show="state.accountInfo.type === '2'">{{ t('开户地址') }}</view>
       <view
         class="input-box ss-flex ss-col-center border-bottom"
         v-show="state.accountInfo.type === '2'"
@@ -134,21 +134,21 @@
           :inputBorder="false"
           class="ss-flex-1 ss-p-l-10"
           v-model="state.accountInfo.bankAddress"
-          placeholder="请输入开户地址"
+          :placeholder="t('请输入开户地址')"
         />
       </view>
       <button class="ss-reset-button save-btn ui-BG-Main-Gradient ui-Shadow-Main" @tap="onConfirm">
-        确认提现
+        {{ t('确认提现') }}
       </button>
     </view>
 
     <!-- 提现说明 -->
     <view class="draw-notice">
-      <view class="title ss-m-b-30">提现说明</view>
-      <view class="draw-list"> 最低提现金额 {{ fen2yuan(state.minPrice) }} 元 </view>
+      <view class="title ss-m-b-30">{{ t('提现说明') }}</view>
+      <view class="draw-list"> {{ t('最低提现金额') }} {{ fen2yuan(state.minPrice) }} {{ t('元') }} </view>
       <view class="draw-list">
-        冻结佣金：<text>￥{{ fen2yuan(state.brokerageInfo.frozenPrice) }}</text>
-        （每笔佣金的冻结期为 {{ state.frozenDays }} 天，到期后可提现）
+        {{ t('冻结佣金：') }}<text>￥{{ fen2yuan(state.brokerageInfo.frozenPrice) }}</text>
+        {{ t('（每笔佣金的冻结期为') }} {{ state.frozenDays }} {{ t('天，到期后可提现）') }}
       </view>
     </view>
 
@@ -164,6 +164,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import { onBeforeMount, reactive, computed } from 'vue';
   import sheep from '@/sheep';
   import accountTypeSelect from './components/account-type-select.vue';
@@ -220,11 +221,11 @@
       state.accountInfo.price > state.brokerageInfo.price ||
       state.accountInfo.price <= 0
     ) {
-      sheep.$helper.toast('请输入正确的提现金额');
+      sheep.$helper.toast(t('请输入正确的提现金额'));
       return;
     }
     if (!state.accountInfo.type) {
-      sheep.$helper.toast('请选择提现方式');
+      sheep.$helper.toast(t('请选择提现方式'));
       return;
     }
     let openid;
@@ -257,10 +258,10 @@
     }
     // 提示
     uni.showModal({
-      title: '操作成功',
-      content: '您的提现申请已成功提交',
-      cancelText: '继续提现',
-      confirmText: '查看记录',
+      title: t('操作成功'),
+      content: t('您的提现申请已成功提交'),
+      cancelText: t('继续提现'),
+      confirmText: t('查看记录'),
       success: (res) => {
         if (res.confirm) {
           sheep.$router.go('/pages/commission/wallet', { type: 2 });

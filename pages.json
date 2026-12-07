@@ -10,7 +10,7 @@
 			"path": "pages/index/index",
 			"aliasPath": "/",
 			"style": {
-				"navigationBarTitleText": "首页",
+				"navigationBarTitleText": "%mall.page.home%",
 				"enablePullDownRefresh": true
 			},
 			"meta": {
@@ -23,7 +23,7 @@
 		{
 			"path": "pages/index/user",
 			"style": {
-				"navigationBarTitleText": "个人中心",
+				"navigationBarTitleText": "%mall.page.account%",
 				"enablePullDownRefresh": true
 			},
 			"meta": {
@@ -35,7 +35,7 @@
 		{
 			"path": "pages/index/category",
 			"style": {
-				"navigationBarTitleText": "商品分类"
+				"navigationBarTitleText": "%mall.page.categories%"
 			},
 			"meta": {
 				"sync": true,
@@ -46,7 +46,7 @@
 		{
 			"path": "pages/index/cart",
 			"style": {
-				"navigationBarTitleText": "购物车"
+				"navigationBarTitleText": "%mall.page.cart%"
 			},
 			"meta": {
 				"sync": true,
@@ -57,13 +57,13 @@
 		{
 			"path": "pages/index/login",
 			"style": {
-				"navigationBarTitleText": "登录"
+				"navigationBarTitleText": "%mall.page.sign-in%"
 			}
 		},
 		{
 			"path": "pages/index/search",
 			"style": {
-				"navigationBarTitleText": "搜索"
+				"navigationBarTitleText": "%mall.page.search%"
 			},
 			"meta": {
 				"sync": true,
@@ -89,7 +89,7 @@
 			"pages": [{
 					"path": "index",
 					"style": {
-						"navigationBarTitleText": "商品详情"
+						"navigationBarTitleText": "%mall.page.product-details%"
 					},
 					"meta": {
 						"sync": true,
@@ -100,7 +100,7 @@
 				{
 					"path": "groupon",
 					"style": {
-						"navigationBarTitleText": "拼团商品"
+						"navigationBarTitleText": "%mall.page.group-deal%"
 					},
 					"meta": {
 						"sync": true,
@@ -112,7 +112,7 @@
 				{
 					"path": "seckill",
 					"style": {
-						"navigationBarTitleText": "秒杀商品"
+						"navigationBarTitleText": "%mall.page.flash-deal%"
 					},
 					"meta": {
 						"sync": true,
@@ -123,7 +123,7 @@
                 {
                     "path": "point",
                     "style": {
-                      "navigationBarTitleText": "积分商品"
+                      "navigationBarTitleText": "%mall.page.rewards-item%"
                     },
                     "meta": {
                       "sync": true,
@@ -134,7 +134,7 @@
 				{
 					"path": "list",
 					"style": {
-						"navigationBarTitleText": "商品列表"
+						"navigationBarTitleText": "%mall.page.products%"
 					},
 					"meta": {
 						"sync": true,
@@ -145,7 +145,7 @@
 				{
 					"path": "comment/add",
 					"style": {
-						"navigationBarTitleText": "评价商品"
+						"navigationBarTitleText": "%mall.page.write-a-review%"
 					},
 					"meta": {
 						"auth": true
@@ -154,7 +154,7 @@
 				{
 					"path": "comment/list",
 					"style": {
-						"navigationBarTitleText": "商品评价"
+						"navigationBarTitleText": "%mall.page.reviews%"
 					}
 				}
 			]
@@ -164,7 +164,7 @@
 			"pages": [{
 					"path": "detail",
 					"style": {
-						"navigationBarTitleText": "订单详情"
+						"navigationBarTitleText": "%mall.page.order-details%"
 					},
 					"meta": {
 						"auth": true,
@@ -174,7 +174,7 @@
 				{
 					"path": "confirm",
 					"style": {
-						"navigationBarTitleText": "确认订单"
+						"navigationBarTitleText": "%mall.page.checkout%"
 					},
 					"meta": {
 						"auth": true,
@@ -184,7 +184,7 @@
 				{
 					"path": "list",
 					"style": {
-						"navigationBarTitleText": "我的订单",
+						"navigationBarTitleText": "%mall.page.my-orders%",
 						"enablePullDownRefresh": true
 					},
 					"meta": {
@@ -197,7 +197,7 @@
 				{
 					"path": "aftersale/apply",
 					"style": {
-						"navigationBarTitleText": "申请售后"
+						"navigationBarTitleText": "%mall.page.request-after-sales-service%"
 					},
 					"meta": {
 						"auth": true,
@@ -207,7 +207,7 @@
                 {
                   "path": "aftersale/return-delivery",
                   "style": {
-                    "navigationBarTitleText": "退货物流"
+                    "navigationBarTitleText": "%mall.page.return-shipment%"
                   },
                   "meta": {
                     "auth": true,
@@ -217,7 +217,7 @@
 				{
 					"path": "aftersale/list",
 					"style": {
-						"navigationBarTitleText": "售后列表"
+						"navigationBarTitleText": "%mall.page.after-sales-requests%"
 					},
 					"meta": {
 						"auth": true,
@@ -229,7 +229,7 @@
 				{
 					"path": "aftersale/detail",
 					"style": {
-						"navigationBarTitleText": "售后详情"
+						"navigationBarTitleText": "%mall.page.after-sales-details%"
 					},
 					"meta": {
 						"auth": true,
@@ -239,7 +239,7 @@
 				{
 					"path": "aftersale/log",
 					"style": {
-						"navigationBarTitleText": "售后进度"
+						"navigationBarTitleText": "%mall.page.request-status%"
 					},
 					"meta": {
 						"auth": true,
@@ -249,7 +249,7 @@
 				{
 					"path": "express/log",
 					"style": {
-						"navigationBarTitleText": "物流轨迹"
+						"navigationBarTitleText": "%mall.page.shipment-tracking%"
 					},
 					"meta": {
 						"auth": true,
@@ -263,7 +263,7 @@
 			"pages": [{
 					"path": "info",
 					"style": {
-						"navigationBarTitleText": "我的信息"
+						"navigationBarTitleText": "%mall.page.profile%"
 					},
 					"meta": {
 						"auth": true,
@@ -275,7 +275,7 @@
 				{
 					"path": "goods-collect",
 					"style": {
-						"navigationBarTitleText": "我的收藏"
+						"navigationBarTitleText": "%mall.page.favorites%"
 					},
 					"meta": {
 						"auth": true,
@@ -287,7 +287,7 @@
 				{
 					"path": "goods-log",
 					"style": {
-						"navigationBarTitleText": "我的足迹"
+						"navigationBarTitleText": "%mall.page.browsing-history%"
 					},
 					"meta": {
 						"auth": true,
@@ -299,7 +299,7 @@
 				{
 					"path": "address/list",
 					"style": {
-						"navigationBarTitleText": "收货地址"
+						"navigationBarTitleText": "%mall.page.shipping-address%"
 					},
 					"meta": {
 						"auth": true,
@@ -311,7 +311,7 @@
 				{
 					"path": "address/edit",
 					"style": {
-						"navigationBarTitleText": "编辑地址"
+						"navigationBarTitleText": "%mall.page.edit-address%"
 					},
 					"meta": {
 						"auth": true,
@@ -321,7 +321,7 @@
                 {
                   "path": "goods_details_store/index",
                   "style": {
-                    "navigationBarTitleText": "自提门店"
+                    "navigationBarTitleText": "%mall.page.pickup-stores%"
                   },
                   "meta": {
                     "auth": true,
@@ -333,7 +333,7 @@
 				{
 					"path": "wallet/money",
 					"style": {
-						"navigationBarTitleText": "我的余额"
+						"navigationBarTitleText": "%mall.page.my-balance%"
 					},
 					"meta": {
 						"auth": true,
@@ -345,7 +345,7 @@
 				{
 					"path": "wallet/score",
 					"style": {
-						"navigationBarTitleText": "我的积分"
+						"navigationBarTitleText": "%mall.page.my-points%"
 					},
 					"meta": {
 						"auth": true,
@@ -361,7 +361,7 @@
 			"pages": [{
 					"path": "index",
 					"style": {
-						"navigationBarTitleText": "分销"
+						"navigationBarTitleText": "%mall.page.affiliate-program%"
 					},
 					"meta": {
 						"auth": true,
@@ -373,7 +373,7 @@
 				{
 					"path": "wallet",
 					"style": {
-						"navigationBarTitleText": "我的佣金"
+						"navigationBarTitleText": "%mall.page.my-commission%"
 					},
 					"meta": {
 						"auth": true,
@@ -385,7 +385,7 @@
 				{
 					"path": "goods",
 					"style": {
-						"navigationBarTitleText": "推广商品"
+						"navigationBarTitleText": "%mall.page.affiliate-products%"
 					},
 					"meta": {
 						"auth": true,
@@ -397,7 +397,7 @@
 				{
 					"path": "order",
 					"style": {
-						"navigationBarTitleText": "分销订单"
+						"navigationBarTitleText": "%mall.page.affiliate-orders%"
 					},
 					"meta": {
 						"auth": true,
@@ -409,7 +409,7 @@
 				{
 					"path": "team",
 					"style": {
-						"navigationBarTitleText": "我的团队"
+						"navigationBarTitleText": "%mall.page.my-team%"
 					},
 					"meta": {
 						"auth": true,
@@ -420,7 +420,7 @@
 				}, {
 					"path": "promoter",
 					"style": {
-						"navigationBarTitleText": "推广人排行榜"
+						"navigationBarTitleText": "%mall.page.affiliate-ranking%"
 					},
 					"meta": {
 						"auth": true,
@@ -431,7 +431,7 @@
 				}, {
 					"path": "commission-ranking",
 					"style": {
-						"navigationBarTitleText": "佣金排行榜"
+						"navigationBarTitleText": "%mall.page.commission-ranking%"
 					},
 					"meta": {
 						"auth": true,
@@ -442,7 +442,7 @@
 				}, {
                 "path": "withdraw",
                 "style": {
-                  "navigationBarTitleText": "申请提现"
+                  "navigationBarTitleText": "%mall.page.request-withdrawal%"
                 },
                 "meta": {
                   "auth": true,
@@ -458,7 +458,7 @@
 			"pages": [{
 				"path": "sign",
 				"style": {
-					"navigationBarTitleText": "签到中心"
+					"navigationBarTitleText": "%mall.page.check-in-center%"
 				},
 				"meta": {
 					"auth": true,
@@ -473,7 +473,7 @@
 			"pages": [{
 					"path": "setting",
 					"style": {
-						"navigationBarTitleText": "系统设置"
+						"navigationBarTitleText": "%mall.page.settings%"
 					},
 					"meta": {
 						"sync": true,
@@ -484,7 +484,7 @@
 				{
 					"path": "richtext",
 					"style": {
-						"navigationBarTitleText": "富文本"
+						"navigationBarTitleText": "%mall.page.article%"
 					},
 					"meta": {
 						"sync": true,
@@ -495,7 +495,7 @@
 				{
 					"path": "faq",
 					"style": {
-						"navigationBarTitleText": "常见问题"
+						"navigationBarTitleText": "%mall.page.faq%"
 					},
 					"meta": {
 						"sync": true,
@@ -506,7 +506,7 @@
 				{
 					"path": "error",
 					"style": {
-						"navigationBarTitleText": "错误页面"
+						"navigationBarTitleText": "%mall.page.error%"
 					}
 				},
 				{
@@ -522,7 +522,7 @@
 			"pages": [{
 					"path": "list",
 					"style": {
-						"navigationBarTitleText": "领券中心"
+						"navigationBarTitleText": "%mall.page.coupon-center%"
 					},
 					"meta": {
 						"sync": true,
@@ -533,7 +533,7 @@
 				{
 					"path": "detail",
 					"style": {
-						"navigationBarTitleText": "优惠券"
+						"navigationBarTitleText": "%mall.page.coupons%"
 					},
 					"meta": {
 						"auth": false,
@@ -549,7 +549,7 @@
 			"pages": [{
 				"path": "index",
 				"style": {
-					"navigationBarTitleText": "客服",
+					"navigationBarTitleText": "%mall.page.support%",
                     "app-plus": {
                       "softinputMode": "adjustResize"
                     }
@@ -567,19 +567,19 @@
 			"pages": [{
 					"path": "index",
 					"style": {
-						"navigationBarTitleText": "收银台"
+						"navigationBarTitleText": "%mall.page.payment%"
 					}
 				},
 				{
 					"path": "result",
 					"style": {
-						"navigationBarTitleText": "支付结果"
+						"navigationBarTitleText": "%mall.page.payment-result%"
 					}
 				},
 				{
 					"path": "recharge",
 					"style": {
-						"navigationBarTitleText": "充值余额"
+						"navigationBarTitleText": "%mall.page.top-up-balance%"
 					},
 					"meta": {
 						"auth": true,
@@ -591,7 +591,7 @@
 				{
 					"path": "recharge-log",
 					"style": {
-						"navigationBarTitleText": "充值记录"
+						"navigationBarTitleText": "%mall.page.top-up-history%"
 					},
 					"meta": {
 						"auth": true,
@@ -607,13 +607,13 @@
 			"pages": [{
 					"path": "groupon/detail",
 					"style": {
-						"navigationBarTitleText": "拼团详情"
+						"navigationBarTitleText": "%mall.page.group-deal-details%"
 					}
 				},
 				{
 					"path": "groupon/order",
 					"style": {
-						"navigationBarTitleText": "我的拼团",
+						"navigationBarTitleText": "%mall.page.my-group-deals%",
 						"enablePullDownRefresh": true
 					},
 					"meta": {
@@ -626,7 +626,7 @@
 				{
 					"path": "index",
 					"style": {
-						"navigationBarTitleText": "营销商品"
+						"navigationBarTitleText": "%mall.page.promotions%"
 					},
 					"meta": {
 						"sync": true,
@@ -637,7 +637,7 @@
 				{
 					"path": "groupon/list",
 					"style": {
-						"navigationBarTitleText": "拼团活动"
+						"navigationBarTitleText": "%mall.page.group-deals%"
 					},
 					"meta": {
 						"sync": true,
@@ -648,7 +648,7 @@
 				{
 					"path": "seckill/list",
 					"style": {
-						"navigationBarTitleText": "秒杀活动"
+						"navigationBarTitleText": "%mall.page.flash-sales%"
 					},
 					"meta": {
 						"sync": true,
@@ -659,7 +659,7 @@
                 {
                   "path": "point/list",
                   "style": {
-                    "navigationBarTitleText": "积分商城"
+                    "navigationBarTitleText": "%mall.page.rewards-store%"
                   },
                   "meta": {
                     "sync": true,
@@ -672,7 +672,7 @@
 	],
 	"globalStyle": {
 		"navigationBarTextStyle": "black",
-		"navigationBarTitleText": "芋道商城",
+		"navigationBarTitleText": "%mall.page.yudao-store%",
 		"navigationBarBackgroundColor": "#FFFFFF",
 		"backgroundColor": "#FFFFFF",
 		"navigationStyle": "custom",

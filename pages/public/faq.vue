@@ -1,6 +1,6 @@
 <!-- FAQ 常见问题 -->
 <template>
-  <s-layout :bgStyle="{ color: '#FFF' }" class="set-wrap" title="常见问题">
+  <s-layout :bgStyle="{ color: '#FFF' }" class="set-wrap" :title="t('常见问题')">
     <uni-collapse>
       <uni-collapse-item v-for="(item, index) in state.list" :key="item">
         <template v-slot:title>
@@ -25,13 +25,14 @@
     </uni-collapse>
     <s-empty
       v-if="state.list.length === 0 && !state.loading"
-      text="暂无常见问题"
+      :text="t('暂无常见问题')"
       icon="/static/collect-empty.png"
     />
   </s-layout>
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import { onLoad } from '@dcloudio/uni-app';
   import { reactive } from 'vue';
   import sheep from '@/sheep';

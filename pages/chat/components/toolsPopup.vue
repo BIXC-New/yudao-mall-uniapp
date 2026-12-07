@@ -43,7 +43,7 @@
                 mode="aspectFill"
               ></image>
             </s-uploader>
-            <view>图片</view>
+            <view>{{ t('图片') }}</view>
           </view>
           <view class="goods" @tap="onShowSelect('goods')">
             <image
@@ -51,7 +51,7 @@
               :src="sheep.$url.static('/static/img/shop/chat/goods.png')"
               mode="aspectFill"
             ></image>
-            <view>商品</view>
+            <view>{{ t('商品') }}</view>
           </view>
           <view class="order" @tap="onShowSelect('order')">
             <image
@@ -59,7 +59,7 @@
               :src="sheep.$url.static('/static/img/shop/chat/order.png')"
               mode="aspectFill"
             ></image>
-            <view>订单</view>
+            <view>{{ t('订单') }}</view>
           </view>
         </template>
       </view>
@@ -68,6 +68,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   /**
    * 聊天工具
    */

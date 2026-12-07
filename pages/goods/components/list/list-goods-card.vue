@@ -10,13 +10,14 @@
       <view class="ss-flex ss-col-center ss-row-between ss-m-b-16 ss-m-x-20">
         <view class="md-goods-price text-price">{{ price }}</view>
         <view class="goods-origin-price text-price">{{ originPrice }}</view>
-        <view class="sales-text">已售{{ sales }}件</view>
+        <view class="sales-text">{{ t('已售') }}{{ sales }}{{ t('件') }}</view>
       </view>
     </view>
   </view>
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import sheep from '@/sheep';
   import { onLoad } from '@dcloudio/uni-app';
   import { computed, reactive } from 'vue';

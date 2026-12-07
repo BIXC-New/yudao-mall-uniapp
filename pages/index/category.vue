@@ -1,6 +1,6 @@
 <!-- 商品分类列表 -->
 <template>
-  <s-layout navbar="tab" tabbar="/pages/index/category" title="商品分类">
+  <s-layout navbar="tab" tabbar="/pages/index/category" :title="t('分类')">
     <view class="s-category">
       <view class="three-level-wrap ss-flex ss-col-top">
         <!-- 商品分类（左） -->
@@ -42,7 +42,7 @@
               "
               :status="state.loadStatus"
               :content-text="{
-                contentdown: '点击查看更多',
+                contentdown: t('点击查看更多'),
               }"
               @tap="loadMore"
             />
@@ -54,6 +54,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import secondOne from './components/second-one.vue';
   import firstOne from './components/first-one.vue';
   import firstTwo from './components/first-two.vue';

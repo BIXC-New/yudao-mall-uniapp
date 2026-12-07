@@ -21,7 +21,7 @@
           :textColor="data.textColor"
           background=""
           :couponId="item.id"
-          :title="formatCouponTitle(item)"
+          :title="formatCouponCondition(item)"
           :type="formatCouponDiscountType(item)"
           :value="formatCouponDiscountValue(item)"
           :sellBy="formatValidityType(item)"
@@ -35,7 +35,7 @@
               class="ss-reset-button card-btn vertical"
               :style="[btnStyles]"
             >
-              <view class="btn-text">立即领取</view>
+              <view class="btn-text">{{ t('立即领取') }}</view>
             </button>
             <button
               v-else
@@ -43,7 +43,7 @@
               :style="[btnStyles]"
               @click.stop="onGetCoupon(item.id)"
             >
-              立即领取
+              {{ t('立即领取') }}
             </button>
           </template>
         </su-coupon>
@@ -53,12 +53,13 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import sheep from '@/sheep';
   import CouponApi from '@/sheep/api/promotion/coupon';
   import { ref, onMounted, computed } from 'vue';
   import { CouponTemplateValidityTypeEnum, PromotionDiscountTypeEnum } from '@/sheep/helper/const';
   import { floatToFixed2, formatDate } from '@/sheep/helper/utils';
-  import { formatDiscountPercent } from '@/sheep/hooks/useGoods';
+  import { formatCouponCondition, formatDiscountPercent } from '@/sheep/hooks/useGoods';
 
   const props = defineProps({
     data: {
@@ -107,7 +108,7 @@
     if (coupon.discountType === PromotionDiscountTypeEnum.PERCENT.type) {
       return 'percent';
     }
-    return `未知【${coupon.discountType}】`;
+    return t('未知类型（{type}）', { type: coupon.discountType });
   };
 
   // 格式化【折扣】
@@ -118,27 +119,18 @@
     if (coupon.discountType === PromotionDiscountTypeEnum.PERCENT.type) {
       return formatDiscountPercent(coupon.discountPercent);
     }
-    return `未知【${coupon.discountType}】`;
+    return t('未知类型（{type}）', { type: coupon.discountType });
   };
 
   // 格式化【有效期限】
   const formatValidityType = (row) => {
     if (row.validityType === CouponTemplateValidityTypeEnum.DATE.type) {
-      return `${formatDate(row.validStartTime)} 至 ${formatDate(row.validEndTime)}`;
+      return t('{start} 至 {end}', { start: formatDate(row.validStartTime), end: formatDate(row.validEndTime) });
     }
     if (row.validityType === CouponTemplateValidityTypeEnum.TERM.type) {
-      return `领取后第 ${row.fixedStartTerm} - ${row.fixedEndTerm} 天内可用`;
+      return t('领取后第 {start}–{end} 天内可用', { start: row.fixedStartTerm, end: row.fixedEndTerm });
     }
-    return '未知【' + row.validityType + '】';
-  };
-
-  // 格式化【优惠券标题】
-  const formatCouponTitle = (coupon) => {
-    return `满${floatToFixed2(coupon.usePrice)}元${
-      coupon.discountType === PromotionDiscountTypeEnum.PRICE.type
-        ? ',减' + floatToFixed2(coupon.discountPrice) + '元'
-        : ',打' + formatDiscountPercent(coupon.discountPercent) + '折'
-    }`;
+    return t('未知类型（{type}）', { type: row.validityType });
   };
 
   const couponList = ref([]);

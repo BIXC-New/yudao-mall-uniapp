@@ -4,7 +4,7 @@
     <view class="account-card-box">
       <view class="ss-flex ss-row-between card-box-header">
         <view class="ss-flex">
-          <view class="header-title ss-m-r-16">账户信息</view>
+          <view class="header-title ss-m-r-16">{{ t('账户信息') }}</view>
           <button
             class="ss-reset-button look-btn ss-flex"
             @tap="state.showMoney = !state.showMoney"
@@ -17,7 +17,7 @@
           </button>
         </view>
         <view class="ss-flex" @tap="sheep.$router.go('/pages/commission/wallet')">
-          <view class="header-title ss-m-r-4">查看明细</view>
+          <view class="header-title ss-m-r-4">{{ t('查看明细') }}</view>
           <text class="cicon-play-arrow" />
         </view>
       </view>
@@ -25,19 +25,19 @@
       <!-- 收益 -->
       <view class="card-content ss-flex">
         <view class="ss-flex-1 ss-flex-col ss-col-center">
-          <view class="item-title">当前佣金(元)</view>
+          <view class="item-title">{{ t('当前佣金(元)') }}</view>
           <view class="item-detail">
             {{ state.showMoney ? fen2yuan(state.summary.brokeragePrice || 0) : '***' }}
           </view>
         </view>
         <view class="ss-flex-1 ss-flex-col ss-col-center">
-          <view class="item-title">昨天的佣金(元)</view>
+          <view class="item-title">{{ t('昨天的佣金(元)') }}</view>
           <view class="item-detail">
             {{ state.showMoney ? fen2yuan(state.summary.yesterdayPrice || 0) : '***' }}
           </view>
         </view>
         <view class="ss-flex-1 ss-flex-col ss-col-center">
-          <view class="item-title">累计已提(元)</view>
+          <view class="item-title">{{ t('累计已提(元)') }}</view>
           <view class="item-detail">
             {{ state.showMoney ? fen2yuan(state.summary.withdrawPrice || 0) : '***' }}
           </view>
@@ -48,6 +48,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import sheep from '@/sheep';
   import { computed, reactive, onMounted } from 'vue';
   import BrokerageApi from '@/sheep/api/trade/brokerage';

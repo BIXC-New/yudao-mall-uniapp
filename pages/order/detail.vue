@@ -1,6 +1,6 @@
 <!-- 订单详情 -->
 <template>
-  <s-layout title="订单详情" class="index-wrap" navbar="inner">
+  <s-layout :title="t('订单详情')" class="index-wrap" navbar="inner">
     <view
       class="state-box"
       :style="[
@@ -116,7 +116,7 @@
                     })
                   "
                 >
-                  申请售后
+                  {{ t('申请售后') }}
                 </button>
                 <button
                   class="ss-reset-button apply-btn"
@@ -127,7 +127,7 @@
                     })
                   "
                 >
-                  退款中
+                  {{ t('退款中') }}
                 </button>
                 <button
                   class="ss-reset-button apply-btn"
@@ -138,7 +138,7 @@
                     })
                   "
                 >
-                  退款成功
+                  {{ t('退款成功') }}
                 </button>
               </view>
             </template>
@@ -164,25 +164,25 @@
       <view class="notice-box__content">
         <view class="notice-item--center">
           <view class="ss-flex ss-flex-1">
-            <text class="title">订单编号：</text>
+            <text class="title">{{ t('订单编号：') }}</text>
             <text class="detail">{{ state.orderInfo.no }}</text>
           </view>
-          <button class="ss-reset-button copy-btn" @tap="onCopy">复制</button>
+          <button class="ss-reset-button copy-btn" @tap="onCopy">{{ t('复制') }}</button>
         </view>
         <view class="notice-item">
-          <text class="title">下单时间：</text>
+          <text class="title">{{ t('下单时间：') }}</text>
           <text class="detail">
             {{ sheep.$helper.timeFormat(state.orderInfo.createTime, 'yyyy-mm-dd hh:MM:ss') }}
           </text>
         </view>
         <view class="notice-item" v-if="state.orderInfo.payTime">
-          <text class="title">支付时间：</text>
+          <text class="title">{{ t('支付时间：') }}</text>
           <text class="detail">
             {{ sheep.$helper.timeFormat(state.orderInfo.payTime, 'yyyy-mm-dd hh:MM:ss') }}
           </text>
         </view>
         <view class="notice-item">
-          <text class="title">支付方式：</text>
+          <text class="title">{{ t('支付方式：') }}</text>
           <text class="detail">{{ state.orderInfo.payChannelName || '-' }}</text>
         </view>
       </view>
@@ -191,40 +191,40 @@
     <!-- 价格信息 -->
     <view class="order-price-box">
       <view class="notice-item ss-flex ss-row-between">
-        <text class="title">商品总额</text>
+        <text class="title">{{ t('商品总额') }}</text>
         <view class="ss-flex">
           <text class="detail">￥{{ fen2yuan(state.orderInfo.totalPrice) }}</text>
         </view>
       </view>
       <view class="notice-item ss-flex ss-row-between">
-        <text class="title">运费</text>
+        <text class="title">{{ t('运费') }}</text>
         <text class="detail">￥{{ fen2yuan(state.orderInfo.deliveryPrice) }}</text>
       </view>
       <view class="notice-item ss-flex ss-row-between" v-if="state.orderInfo.couponPrice > 0">
-        <text class="title">优惠劵金额</text>
+        <text class="title">{{ t('优惠劵金额') }}</text>
         <text class="detail">-¥{{ fen2yuan(state.orderInfo.couponPrice) }}</text>
       </view>
       <view class="notice-item ss-flex ss-row-between" v-if="state.orderInfo.pointPrice > 0">
-        <text class="title">积分抵扣</text>
+        <text class="title">{{ t('积分抵扣') }}</text>
         <text class="detail">-¥{{ fen2yuan(state.orderInfo.pointPrice) }}</text>
       </view>
       <view class="notice-item ss-flex ss-row-between" v-if="state.orderInfo.discountPrice > 0">
-        <text class="title">活动优惠</text>
+        <text class="title">{{ t('活动优惠') }}</text>
         <text class="detail">¥{{ fen2yuan(state.orderInfo.discountPrice) }}</text>
       </view>
       <view class="notice-item ss-flex ss-row-between" v-if="state.orderInfo.vipPrice > 0">
-        <text class="title">会员优惠</text>
+        <text class="title">{{ t('会员优惠') }}</text>
         <text class="detail">-¥{{ fen2yuan(state.orderInfo.vipPrice) }}</text>
       </view>
       <view class="notice-item all-rpice-item ss-flex ss-m-t-20">
-        <text class="title">{{ state.orderInfo.payStatus ? '已付款' : '需付款' }}</text>
+        <text class="title">{{ state.orderInfo.payStatus ? t('已付款') : t('需付款') }}</text>
         <text class="detail all-price">￥{{ fen2yuan(state.orderInfo.payPrice) }}</text>
       </view>
       <view
         class="notice-item all-rpice-item ss-flex ss-m-t-20"
         v-if="state.orderInfo.refundPrice > 0"
       >
-        <text class="title">已退款</text>
+        <text class="title">{{ t('已退款') }}</text>
         <text class="detail all-price">￥{{ fen2yuan(state.orderInfo.refundPrice) }}</text>
       </view>
     </view>
@@ -238,14 +238,14 @@
           v-if="state.orderInfo.buttons?.includes('cancel') && !state.paymentCheckPending && !state.detailUnavailable"
           @tap="onCancel(state.orderInfo.id)"
         >
-          取消订单
+          {{ t('取消订单') }}
         </button>
         <button
           class="ss-reset-button pay-btn ui-BG-Main-Gradient"
           v-if="state.orderInfo.buttons?.includes('pay') && !state.paymentCheckPending && !state.detailUnavailable"
           @tap="onPay(state.orderInfo.payOrderId)"
         >
-          继续支付
+          {{ t('继续支付') }}
         </button>
         <button
           class="ss-reset-button cancel-btn"
@@ -256,28 +256,28 @@
             })
           "
         >
-          拼团详情
+          {{ t('拼团详情') }}
         </button>
         <button
           class="ss-reset-button cancel-btn"
           v-if="state.orderInfo.buttons?.includes('express')"
           @tap="onExpress(state.orderInfo.id)"
         >
-          查看物流
+          {{ t('查看物流') }}
         </button>
         <button
           class="ss-reset-button cancel-btn"
           v-if="state.orderInfo.buttons?.includes('confirm')"
           @tap="onConfirm(state.orderInfo.id)"
         >
-          确认收货
+          {{ t('确认收货') }}
         </button>
         <button
           class="ss-reset-button cancel-btn"
           v-if="state.orderInfo.buttons?.includes('comment')"
           @tap="onComment(state.orderInfo.id)"
         >
-          评价
+          {{ t('评价') }}
         </button>
       </view>
     </su-fixed>
@@ -285,6 +285,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import sheep from '@/sheep';
   import { onHide, onLoad, onShow, onUnload } from '@dcloudio/uni-app';
   import { computed, reactive, ref, watch } from 'vue';
@@ -395,8 +396,8 @@
   // 取消订单
   async function onCancel(orderId) {
     uni.showModal({
-      title: '提示',
-      content: '确定要取消订单吗?',
+      title: t('提示'),
+      content: t('确定要取消订单吗?'),
       success: async function (res) {
         if (!res.confirm) {
           return;
@@ -434,8 +435,8 @@
     }
 
     uni.showModal({
-      title: '提示',
-      content: '确认收货吗？',
+      title: t('提示'),
+      content: t('确认收货吗？'),
       success: async function (res) {
         if (!res.confirm) {
           return;
@@ -453,7 +454,7 @@
   // 小程序确认收货组件
   function mpConfirm(orderId) {
     if (!wx.openBusinessView) {
-      sheep.$helper.toast(`请升级微信版本`);
+      sheep.$helper.toast(t('请升级微信版本'));
       return;
     }
     wx.openBusinessView({

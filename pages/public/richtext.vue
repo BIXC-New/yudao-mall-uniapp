@@ -9,6 +9,7 @@
   import { onLoad } from '@dcloudio/uni-app';
   import { reactive } from 'vue';
   import ArticleApi from '@/sheep/api/promotion/article';
+  import { t } from '@/sheep/i18n';
 
   const state = reactive({
     title: '',
@@ -32,7 +33,7 @@
 
   onLoad((options) => {
     if (options.title) {
-      state.title = options.title;
+      state.title = t(options.title);
       uni.setNavigationBarTitle({
         title: state.title,
       });

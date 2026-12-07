@@ -13,7 +13,7 @@
     <view class="message-container">
       <!-- 加载更多提示 -->
       <view v-if="isLoading" class="loading-more" style="transform: scaleY(-1)">
-        <text>加载中...</text>
+        <text>{{ t('加载中...') }}</text>
       </view>
       <!-- 消息列表 -->
       <view class="message-list">
@@ -38,7 +38,7 @@
   <su-fixed bottom>
     <view v-if="showTip" class="back-top ss-flex ss-row-center ss-m-b-10" @tap="scrollToTop">
       <text class="back-top-item ss-flex ss-row-center">
-        {{ showNewMessageTip ? '有新消息' : '回到底部' }}
+        {{ showNewMessageTip ? t('有新消息') : t('回到底部') }}
       </text>
     </view>
     <slot name="bottom"></slot>
@@ -46,6 +46,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import MessageListItem from '@/pages/chat/components/messageListItem.vue';
   import { onMounted, reactive, ref, computed } from 'vue';
   import KeFuApi from '@/sheep/api/promotion/kefu';

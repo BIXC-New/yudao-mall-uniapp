@@ -4,7 +4,7 @@
     <!-- 活动信息 -->
     <su-sticky bgColor="#fff">
       <view class="ss-flex ss-col-top tip-box">
-        <view class="type-text ss-flex ss-row-center">满减：</view>
+        <view class="type-text ss-flex ss-row-center">{{ t('满减：') }}</view>
         <view class="ss-flex-1">
           <view class="tip-content" v-for="item in state.activityInfo.rules" :key="item">
             {{ item.description }}
@@ -53,13 +53,14 @@
       v-if="state.pagination.total > 0"
       :status="state.loadStatus"
       :content-text="{
-        contentdown: '上拉加载更多',
+        contentdown: t('上拉加载更多'),
       }"
       @tap="loadMore"
     />
   </s-layout>
 </template>
 <script setup>
+  import { t } from '@/sheep/i18n';
   import { reactive } from 'vue';
   import { onLoad, onReachBottom } from '@dcloudio/uni-app';
   import sheep from '@/sheep';

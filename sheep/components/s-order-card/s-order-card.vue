@@ -33,6 +33,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   /**
    * 装修组件 - 订单菜单组
    */
@@ -41,7 +42,7 @@
 
   const orderMap = [
     {
-      title: '待付款',
+      get title() { return t('待付款'); },
       value: '1',
       icon: '/static/img/shop/order/no_pay.png',
       path: '/pages/order/list',
@@ -49,7 +50,7 @@
       count: 'unpaidCount',
     },
     {
-      title: '待收货',
+      get title() { return t('待收货'); },
       value: '3',
       icon: '/static/img/shop/order/no_take.png',
       path: '/pages/order/list',
@@ -57,7 +58,7 @@
       count: 'deliveredCount',
     },
     {
-      title: '待评价',
+      get title() { return t('待评价'); },
       value: '4',
       icon: '/static/img/shop/order/no_comment.png',
       path: '/pages/order/list',
@@ -65,7 +66,7 @@
       count: 'uncommentedCount',
     },
     {
-      title: '售后单',
+      get title() { return t('售后单'); },
       value: '0',
       icon: '/static/img/shop/order/change_order.png',
       path: '/pages/order/aftersale/list',
@@ -73,7 +74,7 @@
       count: 'afterSaleCount',
     },
     {
-      title: '全部订单',
+      get title() { return t('全部订单'); },
       value: '0',
       icon: '/static/img/shop/order/all_order.png',
       path: '/pages/order/list',

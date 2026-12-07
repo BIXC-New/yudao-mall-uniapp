@@ -18,7 +18,7 @@
                 class="activity-icon"
               />
             </view>
-            <view>该商品正在参与{{ activity.name }}活动</view>
+            <view>{{ t('该商品正在参与') }}{{ activity.name }}{{ t('活动') }}</view>
           </view>
           <button v-if="[1, 3].includes(activity.type)" class="ss-reset-button activity-go" @tap="onActivity(activity)">查看</button>
         </view>
@@ -27,6 +27,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import sheep from '@/sheep';
 
 

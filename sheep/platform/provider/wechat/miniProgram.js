@@ -1,3 +1,4 @@
+import { t } from '@/sheep/i18n';
 import AuthUtil from '@/sheep/api/member/auth';
 import SocialApi from '@/sheep/api/member/social';
 import UserApi from '@/sheep/api/member/user';
@@ -132,8 +133,8 @@ const checkUpdate = async (silence = true) => {
       if (res.hasUpdate) {
         updateManager.onUpdateReady(function () {
           uni.showModal({
-            title: '更新提示',
-            content: '新版本已经准备好，是否重启应用？',
+            title: t('更新提示'),
+            content: t('新版本已经准备好，是否重启应用？'),
             success: function (res) {
               if (res.confirm) {
                 // 新的版本已经下载好，调用 applyUpdate 应用新版本并重启
@@ -152,7 +153,7 @@ const checkUpdate = async (silence = true) => {
       } else {
         if (!silence) {
           uni.showModal({
-            title: '当前为最新版本',
+            title: t('当前为最新版本'),
             showCancel: false,
           });
         }
@@ -204,7 +205,7 @@ function subscribeMessage(event, callback = undefined) {
 function requestMerchantTransfer(mchId, packageInfo, successCallback, failCallback) {
   if (!wx.canIUse('requestMerchantTransfer')) {
     wx.showModal({
-      content: '你的微信版本过低，请更新至最新版本。',
+      content: t('你的微信版本过低，请更新至最新版本。'),
       showCancel: false,
     });
     return;

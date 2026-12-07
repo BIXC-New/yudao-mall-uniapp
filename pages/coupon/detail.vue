@@ -1,6 +1,6 @@
 <!-- 优惠券详情  -->
 <template>
-  <s-layout title="优惠券详情">
+  <s-layout :title="t('优惠券详情')">
     <view class="bg-white">
       <!-- 详情卡片 -->
       <view class="detail-wrap ss-p-20">
@@ -15,12 +15,7 @@
           <view class="top ss-flex-col ss-col-center">
             <view class="title ss-m-t-50 ss-m-b-20 ss-m-x-20">{{ state.coupon.name }}</view>
             <view class="subtitle ss-m-b-50">
-              满 {{ fen2yuan(state.coupon.usePrice) }} 元，
-              {{
-                state.coupon.discountType === 1
-                  ? '减 ' + fen2yuan(state.coupon.discountPrice) + ' 元'
-                  : '打 ' + state.coupon.discountPercent / 10.0 + ' 折'
-              }}
+              {{ formatCouponCondition(state.coupon) }}
             </view>
             <button
               class="ss-reset-button ss-m-b-30"
@@ -32,33 +27,35 @@
               :disabled="!state.coupon.canTake"
               @click="getCoupon"
             >
-              <text v-if="state.id > 0">{{ state.coupon.canTake ? '立即领取' : '已领取' }}</text>
+              <text v-if="state.id > 0">{{ state.coupon.canTake ? t('立即领取') : t('已领取') }}</text>
               <text v-else>
                 {{
                   state.coupon.status === 1
-                    ? '可使用'
+                    ? t('可使用')
                     : state.coupon.status === 2
-                    ? '已使用'
-                    : '已过期'
+                    ? t('已使用')
+                    : t('已过期')
                 }}
               </text>
             </button>
             <view class="time ss-m-y-30" v-if="state.coupon.validityType === 2">
-              有效期：领取后 {{ state.coupon.fixedEndTerm }} 天内可用
+              {{ t('领取后 {days} 天内可用', { days: state.coupon.fixedEndTerm }) }}
             </view>
             <view class="time ss-m-y-30" v-else>
-              有效期: {{ sheep.$helper.timeFormat(state.coupon.validStartTime, 'yyyy-mm-dd') }} 至
-              {{ sheep.$helper.timeFormat(state.coupon.validEndTime, 'yyyy-mm-dd') }}
+              {{ t('{start} 至 {end}', {
+                start: sheep.$helper.timeFormat(state.coupon.validStartTime, 'yyyy-mm-dd'),
+                end: sheep.$helper.timeFormat(state.coupon.validEndTime, 'yyyy-mm-dd'),
+              }) }}
             </view>
             <view class="coupon-line ss-m-t-14"></view>
           </view>
           <view class="bottom">
             <view class="type ss-flex ss-col-center ss-row-between ss-p-x-30">
-              <view>优惠券类型</view>
-              <view>{{ state.coupon.discountType === 1 ? '满减券' : '折扣券' }}</view>
+              <view>{{ t('优惠券类型') }}</view>
+              <view>{{ state.coupon.discountType === 1 ? t('满减券') : t('折扣券') }}</view>
             </view>
             <uni-collapse>
-              <uni-collapse-item title="优惠券说明" v-if="state.coupon.description">
+              <uni-collapse-item :title="t('优惠券说明')" v-if="state.coupon.description">
                 <view class="content ss-p-b-20">
                   <text class="des ss-p-l-30">{{ state.coupon.description }}</text>
                 </view>
@@ -73,12 +70,12 @@
         class="all-user ss-flex ss-row-center ss-col-center"
         v-if="state.coupon.productScope === 1"
       >
-        全场通用
+        {{ t('全场通用') }}
       </view>
 
       <su-sticky v-else bgColor="var(--ui-BG)">
         <view class="goods-title ss-p-20">
-          {{ state.coupon.productScope === 2 ? '指定商品可用' : '指定分类可用' }}
+          {{ state.coupon.productScope === 2 ? t('指定商品可用') : t('指定分类可用') }}
         </view>
         <su-tabs
           :scrollable="true"
@@ -130,7 +127,7 @@
         v-if="state.pagination.total > 0 && state.coupon.productScope === 3"
         :status="state.loadStatus"
         :content-text="{
-          contentdown: '上拉加载更多',
+          contentdown: t('上拉加载更多'),
         }"
         @tap="loadMore"
       />
@@ -138,19 +135,20 @@
         v-if="state.coupon.productScope === 3 && state.pagination.total === 0"
         paddingTop="0"
         icon="/static/soldout-empty.png"
-        text="暂无商品"
+        :text="t('暂无商品')"
       />
     </view>
   </s-layout>
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
+  import { formatCouponCondition } from '@/sheep/hooks/useGoods';
   import sheep from '@/sheep';
   import { onLoad, onReachBottom } from '@dcloudio/uni-app';
   import { reactive } from 'vue';
   import { concat } from '@/sheep/helper/lodash';
   import CouponApi from '@/sheep/api/promotion/coupon';
-  import { fen2yuan } from '@/sheep/hooks/useGoods';
   import SpuApi from '@/sheep/api/product/spu';
   import CategoryApi from '@/sheep/api/product/category';
   import { resetPagination } from '@/sheep/helper/utils';
@@ -226,7 +224,7 @@
       return;
     }
     uni.showToast({
-      title: '领取成功',
+      title: t('领取成功'),
     });
     setTimeout(() => {
       getCouponContent();

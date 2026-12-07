@@ -3,7 +3,7 @@
   <s-layout
     navbar="inner"
     class="index-wrap"
-    title="分销中心"
+    :title="t('分销中心')"
     :bgStyle="bgStyle"
     :onShareAppMessage="shareInfo"
   >
@@ -22,6 +22,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import { computed } from 'vue';
   import commissionInfo from './components/commission-info.vue';
   import accountInfo from './components/account-info.vue';

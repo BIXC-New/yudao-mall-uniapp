@@ -2,13 +2,28 @@
 <template>
   <view v-if="template">
     <s-layout
-      title="首页"
-      navbar="custom"
+      :title="t('首页')"
+      :navbar="template.navigationBar ? 'custom' : 'normal'"
       tabbar="/pages/index/index"
       :bgStyle="template.page"
       :navbarStyle="template.navigationBar"
+      :tools="template.navigationBar ? 'title' : 'search'"
+      @search="onSearch"
       onShareAppMessage
     >
+      <view v-if="!template.components?.length" class="ss-p-20">
+        <s-goods-column
+          v-for="product in fallbackProducts"
+          :key="product.id"
+          :data="product"
+          size="lg"
+          class="ss-m-b-20"
+          @click="sheep.$router.go('/pages/goods/index', { id: product.id })"
+        />
+        <button class="ss-m-t-20" @tap="sheep.$router.go('/pages/goods/list')">
+          {{ t('浏览商品') }}
+        </button>
+      </view>
       <s-block
         v-for="(item, index) in template.components"
         :key="index"
@@ -21,7 +36,9 @@
 </template>
 
 <script setup>
-  import { computed } from 'vue';
+  import { computed, ref, watch } from 'vue';
+  import { getLocale, t } from '@/sheep/i18n';
+  import SpuApi from '@/sheep/api/product/spu';
   import { onLoad, onShow, onPageScroll, onPullDownRefresh } from '@dcloudio/uni-app';
   import sheep from '@/sheep';
   import { themePage } from '@/sheep/theme';
@@ -31,12 +48,40 @@
     fail: () => {},
   });
 
+  const appStore = sheep.$store('app');
   const template = computed(() =>
     themePage(
-      sheep.$store('app').template.home,
-      sheep.$store('app').template.basic?.tabbar?.themeConfig?.followTheme !== false,
+      appStore.localizedTemplate.home || {},
+      appStore.localizedTemplate.basic?.tabbar?.themeConfig?.followTheme !== false,
     ),
   );
+  const fallbackProducts = ref([]);
+  const fallbackLocale = computed(() => {
+    const locale = getLocale();
+    return appStore.templateLocale === locale && !template.value.components?.length ? locale : '';
+  });
+
+  async function loadFallbackProducts(locale) {
+    const result = await SpuApi.getSpuPage({ pageNo: 1, pageSize: 8 });
+    if (fallbackLocale.value === locale) {
+      fallbackProducts.value = result?.data?.list || [];
+    }
+  }
+
+  watch(
+    fallbackLocale,
+    (locale) => {
+      fallbackProducts.value = [];
+      if (locale) {
+        loadFallbackProducts(locale);
+      }
+    },
+    { immediate: true },
+  );
+
+  function onSearch(keyword) {
+    sheep.$router.go('/pages/goods/list', { keyword: encodeURIComponent(keyword || '') });
+  }
   // 在此处拦截改变一下首页轮播图 此处先写死后期复活 放到启动函数里
   // (async function() {
   // console.log('原代码首页定制化数据',template)
@@ -101,7 +146,11 @@
 
   // 下拉刷新
   onPullDownRefresh(() => {
-    sheep.$store('app').init();
+    sheep.$store('app').init().then(() => {
+      if (fallbackLocale.value) {
+        loadFallbackProducts(fallbackLocale.value);
+      }
+    });
     setTimeout(function () {
       uni.stopPullDownRefresh();
     }, 800);

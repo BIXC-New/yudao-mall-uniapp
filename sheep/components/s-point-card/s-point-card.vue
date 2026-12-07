@@ -148,6 +148,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   /**
    * 商品卡片
    */
@@ -205,7 +206,7 @@
       },
       btnBuy: {
         type: 'text',
-        text: '立即兑换',
+        text: t('立即兑换'),
         bgBeginColor: 'var(--ui-BG-Main)',
         bgEndColor: 'var(--ui-BG-Main-gradient)',
         imgUrl: '',

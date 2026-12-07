@@ -1,3 +1,4 @@
+import { t } from '@/sheep/i18n';
 import $wxsdk from '@/sheep/libs/sdk-h5-weixin';
 import { getRootUrl } from '@/sheep/helper';
 import AuthUtil from '@/sheep/api/member/auth';
@@ -108,11 +109,11 @@ function requestMerchantTransfer(mchId, packageInfo, successCallback, failCallba
         successCallback && successCallback({ result: 'success', ...res });
       },
       cancel: (res) => {
-        sheep.$helper.toast('确认收款已取消');
-        failCallback && failCallback({ result: 'cancel', errMsg: '确认收款已取消', ...res });
+        sheep.$helper.toast(t('确认收款已取消'));
+        failCallback && failCallback({ result: 'cancel', errMsg: t('确认收款已取消'), ...res });
       },
       fail: (res) => {
-        sheep.$helper.toast(res.errMsg || '确认收款失败');
+        sheep.$helper.toast(res.errMsg || t('确认收款失败'));
         failCallback && failCallback({ result: 'fail', ...res });
       },
     },

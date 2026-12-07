@@ -109,15 +109,16 @@
       v-if="state.pagination.total > 0"
       :status="state.loadStatus"
       :content-text="{
-        contentdown: '上拉加载更多',
+        contentdown: t('上拉加载更多'),
       }"
       @tap="loadMore"
     />
-    <s-empty v-if="state.pagination.total === 0" icon="/static/soldout-empty.png" text="暂无商品" />
+    <s-empty v-if="state.pagination.total === 0" icon="/static/soldout-empty.png" :text="t('暂无商品')" />
   </s-layout>
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import { reactive, ref } from 'vue';
   import { onLoad, onReachBottom } from '@dcloudio/uni-app';
   import sheep from '@/sheep';
@@ -147,30 +148,30 @@
     categoryId: 0,
     tabList: [
       {
-        name: '综合推荐',
+        get name() { return t('综合推荐'); },
         list: [
           {
-            label: '综合推荐',
+            get label() { return t('综合推荐'); },
           },
           {
-            label: '价格升序',
+            get label() { return t('价格升序'); },
             sort: 'price',
             order: true,
           },
           {
-            label: '价格降序',
+            get label() { return t('价格降序'); },
             sort: 'price',
             order: false,
           },
         ],
       },
       {
-        name: '销量',
+        get name() { return t('销量'); },
         sort: 'salesCount',
         order: false,
       },
       {
-        name: '新品优先',
+        get name() { return t('新品优先'); },
         sort: 'createTime',
         order: false,
       },

@@ -1,11 +1,11 @@
 <!-- 我的钱包 -->
 <template>
-  <s-layout class="wallet-wrap" title="钱包">
+  <s-layout class="wallet-wrap" :title="t('钱包')">
     <!-- 钱包卡片 -->
     <view class="header-box ss-flex ss-row-center ss-col-center">
       <view class="card-box ui-BG-Main ui-Shadow-Main">
         <view class="card-head ss-flex ss-col-center">
-          <view class="card-title ss-m-r-10">钱包余额（元）</view>
+          <view class="card-title ss-m-r-10">{{ t('钱包余额（元）') }}</view>
           <view
             @tap="state.showMoney = !state.showMoney"
             class="ss-eye-icon"
@@ -17,7 +17,7 @@
             state.showMoney ? fen2yuan(userWallet.balance) : '*****'
           }}</view>
           <button class="ss-reset-button topup-btn" @tap="sheep.$router.go('/pages/pay/recharge')">
-            充值
+            {{ t('充值') }}
           </button>
         </view>
       </view>
@@ -38,8 +38,8 @@
           </button>
         </uni-datetime-picker>
         <view class="total-box">
-          <view class="ss-m-b-10">总收入￥{{ fen2yuan(state.summary.totalIncome) }}</view>
-          <view>总支出￥{{ fen2yuan(state.summary.totalExpense) }}</view>
+          <view class="ss-m-b-10">{{ t('总收入￥') }}{{ fen2yuan(state.summary.totalIncome) }}</view>
+          <view>{{ t('总支出￥') }}{{ fen2yuan(state.summary.totalExpense) }}</view>
         </view>
       </view>
       <su-tabs
@@ -49,7 +49,7 @@
         :current="state.currentTab"
       ></su-tabs>
     </su-sticky>
-    <s-empty v-if="state.pagination.total === 0" text="暂无数据" icon="/static/data-empty.png" />
+    <s-empty v-if="state.pagination.total === 0" :text="t('暂无数据')" icon="/static/data-empty.png" />
 
     <!-- 钱包记录 -->
     <view v-if="state.pagination.total > 0">
@@ -78,13 +78,14 @@
       v-if="state.pagination.total > 0"
       :status="state.loadStatus"
       :content-text="{
-        contentdown: '上拉加载更多',
+        contentdown: t('上拉加载更多'),
       }"
     />
   </s-layout>
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import { computed, reactive } from 'vue';
   import { onLoad, onReachBottom } from '@dcloudio/uni-app';
   import sheep from '@/sheep';
@@ -117,15 +118,15 @@
 
   const tabMaps = [
     {
-      name: '全部',
+      get name() { return t('全部'); },
       value: '',
     },
     {
-      name: '收入',
+      get name() { return t('收入'); },
       value: '1',
     },
     {
-      name: '支出',
+      get name() { return t('支出'); },
       value: '2',
     },
   ];

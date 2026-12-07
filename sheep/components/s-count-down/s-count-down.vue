@@ -2,7 +2,7 @@
 	<view class="time" :style="justifyLeft">
 		<text class="" v-if="tipText">{{ tipText }}</text>
 		<text class="styleAll p6" v-if="isDay === true"
-			:style="{background:bgColor.bgColor,color:bgColor.Color}">{{ day }}{{bgColor.isDay?'天':''}}</text>
+			:style="{background:bgColor.bgColor,color:bgColor.Color}">{{ day }}{{bgColor.isDay?t('天'):''}}</text>
 		<text class="timeTxt" v-if="dayText"
 			:style="{width:bgColor.timeTxtwidth,color:bgColor.bgColor}">{{ dayText }}</text>
 		<text class="styleAll" :class='isCol?"timeCol":""'
@@ -20,6 +20,7 @@
 </template>
 
 <script>
+  import { t } from '@/sheep/i18n';
 	export default {
 		name: "countDown",
 		props: {
@@ -30,23 +31,23 @@
 			//距离开始提示文字
 			tipText: {
 				type: String,
-				default: "倒计时"
+				default: () => t('倒计时')
 			},
 			dayText: {
 				type: String,
-				default: "天"
+				default: () => t('天')
 			},
 			hourText: {
 				type: String,
-				default: "时"
+				default: () => t('时')
 			},
 			minuteText: {
 				type: String,
-				default: "分"
+				default: () => t('分')
 			},
 			secondText: {
 				type: String,
-				default: "秒"
+				default: () => t('秒')
 			},
 			datatime: {
 				type: Number,

@@ -1,18 +1,27 @@
 <template>
-  <s-layout :bgStyle="{ color: '#fff' }" class="set-wrap" title="系统设置">
+  <s-layout :bgStyle="{ color: '#fff' }" class="set-wrap" :title="t('系统设置')">
     <view class="header-box ss-flex-col ss-row-center ss-col-center">
       <image
         class="logo-img ss-m-b-46"
         :src="sheep.$url.cdn(appInfo.logo)"
         mode="aspectFit"
       ></image>
-      <view class="name ss-m-b-24">{{ appInfo.name }}</view>
+      <view class="name ss-m-b-24">{{ t(appInfo.name) }}</view>
     </view>
 
     <view class="container-list">
       <uni-list :border="false">
         <uni-list-item
-          title="当前版本"
+          :title="t('语言')"
+          :rightText="currentLanguage"
+          showArrow
+          clickable
+          :border="false"
+          class="list-border"
+          @tap="onChooseLanguage"
+        />
+        <uni-list-item
+          :title="t('当前版本')"
           :rightText="appInfo.version"
           showArrow
           clickable
@@ -21,14 +30,14 @@
           @tap="onCheckUpdate"
         />
         <uni-list-item
-          title="本地缓存"
+          :title="t('本地缓存')"
           :rightText="storageSize"
           showArrow
           :border="false"
           class="list-border"
         />
         <uni-list-item
-          title="关于我们"
+          :title="t('关于我们')"
           showArrow
           clickable
           :border="false"
@@ -42,7 +51,7 @@
         <!-- 为了过审 只有 iOS-App 有注销账号功能 -->
         <uni-list-item
           v-if="isLogin && sheep.$platform.os === 'ios' && sheep.$platform.name === 'App'"
-          title="注销账号"
+          :title="t('注销账号')"
           rightText=""
           showArrow
           clickable
@@ -63,9 +72,9 @@
               })
             "
           >
-            《用户协议》
+            {{ t('《用户协议》') }}
           </view>
-          <view class="agreement-text">与</view>
+          <view class="agreement-text">{{ t('与') }}</view>
           <view
             class="tcp-text"
             @tap="
@@ -74,11 +83,11 @@
               })
             "
           >
-            《隐私协议》
+            {{ t('《隐私协议》') }}
           </view>
         </view>
       </view>
-      <view class="copyright-text ss-m-b-10">{{ appInfo.copyright }}</view>
+      <view class="copyright-text ss-m-b-10">{{ t(appInfo.copyright) }}</view>
       <view class="copyright-text">{{ appInfo.copytime }}</view>
     </view>
     <su-fixed bottom placeholder>
@@ -88,7 +97,7 @@
           @tap="onLogout"
           v-if="isLogin"
         >
-          退出登录
+          {{ t('退出登录') }}
         </button>
       </view>
     </su-fixed>
@@ -96,12 +105,36 @@
 </template>
 
 <script setup>
+  import { getLocale, LOCALES, setLocale, t } from '@/sheep/i18n';
   import sheep from '@/sheep';
   import { computed, reactive } from 'vue';
   import AuthUtil from '@/sheep/api/member/auth';
 
   const appInfo = computed(() => sheep.$store('app').info);
   const isLogin = computed(() => sheep.$store('user').isLogin);
+  const currentLanguage = computed(() => LOCALES.find(({ value }) => value === getLocale())?.label);
+
+  function onChooseLanguage() {
+    const languageOptions = [...LOCALES, { label: t('跟随商城默认语言'), value: null }];
+    uni.showActionSheet({
+      itemList: languageOptions.map(({ label }) => label),
+      success: async ({ tapIndex }) => {
+        if (!setLocale(languageOptions[tapIndex]?.value)) {
+          return;
+        }
+        const cart = sheep.$store('cart');
+        cart.emptyList();
+        const appStore = sheep.$store('app');
+        const updateTemplate = appStore.refreshTemplate();
+        if (isLogin.value) {
+          cart.getList();
+        }
+        await updateTemplate;
+        sheep.$store('sys').setTheme();
+        uni.reLaunch({ url: '/pages/index/user' });
+      },
+    });
+  }
   const storageSize = uni.getStorageInfoSync().currentSize + 'Kb';
   const state = reactive({
     showModal: false,
@@ -117,8 +150,8 @@
   // 注销账号
   function onLogoff() {
     uni.showModal({
-      title: '提示',
-      content: '确认注销账号？',
+      title: t('提示'),
+      content: t('确认注销账号？'),
       success: async function (res) {
         if (!res.confirm) {
           return;
@@ -136,8 +169,8 @@
   // 退出账号
   function onLogout() {
     uni.showModal({
-      title: '提示',
-      content: '确认退出账号？',
+      title: t('提示'),
+      content: t('确认退出账号？'),
       success: async function (res) {
         if (!res.confirm) {
           return;

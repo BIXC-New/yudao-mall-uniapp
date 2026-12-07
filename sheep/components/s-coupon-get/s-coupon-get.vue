@@ -9,14 +9,14 @@
     backgroundColor="#f2f2f2"
   >
     <view class="model-box">
-      <view class="title ss-m-t-16 ss-m-l-20 ss-flex">优惠券</view>
+      <view class="title ss-m-t-16 ss-m-l-20 ss-flex">{{ t('优惠券') }}</view>
       <scroll-view
         class="model-content"
         scroll-y
         :scroll-with-animation="false"
         :enable-back-to-top="true"
       >
-        <view class="subtitle ss-m-l-20">可使用优惠券</view>
+        <view class="subtitle ss-m-l-20">{{ t('可使用优惠券') }}</view>
         <view v-for="item in state.couponInfo" :key="item.id">
           <s-coupon-list :data="item">
             <template #default>
@@ -26,7 +26,7 @@
                 @click.stop="getBuy(item.id)"
                 :disabled="!item.canTake"
               >
-                {{ item.canTake ? '立即领取' : '已领取' }}
+                {{ item.canTake ? t('立即领取') : t('已领取') }}
               </button>
             </template>
           </s-coupon-list>
@@ -36,6 +36,7 @@
   </su-popup>
 </template>
 <script setup>
+  import { t } from '@/sheep/i18n';
   import { computed, reactive } from 'vue';
 
   const props = defineProps({

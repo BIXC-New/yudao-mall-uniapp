@@ -72,6 +72,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   /**
    * 基础组件 - 搜索栏
    *
@@ -125,7 +126,7 @@
     // placeholder
     placeholder: {
       type: String,
-      default: '这是一个搜索框',
+      default: () => t('这是一个搜索框'),
     },
     // placeholder位置（left | center）
     placeholderPosition: {
@@ -179,7 +180,7 @@
       fail: (err) => {
         console.error(err);
         uni.showToast({
-          title: err.errMsg === 'scanCode:fail cancel' ? '操作已取消' : '扫码失败',
+          title: err.errMsg === 'scanCode:fail cancel' ? t('操作已取消') : t('扫码失败'),
           icon: 'error',
         });
       },
@@ -213,10 +214,10 @@
     const isUrl = isValidUrl(text);
     // 显示结果弹窗
     uni.showModal({
-      title: '扫描结果',
+      title: t('扫描结果'),
       content: text,
-      confirmText: isUrl ? '访问' : '复制',
-      cancelText: '取消',
+      confirmText: isUrl ? t('访问') : t('复制'),
+      cancelText: t('取消'),
       success: (res) => {
         if (res.confirm) {
           if (isUrl) {
@@ -262,13 +263,13 @@
       data: text,
       success: () => {
         uni.showToast({
-          title: '已复制到剪贴板',
+          title: t('已复制到剪贴板'),
           icon: 'success',
         });
       },
       fail: () => {
         uni.showToast({
-          title: '复制失败，请重试',
+          title: t('复制失败，请重试'),
           icon: 'error',
         });
       },

@@ -1,18 +1,18 @@
 <template>
-  <s-layout navbar="tab" :bgStyle="{ color: '#fff' }" tabbar="/pages/index/cart" title="购物车">
+  <s-layout navbar="tab" :bgStyle="{ color: '#fff' }" tabbar="/pages/index/cart" :title="t('购物车')">
     <s-empty
       v-if="state.list.length === 0"
       icon="/static/cart-empty.png"
-      text="购物车空空如也,快去逛逛吧~"
+      :text="t('购物车空空如也,快去逛逛吧~')"
     />
 
     <!-- 头部 -->
     <view v-if="state.list.length" class="cart-box ss-flex ss-flex-col ss-row-between">
       <su-fixed placeholder>
         <view class="cart-header ss-flex ss-col-center ss-row-between">
-          <text class="cart-item-count">共 {{ state.list.length }} 件商品</text>
+          <text class="cart-item-count">{{ t('共') }}{{ state.list.length }} 件商品</text>
           <button class="ss-reset-button cart-edit" @tap="onChangeEditMode(!state.editMode)">
-            {{ state.editMode ? '取消' : '编辑' }}
+            {{ state.editMode ? t('取消') : t('编辑') }}
           </button>
         </view>
       </su-fixed>
@@ -29,10 +29,10 @@
               />
             </label>
             <view v-if="item.spu?.status !== 1 && !state.editMode" class="down-box">
-              该商品已下架
+              {{ t('该商品已下架') }}
             </view>
             <view v-else-if="item.spu?.stock <= 0 && !state.editMode" class="down-box">
-              该商品无库存
+              {{ t('该商品无库存') }}
             </view>
             <s-goods-item
               :img="item.spu.picUrl || item.goods.image"
@@ -72,9 +72,9 @@
                 style="transform: scale(0.8)"
                 @tap.stop="onSelectAll"
               />
-              <view class="ss-m-l-8"> 全选</view>
+              <view class="ss-m-l-8"> {{ t('全选') }}</view>
             </label>
-            <text>合计：</text>
+            <text>{{ t('合计：') }}</text>
             <view class="text-price price-text">
               {{ fen2yuan(state.totalPriceSelected) }}
             </view>
@@ -85,14 +85,14 @@
               class="ss-reset-button ui-BG-Main-Gradient pay-btn ui-Shadow-Main"
               @tap="onDelete"
             >
-              删除
+              {{ t('删除') }}
             </button>
             <button
               v-else
               class="ss-reset-button ui-BG-Main-Gradient pay-btn ui-Shadow-Main"
               @tap="onConfirm"
             >
-              去结算
+              {{ t('去结算') }}
               {{ state.selectedIds?.length ? `(${state.selectedIds.length})` : '' }}
             </button>
           </view>
@@ -103,6 +103,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import sheep from '@/sheep';
   import { onShow } from '@dcloudio/uni-app';
   import SpuApi from '@/sheep/api/product/spu';
@@ -155,7 +156,7 @@
       });
     });
     if (isEmpty(items)) {
-      sheep.$helper.toast('请先选择商品');
+      sheep.$helper.toast(t('请先选择商品'));
       return;
     }
     await validateDeliveryType(state.selectedList.map((item) => item.spu).map((spu) => spu.id));
@@ -177,7 +178,7 @@
     // 获取商品信息
     const { data: spuList } = await SpuApi.getSpuListByIds(spuIds.join(','));
     if (isEmpty(spuList)) {
-      sheep.$helper.toast('未找到商品信息');
+      sheep.$helper.toast(t('未找到商品信息'));
       throw new Error('未找到商品信息');
     }
     // 获取所有商品的配送方式列表
@@ -185,7 +186,7 @@
     // 检查配送方式冲突
     const hasConflict = checkDeliveryConflicts(deliveryTypesList);
     if (hasConflict) {
-      sheep.$helper.toast('选中商品支持的配送方式冲突，不允许提交');
+      sheep.$helper.toast(t('选中商品支持的配送方式冲突，不允许提交'));
       throw new Error('选中商品支持的配送方式冲突，不允许提交');
     }
   }

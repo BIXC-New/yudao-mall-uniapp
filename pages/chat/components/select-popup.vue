@@ -2,7 +2,7 @@
   <su-popup :show="show" showClose round="10" backgroundColor="#eee" @close="emits('close')">
     <view class="select-popup">
       <view class="title">
-        <span>{{ mode == 'goods' ? '我的浏览' : '我的订单' }}</span>
+        <span>{{ mode == 'goods' ? t('我的浏览') : t('我的订单') }}</span>
       </view>
       <scroll-view
         class="scroll-box"
@@ -24,13 +24,14 @@
             <OrderItem :orderData="item" />
           </template>
         </view>
-        <uni-load-more :status="state.loadStatus" :content-text="{ contentdown: '上拉加载更多' }" />
+        <uni-load-more :status="state.loadStatus" :content-text="{ contentdown: t('上拉加载更多') }" />
       </scroll-view>
     </view>
   </su-popup>
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import { reactive, watch } from 'vue';
   import { concat } from '@/sheep/helper/lodash';
   import GoodsItem from './goods.vue';

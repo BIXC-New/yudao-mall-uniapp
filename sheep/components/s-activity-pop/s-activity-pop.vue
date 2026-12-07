@@ -2,9 +2,9 @@
 <template>
   <su-popup :show="show" type="bottom" round="20" @close="emits('close')" showClose>
     <view class="model-box">
-      <view class="title ss-m-t-16 ss-m-l-20 ss-flex">优惠</view>
+      <view class="title ss-m-t-16 ss-m-l-20 ss-flex">{{ t('优惠') }}</view>
       <view v-if="state.rewardActivity && state.rewardActivity.id > 0">
-        <view class="titleLi">促销</view>
+        <view class="titleLi">{{ t('促销') }}</view>
         <scroll-view
           class="model-content"
           scroll-y
@@ -36,7 +36,7 @@
           </view>
         </scroll-view>
       </view>
-      <view class="titleLi">可领优惠券</view>
+      <view class="titleLi">{{ t('可领优惠券') }}</view>
       <scroll-view
         class="model-content"
         scroll-y
@@ -48,7 +48,7 @@
           <view class="boxCont ss-flex ss-col-top ss-m-b-40">
             <view class="model-content-tag2">
               <view class="usePrice"> ￥{{ fen2yuan(item.discountPrice) }} </view>
-              <view class="impose"> 满￥{{ fen2yuan(item.usePrice) }}可用 </view>
+              <view class="impose"> {{ t('满{amount}元可用', { amount: fen2yuan(item.usePrice) }) }} </view>
             </view>
             <view class="model-content-title2">
               <view class="contBu">
@@ -60,20 +60,21 @@
                     ? sheep.$helper.timeFormat(item.validStartTime, 'yyyy-mm-dd') +
                       '-' +
                       sheep.$helper.timeFormat(item.validEndTime, 'yyyy-mm-dd')
-                    : '领取后' + item.fixedStartTerm + '-' + item.fixedEndTerm + '天可用'
+                    : t('领取后第 {start}–{end} 天内可用', { start: item.fixedStartTerm, end: item.fixedEndTerm })
                 }}
               </view>
             </view>
-            <view class="coupon" @click.stop="getBuy(item.id)" v-if="item.canTake"> 立即领取 </view>
-            <view class="coupon2" v-else> 已领取 </view>
+            <view class="coupon" @click.stop="getBuy(item.id)" v-if="item.canTake"> {{ t('立即领取') }} </view>
+            <view class="coupon2" v-else> {{ t('已领取') }} </view>
           </view>
         </view>
       </scroll-view>
-      <view class="nullBox" v-else> 暂无可领优惠券 </view>
+      <view class="nullBox" v-else> {{ t('暂无可领优惠券') }} </view>
     </view>
   </su-popup>
 </template>
 <script setup>
+  import { t } from '@/sheep/i18n';
   import sheep from '@/sheep';
   import { getRewardActivityRuleGroupDescriptions } from '@/sheep/hooks/useGoods';
   import { computed, reactive, watch, ref } from 'vue';

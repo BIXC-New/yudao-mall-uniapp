@@ -16,20 +16,21 @@
           mode="aspectFill"
         />
       </view>
-      <view class="notice-title"> 抱歉！您没有分销权限 </view>
-      <view class="notice-detail"> 该功能暂不可用 </view>
+      <view class="notice-title"> {{ t('抱歉！您没有分销权限') }} </view>
+      <view class="notice-detail"> {{ t('该功能暂不可用') }} </view>
       <button
         class="ss-reset-button notice-btn ui-Shadow-Main ui-BG-Main-Gradient"
         @tap="sheep.$router.back()"
       >
-        知道了
+        {{ t('知道了') }}
       </button>
-      <button class="ss-reset-button back-btn" @tap="sheep.$router.back()"> 返回 </button>
+      <button class="ss-reset-button back-btn" @tap="sheep.$router.back()"> {{ t('返回') }} </button>
     </view>
   </su-popup>
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import { onShow } from '@dcloudio/uni-app';
   import sheep from '@/sheep';
   import { reactive } from 'vue';

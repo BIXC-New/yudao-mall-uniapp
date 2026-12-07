@@ -1,5 +1,5 @@
 <template>
-  <s-layout title="确认订单">
+  <s-layout :title="t('确认订单')">
     <!-- 头部地址选择【配送地址】【自提地址】 -->
     <AddressSelection v-model="addressState" />
     <view v-if="addressState.deliveryType === DeliveryTypeEnum.LOCAL.type" class="ss-p-20">
@@ -24,11 +24,11 @@
         marginBottom="10"
       />
       <view class="order-item ss-flex ss-col-center ss-row-between ss-p-x-20 bg-white ss-r-10">
-        <view class="item-title">订单备注</view>
+        <view class="item-title">{{ t('订单备注') }}</view>
         <view class="ss-flex ss-col-center">
           <uni-easyinput
             maxlength="20"
-            placeholder="建议留言前先与商家沟通"
+            :placeholder="t('建议留言前先与商家沟通')"
             v-model="state.orderPayload.remark"
             :inputBorder="false"
             :clearable="false"
@@ -41,7 +41,7 @@
     <view class="bg-white total-card-box ss-p-20 ss-m-b-14 ss-r-10">
       <view class="total-box-content border-bottom">
         <view class="order-item ss-flex ss-col-center ss-row-between">
-          <view class="item-title">商品金额</view>
+          <view class="item-title">{{ t('商品金额') }}</view>
           <view class="ss-flex ss-col-center">
             <text class="item-value price-emphasis ss-m-r-24">
               ￥{{ fen2yuan(state.orderInfo.price.totalPrice) }}
@@ -52,7 +52,7 @@
           v-if="state.orderPayload.pointActivityId"
           class="order-item ss-flex ss-col-center ss-row-between"
         >
-          <view class="item-title">兑换积分</view>
+          <view class="item-title">{{ t('兑换积分') }}</view>
           <view class="ss-flex ss-col-center">
             <image
               :src="sheep.$url.static('/static/img/shop/goods/score1.svg')"
@@ -67,9 +67,9 @@
           class="order-item ss-flex ss-col-center ss-row-between"
           v-if="state.orderInfo.type === 0 || state.orderPayload.pointActivityId"
         >
-          <view class="item-title">积分抵扣</view>
+          <view class="item-title">{{ t('积分抵扣') }}</view>
           <view class="ss-flex ss-col-center">
-            {{ state.pointStatus || state.orderPayload.pointActivityId ? '剩余积分' : '当前积分' }}
+            {{ state.pointStatus || state.orderPayload.pointActivityId ? t('剩余积分') : t('当前积分') }}
             <image
               :src="sheep.$url.static('/static/img/shop/goods/score1.svg')"
               class="score-img"
@@ -97,12 +97,12 @@
           class="order-item ss-flex ss-col-center ss-row-between"
           v-if="addressState.deliveryType === 1 || (addressState.deliveryType === 3 && state.quoteReady)"
         >
-          <view class="item-title">{{ addressState.deliveryType === 3 ? '配送费' : '运费' }}</view>
+          <view class="item-title">{{ addressState.deliveryType === 3 ? t('配送费') : t('运费') }}</view>
           <view class="ss-flex ss-col-center">
             <text class="item-value price-emphasis ss-m-r-24" v-if="state.orderInfo.price.deliveryPrice > 0">
               +￥{{ fen2yuan(state.orderInfo.price.deliveryPrice) }}
             </text>
-            <view class="item-value price-emphasis ss-m-r-24" v-else>免运费</view>
+            <view class="item-value price-emphasis ss-m-r-24" v-else>{{ t('免运费') }}</view>
           </view>
         </view>
         <!-- 门店自提时，需要填写姓名和手机号 -->
@@ -110,11 +110,11 @@
           class="order-item ss-flex ss-col-center ss-row-between"
           v-if="addressState.deliveryType === 2"
         >
-          <view class="item-title">联系人</view>
+          <view class="item-title">{{ t('联系人') }}</view>
           <view class="ss-flex ss-col-center">
             <uni-easyinput
               maxlength="20"
-              placeholder="请填写您的联系姓名"
+              :placeholder="t('请填写您的联系姓名')"
               v-model="addressState.receiverName"
               :inputBorder="false"
               :clearable="false"
@@ -125,11 +125,11 @@
           class="order-item ss-flex ss-col-center ss-row-between"
           v-if="addressState.deliveryType === 2"
         >
-          <view class="item-title">联系电话</view>
+          <view class="item-title">{{ t('联系电话') }}</view>
           <view class="ss-flex ss-col-center">
             <uni-easyinput
               maxlength="20"
-              placeholder="请填写您的联系电话"
+              :placeholder="t('请填写您的联系电话')"
               v-model="addressState.receiverMobile"
               :inputBorder="false"
               :clearable="false"
@@ -141,7 +141,7 @@
           class="order-item ss-flex ss-col-center ss-row-between"
           v-if="state.orderInfo.type === 0"
         >
-          <view class="item-title">优惠券</view>
+          <view class="item-title">{{ t('优惠券') }}</view>
           <view class="ss-flex ss-col-center" @tap="state.showCoupon = true">
             <text class="item-value price-emphasis" v-if="state.orderPayload.couponId > 0">
               -￥{{ fen2yuan(state.orderInfo.price.couponPrice) }}
@@ -157,8 +157,8 @@
             >
               {{
                 state.couponInfo.filter((coupon) => coupon.match).length > 0
-                  ? state.couponInfo.filter((coupon) => coupon.match).length + ' 张可用'
-                  : '暂无可用优惠券'
+                  ? state.couponInfo.filter((coupon) => coupon.match).length + t(' 张可用')
+                  : t('暂无可用优惠券')
               }}
             </text>
             <text class="_icon-forward item-icon" />
@@ -168,7 +168,7 @@
           class="order-item ss-flex ss-col-center ss-row-between"
           v-if="state.orderInfo.price.discountPrice > 0"
         >
-          <view class="item-title">活动优惠</view>
+          <view class="item-title">{{ t('活动优惠') }}</view>
           <view class="ss-flex ss-col-center" @tap="state.showDiscount = true">
             <text class="item-value price-emphasis">
               -￥{{ fen2yuan(state.orderInfo.price.discountPrice) }}
@@ -180,7 +180,7 @@
           class="order-item ss-flex ss-col-center ss-row-between"
           v-if="state.orderInfo.price.vipPrice > 0"
         >
-          <view class="item-title">会员优惠</view>
+          <view class="item-title">{{ t('会员优惠') }}</view>
           <view class="ss-flex ss-col-center">
             <text class="item-value price-emphasis">
               -￥{{ fen2yuan(state.orderInfo.price.vipPrice) }}
@@ -190,9 +190,9 @@
       </view>
       <view class="total-box-footer ss-font-28 ss-flex ss-row-right ss-col-center ss-m-r-28">
         <view class="total-num ss-m-r-20">
-          共{{ state.orderInfo.items.reduce((acc, item) => acc + item.count, 0) }}件
+          {{ t('共') }}{{ state.orderInfo.items.reduce((acc, item) => acc + item.count, 0) }}{{ t('件') }}
         </view>
-        <view>合计：</view>
+        <view>{{ t('合计：') }}</view>
         <view class="total-num price-emphasis"> ￥{{ fen2yuan(state.orderInfo.price.payPrice) }}</view>
       </view>
     </view>
@@ -225,7 +225,7 @@
           @tap="onConfirm"
           :disabled="state.loading || state.submitting || !state.quoteReady"
         >
-          提交订单
+          {{ t('提交订单') }}
         </button>
       </view>
     </su-fixed>
@@ -233,6 +233,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import { reactive, ref, watch } from 'vue';
   import { onLoad } from '@dcloudio/uni-app';
   import AddressSelection from '@/pages/order/addressSelection.vue';
@@ -289,24 +290,24 @@
   function onConfirm() {
     if (!state.quoteReady || state.loading || state.submitting) return;
     if (addressState.value.deliveryType !== 2 && !addressState.value.addressInfo.id) {
-      sheep.$helper.toast('请选择收货地址');
+      sheep.$helper.toast(t('请选择收货地址'));
       return;
     }
     if (addressState.value.deliveryType === 2) {
       if (!addressState.value.pickUpInfo.id) {
-        sheep.$helper.toast('请选择自提门店地址');
+        sheep.$helper.toast(t('请选择自提门店地址'));
         return;
       }
       if (addressState.value.receiverName === '' || addressState.value.receiverMobile === '') {
-        sheep.$helper.toast('请填写联系人或联系人电话');
+        sheep.$helper.toast(t('请填写联系人或联系人电话'));
         return;
       }
       if (!/^[\u4e00-\u9fa5\w]{2,16}$/.test(addressState.value.receiverName)) {
-        sheep.$helper.toast('请填写您的真实姓名');
+        sheep.$helper.toast(t('请填写您的真实姓名'));
         return;
       }
       if (!/^1(3|4|5|7|8|9|6)\d{9}$/.test(addressState.value.receiverMobile)) {
-        sheep.$helper.toast('请填写正确的手机号');
+        sheep.$helper.toast(t('请填写正确的手机号'));
         return;
       }
     }
@@ -407,7 +408,7 @@
 
   onLoad(async (options) => {
     if (!options.data) {
-      sheep.$helper.toast('参数不正确，请检查！');
+      sheep.$helper.toast(t('参数不正确，请检查！'));
       state.loading = false;
       return;
     }

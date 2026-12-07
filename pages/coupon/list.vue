@@ -1,6 +1,6 @@
 <!-- 优惠券中心  -->
 <template>
-  <s-layout :bgStyle="{ color: '#f2f2f2' }" title="优惠券">
+  <s-layout :bgStyle="{ color: '#f2f2f2' }" :title="t('优惠券')">
     <su-sticky bgColor="var(--ui-BG)">
       <su-tabs
         :list="tabMaps"
@@ -12,7 +12,7 @@
     <s-empty
       v-if="state.pagination.total === 0"
       icon="/static/coupon-empty.png"
-      text="暂无优惠券"
+      :text="t('暂无优惠券')"
     />
     <!-- 情况一：领劵中心 -->
     <template v-if="state.currentTab === 0">
@@ -28,7 +28,7 @@
               @click.stop="getBuy(item.id)"
               :disabled="!item.canTake"
             >
-              {{ item.canTake ? '立即领取' : '已领取' }}
+              {{ item.canTake ? t('立即领取') : t('已领取') }}
             </button>
           </template>
         </s-coupon-list>
@@ -49,7 +49,7 @@
               :disabled="item.status !== 1"
               @click.stop="sheep.$router.go('/pages/coupon/detail', { couponId: item.id })"
             >
-              {{ item.status === 1 ? '立即使用' : item.status === 2 ? '已使用' : '已过期' }}
+              {{ item.status === 1 ? t('立即使用') : item.status === 2 ? t('已使用') : t('已过期') }}
             </button>
           </template>
         </s-coupon-list>
@@ -60,7 +60,7 @@
       v-if="state.pagination.total > 0"
       :status="state.loadStatus"
       :content-text="{
-        contentdown: '上拉加载更多',
+        contentdown: t('上拉加载更多'),
       }"
       @tap="loadMore"
     />
@@ -68,6 +68,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import sheep from '@/sheep';
   import { onLoad, onReachBottom } from '@dcloudio/uni-app';
   import { reactive } from 'vue';
@@ -90,19 +91,19 @@
 
   const tabMaps = [
     {
-      name: '领券中心',
+      get name() { return t('领券中心'); },
       value: 'all',
     },
     {
-      name: '已领取',
+      get name() { return t('已领取'); },
       value: '1',
     },
     {
-      name: '已使用',
+      get name() { return t('已使用'); },
       value: '2',
     },
     {
-      name: '已失效',
+      get name() { return t('已失效'); },
       value: '3',
     },
   ];
@@ -156,7 +157,7 @@
       return;
     }
     uni.showToast({
-      title: '领取成功',
+      title: t('领取成功'),
     });
     setTimeout(() => {
       resetPagination(state.pagination);

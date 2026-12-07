@@ -8,7 +8,7 @@
     backgroundColor="#f2f2f2"
   >
     <view class="model-box">
-      <view class="title ss-m-t-38 ss-m-l-20 ss-m-b-40">活动优惠</view>
+      <view class="title ss-m-t-38 ss-m-l-20 ss-m-b-40">{{ t('活动优惠') }}</view>
       <scroll-view
         class="model-content ss-m-l-20"
         scroll-y
@@ -24,11 +24,12 @@
       </scroll-view>
     </view>
     <view class="modal-footer ss-flex">
-      <button class="confirm-btn ss-reset-button" @tap="emits('close')">确认</button>
+      <button class="confirm-btn ss-reset-button" @tap="emits('close')">{{ t('确认') }}</button>
     </view>
   </su-popup>
 </template>
 <script setup>
+  import { t } from '@/sheep/i18n';
   import { computed, reactive } from 'vue';
   const props = defineProps({
     promoInfo: {

@@ -5,7 +5,7 @@
         class="tag ss-flex ss-row-center"
         :class="isDisable ? 'disabled-bg-color' : 'info-bg-color'"
       >
-        {{ data.discountType === 1 ? '满减券' : '折扣券' }}
+        {{ data.discountType === 1 ? t('满减券') : t('折扣券') }}
       </view>
       <view class="title ss-m-x-30 ss-p-t-18">
         <view class="ss-flex ss-row-between">
@@ -29,7 +29,7 @@
                 }}
               </view>
               <view class="value-discount ss-m-b-10 ss-m-l-4" v-if="data.discountType === 2"
-                >折</view
+                >{{ t('折') }}</view
               >
             </view>
           </view>
@@ -40,14 +40,14 @@
             :class="isDisable ? 'disabled-color' : 'subtitle-color'"
             v-if="data.validityType === 2"
           >
-            有效期：领取后 {{ data.fixedEndTerm }} 天内可用
+            {{ t('有效期：领取后') }} {{ data.fixedEndTerm }} {{ t('天内可用') }}
           </view>
           <view class="sellby-text" :class="isDisable ? 'disabled-color' : 'subtitle-color'" v-else>
-            有效期: {{ sheep.$helper.timeFormat(data.validStartTime, 'yyyy-mm-dd') }} 至
+            {{ t('有效期:') }} {{ sheep.$helper.timeFormat(data.validStartTime, 'yyyy-mm-dd') }} {{ t('至') }}
             {{ sheep.$helper.timeFormat(data.validEndTime, 'yyyy-mm-dd') }}
           </view>
           <view class="value-enough" :class="isDisable ? 'disabled-color' : 'subtitle-color'">
-            满 {{ fen2yuan(data.usePrice) }} 可用
+            {{ t('满') }} {{ fen2yuan(data.usePrice) }} {{ t('可用') }}
           </view>
         </view>
       </view>
@@ -68,6 +68,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import { computed } from 'vue';
   import { fen2yuan } from '../../hooks/useGoods';
   import sheep from '../../index';

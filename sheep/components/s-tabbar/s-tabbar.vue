@@ -12,7 +12,7 @@
     >
       <su-tabbar-item
         v-for="(item, index) in tabbar.items"
-        :key="item.text"
+        :key="item.url"
         :text="item.text"
         :name="item.url.split('?')[0]"
         :badge="item.badge"
@@ -51,12 +51,23 @@
 
 <script setup>
   import { computed, unref } from 'vue';
+  import { t } from '@/sheep/i18n';
   import sheep from '@/sheep';
   import { getThemeIcon } from '@/sheep/theme';
   import SuTabbar from '@/sheep/ui/su-tabbar/su-tabbar.vue';
 
   const tabbar = computed(() => {
-    return sheep.$store('app').template.basic?.tabbar;
+    const configured = sheep.$store('app').localizedTemplate.basic?.tabbar;
+    if (configured?.items?.length) return configured;
+    return {
+      style: { bgType: 'color', bgColor: '#ffffff', color: '#50555c', activeColor: '#c63b00' },
+      items: [
+        { url: '/pages/index/index', iconUrl: 'home', text: t('首页') },
+        { url: '/pages/index/category', iconUrl: 'list', text: t('分类') },
+        { url: '/pages/index/cart', iconUrl: 'cart', text: t('购物车') },
+        { url: '/pages/index/user', iconUrl: 'person', text: t('我的') },
+      ],
+    };
   });
 
   const followTheme = computed(() => tabbar.value?.themeConfig?.followTheme !== false);

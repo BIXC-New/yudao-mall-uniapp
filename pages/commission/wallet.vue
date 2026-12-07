@@ -1,11 +1,11 @@
 <!-- 分销 - 佣金明细 -->
 <template>
-  <s-layout class="wallet-wrap" title="佣金">
+  <s-layout class="wallet-wrap" :title="t('佣金')">
     <!-- 钱包卡片 -->
     <view class="header-box ss-flex ss-row-center ss-col-center">
       <view class="card-box ui-BG-Main ui-Shadow-Main">
         <view class="card-head ss-flex ss-col-center">
-          <view class="card-title ss-m-r-10">当前佣金（元）</view>
+          <view class="card-title ss-m-r-10">{{ t('当前佣金（元）') }}</view>
           <view
             @tap="state.showMoney = !state.showMoney"
             class="ss-eye-icon"
@@ -22,24 +22,24 @@
                 class="ss-reset-button withdraw-btn"
                 @tap="sheep.$router.go('/pages/commission/withdraw')"
               >
-                提现
+                {{ t('提现') }}
               </button>
             </view>
             <button class="ss-reset-button balance-btn ss-m-l-20" @tap="state.showModal = true">
-              转余额
+              {{ t('转余额') }}
             </button>
           </view>
         </view>
 
         <view class="ss-flex">
           <view class="loading-money">
-            <view class="loading-money-title">冻结佣金</view>
+            <view class="loading-money-title">{{ t('冻结佣金') }}</view>
             <view class="loading-money-num">
               {{ state.showMoney ? fen2yuan(state.summary.frozenPrice || 0) : '*****' }}
             </view>
           </view>
           <view class="loading-money ss-m-l-100">
-            <view class="loading-money-title">可提现佣金</view>
+            <view class="loading-money-title">{{ t('可提现佣金') }}</view>
             <view class="loading-money-num">
               {{ state.showMoney ? fen2yuan(state.summary.brokeragePrice || 0) : '*****' }}
             </view>
@@ -79,7 +79,7 @@
     <s-empty
       v-if="state.pagination.total === 0"
       icon="/static/data-empty.png"
-      text="暂无数据"
+      :text="t('暂无数据')"
     ></s-empty>
 
     <!-- 转余额弹框 -->
@@ -91,8 +91,8 @@
       showClose
     >
       <view class="ss-p-x-20 ss-p-y-30">
-        <view class="model-title ss-m-b-30 ss-m-l-20">转余额</view>
-        <view class="model-subtitle ss-m-b-100 ss-m-l-20">将您的佣金转到余额中继续消费</view>
+        <view class="model-title ss-m-b-30 ss-m-l-20">{{ t('转余额') }}</view>
+        <view class="model-subtitle ss-m-b-100 ss-m-l-20">{{ t('将您的佣金转到余额中继续消费') }}</view>
         <view class="input-box ss-flex ss-col-center border-bottom ss-m-b-70 ss-m-x-20">
           <view class="unit">￥</view>
           <uni-easyinput
@@ -100,14 +100,14 @@
             class="ss-flex-1 ss-p-l-10"
             v-model="state.price"
             type="number"
-            placeholder="请输入金额"
+            :placeholder="t('请输入金额')"
           />
         </view>
         <button
           class="ss-reset-button model-btn ui-BG-Main-Gradient ui-Shadow-Main"
           @tap="onConfirm"
         >
-          确定
+          {{ t('确定') }}
         </button>
       </view>
     </su-popup>
@@ -163,7 +163,7 @@
                 class="ss-reset-button confirm-btn ss-m-l-20"
                 @tap="onRequestMerchantTransfer(item)"
               >
-                确认收款
+                {{ t('确认收款') }}
               </button>
               <text v-else class="status" :class="'status-' + item.status">{{
                 item.statusName
@@ -179,13 +179,14 @@
       v-if="state.pagination.total > 0"
       :status="state.loadStatus"
       :content-text="{
-        contentdown: '上拉加载更多',
+        contentdown: t('上拉加载更多'),
       }"
     />
   </s-layout>
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import { computed, reactive } from 'vue';
   import { onLoad, onReachBottom } from '@dcloudio/uni-app';
   import sheep from '@/sheep';
@@ -219,11 +220,11 @@
 
   const tabMaps = [
     {
-      name: '分佣',
+      get name() { return t('分佣'); },
       value: '1',
     },
     {
-      name: '提现',
+      get name() { return t('提现'); },
       value: '2',
     },
   ];
@@ -275,12 +276,12 @@
   // 确认操作（转账到余额）
   async function onConfirm() {
     if (state.price <= 0) {
-      sheep.$helper.toast('请输入正确的金额');
+      sheep.$helper.toast(t('请输入正确的金额'));
       return;
     }
     uni.showModal({
-      title: '提示',
-      content: '确认把您的佣金转入到余额钱包中？',
+      title: t('提示'),
+      content: t('确认把您的佣金转入到余额钱包中？'),
       success: async function (res) {
         if (!res.confirm) {
           return;
@@ -315,7 +316,7 @@
       ? sheep.$platform.useProvider().requestMerchantTransfer
       : undefined;
     if (!requestMerchantTransfer) {
-      sheep.$helper.toast('仅微信平台支持该功能');
+      sheep.$helper.toast(t('仅微信平台支持该功能'));
       return;
     }
     // 获取提现详情
@@ -324,12 +325,12 @@
       return;
     }
     if (data.status === 11) {
-      sheep.$helper.toast('该提现单已确认收款');
+      sheep.$helper.toast(t('该提现单已确认收款'));
       item.status = 11;
       return;
     }
     if (!data.transferChannelMchId || !data.transferChannelPackageInfo) {
-      sheep.$helper.toast('提现信息异常，请稍后再试');
+      sheep.$helper.toast(t('提现信息异常，请稍后再试'));
       return;
     }
     // 调用微信确认收款
@@ -352,10 +353,10 @@
         // 查询提现单最新状态
         const { data } = await BrokerageApi.getBrokerageWithdraw(item.id);
         if (data && data.status !== 11) {
-          sheep.$helper.toast('确认收款成功，但数据存在延迟，请以实际【微信支付】到账为准');
+          sheep.$helper.toast(t('确认收款成功，但数据存在延迟，请以实际【微信支付】到账为准'));
           return;
         }
-        sheep.$helper.toast('确认收款成功');
+        sheep.$helper.toast(t('确认收款成功'));
         // 更新到列表中
         item.status = 11;
       },

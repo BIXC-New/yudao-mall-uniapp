@@ -1,6 +1,6 @@
 <!-- 售后日志列表  -->
 <template>
-  <s-layout title="售后进度">
+  <s-layout :title="t('售后进度')">
     <view class="log-box">
       <view v-for="(item, index) in state.list" :key="item.id">
         <log-item :item="item" :index="index" :data="state.list" />
@@ -10,6 +10,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import { onLoad } from '@dcloudio/uni-app';
   import { reactive } from 'vue';
   import logItem from './log-item.vue';

@@ -1,7 +1,7 @@
 <template>
   <s-layout
     class="chat-wrap"
-    :title="!isReconnecting ? '连接客服成功' : '会话重连中'"
+    :title="!isReconnecting ? t('连接客服成功') : t('会话重连中')"
     navbar="inner"
   >
     <!--  覆盖头部导航栏背景颜色  -->
@@ -48,6 +48,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import MessageList from '@/pages/chat/components/messageList.vue';
   import { reactive, ref, toRefs } from 'vue';
   import sheep from '@/sheep';
@@ -105,7 +106,7 @@
   // 点击工具栏开关
   function onTools(mode) {
     if (isReconnecting.value) {
-      sheep.$helper.toast('您已掉线！请返回重试');
+      sheep.$helper.toast(t('您已掉线！请返回重试'));
       return;
     }
 
@@ -187,7 +188,7 @@
       if (type === WebSocketMessageTypeConstants.KEFU_MESSAGE_ADMIN_READ) {
         console.log('管理员已读消息');
         // 更新消息已读状态
-        sheep.$helper.toast('客服已读您的消息');
+        sheep.$helper.toast(t('客服已读您的消息'));
       }
     },
   });

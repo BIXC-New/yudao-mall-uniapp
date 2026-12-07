@@ -37,12 +37,13 @@
       @choose="choose"
       @delFile="delFile"
     >
-      <slot><button type="primary" size="mini">选择文件</button></slot>
+      <slot><button type="primary" size="mini">{{ t('选择文件') }}</button></slot>
     </upload-file>
   </view>
 </template>
 
 <script>
+  import { t } from '@/sheep/i18n';
   import { chooseAndUploadFile, uploadCloudFiles } from './choose-and-upload-file.js';
   import { get_extname, get_files_and_is_max, get_file_data } from './utils.js';
   import uploadImage from './upload-image.vue';
@@ -337,7 +338,7 @@
           this.returnType === 'array'
         ) {
           uni.showToast({
-            title: `您最多选择 ${this.limitLength} 个文件`,
+            title: t('您最多选择 {limit} 个文件', { limit: this.limitLength }),
             icon: 'none',
           });
           return;

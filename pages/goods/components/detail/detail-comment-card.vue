@@ -4,7 +4,7 @@
     <view class="card-header ss-flex ss-col-center ss-row-between">
       <view class="ss-flex ss-col-center">
         <view class="line"></view>
-        <view class="title ss-m-l-20 ss-m-r-10">评价</view>
+        <view class="title ss-m-l-20 ss-m-r-10">{{ t('评价') }}</view>
         <view class="des">({{ state.total }})</view>
       </view>
       <view
@@ -12,7 +12,7 @@
         @tap="sheep.$router.go('/pages/goods/comment/list', { id: goodsId })"
         v-if="state.commentList.length > 0"
       >
-        <button class="ss-reset-button more-btn">查看全部</button>
+        <button class="ss-reset-button more-btn">{{ t('查看全部') }}</button>
         <text class="cicon-forward" />
       </view>
     </view>
@@ -25,13 +25,14 @@
         v-if="state.commentList.length === 0"
         paddingTop="0"
         icon="/static/comment-empty.png"
-        text="期待您的第一个评价"
+        :text="t('期待您的第一个评价')"
       />
     </view>
   </view>
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import { reactive, onBeforeMount } from 'vue';
   import sheep from '@/sheep';
   import CommentApi from '@/sheep/api/product/comment';

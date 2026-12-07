@@ -6,7 +6,7 @@
         :inputBorder="false"
         :clearable="false"
         v-model="message"
-        placeholder="请输入你要咨询的问题"
+        :placeholder="t('请输入你要咨询的问题')"
       ></optimize-input>
     </view>
     <text class="sicon-basic bq" @tap.stop="onTools('emoji')"></text>
@@ -23,13 +23,14 @@
       :disabled="isDisabled || sending"
       :class="{ disabled: isDisabled || sending }"
     >
-      <text v-if="sending">发送中</text>
-      <text v-else>发送</text>
+      <text v-if="sending">{{ t('发送中') }}</text>
+      <text v-else>{{ t('发送') }}</text>
     </button>
   </view>
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import { computed, ref, onUnmounted } from 'vue';
   import OptimizeInput from '@/pages/chat/components/optimize-input.vue';
   /**

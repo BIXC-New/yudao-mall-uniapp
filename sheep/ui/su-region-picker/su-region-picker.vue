@@ -7,7 +7,7 @@
         :confirmColor="confirmColor"
         :cancelText="cancelText"
         :confirmText="confirmText"
-        title="选择区域"
+        :title="t('选择区域')"
         @cancel="onCancel"
         @confirm="onConfirm('confirm')"
       />
@@ -41,6 +41,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   /**
    * picker picker弹出选择器
    * @property {Object} params 需要显示的参
@@ -78,12 +79,12 @@
     // 取消按钮的文字
     cancelText: {
       type: String,
-      default: '取消',
+      default: () => t('取消'),
     },
     // 确认按钮的文字
     confirmText: {
       type: String,
-      default: '确认',
+      default: () => t('确认'),
     },
   });
   const areaData = uni.getStorageSync('areaData');

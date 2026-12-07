@@ -13,6 +13,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   /**
    * 图片组件
    *
@@ -108,7 +109,7 @@
       urls: props.previewList.length < 1 ? [props.src] : props.previewList,
       current: props.current,
       longPressActions: {
-        itemList: ['发送给朋友', '保存图片', '收藏'],
+        itemList: [t('发送给朋友'), t('保存图片'), t('收藏')],
         success: function (data) {
           console.log('选中了第' + (data.tapIndex + 1) + '个按钮,第' + (data.index + 1) + '张图片');
         },

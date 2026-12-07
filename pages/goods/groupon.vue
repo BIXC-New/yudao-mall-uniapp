@@ -12,10 +12,10 @@
         state.activity.status !== 0 ||
         state.activity.endTime < new Date().getTime()
       "
-      text="活动不存在或已结束"
+      :text="t('活动不存在或已结束')"
       icon="/static/soldout-empty.png"
       showAction
-      actionText="返回上一页"
+      :actionText="t('返回上一页')"
       @clickAction="sheep.$router.back()"
     />
     <block v-else>
@@ -43,12 +43,12 @@
                   <view class="tig-icon ss-flex ss-col-center ss-row-center">
                     <uni-icons type="wallet" size="16" color="var(--shop-accent-text, var(--ui-BG-Main))" />
                   </view>
-                  <view class="tig-title">拼团价</view>
+                  <view class="tig-title">{{ t('拼团价') }}</view>
                 </view>
               </view>
               <view class="ss-flex ss-row-between">
                 <view class="origin-price ss-flex ss-col-center" v-if="state.goodsInfo.price">
-                  单买价：
+                  {{ t('单买价：') }}
                   <view class="origin-price-text">
                     {{ fen2yuan(state.goodsInfo.marketPrice) }}
                   </view>
@@ -57,7 +57,7 @@
             </view>
 
             <view class="countdown-box" v-if="endTime.ms > 0">
-              <view class="countdown-title ss-m-b-20">距结束仅剩</view>
+              <view class="countdown-title ss-m-b-20">{{ t('距结束仅剩') }}</view>
               <view class="ss-flex countdown-time">
                 <view class="ss-flex countdown-h">{{ endTime.h }}</view>
                 <view class="ss-m-x-4">:</view>
@@ -66,7 +66,7 @@
                 <view class="countdown-num ss-flex ss-row-center">{{ endTime.s }}</view>
               </view>
             </view>
-            <view class="countdown-title" v-else> 活动已结束 </view>
+            <view class="countdown-title" v-else> {{ t('活动已结束') }} </view>
           </view>
 
           <view class="title-text ss-line-2 ss-m-b-6">{{ state.goodsInfo.name }}</view>
@@ -107,7 +107,7 @@
             @tap="sheep.$router.go('/pages/goods/index', { id: state.goodsInfo.id })"
           >
             <view class="btn-price">{{ fen2yuan(state.goodsInfo.marketPrice) }}</view>
-            <view>原价购买</view>
+            <view>{{ t('原价购买') }}</view>
           </button>
           <button
             class="ss-reset-button btn-tox ss-flex-col"
@@ -127,11 +127,11 @@
                   state.goodsInfo.price,
               )
             }}</view>
-            <view v-if="state.activity.startTime > new Date().getTime()">未开始</view>
-            <view v-else-if="state.activity.endTime <= new Date().getTime()">已结束</view>
+            <view v-if="state.activity.startTime > new Date().getTime()">{{ t('未开始') }}</view>
+            <view v-else-if="state.activity.endTime <= new Date().getTime()">{{ t('已结束') }}</view>
             <view v-else>
-              <view v-if="state.goodsInfo.stock === 0">已售罄</view>
-              <view v-else>立即开团</view>
+              <view v-if="state.goodsInfo.stock === 0">{{ t('已售罄') }}</view>
+              <view v-else>{{ t('立即开团') }}</view>
             </view>
           </button>
         </view>
@@ -141,6 +141,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import { reactive, computed } from 'vue';
   import { onLoad, onPageScroll } from '@dcloudio/uni-app';
   import sheep from '@/sheep';

@@ -10,11 +10,11 @@
         >
           <block v-if="modelValue.favorite">
             <text class="item-icon cicon-favorite" />
-            <view class="item-title">已收藏</view>
+            <view class="item-title">{{ t('已收藏') }}</view>
           </block>
           <block v-else>
             <text class="item-icon cicon-favorite-o" />
-            <view class="item-title">收藏</view>
+            <view class="item-title">{{ t('收藏') }}</view>
           </block>
         </view>
         <view
@@ -23,7 +23,7 @@
           @tap="onChat"
         >
           <text class="item-icon cicon-headset" />
-          <view class="item-title">客服</view>
+          <view class="item-title">{{ t('客服') }}</view>
         </view>
         <view
           v-if="shareIcon"
@@ -31,7 +31,7 @@
           @tap="showShareModal"
         >
           <text class="item-icon cicon-share-line-o" />
-          <view class="item-title">分享</view>
+          <view class="item-title">{{ t('分享') }}</view>
         </view>
         <slot></slot>
       </view>
@@ -40,6 +40,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   /**
    *
    * 底部导航
@@ -105,7 +106,7 @@
       if (code !== 0) {
         return
       }
-      sheep.$helper.toast('取消收藏');
+      sheep.$helper.toast(t('取消收藏'));
       props.modelValue.favorite = false;
     // 情况二：添加收藏
     } else {
@@ -113,7 +114,7 @@
       if (code !== 0) {
         return
       }
-      sheep.$helper.toast('收藏成功');
+      sheep.$helper.toast(t('收藏成功'));
       props.modelValue.favorite = true;
     }
   }

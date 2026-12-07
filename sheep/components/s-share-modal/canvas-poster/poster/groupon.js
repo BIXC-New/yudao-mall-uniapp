@@ -1,3 +1,4 @@
+import { t } from '@/sheep/i18n';
 import sheep from '@/sheep';
 import { formatImageUrlProtocol, getQrcodeCss, getWxaQrcode } from './index';
 
@@ -84,7 +85,7 @@ const groupon = async (poster) => {
     },
     {
       type: 'text',
-      text: poster.shareInfo.poster.grouponNum + '人团',
+      text: poster.shareInfo.poster.grouponNum + t('人团'),
       css: {
         color: '#fff',
         fontSize: 12,

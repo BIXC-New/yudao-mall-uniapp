@@ -1,3 +1,4 @@
+import { t } from '@/sheep/i18n';
 /**
  * Shopro 第三方平台功能聚合
  * @version 1.0.3
@@ -69,7 +70,7 @@ if (!device.safeAreaInsets) {
 
 if (isEmpty(name)) {
   uni.showToast({
-    title: '暂不支持该平台',
+    title: t('暂不支持该平台'),
     icon: 'none',
   });
 }

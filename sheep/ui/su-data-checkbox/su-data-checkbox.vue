@@ -109,6 +109,7 @@
 </template>
 
 <script>
+  import { t } from '@/sheep/i18n';
   /**
    * DataChecklist 数据选择器
    * @description 通过数据渲染 checkbox 和 radio
@@ -193,7 +194,7 @@
       },
       emptyText: {
         type: String,
-        default: '暂无数据',
+        default: () => t('暂无数据'),
       },
       disabled: {
         type: Boolean,
@@ -242,9 +243,9 @@
         dataList: [],
         range: [],
         contentText: {
-          contentdown: '查看更多',
-          contentrefresh: '加载中',
-          contentnomore: '没有更多',
+          contentdown: t('查看更多'),
+          contentrefresh: t('加载中'),
+          contentnomore: t('没有更多'),
         },
         isLocal: true,
         styles: {

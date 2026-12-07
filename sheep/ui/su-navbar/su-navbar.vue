@@ -57,7 +57,7 @@
             <uni-search-bar
               class="ss-flex-1 search-box"
               :radius="20"
-              placeholder="请输入关键词"
+              :placeholder="t('请输入关键词')"
               cancelButton="none"
               v-model="searchModel"
               @confirm="onSearch"
@@ -90,6 +90,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import sheep from '@/sheep';
   import { onLoad } from '@dcloudio/uni-app';
   import { showMenuTools, closeMenuTools } from '@/sheep/hooks/useModal';

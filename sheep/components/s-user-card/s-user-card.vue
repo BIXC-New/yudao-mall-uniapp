@@ -40,14 +40,15 @@
     >
       <view class="ss-flex">
         <text class="cicon-mobile-o" />
-        <view class="mobile-title ss-m-l-20"> 点击绑定手机号确保账户安全</view>
+        <view class="mobile-title ss-m-l-20"> {{ t('点击绑定手机号确保账户安全') }}</view>
       </view>
-      <button class="ss-reset-button bind-btn" @tap="onBind">去绑定</button>
+      <button class="ss-reset-button bind-btn" @tap="onBind">{{ t('去绑定') }}</button>
     </view>
   </view>
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   /**
    * 用户卡片
    *
@@ -90,7 +91,7 @@
     },
     nickname: {
       type: String,
-      default: '请先登录',
+      default: () => t('请先登录'),
     },
     vip: {
       type: [String, Number],

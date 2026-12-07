@@ -1,6 +1,6 @@
 <!-- 收银台 -->
 <template>
-  <s-layout title="收银台">
+  <s-layout :title="t('收银台')">
     <view class="bg-white ss-modal-box ss-flex-col">
       <!-- 订单信息 -->
       <view class="modal-header ss-flex-col ss-col-center ss-row-center">
@@ -14,7 +14,7 @@
 
       <!-- 支付方式 -->
       <view class="modal-content ss-flex-1">
-        <view class="pay-title ss-p-l-30 ss-m-y-30">选择支付方式</view>
+        <view class="pay-title ss-p-l-30 ss-m-y-30">{{ t('选择支付方式') }}</view>
         <radio-group @change="onTapPay">
           <label class="pay-type-item" v-for="item in state.payMethods" :key="item.title">
             <view
@@ -38,7 +38,7 @@
               </view>
               <view class="check-box ss-flex ss-col-center ss-p-l-10">
                 <view class="userInfo-money ss-m-r-10" v-if="item.value === 'wallet'">
-                  余额: {{ fen2yuan(userWallet.balance) }}元
+                  {{ t('余额:') }} {{ fen2yuan(userWallet.balance) }}{{ t('元') }}
                 </view>
                 <radio
                   :value="item.value"
@@ -56,10 +56,10 @@
       <!-- 工具 -->
       <view class="modal-footer ss-flex ss-row-center ss-col-center ss-m-t-80 ss-m-b-40">
         <button v-if="state.payStatus === 0" class="ss-reset-button past-due-btn">
-          检测支付环境中
+          {{ t('检测支付环境中') }}
         </button>
         <button v-else-if="state.payStatus === -1" class="ss-reset-button past-due-btn" disabled>
-          {{ state.orderInfo.status === 30 ? '支付已关闭' : '支付已过期' }}
+          {{ state.orderInfo.status === 30 ? t('支付已关闭') : t('支付已过期') }}
         </button>
         <button
           v-else
@@ -68,13 +68,14 @@
           :disabled="state.payStatus !== 1 || state.paying"
           :class="{ 'disabled-btn': state.payStatus !== 1 || state.paying }"
         >
-          立即支付
+          {{ t('立即支付') }}
         </button>
       </view>
     </view>
   </s-layout>
 </template>
 <script setup>
+  import { t } from '@/sheep/i18n';
   import { computed, reactive } from 'vue';
   import { onLoad } from '@dcloudio/uni-app';
   import sheep from '@/sheep';
@@ -98,7 +99,7 @@
   async function onPay() {
     if (state.payStatus !== 1 || state.paying) return;
     if (!state.payment) {
-      sheep.$helper.toast('请选择支付方式');
+      sheep.$helper.toast(t('请选择支付方式'));
       return;
     }
     if (useDurationTime(state.orderInfo.expireTime).ms <= 0) {
@@ -111,8 +112,8 @@
       if (state.payment === 'wallet') {
         const confirmed = await new Promise((resolve) => {
           uni.showModal({
-            title: '提示',
-            content: '确定要支付吗?',
+            title: t('提示'),
+            content: t('确定要支付吗?'),
             success: ({ confirm }) => resolve(confirm),
             fail: () => resolve(false),
           });
@@ -128,7 +129,7 @@
   // 支付文案提示
   const payDescText = computed(() => {
     if (state.payStatus === 2) {
-      return '正在查看支付结果';
+      return t('正在查看支付结果');
     }
     if (state.payStatus === 1) {
       const time = useDurationTime(state.orderInfo.expireTime);
@@ -136,10 +137,10 @@
         state.payStatus = -1;
         return '';
       }
-      return `剩余支付时间 ${time.h}:${time.m}:${time.s} `;
+      return t('剩余支付时间 {time}', { time: `${time.h}:${time.m}:${time.s}` });
     }
     if (state.payStatus === -2) {
-      return '未查询到支付单信息';
+      return t('未查询到支付单信息');
     }
     return '';
   });

@@ -49,7 +49,7 @@
           <!-- 活动起始时间 -->
           <view class="time">{{ config.startTime }}</view>
           <!-- 活动状态 -->
-          <view class="status">{{ config?.status }}</view>
+          <view class="status">{{ t(config?.status) }}</view>
         </view>
       </scroll-view>
     </view>
@@ -63,7 +63,7 @@
             class="countdown-box ss-flex"
             v-if="activeTimeConfig?.status === TimeStatusEnum.STARTED"
           >
-            <view class="countdown-title ss-m-r-12">距结束</view>
+            <view class="countdown-title ss-m-r-12">{{ t('距结束') }}</view>
             <view class="ss-flex countdown-time">
               <view class="ss-flex countdown-h">{{ countDown.h }}</view>
               <view class="ss-m-x-4">:</view>
@@ -72,7 +72,7 @@
               <view class="countdown-num ss-flex ss-row-center">{{ countDown.s }}</view>
             </view>
           </view>
-          <view v-else> {{ activeTimeConfig?.status }} </view>
+          <view v-else> {{ t(activeTimeConfig?.status) }} </view>
         </view>
       </view>
 
@@ -94,7 +94,7 @@
             <!-- 抢购进度 -->
             <template #activity>
               <view class="limit">
-                限量
+                {{ t('限量') }}
                 <text class="ss-m-l-5">{{ activity.stock }} {{ activity.unitName }}</text>
               </view>
               <su-progress :percentage="activity.percent" strokeWidth="10" textInside isAnimate />
@@ -108,7 +108,7 @@
                 ]"
                 v-if="activeTimeConfig?.status === TimeStatusEnum.WAIT_START"
               >
-                <span>未开始</span>
+                <span>{{ t('未开始') }}</span>
               </button>
               <button
                 :class="[
@@ -118,7 +118,7 @@
                 @click="sheep.$router.go('/pages/goods/seckill', { id: activity.id })"
                 v-else-if="activeTimeConfig?.status === TimeStatusEnum.STARTED"
               >
-                <span>马上抢</span>
+                <span>{{ t('马上抢') }}</span>
               </button>
               <button
                 :class="[
@@ -127,7 +127,7 @@
                 ]"
                 v-else
               >
-                <span>已结束</span>
+                <span>{{ t('已结束') }}</span>
               </button>
             </template>
           </s-goods-column>
@@ -136,7 +136,7 @@
           v-if="activityTotal > 0"
           :status="loadStatus"
           :content-text="{
-            contentdown: '上拉加载更多',
+            contentdown: t('上拉加载更多'),
           }"
           @tap="loadMore"
         />
@@ -145,6 +145,7 @@
   </s-layout>
 </template>
 <script setup>
+  import { t } from '@/sheep/i18n';
   import { computed, nextTick, reactive, ref } from 'vue';
   import { onLoad, onReachBottom } from '@dcloudio/uni-app';
   import sheep from '@/sheep';

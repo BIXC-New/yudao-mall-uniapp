@@ -2,7 +2,7 @@
 <template>
   <view v-if="state.list.length > 0" class="groupon-list detail-card ss-p-x-20">
     <view class="join-activity ss-flex ss-row-between ss-m-t-30">
-      <view class="">已有{{ state.list.length }}人参与活动</view>
+      <view class="">{{ t('已有') }}{{ state.list.length }}{{ t('人参与活动') }}</view>
       <text class="cicon-forward"></text>
     </view>
     <view
@@ -18,14 +18,14 @@
       <view class="ss-flex ss-col-center">
         <view class="ss-flex-col ss-col-bottom ss-m-r-20">
           <view class="title ss-flex ss-m-b-14">
-            还差
-            <view class="num">{{ record.userSize - record.userCount }}人</view>
-            成团
+            {{ t('还差') }}
+            <view class="num">{{ record.userSize - record.userCount }}{{ t('人') }}</view>
+            {{ t('成团') }}
           </view>
           <view class="end-time">{{ endTime(record.expireTime) }}</view>
         </view>
         <view class="">
-          <button class="ss-reset-button go-btn" @tap.stop="onJoinGroupon(record)"> 去参团 </button>
+          <button class="ss-reset-button go-btn" @tap.stop="onJoinGroupon(record)"> {{ t('去参团') }} </button>
         </view>
       </view>
     </view>
@@ -33,6 +33,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import { onMounted, reactive } from 'vue';
   import sheep from '@/sheep';
   import { useDurationTime } from '@/sheep/hooks/useGoods';
@@ -59,13 +60,15 @@
     const durationTime = useDurationTime(time);
 
     if (durationTime.ms <= 0) {
-      return '该团已解散';
+      return t('该团已解散');
     }
 
-    let timeText = '剩余 ';
-    timeText += `${durationTime.h}时`;
-    timeText += `${durationTime.m}分`;
-    timeText += `${durationTime.s}秒`;
+    let timeText = t('剩余 ');
+    timeText += t('{hours}时{minutes}分{seconds}秒', {
+      hours: durationTime.h,
+      minutes: durationTime.m,
+      seconds: durationTime.s,
+    });
     return timeText;
   }
 

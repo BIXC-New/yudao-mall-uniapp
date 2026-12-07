@@ -1,7 +1,7 @@
 <!-- 秒杀商品：抢购进度 -->
 <template>
   <view class="ss-flex ss-col-center">
-    <view class="progress-title ss-m-r-10"> 已抢{{ percent }}% </view>
+    <view class="progress-title ss-m-r-10"> {{ t('已抢') }}{{ percent }}% </view>
     <view class="progress-box ss-flex ss-col-center">
       <view class="progerss-active" :style="{ width: percent < 10 ? '10%' : percent + '%' }">
       </view>
@@ -10,6 +10,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   const props = defineProps({
     percent: {
       type: Number,

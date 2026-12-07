@@ -1,6 +1,6 @@
 <!-- 分销商品列表  -->
 <template>
-  <s-layout title="推广商品" :onShareAppMessage="state.shareInfo">
+  <s-layout :title="t('推广商品')" :onShareAppMessage="state.shareInfo">
     <view class="goods-item ss-m-20" v-for="item in state.pagination.list" :key="item.id">
       <s-goods-item
         size="lg"
@@ -15,23 +15,23 @@
         <template #rightBottom>
           <view class="ss-flex ss-row-between">
             <view class="commission-num" v-if="item.brokerageMinPrice === undefined">
-              预计佣金：计算中
+              {{ t('预计佣金：计算中') }}
             </view>
             <view
               class="commission-num"
               v-else-if="item.brokerageMinPrice === item.brokerageMaxPrice"
             >
-              预计佣金：{{ fen2yuan(item.brokerageMinPrice) }}
+              {{ t('预计佣金：') }}{{ fen2yuan(item.brokerageMinPrice) }}
             </view>
             <view class="commission-num" v-else>
-              预计佣金：{{ fen2yuan(item.brokerageMinPrice) }} ~
+              {{ t('预计佣金：') }}{{ fen2yuan(item.brokerageMinPrice) }} ~
               {{ fen2yuan(item.brokerageMaxPrice) }}
             </view>
             <button
               class="ss-reset-button share-btn ui-BG-Main-Gradient"
               @tap.stop="onShareGoods(item)"
             >
-              分享赚
+              {{ t('分享赚') }}
             </button>
           </view>
         </template>
@@ -40,14 +40,14 @@
     <s-empty
       v-if="state.pagination.total === 0"
       icon="/static/goods-empty.png"
-      text="暂无推广商品"
+      :text="t('暂无推广商品')"
     />
     <!-- 加载更多 -->
     <uni-load-more
       v-if="state.pagination.total > 0"
       :status="state.loadStatus"
       :content-text="{
-        contentdown: '上拉加载更多',
+        contentdown: t('上拉加载更多'),
       }"
       @tap="loadMore"
     />
@@ -55,6 +55,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import sheep from '@/sheep';
   import $share from '@/sheep/platform/share';
   import { onLoad, onReachBottom } from '@dcloudio/uni-app';

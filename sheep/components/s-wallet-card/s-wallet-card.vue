@@ -10,9 +10,9 @@
     >
       <view class="value-box ss-flex ss-col-bottom">
         <view class="value-text ss-line-1">{{ fen2yuan(userWallet.balance) || '0.00' }}</view>
-        <view class="unit-text ss-m-l-6">元</view>
+        <view class="unit-text ss-m-l-6">{{ t('元') }}</view>
       </view>
-      <view class="menu-title ss-m-t-28">账户余额</view>
+      <view class="menu-title ss-m-t-28">{{ t('账户余额') }}</view>
     </view>
     <view
       class="menu-item ss-flex-1 ss-flex-col ss-row-center ss-col-center"
@@ -20,9 +20,9 @@
     >
       <view class="value-box ss-flex ss-col-bottom">
         <view class="value-text">{{ userInfo.point || 0 }}</view>
-        <view class="unit-text ss-m-l-6">个</view>
+        <view class="unit-text ss-m-l-6">{{ t('个') }}</view>
       </view>
-      <view class="menu-title ss-m-t-28">积分</view>
+      <view class="menu-title ss-m-t-28">{{ t('积分') }}</view>
     </view>
     <view
       class="menu-item ss-flex-1 ss-flex-col ss-row-center ss-col-center"
@@ -34,16 +34,16 @@
     >
       <view class="value-box ss-flex ss-col-bottom">
         <view class="value-text">{{ numData.unusedCouponCount }}</view>
-        <view class="unit-text ss-m-l-6">张</view>
+        <view class="unit-text ss-m-l-6">{{ t('张') }}</view>
       </view>
-      <view class="menu-title ss-m-t-28">优惠券</view>
+      <view class="menu-title ss-m-t-28">{{ t('优惠券') }}</view>
     </view>
     <view
       class="menu-item ss-flex-col ss-row-center ss-col-center menu-wallet"
       @tap="sheep.$router.go('/pages/user/wallet/money')"
     >
       <uni-icons type="wallet" size="24" color="var(--shop-accent-text)" />
-      <view class="menu-title ss-m-t-30">我的钱包</view>
+      <view class="menu-title ss-m-t-30">{{ t('我的钱包') }}</view>
     </view>
   </view>
 </template>

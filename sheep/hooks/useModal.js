@@ -1,3 +1,4 @@
+import { t } from '@/sheep/i18n';
 import $store from '@/sheep/store';
 import $helper from '@/sheep/helper';
 import dayjs from 'dayjs';
@@ -71,12 +72,12 @@ export function getSmsCode(event, mobile) {
   const duration = dayjs().unix() - lastSendTimer;
   const canSend = duration >= 60;
   if (!canSend) {
-    $helper.toast('请稍后再试');
+    $helper.toast(t('请稍后再试'));
     return;
   }
   // 只有 mobile 非空时才校验。因为部分场景（修改密码），不需要输入手机
   if (mobile && !test.mobile(mobile)) {
-    $helper.toast('手机号码格式不正确');
+    $helper.toast(t('手机号码格式不正确'));
     return;
   }
 
@@ -119,14 +120,14 @@ export function getSmsTimer(event, mobile = '') {
   const canSend = duration.value >= 0;
 
   if (canSend) {
-    return '获取验证码';
+    return t('获取验证码');
   }
 
   if (!canSend) {
     setTimeout(() => {
       duration.value++;
     }, 1000);
-    return -duration.value.toString() + ' 秒';
+    return -duration.value.toString() + t(' 秒');
   }
 }
 

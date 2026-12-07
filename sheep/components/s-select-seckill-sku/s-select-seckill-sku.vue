@@ -40,11 +40,11 @@
               <view class="tig-icon ss-flex ss-col-center ss-row-center">
                 <text class="cicon-alarm"></text>
               </view>
-              <view class="tig-title">秒杀价</view>
+              <view class="tig-title">{{ t('秒杀价') }}</view>
             </view>
             <!-- 库存 -->
             <view class="stock-text ss-m-l-20">
-              库存{{ state.selectedSku.stock || state.goodsInfo.stock }}件
+              {{ t('库存') }}{{ state.selectedSku.stock || state.goodsInfo.stock }}{{ t('件') }}
             </view>
           </view>
         </view>
@@ -74,7 +74,7 @@
             </view>
           </view>
           <view class="buy-num-box ss-flex ss-col-center ss-row-between">
-            <view class="label-text">购买数量</view>
+            <view class="label-text">{{ t('购买数量') }}</view>
             <su-number-box
               :min="1"
               :max="min([singleLimitCount, state.selectedSku.stock])"
@@ -88,7 +88,7 @@
       </view>
       <view class="modal-footer">
         <view class="buy-box ss-flex ss-col-center ss-flex ss-col-center ss-row-center">
-          <button class="ss-reset-button buy-btn" @tap="onBuy">确认</button>
+          <button class="ss-reset-button buy-btn" @tap="onBuy">{{ t('确认') }}</button>
         </view>
       </view>
     </view>
@@ -96,6 +96,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   /**
    * 秒杀活动SKU选择，
    * 与s-select-sku的区别：多一个秒杀价的标签、没有加入购物车按钮、立即购买按钮叫确认、秒杀有最大购买数量限制
@@ -160,12 +161,12 @@
   const onBuy = () => {
     if (state.selectedSku.id) {
       if (state.selectedSku.stock <= 0) {
-        sheep.$helper.toast('库存不足');
+        sheep.$helper.toast(t('库存不足'));
       } else {
         emits('buy', state.selectedSku);
       }
     } else {
-      sheep.$helper.toast('请选择规格');
+      sheep.$helper.toast(t('请选择规格'));
     }
   };
 

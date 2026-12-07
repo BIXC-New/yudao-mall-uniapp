@@ -14,7 +14,7 @@
       <view class="ss-flex ss-flex-col ss-row-center ss-col-center">
         <view class="face-value-box ss-flex ss-col-bottom ss-m-t-50 ss-m-b-28">
           <view class="value-text ss-m-r-4">{{ type === 'reduce' ? value : Number(value) }}</view>
-          <view class="value-unit">{{ type === 'reduce' ? '元' : '折' }}</view>
+          <view class="value-unit">{{ type === 'reduce' ? t('元') : t('折') }}</view>
         </view>
         <view class="title-text">{{ props.title }}</view>
       </view>
@@ -39,12 +39,12 @@
       <view class="card-left ss-flex ss-flex-col ss-row-between ss-col-top ss-m-l-40">
         <view class="face-value-box ss-flex ss-col-bottom ss-m-t-28">
           <view class="value-text ss-m-r-4">{{ type === 'reduce' ? value : Number(value) }}</view>
-          <view class="value-unit">{{ type === 'reduce' ? '元' : '折' }}</view>
+          <view class="value-unit">{{ type === 'reduce' ? t('元') : t('折') }}</view>
         </view>
         <view class="ss-m-b-28">
           <view class="title-text ss-m-b-10">{{ props.title }}</view>
-          <view class="surplus-text" v-if="props.surplus >= 0">仅剩：{{ props.surplus }}张</view>
-          <view class="surplus-text" v-else-if="props.surplus === -1">仅限：不限制</view>
+          <view class="surplus-text" v-if="props.surplus >= 0">{{ t('仅剩：') }}{{ props.surplus }}{{ t('张') }}</view>
+          <view class="surplus-text" v-else-if="props.surplus === -1">{{ t('仅限：不限制') }}</view>
         </view>
       </view>
       <view class="card-right ss-flex ss-row-center">
@@ -70,11 +70,11 @@
       <view class="card-left ss-flex ss-flex-col ss-row-between ss-col-top ss-m-l-40">
         <view class="face-value-box ss-flex ss-col-bottom ss-m-t-28">
           <view class="value-text ss-m-r-4">{{ type === 'reduce' ? value : Number(value) }}</view>
-          <view class="value-unit">{{ type === 'reduce' ? '元' : '折' }}</view>
+          <view class="value-unit">{{ type === 'reduce' ? t('元') : t('折') }}</view>
         </view>
         <view class="ss-m-b-20">
           <view class="title-text ss-m-b-10">{{ props.title }}</view>
-          <view class="sellby-text">有效期：{{ props.sellBy }}</view>
+          <view class="sellby-text">{{ t('有效期：') }}{{ props.sellBy }}</view>
         </view>
       </view>
       <view class="card-right ss-flex ss-flex-col ss-col-center ss-row-center">
@@ -83,13 +83,14 @@
             {{ state.stateMap[props.state] }}
           </button>
         </slot>
-        <view class="surplus-text ss-m-t-24" v-if="props.surplus">仅剩：{{ props.surplus }}张</view>
+        <view class="surplus-text ss-m-t-24" v-if="props.surplus">{{ t('仅剩：') }}{{ props.surplus }}{{ t('张') }}</view>
       </view>
     </view>
   </view>
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   /**
    * 优惠券 卡片
    *
@@ -111,8 +112,8 @@
   // 数据
   const state = reactive({
     stateMap: {
-      0: '立即领取',
-      1: '去使用',
+      0: t('立即领取'),
+      1: t('去使用'),
     },
   });
 
@@ -148,7 +149,7 @@
     },
     title: {
       type: String,
-      default: '这是优惠券',
+      default: () => t('这是优惠券'),
     },
     value: {
       type: [Number, String],
@@ -156,7 +157,7 @@
     },
     sellBy: {
       type: String,
-      default: '2019.11.25至2019.12.25',
+      default: () => t('2019.11.25至2019.12.25'),
     },
     surplus: {
       type: [Number, String],

@@ -1,5 +1,5 @@
 <template>
-  <s-layout title="推广人排行榜">
+  <s-layout :title="t('推广人排行榜')">
     <view class="promoter-rank">
       <view class="nav">
         <view
@@ -21,7 +21,7 @@
               </view>
               <image class="image" :src="item.avatar"></image>
             </view>
-            <view class="people">{{ item.brokerageUserCount }}人</view>
+            <view class="people">{{ item.brokerageUserCount }}{{ t('人') }}</view>
             <view class="nickname">{{ item.nickname }}</view>
           </view>
         </template>
@@ -35,7 +35,7 @@
             <image class="image" :src="item.avatar"></image>
           </view>
           <view class="nickname">{{ item.nickname }}</view>
-          <view class="people">{{ item.brokerageUserCount }}人</view>
+          <view class="people">{{ item.brokerageUserCount }}{{ t('人') }}</view>
         </view>
       </template>
     </view>
@@ -43,7 +43,7 @@
       v-if="state.pagination.total > 0"
       :status="state.loadStatus"
       :content-text="{
-        contentdown: '上拉加载更多',
+        contentdown: t('上拉加载更多'),
       }"
       @tap="loadMore"
     />
@@ -51,6 +51,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import sheep from '@/sheep';
   import { onLoad, onReachBottom } from '@dcloudio/uni-app';
   import { reactive } from 'vue';
@@ -58,7 +59,7 @@
   import BrokerageApi from '@/sheep/api/trade/brokerage';
   import { resetPagination, getWeekTimes, getMonthTimes } from '@/sheep/helper/utils';
 
-  const tabMaps = ['周排行', '月排行'];
+  const tabMaps = [t('周排行'), t('月排行')];
 
   const state = reactive({
     currentTab: 0,

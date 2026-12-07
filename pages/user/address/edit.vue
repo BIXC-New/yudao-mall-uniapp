@@ -1,6 +1,6 @@
 <!-- 收货地址的新增/编辑 -->
 <template>
-  <s-layout :title="state.model.id ? '编辑地址' : '新增地址'">
+  <s-layout :title="state.model.id ? t('编辑地址') : t('新增地址')">
     <uni-forms
       ref="addressFormRef"
       v-model="state.model"
@@ -12,20 +12,20 @@
       :labelStyle="{ fontWeight: 'bold' }"
     >
       <view class="bg-white form-box ss-p-x-30">
-        <uni-forms-item name="name" label="收货人" class="form-item">
+        <uni-forms-item name="name" :label="t('收货人')" class="form-item">
           <uni-easyinput
             v-model="state.model.name"
-            placeholder="请填写收货人姓名"
+            :placeholder="t('请填写收货人姓名')"
             :inputBorder="false"
             placeholderStyle="color:#BBBBBB;font-size:30rpx;font-weight:400;line-height:normal"
           />
         </uni-forms-item>
 
-        <uni-forms-item name="mobile" label="手机号" class="form-item">
+        <uni-forms-item name="mobile" :label="t('手机号')" class="form-item">
           <uni-easyinput
             v-model="state.model.mobile"
             type="number"
-            placeholder="请输入手机号"
+            :placeholder="t('请输入手机号')"
             :inputBorder="false"
             placeholderStyle="color:#BBBBBB;font-size:30rpx;font-weight:400;line-height:normal"
           >
@@ -33,7 +33,7 @@
         </uni-forms-item>
         <uni-forms-item
           name="areaName"
-          label="省市区"
+          :label="t('省市区')"
           @tap="state.showRegion = true"
           class="form-item"
         >
@@ -43,7 +43,7 @@
             :inputBorder="false"
             :styles="{ disableColor: 'var(--ui-BG)', color: 'var(--ui-TC)' }"
             placeholderStyle="color:#BBBBBB;font-size:30rpx;font-weight:400;line-height:normal"
-            placeholder="请选择省市区"
+            :placeholder="t('请选择省市区')"
           >
             <template v-slot:right>
               <uni-icons type="right" />
@@ -52,7 +52,7 @@
         </uni-forms-item>
         <uni-forms-item
           name="detailAddress"
-          label="详细地址"
+          :label="t('详细地址')"
           :formItemStyle="{ alignItems: 'flex-start' }"
           :labelStyle="{ lineHeight: '5em' }"
           class="textarea-item"
@@ -62,23 +62,23 @@
             type="textarea"
             v-model="state.model.detailAddress"
             placeholderStyle="color:#BBBBBB;font-size:30rpx;font-weight:400;line-height:normal"
-            placeholder="请输入详细地址"
+            :placeholder="t('请输入详细地址')"
             clearable
           />
         </uni-forms-item>
       </view>
       <view class="ss-m-y-20 bg-white ss-p-x-30 ss-flex ss-row-between ss-col-center default-box">
-        <view class="default-box-title"> 设为默认地址 </view>
+        <view class="default-box-title"> {{ t('设为默认地址') }} </view>
         <su-switch style="transform: scale(0.8)" v-model="state.model.defaultStatus" />
       </view>
     </uni-forms>
     <su-fixed bottom :opacity="false" bg="" placeholder :noFixed="false" :index="10">
       <view class="footer-box ss-flex-col ss-row-between ss-p-20">
         <view class="ss-m-b-20">
-          <button class="ss-reset-button save-btn ui-Shadow-Main" @tap="onSave">保存</button>
+          <button class="ss-reset-button save-btn ui-Shadow-Main" @tap="onSave">{{ t('保存') }}</button>
         </view>
         <button v-if="state.model.id" class="ss-reset-button cancel-btn" @tap="onDelete">
-          删除
+          {{ t('删除') }}
         </button>
       </view>
     </su-fixed>
@@ -93,6 +93,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import { ref, reactive, unref } from 'vue';
   import sheep from '@/sheep';
   import { onLoad } from '@dcloudio/uni-app';
@@ -119,7 +120,7 @@
       rules: [
         {
           required: true,
-          errorMessage: '请输入收货人姓名',
+          errorMessage: t('请输入收货人姓名'),
         },
       ],
     },
@@ -128,7 +129,7 @@
       rules: [
         {
           required: true,
-          errorMessage: '请输入详细地址',
+          errorMessage: t('请输入详细地址'),
         },
       ],
     },
@@ -136,7 +137,7 @@
       rules: [
         {
           required: true,
-          errorMessage: '请选择您的位置',
+          errorMessage: t('请选择您的位置'),
         },
       ],
     },
@@ -188,8 +189,8 @@
   // 删除收货地址
   const onDelete = () => {
     uni.showModal({
-      title: '提示',
-      content: '确认删除此收货地址吗？',
+      title: t('提示'),
+      content: t('确认删除此收货地址吗？'),
       success: async function (res) {
         if (!res.confirm) {
           return;

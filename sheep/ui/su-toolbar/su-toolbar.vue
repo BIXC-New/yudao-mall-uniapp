@@ -27,6 +27,7 @@
 </template>
 
 <script>
+  import { t } from '@/sheep/i18n';
   /**
    * Toolbar 工具条
    * @description
@@ -51,12 +52,12 @@
       // 取消按钮的文字
       cancelText: {
         type: String,
-        default: '取消',
+        default: () => t('取消'),
       },
       // 确认按钮的文字
       confirmText: {
         type: String,
-        default: '确认',
+        default: () => t('确认'),
       },
       // 取消按钮的颜色
       cancelColor: {

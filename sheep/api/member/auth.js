@@ -1,3 +1,4 @@
+import { t } from '@/sheep/i18n';
 import request from '@/sheep/request';
 
 const AuthUtil = {
@@ -9,8 +10,8 @@ const AuthUtil = {
       data,
       custom: {
         showSuccess: true,
-        loadingMsg: '登录中',
-        successMsg: '登录成功',
+        loadingMsg: t('登录中'),
+        successMsg: t('登录成功'),
       },
     });
   },
@@ -22,8 +23,8 @@ const AuthUtil = {
       data,
       custom: {
         showSuccess: true,
-        loadingMsg: '登录中',
-        successMsg: '登录成功',
+        loadingMsg: t('登录中'),
+        successMsg: t('登录成功'),
       },
     });
   },
@@ -37,9 +38,9 @@ const AuthUtil = {
         scene,
       },
       custom: {
-        loadingMsg: '发送中',
+        loadingMsg: t('发送中'),
         showSuccess: true,
-        successMsg: '发送成功',
+        successMsg: t('发送成功'),
       },
     });
   },
@@ -75,7 +76,7 @@ const AuthUtil = {
       },
       custom: {
         showSuccess: true,
-        loadingMsg: '登录中',
+        loadingMsg: t('登录中'),
       },
     });
   },
@@ -91,7 +92,7 @@ const AuthUtil = {
       },
       custom: {
         showSuccess: true,
-        loadingMsg: '登录中',
+        loadingMsg: t('登录中'),
       },
     });
   },
@@ -107,8 +108,8 @@ const AuthUtil = {
       },
       custom: {
         showSuccess: true,
-        loadingMsg: '登录中',
-        successMsg: '登录成功',
+        loadingMsg: t('登录中'),
+        successMsg: t('登录成功'),
       },
     });
   },

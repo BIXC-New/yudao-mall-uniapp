@@ -1,7 +1,7 @@
 <!-- 拼团订单的详情 -->
 <template>
   <s-layout
-    title="拼团详情"
+    :title="t('拼团详情')"
     class="detail-wrap"
     :navbar="state.data && !state.loading ? 'inner' : 'normal'"
     :onShareAppMessage="shareInfo"
@@ -34,8 +34,8 @@
         >
           <template #groupon>
             <view class="ss-flex">
-              <view class="sales-title">{{ state.data.headRecord.userSize }}人团</view>
-              <view class="num-title ss-m-l-20">已拼{{ state.data.headRecord.userCount }}件</view>
+              <view class="sales-title">{{ state.data.headRecord.userSize }}{{ t('人团') }}</view>
+              <view class="num-title ss-m-l-20">{{ t('已拼') }}{{ state.data.headRecord.userCount }}{{ t('件') }}</view>
             </view>
           </template>
         </s-goods-item>
@@ -47,13 +47,13 @@
           <view v-if="state.data.orderId">
             <view class="countdown-title ss-flex">
               <text class="cicon-check-round" />
-              恭喜您~拼团成功
+              {{ t('恭喜您~拼团成功') }}
             </view>
           </view>
           <view v-else>
             <view class="countdown-title ss-flex">
               <text class="cicon-info" />
-              抱歉~该团已满员
+              {{ t('抱歉~该团已满员') }}
             </view>
           </view>
         </view>
@@ -62,7 +62,7 @@
         <view v-if="state.data.headRecord.status === 2">
           <view class="countdown-title ss-flex">
             <text class="cicon-info"></text>
-            {{ state.data.orderId ? '拼团超时,已自动退款' : '该团已解散' }}
+            {{ state.data.orderId ? t('拼团超时,已自动退款') : t('该团已解散') }}
           </view>
         </view>
 
@@ -71,15 +71,15 @@
           <view v-if="state.data.headRecord.expireTime <= new Date().getTime()">
             <view class="countdown-title ss-flex">
               <text class="cicon-info"></text>
-              拼团已结束,请关注下次活动
+              {{ t('拼团已结束,请关注下次活动') }}
             </view>
           </view>
           <view class="countdown-title ss-flex" v-else>
-            还差
+            {{ t('还差') }}
             <view class="num"
-              >{{ state.data.headRecord.userSize - state.data.headRecord.userCount }}人</view
+              >{{ state.data.headRecord.userSize - state.data.headRecord.userCount }}{{ t('人') }}</view
             >
-            拼团成功
+            {{ t('拼团成功') }}
             <view class="ss-flex countdown-time">
               <view class="countdown-h ss-flex ss-row-center">{{ endTime.h }}</view>
               <view class="ss-m-x-4">:</view>
@@ -99,7 +99,7 @@
           <!-- 团长 -->
           <view class="header-avatar ss-m-r-24 ss-m-b-20">
             <image :src="sheep.$url.cdn(state.data.headRecord.avatar) || sheep.$url.static('/static/img/shop/default_avatar.png')" class="avatar-img"></image>
-            <view class="header-tag ss-flex ss-col-center ss-row-center">团长</view>
+            <view class="header-tag ss-flex ss-col-center ss-row-center">{{ t('团长') }}</view>
           </view>
           <!-- 团员 -->
           <view
@@ -112,7 +112,7 @@
               class="header-tag ss-flex ss-col-center ss-row-center"
               v-if="item.is_leader == '1'"
             >
-              团长
+              {{ t('团长') }}
             </view>
           </view>
           <!-- 还有几个坑位 -->
@@ -139,9 +139,9 @@
           v-if="state.data.orderId"
           @tap="onDetail(state.data.orderId)"
         >
-          查看订单
+          {{ t('查看订单') }}
         </button>
-        <button class="ss-reset-button join-btn" v-else @tap="onCreateGroupon"> 我要开团 </button>
+        <button class="ss-reset-button join-btn" v-else @tap="onCreateGroupon"> {{ t('我要开团') }} </button>
       </view>
 
       <!-- 情况三：拼团进行中，查看订单或参加或邀请好友或参加 -->
@@ -152,7 +152,7 @@
             v-if="state.data.orderId"
             @tap="onDetail(state.data.orderId)"
           >
-            查看订单
+            {{ t('查看订单') }}
           </button>
           <button
             class="ss-reset-button disabled-btn"
@@ -160,13 +160,13 @@
             disabled
             @tap="onDetail(state.data.orderId)"
           >
-            去参团
+            {{ t('去参团') }}
           </button>
         </view>
         <view v-else class="ss-flex ss-row-center">
           <view v-if="state.data.orderId">
             <button class="ss-reset-button join-btn" :disabled="endTime.ms <= 0" @tap="onShare">
-              邀请好友来拼团
+              {{ t('邀请好友来拼团') }}
             </button>
           </view>
           <view v-else>
@@ -175,7 +175,7 @@
               :disabled="endTime.ms <= 0"
               @tap="onJoinGroupon()"
             >
-              立即参团
+              {{ t('立即参团') }}
             </button>
           </view>
         </view>
@@ -200,6 +200,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import { computed, reactive } from 'vue';
   import sheep from '@/sheep';
   import { onLoad } from '@dcloudio/uni-app';

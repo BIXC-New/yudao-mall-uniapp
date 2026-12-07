@@ -1,5 +1,5 @@
 <template>
-  <s-layout :bgStyle="{ color: '#FFF' }" title="选择自提门店">
+  <s-layout :bgStyle="{ color: '#FFF' }" :title="t('选择自提门店')">
     <view class="storeBox" ref="container">
       <view
         class="storeBox-box"
@@ -39,9 +39,9 @@
           </view>
           <view class="store-distance ss-flex ss-row-center" @tap.stop="showMaoLocation(item)">
             <text class="addressTxt" v-if="item.distance">
-              距离{{ item.distance.toFixed(2) }}千米
+              {{ t('距离') }}{{ item.distance.toFixed(2) }}{{ t('千米') }}
             </text>
-            <text class="addressTxt" v-else>查看地图</text>
+            <text class="addressTxt" v-else>{{ t('查看地图') }}</text>
             <view class="iconfont">
               <view class="ss-rest-button">
                 <text class="_icon-forward" />
@@ -55,6 +55,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import DeliveryApi from '@/sheep/api/trade/delivery';
   import { onMounted, reactive } from 'vue';
   import { onLoad } from '@dcloudio/uni-app';

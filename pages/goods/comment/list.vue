@@ -1,6 +1,6 @@
 <!-- 商品评论的分页 -->
 <template>
-  <s-layout title="全部评论">
+  <s-layout :title="t('全部评论')">
     <su-tabs
       :list="state.type"
       :scrollable="false"
@@ -13,14 +13,14 @@
         <comment-item :item="item" />
       </view>
     </view>
-    <s-empty v-if="state.pagination.total === 0" text="暂无数据" icon="/static/data-empty.png" />
+    <s-empty v-if="state.pagination.total === 0" :text="t('暂无数据')" icon="/static/data-empty.png" />
     <!-- 下拉 -->
     <uni-load-more
       icon-type="auto"
       v-if="state.pagination.total > 0"
       :status="state.loadStatus"
       :content-text="{
-        contentdown: '上拉加载更多',
+        contentdown: t('上拉加载更多'),
       }"
       @tap="loadMore"
     />
@@ -28,6 +28,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import CommentApi from '@/sheep/api/product/comment';
   import { onLoad, onReachBottom } from '@dcloudio/uni-app';
   import { reactive } from 'vue';
@@ -37,10 +38,10 @@
   const state = reactive({
     id: 0, // 商品 SPU 编号
     type: [
-      { type: 0, name: '全部' },
-      { type: 1, name: '好评' },
-      { type: 2, name: '中评' },
-      { type: 3, name: '差评' },
+      { type: 0, get name() { return t('全部'); } },
+      { type: 1, get name() { return t('好评'); } },
+      { type: 2, get name() { return t('中评'); } },
+      { type: 3, get name() { return t('差评'); } },
     ],
     currentTab: 0, // 选中的 TAB
     loadStatus: '',

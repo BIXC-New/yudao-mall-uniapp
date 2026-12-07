@@ -3,8 +3,8 @@
   <view>
     <!-- 标题栏 -->
     <view class="head-box ss-m-b-60">
-      <view class="head-title ss-m-b-20">修改密码</view>
-      <view class="head-subtitle">如密码丢失或未设置,请点击忘记密码重新设置</view>
+      <view class="head-title ss-m-b-20">{{ t('修改密码') }}</view>
+      <view class="head-subtitle">{{ t('如密码丢失或未设置,请点击忘记密码重新设置') }}</view>
     </view>
 
     <!-- 表单项 -->
@@ -16,9 +16,9 @@
       labelWidth="140"
       labelAlign="center"
     >
-      <uni-forms-item name="code" label="验证码">
+      <uni-forms-item name="code" :label="t('验证码')">
         <uni-easyinput
-          placeholder="请输入验证码"
+          :placeholder="t('请输入验证码')"
           v-model="state.model.code"
           type="number"
           maxlength="4"
@@ -37,16 +37,16 @@
         </uni-easyinput>
       </uni-forms-item>
 
-      <uni-forms-item name="reNewPassword" label="密码">
+      <uni-forms-item name="reNewPassword" :label="t('密码')">
         <uni-easyinput
           type="password"
-          placeholder="请输入密码"
+          :placeholder="t('请输入密码')"
           v-model="state.model.password"
           :inputBorder="false"
         >
           <template v-slot:right>
             <button class="ss-reset-button login-btn-start" @tap="changePasswordSubmit">
-              确认
+              {{ t('确认') }}
             </button>
           </template>
         </uni-easyinput>
@@ -54,12 +54,13 @@
     </uni-forms>
 
     <button class="ss-reset-button type-btn" @tap="closeAuthModal">
-      取消修改
+      {{ t('取消修改') }}
     </button>
   </view>
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import { ref, reactive, unref } from 'vue';
   import { code, password } from '@/sheep/validate/form';
   import { closeAuthModal, getSmsCode, getSmsTimer } from '@/sheep/hooks/useModal';

@@ -1,11 +1,11 @@
 <template>
-	<s-layout title="退货物流">
+	<s-layout :title="t('退货物流')">
 		<view>
 			<form @submit="subRefund" report-submit='true'>
 				<view class='apply-return'>
 					<view class='list borRadius14'>
 						<view class='item acea-row row-between-wrapper' style="display: flex;align-items: center;">
-							<view>物流公司</view>
+							<view>{{ t('物流公司') }}</view>
 							<view v-if="state.expresses.length>0" style="flex:1">
 								<picker mode='selector' class='num' @change="bindPickerChange" :value="state.expressIndex"
 									:range="state.expresses" range-key="name">
@@ -17,13 +17,13 @@
 							</view>
 						</view>
 						<view class='item textarea acea-row row-between' style="display: flex;align-items: center;">
-							<view>物流单号</view>
-							<input placeholder='请填写物流单号' class='num' name="logisticsNo"
+							<view>{{ t('物流单号') }}</view>
+							<input :placeholder="t('请填写物流单号')" class='num' name="logisticsNo"
                      placeholder-class='placeholder' />
 						</view>
 						<button class='returnBnt bg-color ss-reset-button ui-BG-Main-Gradient sub-btn'
 							form-type="submit"
-							style="background: linear-gradient(90deg,var(--ui-BG-Main),var(--ui-BG-Main-gradient))!important">提交</button>
+							style="background: linear-gradient(90deg,var(--ui-BG-Main),var(--ui-BG-Main-gradient))!important">{{ t('提交') }}</button>
 					</view>
 				</view>
 			</form>
@@ -32,6 +32,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
 	import { onLoad } from '@dcloudio/uni-app';
 	import { reactive } from 'vue';
   import sheep from '@/sheep';
@@ -59,7 +60,7 @@
       return;
     }
     uni.showToast({
-      title: '填写退货成功',
+      title: t('填写退货成功'),
     });
     sheep.$router.go('/pages/order/aftersale/detail', { id: state.id });
 	}
@@ -75,7 +76,7 @@
 
 	onLoad(options => {
     if (!options.id) {
-      sheep.$helper.toast(`缺少订单信息，请检查`);
+      sheep.$helper.toast(t('缺少订单信息，请检查'));
       return
     }
     state.id = options.id;

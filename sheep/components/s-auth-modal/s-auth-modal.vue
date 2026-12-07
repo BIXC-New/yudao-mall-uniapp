@@ -35,13 +35,13 @@
       >
         <!-- 7.1 微信小程序的快捷登录 -->
         <view v-if="sheep.$platform.name === 'WechatMiniProgram'" class="ss-flex register-box">
-          <view class="register-title">还没有账号?</view>
+          <view class="register-title">{{ t('还没有账号?') }}</view>
           <button
             class="ss-reset-button login-btn"
             open-type="getPhoneNumber"
             @getphonenumber="getPhoneNumber"
           >
-            快捷登录
+            {{ t('快捷登录') }}
           </button>
           <view class="circle" />
         </view>
@@ -92,7 +92,7 @@
         class="agreement-box ss-flex ss-flex-col ss-col-center"
         :class="{ shake: currentProtocol }"
       >
-        <view class="agreement-title ss-m-b-20">请选择是否同意以下协议(请联网查看)：</view>
+        <view class="agreement-title ss-m-b-20">{{ t('请选择是否同意以下协议(请联网查看)：') }}</view>
         
         <view class="agreement-options-container">
           <!-- 同意选项 -->
@@ -105,10 +105,10 @@
                 @tap.stop="onAgree"
               />
               <view class="agreement-text ss-flex ss-col-center ss-m-l-8">
-                我已阅读并同意遵守
-                <view class="tcp-text" @tap.stop="onProtocol('用户协议')"> 《用户协议》 </view>
-                <view class="agreement-text">与</view>
-                <view class="tcp-text" @tap.stop="onProtocol('隐私协议')"> 《隐私协议》 </view>
+                {{ t('我已阅读并同意遵守') }}
+                <view class="tcp-text" @tap.stop="onProtocol('用户协议')"> {{ t('《用户协议》') }} </view>
+                <view class="agreement-text">{{ t('与') }}</view>
+                <view class="tcp-text" @tap.stop="onProtocol('隐私协议')"> {{ t('《隐私协议》') }} </view>
               </view>
             </view>
           </view>
@@ -123,10 +123,10 @@
                 @tap.stop="onRefuse"
               />
               <view class="agreement-text ss-flex ss-col-center ss-m-l-8">
-                我拒绝遵守
-                <view class="tcp-text" @tap.stop="onProtocol('用户协议')"> 《用户协议》 </view>
-                <view class="agreement-text">与</view>
-                <view class="tcp-text" @tap.stop="onProtocol('隐私协议')"> 《隐私协议》 </view>
+                {{ t('我拒绝遵守') }}
+                <view class="tcp-text" @tap.stop="onProtocol('用户协议')"> {{ t('《用户协议》') }} </view>
+                <view class="agreement-text">{{ t('与') }}</view>
+                <view class="tcp-text" @tap.stop="onProtocol('隐私协议')"> {{ t('《隐私协议》') }} </view>
               </view>
             </view>
           </view>
@@ -138,6 +138,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import { computed, reactive, ref } from 'vue';
   import sheep from '@/sheep';
   import accountLogin from './components/account-login.vue';
@@ -193,9 +194,9 @@
       }, 1000);
       
       if (state.protocol === false) {
-        sheep.$helper.toast('您已拒绝协议，无法继续登录');
+        sheep.$helper.toast(t('您已拒绝协议，无法继续登录'));
       } else {
-        sheep.$helper.toast('请选择是否同意协议');
+        sheep.$helper.toast(t('请选择是否同意协议'));
       }
       return;
     }
@@ -218,7 +219,7 @@
   // 微信小程序的“手机号快速验证”：https://developers.weixin.qq.com/miniprogram/dev/framework/open-ability/getPhoneNumber.html
   const getPhoneNumber = async (e) => {
     if (e.detail.errMsg !== 'getPhoneNumber:ok') {
-      sheep.$helper.toast('快捷登录失败');
+      sheep.$helper.toast(t('快捷登录失败'));
       return;
     }
     let result = await sheep.$platform.useProvider().mobileLogin(e.detail);

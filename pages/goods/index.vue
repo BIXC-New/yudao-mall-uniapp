@@ -9,10 +9,10 @@
       <!-- 下架/售罄提醒 -->
       <s-empty
         v-else-if="state.goodsInfo === null"
-        text="商品不存在或已下架"
+        :text="t('商品不存在或已下架')"
         icon="/static/soldout-empty.png"
         showAction
-        actionText="再逛逛"
+        :actionText="t('再逛逛')"
         actionUrl="/pages/goods/list"
       />
       <block v-else>
@@ -40,24 +40,24 @@
                     ￥{{ fen2yuan(state.settlementSku.promotionPrice) }}
                   </view>
                   <view class="disContT1End">
-                    直降￥
+                    {{ t('直降￥') }}
                     {{ fen2yuan(state.settlementSku.price - state.settlementSku.promotionPrice) }}
                   </view>
                 </view>
                 <view class="disContT2" v-if="state.settlementSku.promotionType === 4">
-                  限时折扣
+                  {{ t('限时折扣') }}
                 </view>
                 <view class="disContT2" v-else-if="state.settlementSku.promotionType === 6">
-                  会员折扣
+                  {{ t('会员折扣') }}
                 </view>
               </view>
               <view class="disContB">
                 <view class="disContB1">
-                  价格：￥{{ fen2yuan(state.settlementSku.price) }} 丨 剩余：
+                  {{ t('价格：￥') }}{{ fen2yuan(state.settlementSku.price) }} {{ t('丨 剩余：') }}
                   {{ state.settlementSku.stock }}
                 </view>
                 <view class="disContB2" v-if="state.settlementSku.promotionEndTime > 0">
-                  距结束仅剩
+                  {{ t('距结束仅剩') }}
                   <s-count-down
                     :tipText="' '"
                     :bgColor="bgColor"
@@ -102,11 +102,7 @@
                 :key="coupon.id"
                 @tap="onOpenActivity"
               >
-                [劵]满{{ fen2yuanSimple(coupon.usePrice) }}元{{
-                  coupon.discountType === 1
-                    ? '减' + fen2yuanSimple(coupon.discountPrice) + '元'
-                    : '打' + formatDiscountPercent(coupon.discountPercent) + '折'
-                }}
+                {{ formatCouponCondition(coupon) }}
               </view>
               <!-- 查看满减送的描述 -->
               <div class="tag-content">
@@ -130,7 +126,7 @@
                 @tap="onOpenActivity"
                 v-if="state.couponInfo.length"
               >
-                <view class="discounts-title ss-m-r-8">领券</view>
+                <view class="discounts-title ss-m-r-8">{{ t('领券') }}</view>
                 <text class="cicon-forward"></text>
               </view>
             </view>
@@ -182,17 +178,17 @@
               class="ss-reset-button add-btn ui-Shadow-Main"
               @tap="state.showSelectSku = true"
             >
-              加入购物车
+              {{ t('加入购物车') }}
             </button>
             <button
               class="ss-reset-button buy-btn ui-Shadow-Main"
               @tap="state.showSelectSku = true"
             >
-              立即购买
+              {{ t('立即购买') }}
             </button>
           </view>
           <view class="buy-box ss-flex ss-col-center ss-p-r-20" v-else>
-            <button class="ss-reset-button disabled-btn" disabled> 已售罄 </button>
+            <button class="ss-reset-button disabled-btn" disabled> {{ t('已售罄') }} </button>
           </view>
         </detail-tabbar>
 
@@ -209,6 +205,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import { reactive, computed } from 'vue';
   import { onLoad, onPageScroll } from '@dcloudio/uni-app';
   import sheep from '@/sheep';
@@ -221,8 +218,7 @@
     formatSales,
     formatGoodsSwiper,
     fen2yuan,
-    fen2yuanSimple,
-    formatDiscountPercent,
+    formatCouponCondition,
     getRewardActivityRuleItemDescriptions,
   } from '@/sheep/hooks/useGoods';
   import detailNavbar from './components/detail/detail-navbar.vue';
@@ -291,7 +287,7 @@
   // 添加购物车
   function onAddCart(e) {
     if (!e.id) {
-      sheep.$helper.toast('请选择商品规格');
+      sheep.$helper.toast(t('请选择商品规格'));
       return;
     }
     sheep.$store('cart').add(e);
@@ -300,7 +296,7 @@
   // 立即购买
   function onBuy(e) {
     if (!e.id) {
-      sheep.$helper.toast('请选择商品规格');
+      sheep.$helper.toast(t('请选择商品规格'));
       return;
     }
     sheep.$router.go('/pages/order/confirm', {
@@ -328,7 +324,7 @@
       return;
     }
     uni.showToast({
-      title: '领取成功',
+      title: t('领取成功'),
     });
     setTimeout(() => {
       getCoupon();

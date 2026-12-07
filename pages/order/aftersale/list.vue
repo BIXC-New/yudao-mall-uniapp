@@ -1,6 +1,6 @@
 <!-- 售后列表 -->
 <template>
-  <s-layout title="售后列表">
+  <s-layout :title="t('售后列表')">
     <!-- tab -->
     <su-sticky bgColor="var(--ui-BG)">
       <su-tabs
@@ -10,7 +10,7 @@
         :current="state.currentTab"
       />
     </su-sticky>
-    <s-empty v-if="state.pagination.total === 0" icon="/static/data-empty.png" text="暂无数据" />
+    <s-empty v-if="state.pagination.total === 0" icon="/static/data-empty.png" :text="t('暂无数据')" />
     <!-- 列表 -->
     <view v-if="state.pagination.total > 0">
       <view
@@ -20,7 +20,7 @@
         @tap="sheep.$router.go('/pages/order/aftersale/detail', { id: order.id })"
       >
         <view class="order-head ss-flex ss-col-center ss-row-between">
-          <text class="no">服务单号：{{ order.no }}</text>
+          <text class="no">{{ t('服务单号：') }}{{ order.no }}</text>
           <text class="state">{{ formatAfterSaleStatus(order) }}</text>
         </view>
         <s-goods-item
@@ -31,7 +31,7 @@
         />
         <view class="apply-box ss-flex ss-col-center ss-row-between border-bottom ss-p-x-20">
           <view class="ss-flex ss-col-center">
-            <view class="title ss-m-r-20">{{ order.way === 10 ? '仅退款' : '退款退货' }}</view>
+            <view class="title ss-m-r-20">{{ order.way === 10 ? t('仅退款') : t('退款退货') }}</view>
             <view class="value">{{ formatAfterSaleStatusDescription(order) }}</view>
           </view>
           <text class="_icon-forward"></text>
@@ -43,7 +43,7 @@
               @tap.stop="onApply(order.id)"
               v-if="order?.buttons.includes('cancel')"
             >
-              取消申请
+              {{ t('取消申请') }}
             </button>
           </view>
         </view>
@@ -53,7 +53,7 @@
       v-if="state.pagination.total > 0"
       :status="state.loadStatus"
       :content-text="{
-        contentdown: '上拉加载更多',
+        contentdown: t('上拉加载更多'),
       }"
       @tap="loadMore"
     />
@@ -61,6 +61,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import sheep from '@/sheep';
   import { onLoad, onReachBottom } from '@dcloudio/uni-app';
   import { reactive } from 'vue';
@@ -87,23 +88,23 @@
 
   const tabMaps = [
     {
-      name: '全部',
+      get name() { return t('全部'); },
       value: [],
     },
     {
-      name: '申请中',
+      get name() { return t('申请中'); },
       value: [10],
     },
     {
-      name: '处理中',
+      get name() { return t('处理中'); },
       value: [20, 30, 40],
     },
     {
-      name: '已完成',
+      get name() { return t('已完成'); },
       value: [50],
     },
     {
-      name: '已拒绝',
+      get name() { return t('已拒绝'); },
       value: [61, 62, 63],
     },
   ];
@@ -134,8 +135,8 @@
 
   function onApply(orderId) {
     uni.showModal({
-      title: '提示',
-      content: '确定要取消此申请吗？',
+      title: t('提示'),
+      content: t('确定要取消此申请吗？'),
       success: async function (res) {
         if (!res.confirm) {
           return;

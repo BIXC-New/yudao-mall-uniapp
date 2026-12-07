@@ -1,3 +1,4 @@
+import { t } from '@/sheep/i18n';
 import sheep from '@/sheep';
 // #ifdef H5
 import $wxsdk from '@/sheep/libs/sdk-h5-weixin';
@@ -165,9 +166,9 @@ export default class SheepPay {
     }
     // 引入 showModal 点击确认：复制链接；
     uni.showModal({
-      title: '支付宝支付',
-      content: '复制链接到外部浏览器',
-      confirmText: '复制链接',
+      title: t('支付宝支付'),
+      content: t('复制链接到外部浏览器'),
+      confirmText: t('复制链接'),
       success: (res) => {
         if (res.confirm) {
           sheep.$helper.copyText(data.displayContent);
@@ -200,7 +201,7 @@ export default class SheepPay {
     // 获取预支付信息
     const { code, data } = await this.prepay('wx_app');
     if (code !== 0) {
-      sheep.$helper.toast('获取支付信息失败');
+      sheep.$helper.toast(t('获取支付信息失败'));
       return;
     }
 
@@ -246,19 +247,19 @@ export function getPayMethods(channels) {
   const payMethods = [
     {
       icon: '/static/img/shop/pay/wechat.png',
-      title: '微信支付',
+      title: t('微信支付'),
       value: 'wechat',
       disabled: true,
     },
     {
       icon: '/static/img/shop/pay/alipay.png',
-      title: '支付宝支付',
+      title: t('支付宝支付'),
       value: 'alipay',
       disabled: true,
     },
     {
       icon: '/static/img/shop/pay/wallet.png',
-      title: '余额支付',
+      title: t('余额支付'),
       value: 'wallet',
       disabled: true,
     },
@@ -270,7 +271,7 @@ export function getPayMethods(channels) {
     },
     {
       icon: '/static/img/shop/pay/wallet.png',
-      title: '模拟支付',
+      title: t('模拟支付'),
       value: 'mock',
       disabled: true,
     },
@@ -322,8 +323,8 @@ export function goPayResult(id, orderType, resultType) {
 
 export function goBindWeixin() {
   uni.showModal({
-    title: '微信支付',
-    content: '请先绑定微信再使用微信支付',
+    title: t('微信支付'),
+    content: t('请先绑定微信再使用微信支付'),
     success: function (res) {
       if (res.confirm) {
         sheep.$platform.useProvider('wechat').bind();

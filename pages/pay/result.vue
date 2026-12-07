@@ -1,6 +1,6 @@
 <!-- 支付结果页面 -->
 <template>
-  <s-layout :bgStyle="{ color: '#FFF' }" title="支付结果">
+  <s-layout :bgStyle="{ color: '#FFF' }" :title="t('支付结果')">
     <view class="pay-result-box ss-flex-col ss-row-center ss-col-center">
       <view class="pay-waiting ss-m-b-30" v-if="checking && result === 'waiting'" />
       <image
@@ -22,7 +22,7 @@
 
       <view class="btn-box ss-flex ss-row-center ss-m-t-50">
         <button class="back-btn ss-reset-button" @tap="sheep.$router.go('/pages/index/index')">
-          返回首页
+          {{ t('返回首页') }}
         </button>
         <button
           v-if="state.id && (!confirmed || tradeUpdating)"
@@ -33,14 +33,14 @@
           刷新结果
         </button>
         <button class="check-btn ss-reset-button" @tap="onOrder">
-          {{ state.orderType === 'recharge' ? '充值记录' : '查看订单' }}
+          {{ state.orderType === 'recharge' ? t('充值记录') : t('查看订单') }}
         </button>
         <button
           class="check-btn ss-reset-button"
           v-if="result === 'success' && !tradeUpdating && state.tradeOrder?.type === 3"
           @tap="sheep.$router.redirect('/pages/activity/groupon/order')"
         >
-          我的拼团
+          {{ t('我的拼团') }}
         </button>
       </view>
 
@@ -50,8 +50,8 @@
         v-if="result === 'success' && showSubscribeBtn && state.orderType === 'goods'"
       >
         <image class="subscribe-img" :src="sheep.$url.static('/static/img/shop/order/cargo.png')" />
-        <view class="subscribe-title ss-m-r-48 ss-m-l-16">获取实时发货信息与订单状态</view>
-        <view class="subscribe-start" @tap="subscribeMessage">立即订阅</view>
+        <view class="subscribe-title ss-m-r-48 ss-m-l-16">{{ t('获取实时发货信息与订单状态') }}</view>
+        <view class="subscribe-start" @tap="subscribeMessage">{{ t('立即订阅') }}</view>
       </view>
       <!-- #endif -->
     </view>
@@ -59,6 +59,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import { onHide, onLoad, onShow, onUnload } from '@dcloudio/uni-app';
   import { computed, reactive, ref } from 'vue';
   import sheep from '@/sheep';
@@ -205,9 +206,9 @@
       return;
     }
     uni.showModal({
-      title: '支付结果',
+      title: t('支付结果'),
       showCancel: false,
-      content: '支付成功',
+      content: t('支付成功'),
       success: ({ confirm }) => {
         if (confirm) subscribeMessage();
       },
@@ -218,8 +219,8 @@
   onLoad((options) => {
     state.id = options.id || '';
     state.orderType = options.orderType === 'recharge' ? 'recharge' : 'goods';
-    if (options.payState === 'cancel') state.hint = '本次支付操作已取消';
-    if (options.payState === 'fail') state.hint = '支付操作暂未完成，以查单结果为准';
+    if (options.payState === 'cancel') state.hint = t('本次支付操作已取消');
+    if (options.payState === 'fail') state.hint = t('支付操作暂未完成，以查单结果为准');
     if (!state.id) result.value = 'missing';
   });
 

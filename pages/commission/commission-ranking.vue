@@ -1,13 +1,13 @@
 <!-- 佣金排行榜 -->
 <template>
-  <s-layout title="佣金排行榜">
+  <s-layout :title="t('佣金排行榜')">
     <view class="commission-rank">
       <view class="header">
         <view class="rank" v-if="state.position">
-          您目前的排名
-          <text class="num">{{ state.position }}</text> 名
+          {{ t('您目前的排名') }}
+          <text class="num">{{ state.position }}</text> {{ t('名') }}
         </view>
-        <view class="rank" v-else>您目前暂无排名</view>
+        <view class="rank" v-else>{{ t('您目前暂无排名') }}</view>
       </view>
       <view class="wrapper">
         <view class="nav acea-row row-around" style="justify-content: space-around; display: flex">
@@ -37,7 +37,7 @@
           </view>
         </view>
         <view class="noCommodity" v-if="state.pagination.list.length === 0">
-          <emptyPage title="暂无排行～" />
+          <emptyPage :title="t('暂无排行～')" />
         </view>
       </view>
     </view>
@@ -46,7 +46,7 @@
       v-if="state.pagination.total > 0"
       :status="state.loadStatus"
       :content-text="{
-        contentdown: '上拉加载更多',
+        contentdown: t('上拉加载更多'),
       }"
       @tap="loadMore"
     />
@@ -54,6 +54,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import sheep from '@/sheep';
   import { onLoad, onReachBottom } from '@dcloudio/uni-app';
   import { reactive } from 'vue';
@@ -62,7 +63,7 @@
   import { concat } from '@/sheep/helper/lodash';
   import { resetPagination, getWeekTimes, getMonthTimes } from '@/sheep/helper/utils';
 
-  const tabMaps = ['周排行', '月排行'];
+  const tabMaps = [t('周排行'), t('月排行')];
 
   const state = reactive({
     currentTab: 0,

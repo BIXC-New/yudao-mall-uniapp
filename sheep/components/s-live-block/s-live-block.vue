@@ -53,6 +53,7 @@
   </view>
 </template>
 <script setup>
+  import { t } from '@/sheep/i18n';
   import { reactive, onMounted } from 'vue';
   import sheep from '@/sheep';
 
@@ -86,9 +87,9 @@
 
     // #ifndef MP-WEIXIN
     uni.showModal({
-      title: '提示',
-      confirmText: '允许',
-      content: '将打开小程序访问',
+      title: t('提示'),
+      confirmText: t('允许'),
+      content: t('将打开小程序访问'),
       success: async function (res) {
         if (res.confirm) {
           getMpLink();

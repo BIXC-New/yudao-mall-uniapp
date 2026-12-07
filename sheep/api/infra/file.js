@@ -1,11 +1,13 @@
+import { t } from '@/sheep/i18n';
 import { baseUrl, apiPath, tenantId } from '@/sheep/config';
 import request, { getAccessToken } from '@/sheep/request';
+import { getLocaleHeaders, localizeServerMessage } from '@/sheep/i18n';
 
 const FileApi = {
   // 上传文件
   uploadFile: (file, directory = '') => {
     uni.showLoading({
-      title: '上传中',
+      title: t('上传中'),
     });
     return new Promise((resolve, reject) => {
       uni.uploadFile({
@@ -14,6 +16,7 @@ const FileApi = {
         name: 'file',
         header: {
           Accept: '*/*',
+          ...getLocaleHeaders(),
           'tenant-id': tenantId,
           Authorization: 'Bearer ' + getAccessToken(),
         },
@@ -25,7 +28,7 @@ const FileApi = {
           if (result.error === 1) {
             uni.showToast({
               icon: 'none',
-              title: result.msg,
+              title: localizeServerMessage(result.msg, t('上传失败')),
             });
           } else {
             return resolve(result);

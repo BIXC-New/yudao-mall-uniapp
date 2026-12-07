@@ -9,7 +9,7 @@
   >
     <su-status-bar />
     <view class="tools-wrap ss-m-x-30 ss-m-b-16">
-      <view class="title ss-m-b-34 ss-p-t-20">快捷菜单</view>
+      <view class="title ss-m-b-34 ss-p-t-20">{{ t('快捷菜单') }}</view>
       <view class="container-list ss-flex ss-flex-wrap">
         <view class="list-item ss-m-b-24" v-for="item in list" :key="item.title">
           <view class="ss-flex-col ss-col-center">
@@ -28,6 +28,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import { computed } from 'vue';
   import sheep from '@/sheep';
   import { closeMenuTools } from '@/sheep/hooks/useModal';
@@ -43,37 +44,37 @@
     {
       url: '/pages/index/index',
       icon: 'home',
-      title: '首页',
+      title: t('首页'),
     },
     {
       url: '/pages/index/search',
       icon: 'search',
-      title: '搜索',
+      title: t('搜索'),
     },
     {
       url: '/pages/index/user',
       icon: 'person',
-      title: '个人中心',
+      title: t('个人中心'),
     },
     {
       url: '/pages/index/cart',
       icon: 'cart',
-      title: '购物车',
+      title: t('购物车'),
     },
     {
       url: '/pages/user/goods-log',
       icon: 'eye',
-      title: '浏览记录',
+      title: t('浏览记录'),
     },
     {
       url: '/pages/user/goods-collect',
       icon: 'heart',
-      title: '我的收藏',
+      title: t('我的收藏'),
     },
     {
       url: '/pages/chat/index',
       icon: 'headphones',
-      title: '客服',
+      title: t('客服'),
     },
   ];
 </script>

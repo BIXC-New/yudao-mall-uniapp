@@ -4,12 +4,12 @@
     <!-- 标题栏 -->
     <view class="head-box ss-m-b-60">
       <view class="ss-flex ss-m-b-20">
-        <view class="head-title head-title-line head-title-animation">短信登录</view>
+        <view class="head-title head-title-line head-title-animation">{{ t('短信登录') }}</view>
         <view class="head-title-active ss-m-r-40" @tap="showAuthModal('accountLogin')">
-          账号登录
+          {{ t('账号登录') }}
         </view>
       </view>
-      <view class="head-subtitle">未注册的手机号，验证后自动注册账号</view>
+      <view class="head-subtitle">{{ t('未注册的手机号，验证后自动注册账号') }}</view>
     </view>
 
     <!-- 表单项 -->
@@ -21,9 +21,9 @@
       labelWidth="140"
       labelAlign="center"
     >
-      <uni-forms-item name="mobile" label="手机号">
+      <uni-forms-item name="mobile" :label="t('手机号')">
         <uni-easyinput
-          placeholder="请输入手机号"
+          :placeholder="t('请输入手机号')"
           v-model="state.model.mobile"
           :inputBorder="false"
           type="number"
@@ -41,16 +41,16 @@
         </uni-easyinput>
       </uni-forms-item>
 
-      <uni-forms-item name="code" label="验证码">
+      <uni-forms-item name="code" :label="t('验证码')">
         <uni-easyinput
-          placeholder="请输入验证码"
+          :placeholder="t('请输入验证码')"
           v-model="state.model.code"
           :inputBorder="false"
           type="number"
           maxlength="4"
         >
           <template v-slot:right>
-            <button class="ss-reset-button login-btn-start" @tap="smsLoginSubmit"> 登录 </button>
+            <button class="ss-reset-button login-btn-start" @tap="smsLoginSubmit"> {{ t('登录') }} </button>
           </template>
         </uni-easyinput>
       </uni-forms-item>
@@ -59,6 +59,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import { ref, reactive, unref } from 'vue';
   import sheep from '@/sheep';
   import { code, mobile } from '@/sheep/validate/form';
@@ -79,7 +80,7 @@
   // 数据
   const state = reactive({
     isMobileEnd: false, // 手机号输入完毕
-    codeText: '获取验证码',
+    codeText: t('获取验证码'),
     model: {
       mobile: '', // 手机号
       code: '', // 验证码
@@ -95,9 +96,9 @@
     if (props.agreeStatus !== true) {
       emits('onConfirm', true);
       if (props.agreeStatus === false) {
-        sheep.$helper.toast('您已拒绝协议，无法发送验证码');
+        sheep.$helper.toast(t('您已拒绝协议，无法发送验证码'));
       } else {
-        sheep.$helper.toast('请选择是否同意协议');
+        sheep.$helper.toast(t('请选择是否同意协议'));
       }
       return;
     }
@@ -119,9 +120,9 @@
     if (props.agreeStatus !== true) {
       emits('onConfirm', true);
       if (props.agreeStatus === false) {
-        sheep.$helper.toast('您已拒绝协议，无法继续登录');
+        sheep.$helper.toast(t('您已拒绝协议，无法继续登录'));
       } else {
-        sheep.$helper.toast('请选择是否同意协议');
+        sheep.$helper.toast(t('请选择是否同意协议'));
       }
       return;
     }

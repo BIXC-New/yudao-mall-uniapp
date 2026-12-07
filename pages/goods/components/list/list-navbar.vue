@@ -47,6 +47,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import { reactive } from 'vue';
   import sheep from '@/sheep';
   import { showMenuTools } from '@/sheep/hooks/useModal';
@@ -67,7 +68,7 @@
   const props = defineProps({
     placeholder: {
       type: String,
-      default: '搜索内容',
+      default: t('搜索内容'),
     },
   });
 

@@ -18,7 +18,7 @@
             @tap="onShareByForward"
           >
             <text class="share-img cicon-weixin" />
-            <text class="share-title">微信好友</text>
+            <text class="share-title">{{ t('微信好友') }}</text>
           </button>
 
           <!-- 操作 ②：生成海报图片 -->
@@ -28,7 +28,7 @@
             @tap="onShareByPoster"
           >
             <text class="share-img cicon-image-text-o" />
-            <text class="share-title">生成海报</text>
+            <text class="share-title">{{ t('生成海报') }}</text>
           </button>
 
           <!-- 操作 ③：生成链接 -->
@@ -38,11 +38,11 @@
             @tap="onShareByCopyLink"
           >
             <text class="share-img cicon-file-copy-o" />
-            <text class="share-title">复制链接</text>
+            <text class="share-title">{{ t('复制链接') }}</text>
           </button>
         </view>
         <view class="share-foot ss-flex ss-row-center ss-col-center" @tap="closeShareModal">
-          取消
+          {{ t('取消') }}
         </view>
       </view>
     </su-popup>
@@ -57,6 +57,7 @@
   </view>
 </template>
 <script setup>
+  import { t } from '@/sheep/i18n';
   /**
    * 分享弹窗
    */

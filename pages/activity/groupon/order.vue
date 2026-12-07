@@ -1,6 +1,6 @@
 <!-- 我的拼团订单列表 -->
 <template>
-  <s-layout title="我的拼团">
+  <s-layout :title="t('我的拼团')">
     <su-sticky bgColor="var(--ui-BG)">
       <su-tabs
         :list="tabMaps"
@@ -17,7 +17,7 @@
         :key="record.id"
       >
         <view class="order-card-header ss-flex ss-col-center ss-row-between ss-p-x-20">
-          <view class="order-no">拼团编号：{{ record.id }}</view>
+          <view class="order-no">{{ t('拼团编号：') }}{{ record.id }}</view>
           <view class="record-status" :class="{ 'is-failed': record.status === 2 }">
             {{ tabMaps.find((item) => item.value === record.status).name }}
           </view>
@@ -30,7 +30,7 @@
           >
             <template #groupon>
               <view class="ss-flex">
-                <view class="sales-title"> {{ record.userSize }} 人团 </view>
+                <view class="sales-title"> {{ record.userSize }} {{ t('人团') }} </view>
               </view>
             </template>
           </s-goods-item>
@@ -40,14 +40,14 @@
             class="detail-btn ss-reset-button"
             @tap="sheep.$router.go('/pages/order/detail', { id: record.orderId })"
           >
-            订单详情
+            {{ t('订单详情') }}
           </button>
           <button
             class="tool-btn ss-reset-button"
             :class="{ 'ui-BG-Main-Gradient': record.status === 0 }"
             @tap="sheep.$router.go('/pages/activity/groupon/detail', { id: record.id })"
           >
-            {{ record.status === 0 ? '邀请拼团' : '拼团详情' }}
+            {{ record.status === 0 ? t('邀请拼团') : t('拼团详情') }}
           </button>
         </view>
       </view>
@@ -56,7 +56,7 @@
       v-if="state.pagination.total > 0"
       :status="state.loadStatus"
       :content-text="{
-        contentdown: '上拉加载更多',
+        contentdown: t('上拉加载更多'),
       }"
       @tap="loadMore"
     />
@@ -64,6 +64,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import { reactive } from 'vue';
   import { onLoad, onReachBottom, onPullDownRefresh } from '@dcloudio/uni-app';
   import sheep from '@/sheep';
@@ -86,18 +87,18 @@
 
   const tabMaps = [
     {
-      name: '全部',
+      get name() { return t('全部'); },
     },
     {
-      name: '进行中',
+      get name() { return t('进行中'); },
       value: 0,
     },
     {
-      name: '拼团成功',
+      get name() { return t('拼团成功'); },
       value: 1,
     },
     {
-      name: '拼团失败',
+      get name() { return t('拼团失败'); },
       value: 2,
     },
   ];

@@ -1,3 +1,4 @@
+import { t } from '@/sheep/i18n';
 import request from '@/sheep/request';
 
 export default {
@@ -11,7 +12,7 @@ export default {
         data,
         custom: {
           showSuccess: true,
-          loadingMsg: '登录中',
+          loadingMsg: t('登录中'),
         },
       }),
   },

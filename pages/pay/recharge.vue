@@ -1,6 +1,6 @@
 <!-- 充值界面 -->
 <template>
-  <s-layout title="充值" class="withdraw-wrap" navbar="inner">
+  <s-layout :title="t('充值')" class="withdraw-wrap" navbar="inner">
     <view
       class="wallet-num-box ss-flex ss-col-center ss-row-between"
       :style="[
@@ -11,22 +11,22 @@
       ]"
     >
       <view class="">
-        <view class="num-title">当前余额（元）</view>
+        <view class="num-title">{{ t('当前余额（元）') }}</view>
         <view class="wallet-num">{{ fen2yuan(userWallet.balance) }}</view>
       </view>
       <button class="ss-reset-button log-btn" @tap="sheep.$router.go('/pages/pay/recharge-log')">
-        充值记录
+        {{ t('充值记录') }}
       </button>
     </view>
     <view class="recharge-box">
       <view class="recharge-card-box">
-        <view class="input-label ss-m-b-50">充值金额</view>
+        <view class="input-label ss-m-b-50">{{ t('充值金额') }}</view>
         <view class="input-box ss-flex border-bottom ss-p-b-20">
           <view class="unit">￥</view>
           <uni-easyinput
             v-model="state.recharge_money"
             type="digit"
-            placeholder="请输入充值金额"
+            :placeholder="t('请输入充值金额')"
             :inputBorder="false"
           />
         </view>
@@ -38,9 +38,9 @@
             :class="[{ 'btn-active': state.recharge_money === fen2yuan(item.payPrice) }]"
             @tap="onCard(item.payPrice)"
           >
-            <text class="face-value-title">{{ fen2yuan(item.payPrice) }}</text>
+            <text class="face-value-title">{{ fen2yuan(item.payPrice) }}<text class="face-value-unit">{{ t('元') }}</text></text>
             <view v-if="item.bonusPrice" class="face-value-tag">
-              送 {{ fen2yuan(item.bonusPrice) }} 元
+              {{ t('送') }} {{ fen2yuan(item.bonusPrice) }} {{ t('元') }}
             </view>
           </button>
         </view>
@@ -48,7 +48,7 @@
           class="ss-reset-button save-btn ui-BG-Main-Gradient ss-m-t-60 ui-Shadow-Main"
           @tap="onConfirm"
         >
-          确认充值
+          {{ t('确认充值') }}
         </button>
       </view>
     </view>
@@ -56,6 +56,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import { computed, reactive } from 'vue';
   import sheep from '@/sheep';
   import { onLoad } from '@dcloudio/uni-app';
@@ -215,8 +216,7 @@
         color: var(--ui-BG-Main);
         font-family: OPPOSANS;
 
-        &::after {
-          content: '元';
+        .face-value-unit {
           font-size: 24rpx;
           margin-left: 6rpx;
         }

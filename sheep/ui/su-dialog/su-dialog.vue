@@ -35,6 +35,7 @@
 </template>
 
 <script>
+  import { t } from '@/sheep/i18n';
   /**
    * PopUp 弹出层-对话框样式
    * @description 弹出层-对话框样式
@@ -109,10 +110,10 @@
     },
     computed: {
       okText() {
-        return this.confirmText || '确认';
+        return this.confirmText || t('确认');
       },
       closeText() {
-        return this.cancelText || '取消';
+        return this.cancelText || t('取消');
       },
       placeholderText() {
         return this.placeholder || '';

@@ -1,6 +1,6 @@
 <!-- 我的积分 -->
 <template>
-  <s-layout class="wallet-wrap" title="我的积分" navbar="inner">
+  <s-layout class="wallet-wrap" :title="t('我的积分')" navbar="inner">
     <view
       class="header-box ss-flex ss-flex-col ss-row-center ss-col-center"
       :style="[
@@ -15,7 +15,7 @@
       </view>
       <view class="score-box ss-flex-col ss-row-center ss-col-center">
         <view class="ss-m-b-30">
-          <text class="all-title ss-m-r-8">当前积分</text>
+          <text class="all-title ss-m-r-8">{{ t('当前积分') }}</text>
         </view>
         <text class="all-num">{{ userInfo.point || 0 }}</text>
       </view>
@@ -70,14 +70,14 @@
           <view class="minus" v-else>{{ item.point }}</view>
         </view>
       </view>
-      <s-empty v-else text="暂无数据" icon="/static/data-empty.png" />
+      <s-empty v-else :text="t('暂无数据')" icon="/static/data-empty.png" />
     </view>
 
     <uni-load-more
       v-if="state.pagination.total > 0"
       :status="state.loadStatus"
       :content-text="{
-        contentdown: '上拉加载更多',
+        contentdown: t('上拉加载更多'),
       }"
       @tap="onLoadMore"
     />
@@ -85,6 +85,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import sheep from '@/sheep';
   import { onLoad, onReachBottom } from '@dcloudio/uni-app';
   import { computed, reactive } from 'vue';
@@ -112,15 +113,15 @@
 
   const tabMaps = [
     {
-      name: '全部',
+      get name() { return t('全部'); },
       value: 'all',
     },
     {
-      name: '收入',
+      get name() { return t('收入'); },
       value: 'true',
     },
     {
-      name: '支出',
+      get name() { return t('支出'); },
       value: 'false',
     },
   ];

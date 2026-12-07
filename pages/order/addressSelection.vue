@@ -18,13 +18,17 @@
         :class="state.deliveryType === 1 ? 'on' : 'on2'"
         @tap="switchDeliveryType(1)"
         v-if="state.isPickUp"
-      />
+      >
+        <text class="delivery-label">{{ t('快递配送') }}</text>
+      </view>
       <view
         class="item font-color"
         :class="state.deliveryType === 2 ? 'on' : 'on2'"
         @tap="switchDeliveryType(2)"
         v-if="state.isPickUp"
-      />
+      >
+        <text class="delivery-label">{{ t('到店自提') }}</text>
+      </view>
     </view>
     <!-- 情况一：收货地址的选择 -->
     <view
@@ -39,14 +43,14 @@
           <text class="phone">{{ state.addressInfo.mobile }}</text>
         </view>
         <view class="flex flex-wrap">
-          <text class="default font-color" v-if="state.addressInfo.defaultStatus">[默认]</text>
+          <text class="default font-color" v-if="state.addressInfo.defaultStatus">{{ t('[默认]') }}</text>
           <text class="line2">
             {{ state.addressInfo.areaName }} {{ state.addressInfo.detailAddress }}
           </text>
         </view>
       </view>
       <view class="addressCon" v-else>
-        <view class="setaddress">设置收货地址</view>
+        <view class="setaddress">{{ t('设置收货地址') }}</view>
       </view>
       <view class="iconfont">
         <view class="ss-rest-button">
@@ -70,7 +74,7 @@
         </view>
       </view>
       <view class="addressCon" v-else>
-        <view class="setaddress">选择自提门店</view>
+        <view class="setaddress">{{ t('选择自提门店') }}</view>
       </view>
       <view class="iconfont">
         <view class="ss-rest-button">
@@ -85,6 +89,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import { computed } from 'vue';
   import sheep from '@/sheep';
   import { isEmpty } from '@/sheep/helper/lodash';
@@ -240,7 +245,14 @@
   }
 
   .allAddress .nav .item {
-    width: 334rpx;
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    min-height: 76rpx;
+    border-radius: 14rpx 14rpx 0 0;
+    background: #f7c1bd;
+    font-size: 28rpx;
   }
 
   .allAddress .nav .item.on {
@@ -251,7 +263,7 @@
   .allAddress .nav .item.on::before {
     position: absolute;
     bottom: 0;
-    content: '快递配送';
+    content: t('快递配送');
     font-size: 28rpx;
     display: block;
     height: 0;
@@ -267,7 +279,7 @@
   }
 
   .allAddress .nav .item:nth-of-type(2).on::before {
-    content: '到店自提';
+    content: t('到店自提');
     border-width: 0 0 80rpx 20rpx;
     border-radius: 36rpx 14rpx 0 0;
   }
@@ -279,7 +291,7 @@
   .allAddress .nav .item.on2::before {
     position: absolute;
     bottom: 0;
-    content: '到店自提';
+    content: t('到店自提');
     font-size: 28rpx;
     display: block;
     height: 0;
@@ -294,7 +306,7 @@
   }
 
   .allAddress .nav .item:nth-of-type(1).on2::before {
-    content: '快递配送';
+    content: t('快递配送');
     border-width: 0 60rpx 60rpx 0;
     border-radius: 14rpx 36rpx 0 0;
   }

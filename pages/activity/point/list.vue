@@ -1,6 +1,6 @@
 <!-- 积分商城：商品列表  -->
 <template>
-  <s-layout title="积分商城" navbar="normal" :leftWidth="0" :rightWidth="0">
+  <s-layout :title="t('积分商城')" navbar="normal" :leftWidth="0" :rightWidth="0">
     <scroll-view
       class="scroll-box"
       :style="{ height: pageHeight + 'rpx' }"
@@ -12,13 +12,13 @@
       <s-empty
         v-if="spuCount === 0 && loadStatus === 'noMore'"
         icon="/static/goods-empty.png"
-        text="暂无积分商品"
+        :text="t('暂无积分商品')"
       ></s-empty>
       <uni-load-more
         v-else
         :status="loadStatus"
         :content-text="{
-          contentdown: '上拉加载更多',
+          contentdown: t('上拉加载更多'),
         }"
         @tap="loadMore"
       />
@@ -26,6 +26,7 @@
   </s-layout>
 </template>
 <script setup>
+  import { t } from '@/sheep/i18n';
   import sheep from '@/sheep';
   import { onLoad, onReachBottom } from '@dcloudio/uni-app';
   import { reactive, ref } from 'vue';

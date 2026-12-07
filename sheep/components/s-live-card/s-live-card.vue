@@ -12,7 +12,7 @@
           {{ data.name }}
         </view>
         <view class="md-goods-subtitle ss-m-t-14 ss-line-1" :style="[{ color: subTitleColor }]">
-          主播：{{ data.anchor_name }}
+          {{ t('主播：') }}{{ data.anchor_name }}
         </view>
       </view>
     </view>
@@ -28,13 +28,14 @@
           {{ data.name }}
         </view>
         <view class="sl-goods-subtitle ss-m-t-14 ss-line-1" :style="[{ color: subTitleColor }]">
-          主播：{{ data.anchor_name }}
+          {{ t('主播：') }}{{ data.anchor_name }}
         </view>
       </view>
     </view>
   </view>
 </template>
 <script setup>
+  import { t } from '@/sheep/i18n';
   import { computed, reactive } from 'vue';
   import sheep from '@/sheep';
   /**
@@ -105,15 +106,15 @@
     liveStatus: {
       101: {
         img: sheep.$url.static('/static/img/shop/app/mplive/living.png'),
-        title: '直播中',
+        title: t('直播中'),
       },
       102: {
         img: sheep.$url.static('/static/img/shop/app/mplive/start.png'),
-        title: '未开始',
+        title: t('未开始'),
       },
       103: {
         img: sheep.$url.static('/static/img/shop/app/mplive/ended.png'),
-        title: '已结束',
+        title: t('已结束'),
       },
     },
   });

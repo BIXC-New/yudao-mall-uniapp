@@ -1,3 +1,4 @@
+import { t } from '@/sheep/i18n';
 import request from '@/sheep/request';
 
 const CouponApi = {
@@ -54,9 +55,9 @@ const CouponApi = {
       custom: {
         auth: true,
         showLoading: true,
-        loadingMsg: '领取中',
+        loadingMsg: t('领取中'),
         showSuccess: true,
-        successMsg: '领取成功',
+        successMsg: t('领取成功'),
       },
     });
   },

@@ -17,12 +17,12 @@
       class="poster-btn-box ss-m-t-20 ss-flex ss-row-between ss-col-center"
       v-if="!!painterImageUrl"
     >
-      <button class="cancel-btn ss-reset-button" @tap="onClosePoster">取消</button>
+      <button class="cancel-btn ss-reset-button" @tap="onClosePoster">{{ t('取消') }}</button>
       <button class="save-btn ss-reset-button ui-BG-Main" @tap="onSavePoster">
         {{
           ['wechatOfficialAccount', 'H5'].includes(sheep.$platform.name)
-            ? '长按图片保存'
-            : '保存图片'
+            ? t('长按图片保存')
+            : t('保存图片')
         }}
       </button>
     </view>
@@ -38,6 +38,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   /**
    * 海报生成和展示
    * 提示：小程序码默认跳转首页，由首页进行 spm 参数解析后跳转到对应的分享页面
@@ -95,7 +96,7 @@
   // 保存海报图片
   const onSavePoster = () => {
     if (['WechatOfficialAccount', 'H5'].includes(sheep.$platform.name)) {
-      sheep.$helper.toast('请长按图片保存');
+      sheep.$helper.toast(t('请长按图片保存'));
       return;
     }
 
@@ -104,10 +105,10 @@
       filePath: painterImageUrl.value,
       success: (res) => {
         onClosePoster();
-        sheep.$helper.toast('保存成功');
+        sheep.$helper.toast(t('保存成功'));
       },
       fail: (err) => {
-        sheep.$helper.toast('保存失败');
+        sheep.$helper.toast(t('保存失败'));
         console.log('图片保存失败:', err);
       },
     });

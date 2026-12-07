@@ -1,3 +1,4 @@
+import { t } from '@/sheep/i18n';
 import request from '@/sheep/request';
 
 const AddressApi = {
@@ -16,7 +17,7 @@ const AddressApi = {
       data,
       custom: {
         showSuccess: true,
-        successMsg: '保存成功'
+        successMsg: t('保存成功')
       },
     });
   },
@@ -28,7 +29,7 @@ const AddressApi = {
       data,
       custom: {
         showSuccess: true,
-        successMsg: '更新成功'
+        successMsg: t('更新成功')
       },
     });
   },

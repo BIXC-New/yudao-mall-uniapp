@@ -1,3 +1,4 @@
+import { t } from '@/sheep/i18n';
 import SocialApi from '@/sheep/api/member/social';
 import AuthUtil from '@/sheep/api/member/auth';
 import UserApi from '@/sheep/api/member/user';
@@ -145,8 +146,8 @@ const checkUpdate = (silence = true) => {
       if (res.hasUpdate) {
         updateManager.onUpdateReady(function() {
           uni.showModal({
-            title: '更新提示',
-            content: '新版本已经准备好，是否重启应用？',
+            title: t('更新提示'),
+            content: t('新版本已经准备好，是否重启应用？'),
             success: function(res) {
               if (res.confirm) {
                 // 新的版本已经下载好，调用 applyUpdate 应用新版本并重启
@@ -160,7 +161,7 @@ const checkUpdate = (silence = true) => {
   } else {
     if(!silence) {
       uni.showToast({
-        title: '当前为最新版本',
+        title: t('当前为最新版本'),
         icon: 'none',
       });
     }

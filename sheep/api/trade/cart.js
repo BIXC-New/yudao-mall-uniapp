@@ -1,3 +1,4 @@
+import { t } from '@/sheep/i18n';
 import request from '@/sheep/request';
 
 const CartApi = {
@@ -8,7 +9,7 @@ const CartApi = {
       data: data,
       custom: {
         showSuccess: true,
-        successMsg: '已添加到购物车~',
+        successMsg: t('已添加到购物车~'),
       }
     });
   },

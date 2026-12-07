@@ -3,7 +3,7 @@
   <su-popup :show="show" class="ss-checkout-counter-wrap" @close="hideModal">
     <view class="ss-modal-box bg-white ss-flex-col">
       <view class="modal-header ss-flex-col ss-col-left">
-        <text class="modal-title ss-m-b-20">选择提现方式</text>
+        <text class="modal-title ss-m-b-20">{{ t('选择提现方式') }}</text>
       </view>
       <view class="modal-content ss-flex-1 ss-p-b-100">
         <radio-group @change="onChange">
@@ -26,13 +26,14 @@
         </radio-group>
       </view>
       <view class="modal-footer ss-flex ss-row-center ss-col-center">
-        <button class="ss-reset-button save-btn" @tap="onConfirm">确定</button>
+        <button class="ss-reset-button save-btn" @tap="onConfirm">{{ t('确定') }}</button>
       </view>
     </view>
   </su-popup>
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import { reactive } from 'vue';
   import sheep from '@/sheep';
 
@@ -59,32 +60,32 @@
   const typeList = [
     {
       icon: '/static/img/shop/pay/wallet.png',
-      title: '钱包余额',
+      get title() { return t('钱包余额'); },
       value: '1',
     },
     {
       icon: '/static/img/shop/pay/bank.png',
-      title: '银行卡转账',
+      get title() { return t('银行卡转账'); },
       value: '2',
     },
     {
       icon: '/static/img/shop/pay/wechat.png',
-      title: '微信收款码', // 微信手动转账
+      get title() { return t('微信收款码'); }, // 微信手动转账
       value: '3',
     },
     {
       icon: '/static/img/shop/pay/alipay.png',
-      title: '支付宝收款码', // 支付宝手动转账
+      get title() { return t('支付宝收款码'); }, // 支付宝手动转账
       value: '4',
     },
     {
       icon: '/static/img/shop/pay/wechat_api.png',
-      title: '微信零钱', // 微信 API 转账
+      get title() { return t('微信零钱'); }, // 微信 API 转账
       value: '5',
     },
     {
       icon: '/static/img/shop/pay/alipay_api.png',
-      title: '支付宝余额', // 支付宝 API 转账
+      get title() { return t('支付宝余额'); }, // 支付宝 API 转账
       value: '6',
     },
   ];
@@ -95,7 +96,7 @@
 
   const onConfirm = async () => {
     if (state.currentValue === '') {
-      sheep.$helper.toast('请选择提现方式');
+      sheep.$helper.toast(t('请选择提现方式'));
       return;
     }
     // 赋值

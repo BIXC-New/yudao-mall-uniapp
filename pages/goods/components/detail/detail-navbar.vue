@@ -53,6 +53,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import { reactive } from 'vue';
   import { onPageScroll } from '@dcloudio/uni-app';
   import sheep from '@/sheep';
@@ -71,17 +72,17 @@
     curTab: 'goods',
     tabList: [
       {
-        label: '商品',
+        get label() { return t('商品'); },
         value: 'goods',
         to: 'detail-swiper-selector',
       },
       {
-        label: '评价',
+        get label() { return t('评价'); },
         value: 'comment',
         to: 'detail-comment-selector',
       },
       {
-        label: '详情',
+        get label() { return t('详情'); },
         value: 'detail',
         to: 'detail-content-selector',
       },

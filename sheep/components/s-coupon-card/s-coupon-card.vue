@@ -22,6 +22,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   /**
    * 装修组件 - 优惠券菜单
    */
@@ -35,28 +36,28 @@
       default() {
         return [
           {
-            title: '已领取',
+            title: t('已领取'),
             value: '0',
             icon: '/static/img/shop/order/nouse_coupon.png',
             path: '/pages/coupon/list',
             type: 'geted',
           },
           {
-            title: '已使用',
+            title: t('已使用'),
             value: '0',
             icon: '/static/img/shop/order/useend_coupon.png',
             path: '/pages/coupon/list',
             type: 'used',
           },
           {
-            title: '已失效',
+            title: t('已失效'),
             value: '0',
             icon: '/static/img/shop/order/out_coupon.png',
             path: '/pages/coupon/list',
             type: 'expired',
           },
           {
-            title: '领券中心',
+            title: t('领券中心'),
             value: '0',
             icon: '/static/img/shop/order/all_coupon.png',
             path: '/pages/coupon/list',

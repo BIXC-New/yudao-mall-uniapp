@@ -11,7 +11,7 @@
           size="small"
           custom-style="background-color: var(--ui-BG-Main); border-color: var(--ui-BG-Main); color: #fff;"
           v-if="props.item.defaultStatus"
-          text="默认"
+          :text="t('默认')"
         />
         {{ props.item.areaName }}
       </view>
@@ -21,7 +21,7 @@
       <view class="person-text"> {{ props.item.name }} {{ props.item.mobile }} </view>
     </view>
     <view v-else>
-      <view class="address-text ss-m-b-10">请选择收货地址</view>
+      <view class="address-text ss-m-b-10">{{ t('请选择收货地址') }}</view>
     </view>
     <slot>
       <button class="ss-reset-button edit-btn" @tap.stop="onEdit">
@@ -34,6 +34,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   /**
    * 基础组件 - 地址卡片
    *

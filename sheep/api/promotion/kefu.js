@@ -1,3 +1,4 @@
+import { t } from '@/sheep/i18n';
 import request from '@/sheep/request';
 
 const KeFuApi = {
@@ -9,9 +10,9 @@ const KeFuApi = {
       custom: {
         auth: true,
         showLoading: true,
-        loadingMsg: '发送中',
+        loadingMsg: t('发送中'),
         showSuccess: true,
-        successMsg: '发送成功',
+        successMsg: t('发送成功'),
       },
     });
   },

@@ -1,3 +1,4 @@
+import { t } from '@/sheep/i18n';
 import request from '@/sheep/request';
 
 const SpuHistoryApi = {
@@ -9,7 +10,7 @@ const SpuHistoryApi = {
       data: { spuIds },
       custom: {
         showSuccess: true,
-        successMsg: '删除成功',
+        successMsg: t('删除成功'),
       },
     });
   },
@@ -20,7 +21,7 @@ const SpuHistoryApi = {
       method: 'DELETE',
       custom: {
         showSuccess: true,
-        successMsg: '清空成功',
+        successMsg: t('清空成功'),
       },
     });
   },

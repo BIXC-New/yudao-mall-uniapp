@@ -262,9 +262,9 @@
       <view v-if="tagStyle.show" class="tag-icon-box">
         <image class="tag-icon" :src="sheep.$url.cdn(tagStyle.src || tagStyle.imgUrl)"></image>
       </view>
-      <view v-if="seckillTag" class="seckill-tag ss-flex ss-row-center">秒杀</view>
+      <view v-if="seckillTag" class="seckill-tag ss-flex ss-row-center">{{ t('秒杀') }}</view>
       <view v-if="grouponTag" class="groupon-tag ss-flex ss-row-center">
-        <view class="tag-icon">拼团</view>
+        <view class="tag-icon">{{ t('拼团') }}</view>
       </view>
       <image
         class="lg-img-box"
@@ -357,7 +357,7 @@
       </view>
 
       <slot name="cart">
-        <view class="buy-box ss-flex ss-col-center ss-row-center" v-if="buttonShow"> 去购买</view>
+        <view class="buy-box ss-flex ss-col-center ss-row-center" v-if="buttonShow"> {{ t('去购买') }}</view>
       </slot>
     </view>
 
@@ -461,13 +461,14 @@
       </view>
 
       <slot name="cart">
-        <view class="buy-box ss-flex ss-col-center ss-row-center">去购买</view>
+        <view class="buy-box ss-flex ss-col-center ss-row-center">{{ t('去购买') }}</view>
       </slot>
     </view>
   </view>
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   /**
    * 商品卡片
    *
@@ -626,9 +627,9 @@
   const discountText = computed(() => {
     const promotionType = props.data.promotionType;
     if (promotionType === 4) {
-      return '限时优惠';
+      return t('限时优惠');
     } else if (promotionType === 6) {
-      return '会员价';
+      return t('会员价');
     }
     return undefined;
   });

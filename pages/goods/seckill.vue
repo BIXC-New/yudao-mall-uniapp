@@ -10,10 +10,10 @@
       v-else-if="
         state.goodsInfo === null || state.goodsInfo.activity_type !== 'seckill' || endTime.ms <= 0
       "
-      text="活动不存在或已结束"
+      :text="t('活动不存在或已结束')"
       icon="/static/soldout-empty.png"
       showAction
-      actionText="再逛逛"
+      :actionText="t('再逛逛')"
       actionUrl="/pages/goods/list"
     />
     <block v-else>
@@ -40,11 +40,11 @@
                 <view class="tig-icon ss-flex ss-col-center ss-row-center">
                   <text class="cicon-alarm"></text>
                 </view>
-                <view class="tig-title">秒杀价</view>
+                <view class="tig-title">{{ t('秒杀价') }}</view>
               </view>
             </view>
             <view class="countdown-box" v-if="endTime.ms > 0">
-              <view class="countdown-title ss-m-b-20">距结束仅剩</view>
+              <view class="countdown-title ss-m-b-20">{{ t('距结束仅剩') }}</view>
               <view class="ss-flex countdown-time">
                 <view class="ss-flex countdown-h">{{ endTime.h }}</view>
                 <view class="ss-m-x-4">:</view>
@@ -53,11 +53,11 @@
                 <view class="countdown-num ss-flex ss-row-center">{{ endTime.s }}</view>
               </view>
             </view>
-            <view class="countdown-title" v-else> 活动已结束 </view>
+            <view class="countdown-title" v-else> {{ t('活动已结束') }} </view>
           </view>
           <view class="ss-flex ss-row-between ss-m-b-60">
             <view class="origin-price ss-flex ss-col-center" v-if="state.goodsInfo.marketPrice">
-              原价
+              {{ t('原价') }}
               <view class="origin-price-text">
                 {{ fen2yuan(state.selectedSku.marketPrice || state.goodsInfo.marketPrice) }}
               </view>
@@ -100,7 +100,7 @@
           >
             <view>
               <view class="btn-price">{{ fen2yuan(state.goodsInfo.marketPrice) }}</view>
-              <view>原价购买</view>
+              <view>{{ t('原价购买') }}</view>
             </view>
           </button>
           <button v-else class="ss-reset-button origin-price-btn ss-flex-col">
@@ -110,7 +110,7 @@
                 state.goodsInfo.stock === 0 || timeStatusEnum !== TimeStatusEnum.STARTED ? '' : ''
               "
             >
-              秒杀价
+              {{ t('秒杀价') }}
             </view>
           </button>
           <button
@@ -125,10 +125,10 @@
           >
             <view class="btn-price">{{ fen2yuan(state.goodsInfo.price) }}</view>
             <view v-if="timeStatusEnum === TimeStatusEnum.STARTED">
-              <view v-if="state.goodsInfo.stock === 0">已售罄</view>
-              <view v-else>立即秒杀</view>
+              <view v-if="state.goodsInfo.stock === 0">{{ t('已售罄') }}</view>
+              <view v-else>{{ t('立即秒杀') }}</view>
             </view>
-            <view v-else>{{ timeStatusEnum }}</view>
+            <view v-else>{{ t(timeStatusEnum) }}</view>
           </button>
         </view>
       </detail-tabbar>
@@ -137,6 +137,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import { computed, reactive, ref, unref } from 'vue';
   import { onLoad, onPageScroll } from '@dcloudio/uni-app';
   import sheep from '@/sheep';

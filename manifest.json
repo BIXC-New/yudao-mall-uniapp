@@ -1,7 +1,7 @@
 {
-  "name": "芋道商城",
+  "name": "%mall.app.name%",
   "appid": "__UNI__460BC4C",
-  "description": "基于 uni-app + Vue3 技术驱动的在线商城系统，内含诸多功能与丰富的活动，期待您的使用和反馈。",
+  "description": "%mall.app.description%",
   "versionName": "2026.10",
   "versionCode": "183",
   "transformPx": false,
@@ -71,10 +71,10 @@
         "urlschemewhitelist": ["baidumap", "iosamap"],
         "dSYMs": false,
         "privacyDescription": {
-          "NSPhotoLibraryUsageDescription": "需要同意访问您的相册选取图片才能完善该条目",
-          "NSPhotoLibraryAddUsageDescription": "需要同意访问您的相册才能保存该图片",
-          "NSCameraUsageDescription": "需要同意访问您的摄像头拍摄照片才能完善该条目",
-          "NSUserTrackingUsageDescription": "开启追踪并不会获取您在其它站点的隐私信息,该行为仅用于标识设备,保障服务安全和提升浏览体验"
+          "NSPhotoLibraryUsageDescription": "%mall.permission.photos%",
+          "NSPhotoLibraryAddUsageDescription": "%mall.permission.savePhoto%",
+          "NSCameraUsageDescription": "%mall.permission.camera%",
+          "NSUserTrackingUsageDescription": "%mall.permission.tracking%"
         },
         "urltypes": "shopro",
         "capabilities": {

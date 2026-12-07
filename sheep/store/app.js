@@ -1,3 +1,5 @@
+import { getLocale, loadMallLocale } from '@/sheep/i18n';
+import TradeConfigApi from '@/sheep/api/trade/config';
 import DiyApi from '@/sheep/api/promotion/diy';
 import { getTenantByWebsite } from '@/sheep/api/infra/tenant';
 import { getTenantId } from '@/sheep/request';
@@ -32,25 +34,36 @@ const app = defineStore('app', {
       bind_mobile: 0, // 登陆后绑定手机号提醒 (弱提醒，可手动关闭)
     },
     template: {
-      // 店铺装修模板
-      basic: {}, // 基本信息
-      home: {
-        // 首页模板
-        style: {},
-        data: [],
-      },
-      user: {
-        // 个人中心模板
-        style: {},
-        data: [],
-      },
+      basic: {},
+      home: {},
+      user: {},
     },
+    templateLocale: '',
     shareInfo: {}, // 全局分享信息
     has_wechat_trade_managed: 0, // 小程序发货信息管理  0 没有 || 1 有
   }),
+  getters: {
+    localizedTemplate: (state) => (state.templateLocale === getLocale() ? state.template : {}),
+  },
   actions: {
+    async refreshTemplate(templateId = null) {
+      const requestedLocale = getLocale();
+      const template = await adaptTemplate(templateId);
+      if (requestedLocale !== getLocale()) {
+        return;
+      }
+      this.template = template;
+      this.templateLocale = requestedLocale;
+    },
     // 获取Shopro应用配置和模板
     async init(templateId = null) {
+      // 在加载商城数据前，先确定当前租户和其默认语言。
+      const localeReady = loadMallLocale(async () => {
+        await adaptTenant();
+        const result = await TradeConfigApi.getMallLanguage();
+        return result?.code === 0 ? result.data : undefined;
+      });
+
       // 检查网络
       const networkStatus = await $platform.checkNetwork();
       if (!networkStatus) {
@@ -62,11 +75,10 @@ const app = defineStore('app', {
         $router.error('EnvError');
       }
 
-      // 加载租户
-      await adaptTenant();
+      await localeReady;
 
       // 加载装修配置
-      await adaptTemplate(this.template, templateId);
+      await this.refreshTemplate(templateId);
 
       // TODO 芋艿：【初始化优化】未来支持管理后台可配；对应 https://api.shopro.sheepjs.com/shop/api/init
       if (true) {
@@ -180,11 +192,11 @@ const adaptTenant = async () => {
 };
 
 /** 初始化装修模版 */
-const adaptTemplate = async (appTemplate, templateId) => {
-  let { data: diyTemplate } = templateId
-    ? // 查询指定模板，一般是预览时使用
-      await DiyApi.getDiyTemplate(templateId)
+const adaptTemplate = async (templateId) => {
+  const result = templateId
+    ? await DiyApi.getDiyTemplate(templateId)
     : await DiyApi.getUsedDiyTemplate();
+  let diyTemplate = result?.data;
   // #ifdef H5
   // Development-only, opt-in fixture. Normal visits always load the server template.
   if (
@@ -196,29 +208,12 @@ const adaptTemplate = async (appTemplate, templateId) => {
     );
   }
   // #endif
-  // 模板不存在
-  if (!diyTemplate) {
-    $router.error('TemplateError');
-    return;
-  }
-
-  const tabBar = diyTemplate?.property?.tabBar;
-  if (tabBar) {
-    appTemplate.basic.tabbar = tabBar;
-    // TODO 商城装修没有对 tabBar 进行角标配置，测试角标需打开以下注释
-    // appTemplate.basic.tabbar.items.forEach((tabBar) => {
-    //   tabBar.dot = false
-    //   tabBar.badge = 100
-    // })
-    // appTemplate.basic.tabbar.badgeStyle = {
-    //   backgroundColor: '#882222',
-    // }
-    if (tabBar?.theme) {
-      appTemplate.basic.theme = tabBar?.theme;
-    }
-  }
-  appTemplate.home = diyTemplate?.home;
-  appTemplate.user = diyTemplate?.user;
+  const tabbar = diyTemplate?.property?.tabBar;
+  return {
+    basic: { tabbar, theme: tabbar?.theme },
+    home: diyTemplate?.home || {},
+    user: diyTemplate?.user || {},
+  };
 };
 
 export default app;

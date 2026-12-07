@@ -47,7 +47,7 @@
     </view>
     <!-- 商家回复 -->
     <view class="reply-box" v-if="item.replyTime && item.replyContent">
-      <view class="reply-title">商家回复</view>
+      <view class="reply-title">{{ t('商家回复') }}</view>
       <view class="reply-content">{{ item.replyContent }}</view>
     </view>
   </view>
@@ -56,6 +56,7 @@
 <script setup>
   import { ref, watch } from 'vue';
 
+  import { t } from '@/sheep/i18n';
   const props = defineProps({
     item: {
       type: Object,

@@ -1,15 +1,15 @@
 <!-- 签到界面  -->
 <template>
-  <s-layout title="签到有礼">
-    <s-empty v-if="state.loading" icon="/static/data-empty.png" text="签到活动还未开始" />
+  <s-layout :title="t('签到有礼')">
+    <s-empty v-if="state.loading" icon="/static/data-empty.png" :text="t('签到活动还未开始')" />
     <view v-if="state.loading" />
     <view class="sign-wrap" v-else-if="!state.loading">
       <!-- 签到日历 -->
       <view class="content-box calendar">
         <view class="sign-everyday ss-flex ss-col-center ss-row-between ss-p-x-30">
-          <text class="sign-everyday-title">签到日历</text>
+          <text class="sign-everyday-title">{{ t('签到日历') }}</text>
           <view class="sign-num-box">
-            已连续签到 <text class="sign-num">{{ state.signInfo.continuousDay }}</text> 天
+            {{ t('已连续签到') }} <text class="sign-num">{{ state.signInfo.continuousDay }}</text> {{ t('天') }}
           </view>
         </view>
         <view
@@ -30,7 +30,7 @@
                 (state.signInfo.continuousDay >= item.day ? 'rewardTxt' : '')
               "
             >
-              第{{ item.day }}天
+              {{ t('第') }}{{ item.day }}{{ t('天') }}
             </view>
             <view
               class="venus"
@@ -55,21 +55,21 @@
               v-if="!state.signInfo.todaySignIn"
               @tap="onSign"
             >
-              签到
+              {{ t('签到') }}
             </button>
-            <button class="ss-reset-button already-btn" v-else disabled> 已签到 </button>
+            <button class="ss-reset-button already-btn" v-else disabled> {{ t('已签到') }} </button>
           </view>
         </view>
       </view>
 
       <!-- 签到说明 -->
       <view class="activity-card ss-m-t-16 ss-p-t-30 ss-p-b-60 ss-p-x-40">
-        <view class="activity-title ss-m-b-30">签到说明</view>
-        <view class="activity-des">1.已累计签到{{ state.signInfo.totalDay }}天</view>
+        <view class="activity-title ss-m-b-30">{{ t('签到说明') }}</view>
+        <view class="activity-des">{{ t('1.已累计签到') }}{{ state.signInfo.totalDay }}天</view>
         <view class="activity-des">
-          2.据说连续签到第 {{ state.maxDay }} 天可获得超额积分，要坚持签到哦~~
+          {{ t('2.据说连续签到第') }} {{ state.maxDay }} {{ t('天可获得超额积分，要坚持签到哦~~') }}
         </view>
-        <view class="activity-des"> 3.积分可以在购物时抵现金结算的哦 ~~</view>
+        <view class="activity-des"> {{ t('3.积分可以在购物时抵现金结算的哦 ~~') }}</view>
       </view>
     </view>
 
@@ -79,17 +79,17 @@
         <view class="ss-m-t-56 ss-flex-col ss-col-center">
           <text class="cicon-check-round"></text>
           <view class="score-title">
-            <text v-if="state.signResult.point">{{ state.signResult.point }} 积分 </text>
-            <text v-if="state.signResult.experience"> {{ state.signResult.experience }} 经验</text>
+            <text v-if="state.signResult.point">{{ state.signResult.point }} {{ t('积分') }} </text>
+            <text v-if="state.signResult.experience"> {{ state.signResult.experience }} {{ t('经验') }}</text>
           </view>
           <view class="model-title ss-flex ss-col-center ss-m-t-22 ss-m-b-30">
-            已连续打卡 {{ state.signResult.day }} 天
+            {{ t('已连续打卡') }} {{ state.signResult.day }} {{ t('天') }}
           </view>
         </view>
         <view class="model-bg ss-flex-col ss-col-center ss-row-right">
-          <view class="title ss-m-b-64">签到成功</view>
+          <view class="title ss-m-b-64">{{ t('签到成功') }}</view>
           <view class="ss-m-b-40">
-            <button class="ss-reset-button confirm-btn" @tap="onConfirm">确认</button>
+            <button class="ss-reset-button confirm-btn" @tap="onConfirm">{{ t('确认') }}</button>
           </view>
         </view>
       </view>
@@ -98,6 +98,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import sheep from '@/sheep';
   import { onReady } from '@dcloudio/uni-app';
   import { reactive } from 'vue';

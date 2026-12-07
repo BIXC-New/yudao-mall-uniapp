@@ -1,3 +1,4 @@
+import { t } from '@/sheep/i18n';
 import request from '@/sheep/request';
 
 const FavoriteApi = {
@@ -30,7 +31,7 @@ const FavoriteApi = {
       custom: {
         auth: true,
         showSuccess: true,
-        successMsg: '收藏成功',
+        successMsg: t('收藏成功'),
       },
     });
   },
@@ -45,7 +46,7 @@ const FavoriteApi = {
       custom: {
         auth: true,
         showSuccess: true,
-        successMsg: '取消成功',
+        successMsg: t('取消成功'),
       },
     });
   },

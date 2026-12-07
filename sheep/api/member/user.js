@@ -1,3 +1,4 @@
+import { t } from '@/sheep/i18n';
 import request from '@/sheep/request';
 
 const UserApi = {
@@ -21,7 +22,7 @@ const UserApi = {
       custom: {
         auth: true,
         showSuccess: true,
-        successMsg: '更新成功'
+        successMsg: t('更新成功')
       },
     });
   },
@@ -32,9 +33,9 @@ const UserApi = {
       method: 'PUT',
       data,
       custom: {
-        loadingMsg: '验证中',
+        loadingMsg: t('验证中'),
         showSuccess: true,
-        successMsg: '修改成功'
+        successMsg: t('修改成功')
       },
     });
   },
@@ -48,8 +49,8 @@ const UserApi = {
       },
       custom: {
         showSuccess: true,
-        loadingMsg: '获取中',
-        successMsg: '修改成功'
+        loadingMsg: t('获取中'),
+        successMsg: t('修改成功')
       },
     });
   },
@@ -60,9 +61,9 @@ const UserApi = {
       method: 'PUT',
       data,
       custom: {
-        loadingMsg: '验证中',
+        loadingMsg: t('验证中'),
         showSuccess: true,
-        successMsg: '修改成功'
+        successMsg: t('修改成功')
       },
     });
   },
@@ -73,9 +74,9 @@ const UserApi = {
       method: 'PUT',
       data,
       custom: {
-        loadingMsg: '验证中',
+        loadingMsg: t('验证中'),
         showSuccess: true,
-        successMsg: '修改成功'
+        successMsg: t('修改成功')
       }
     });
   },

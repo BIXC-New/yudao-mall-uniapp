@@ -1,6 +1,6 @@
 <!-- 评价  -->
 <template>
-  <s-layout title="评价">
+  <s-layout :title="t('评价')">
     <view>
       <view v-for="(item, index) in state.orderInfo.items" :key="item.id">
         <view>
@@ -18,7 +18,7 @@
           <view class="form-item">
             <!-- 评分 -->
             <view class="star-box ss-flex ss-col-center">
-              <view class="star-title ss-m-r-40">商品质量</view>
+              <view class="star-title ss-m-r-40">{{ t('商品质量') }}</view>
               <uni-rate
                 v-model="state.commentList[index].descriptionScores"
                 active-color="var(--shop-accent-text, var(--ui-BG-Main))"
@@ -26,7 +26,7 @@
               />
             </view>
             <view class="star-box ss-flex ss-col-center">
-              <view class="star-title ss-m-r-40">服务态度</view>
+              <view class="star-title ss-m-r-40">{{ t('服务态度') }}</view>
               <uni-rate
                 v-model="state.commentList[index].benefitScores"
                 active-color="var(--shop-accent-text, var(--ui-BG-Main))"
@@ -41,7 +41,7 @@
                 maxlength="120"
                 autoHeight
                 v-model="state.commentList[index].content"
-                placeholder="宝贝满足你的期待吗？说说你的使用心得，分享给想买的他们吧~"
+                :placeholder="t('宝贝满足你的期待吗？说说你的使用心得，分享给想买的他们吧~')"
               />
               <view class="img-box">
                 <s-uploader
@@ -58,7 +58,7 @@
               <checkbox-group @change="(event) => toggleAnonymous(index, event)">
                 <label>
                   <checkbox value="anonymousChecked" />
-                  匿名评论
+                  {{ t('匿名评论') }}
                 </label>
               </checkbox-group>
             </view>
@@ -69,7 +69,7 @@
     <su-fixed bottom placeholder>
       <view class="foot_box ss-flex ss-row-center ss-col-center">
         <button class="ss-reset-button post-btn ui-BG-Main-Gradient ui-Shadow-Main" @tap="onSubmit">
-          发布
+          {{ t('发布') }}
         </button>
       </view>
     </su-fixed>
@@ -77,6 +77,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import sheep from '@/sheep';
   import { onLoad } from '@dcloudio/uni-app';
   import { reactive } from 'vue';
@@ -124,14 +125,14 @@
 
   onLoad(async (options) => {
     if (!options.id) {
-      sheep.$helper.toast(`缺少订单信息，请检查`);
+      sheep.$helper.toast(t('缺少订单信息，请检查'));
       return;
     }
     state.id = options.id;
 
     const { code, data } = await OrderApi.getOrderDetail(state.id);
     if (code !== 0) {
-      sheep.$helper.toast('无待评价订单');
+      sheep.$helper.toast(t('无待评价订单'));
       return;
     }
     // 处理评论

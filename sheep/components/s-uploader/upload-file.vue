@@ -43,7 +43,7 @@
           class="file-picker__mask"
           @click.stop="uploadFiles(item, index)"
         >
-          点击重试
+          {{ t('点击重试') }}
         </view>
       </view>
     </view>
@@ -51,6 +51,7 @@
 </template>
 
 <script>
+  import { t } from '@/sheep/i18n';
   export default {
     name: 'uploadFile',
     emits: ['uploadFiles', 'choose', 'delFile'],

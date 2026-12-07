@@ -3,7 +3,7 @@
   <view class="distribution-log-wrap">
     <view class="header-box">
       <view class="ss-flex header-title">
-        <view class="title">实时动态</view>
+        <view class="title">{{ t('实时动态') }}</view>
         <text class="cicon-forward" />
       </view>
     </view>
@@ -29,7 +29,7 @@
                 />
               </view>
               <view class="log-text ss-ellipsis-1">
-                {{ item.title }} {{ fen2yuan(item.price) }} 元
+                {{ item.title }} {{ fen2yuan(item.price) }} {{ t('元') }}
               </view>
             </view>
           </view>
@@ -49,6 +49,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import sheep from '@/sheep';
   import { reactive } from 'vue';
   import { concat } from '@/sheep/helper/lodash';

@@ -1,3 +1,4 @@
+import { t } from '@/sheep/i18n';
 /**
  * 本模块封装微信浏览器下的一些方法。
  * 更多微信网页开发sdk方法,详见:https://developers.weixin.qq.com/doc/offiaccount/OA_Web_Apps/JS-SDK.html
@@ -26,7 +27,7 @@ export default {
   // 初始化 JSSDK
   async init(callback) {
     if (!this.isWechat()) {
-      $helper.toast('请使用微信网页浏览器打开');
+      $helper.toast(t('请使用微信网页浏览器打开'));
       return;
     }
 
@@ -205,7 +206,7 @@ export default {
     const invoke = () => {
       // WeixinJSBridge 内置对象，仅在微信客户端中有效
       if (typeof WeixinJSBridge === 'undefined') {
-        callback.fail && callback.fail({ errMsg: '请在微信客户端中打开页面后再确认收款' });
+        callback.fail && callback.fail({ errMsg: t('请在微信客户端中打开页面后再确认收款') });
         return;
       }
       WeixinJSBridge.invoke(
@@ -234,7 +235,7 @@ export default {
           if (res.checkResult && res.checkResult['requestMerchantTransfer']) {
             invoke();
           } else {
-            callback.fail && callback.fail({ errMsg: '你的微信版本过低，请更新至最新版本' });
+            callback.fail && callback.fail({ errMsg: t('你的微信版本过低，请更新至最新版本') });
           }
         },
         fail: function () {

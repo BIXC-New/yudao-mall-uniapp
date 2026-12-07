@@ -3,7 +3,7 @@
   <view class="menu-box ss-flex-col">
     <view class="header-box">
       <view class="ss-flex header-title">
-        <view class="title">功能专区</view>
+        <view class="title">{{ t('功能专区') }}</view>
         <text class="cicon-forward"></text>
       </view>
     </view>
@@ -26,6 +26,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import sheep from '@/sheep';
   import { reactive } from 'vue';
 
@@ -33,22 +34,22 @@
     menuList: [
       {
         img: '/static/img/shop/commission/commission_icon1.png',
-        title: '我的团队',
+        get title() { return t('我的团队'); },
         path: '/pages/commission/team',
       },
       {
         img: '/static/img/shop/commission/commission_icon2.png',
-        title: '佣金明细',
+        get title() { return t('佣金明细'); },
         path: '/pages/commission/wallet',
       },
       {
         img: '/static/img/shop/commission/commission_icon3.png',
-        title: '分销订单',
+        get title() { return t('分销订单'); },
         path: '/pages/commission/order',
       },
       {
         img: '/static/img/shop/commission/commission_icon4.png',
-        title: '推广商品',
+        get title() { return t('推广商品'); },
         path: '/pages/commission/goods',
       },
       // {
@@ -59,17 +60,17 @@
       // },
       {
         img: '/static/img/shop/commission/commission_icon7.png',
-        title: '邀请海报',
+        get title() { return t('邀请海报'); },
         path: 'action:showShareModal',
       },
       {
         img: '/static/img/shop/commission/commission_icon8.png',
-        title: '推广排行',
+        get title() { return t('推广排行'); },
         path: '/pages/commission/promoter',
       },
       {
         img: '/static/img/shop/commission/commission_icon9.png',
-        title: '佣金排行',
+        get title() { return t('佣金排行'); },
         path: '/pages/commission/commission-ranking',
       },
     ],

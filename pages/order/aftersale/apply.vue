@@ -1,6 +1,6 @@
 <!-- 售后申请 -->
 <template>
-  <s-layout title="申请售后">
+  <s-layout :title="t('申请售后')">
     <!-- 售后商品 -->
     <view class="goods-box">
       <s-goods-item
@@ -15,7 +15,7 @@
     <uni-forms ref="form" v-model="formData" :rules="rules" label-position="top">
       <!-- 售后类型 -->
       <view class="refund-item">
-        <view class="item-title ss-m-b-20">售后类型</view>
+        <view class="item-title ss-m-b-20">{{ t('售后类型') }}</view>
         <view class="ss-flex-col">
           <radio-group @change="onRefundChange">
             <label
@@ -36,24 +36,24 @@
       </view>
       <!-- 退款金额 -->
       <view class="refund-item ss-flex ss-col-center ss-row-between" @tap="state.showModal = true">
-        <text class="item-title">退款金额</text>
+        <text class="item-title">{{ t('退款金额') }}</text>
         <view class="ss-flex refund-cause ss-col-center price-emphasis">
           <text class="ss-m-r-20">￥{{ fen2yuan(state.item.payPrice) }}</text>
         </view>
       </view>
       <!-- 申请原因 -->
       <view class="refund-item ss-flex ss-col-center ss-row-between" @tap="state.showModal = true">
-        <text class="item-title">申请原因</text>
+        <text class="item-title">{{ t('申请原因') }}</text>
         <view class="ss-flex refund-cause ss-col-center">
           <text class="ss-m-r-20" v-if="formData.applyReason">{{ formData.applyReason }}</text>
-          <text class="ss-m-r-20" v-else>请选择申请原因~</text>
+          <text class="ss-m-r-20" v-else>{{ t('请选择申请原因~') }}</text>
           <text class="cicon-forward" style="height: 28rpx"></text>
         </view>
       </view>
 
       <!-- 留言 -->
       <view class="refund-item">
-        <view class="item-title ss-m-b-20">相关描述</view>
+        <view class="item-title ss-m-b-20">{{ t('相关描述') }}</view>
         <view class="describe-box">
           <uni-easyinput
             :inputBorder="false"
@@ -62,7 +62,7 @@
             maxlength="120"
             autoHeight
             v-model="formData.applyDescription"
-            placeholder="客官~请描述您遇到的问题，建议上传照片"
+            :placeholder="t('客官~请描述您遇到的问题，建议上传照片')"
           />
           <view class="upload-img">
             <s-uploader
@@ -82,9 +82,9 @@
       <view class="foot-wrap">
         <view class="foot_box ss-flex ss-col-center ss-row-between ss-p-x-30">
           <button class="ss-reset-button contcat-btn" @tap="sheep.$router.go('/pages/chat/index')">
-            联系客服
+            {{ t('联系客服') }}
           </button>
-          <button class="ss-reset-button ui-BG-Main-Gradient sub-btn" @tap="submit">提交</button>
+          <button class="ss-reset-button ui-BG-Main-Gradient sub-btn" @tap="submit">{{ t('提交') }}</button>
         </view>
       </view>
     </su-fixed>
@@ -93,7 +93,7 @@
     <su-popup :show="state.showModal" round="10" :showClose="true" @close="state.showModal = false">
       <view class="modal-box page_box">
         <view class="modal-head item-title head_box ss-flex ss-row-center ss-col-center">
-          申请原因
+          {{ t('申请原因') }}
         </view>
         <view class="modal-content content_box">
           <radio-group @change="onChange">
@@ -109,7 +109,7 @@
         </view>
         <view class="modal-foot foot_box ss-flex ss-row-center ss-col-center">
           <button class="ss-reset-button close-btn ui-BG-Main-Gradient" @tap="onReason">
-            确定
+            {{ t('确定') }}
           </button>
         </view>
       </view>
@@ -118,6 +118,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import sheep from '@/sheep';
   import { onLoad } from '@dcloudio/uni-app';
   import { reactive, ref } from 'vue';
@@ -137,11 +138,11 @@
     // 售后类型
     wayList: [
       {
-        text: '仅退款',
+        text: t('仅退款'),
         value: '10',
       },
       {
-        text: '退款退货',
+        text: t('退款退货'),
         value: '20',
       },
     ],
@@ -160,7 +161,7 @@
   // 提交表单
   async function submit() {
     if (!formData.way) {
-      sheep.$helper.toast('请选择售后类型');
+      sheep.$helper.toast(t('请选择售后类型'));
       return;
     }
     let data = {
@@ -171,7 +172,7 @@
     const { code } = await AfterSaleApi.createAfterSale(data);
     if (code === 0) {
       uni.showToast({
-        title: '申请成功',
+        title: t('申请成功'),
       });
       sheep.$router.redirect('/pages/order/aftersale/list');
     }
@@ -203,7 +204,7 @@
   onLoad(async (options) => {
     // 解析参数
     if (!options.orderId || !options.itemId) {
-      sheep.$helper.toast(`缺少订单信息，请检查`);
+      sheep.$helper.toast(t('缺少订单信息，请检查'));
       return;
     }
     state.orderId = options.orderId;

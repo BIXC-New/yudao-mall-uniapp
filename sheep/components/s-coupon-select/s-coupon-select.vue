@@ -9,7 +9,7 @@
     backgroundColor="var(--ui-BG, #24211f)"
   >
     <view class="model-box">
-      <view class="title ss-m-t-16 ss-m-l-20 ss-flex">优惠券</view>
+      <view class="title ss-m-t-16 ss-m-l-20 ss-flex">{{ t('优惠券') }}</view>
       <scroll-view
         class="model-content"
         scroll-y
@@ -17,7 +17,7 @@
         :enable-back-to-top="true"
       >
         <!--可使用的优惠券区域-->
-        <view class="subtitle ss-m-l-20">可使用优惠券</view>
+        <view class="subtitle ss-m-l-20">{{ t('可使用优惠券') }}</view>
         <view
           v-for="(item, index) in state.couponInfo.filter((coupon) => coupon.match)"
           :key="index"
@@ -36,13 +36,13 @@
           </s-coupon-list>
         </view>
         <!--不可使用的优惠券区域-->
-        <view class="subtitle ss-m-t-40 ss-m-l-20">不可使用优惠券</view>
+        <view class="subtitle ss-m-t-40 ss-m-l-20">{{ t('不可使用优惠券') }}</view>
         <view v-for="item in state.couponInfo.filter((coupon) => !coupon.match)" :key="item.id">
           <s-coupon-list :data="item" type="user" :disabled="true">
             <template v-slot:reason>
               <view class="ss-flex ss-m-t-24">
-                <view class="reason-title"> 不可用原因：</view>
-                <view class="reason-desc">{{ item.mismatchReason || '未达到使用门槛' }}</view>
+                <view class="reason-title"> {{ t('不可用原因：') }}</view>
+                <view class="reason-desc">{{ item.mismatchReason || t('未达到使用门槛') }}</view>
               </view>
             </template>
           </s-coupon-list>
@@ -50,11 +50,12 @@
       </scroll-view>
     </view>
     <view class="modal-footer ss-flex">
-      <button class="confirm-btn ss-reset-button" @tap="onConfirm">确认</button>
+      <button class="confirm-btn ss-reset-button" @tap="onConfirm">{{ t('确认') }}</button>
     </view>
   </su-popup>
 </template>
 <script setup>
+  import { t } from '@/sheep/i18n';
   import { computed, reactive } from 'vue';
 
   const props = defineProps({

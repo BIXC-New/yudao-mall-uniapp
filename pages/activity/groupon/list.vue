@@ -17,7 +17,7 @@
               <i>···</i>
             </span>
           </view>
-          <text class="pic_count">{{ state.summaryData.userCount || 0 }}人参与</text>
+          <text class="pic_count">{{ state.summaryData.userCount || 0 }}{{ t('人参与') }}</text>
         </view>
       </view>
       <scroll-view
@@ -36,7 +36,7 @@
             @click="sheep.$router.go('/pages/goods/groupon', { id: item.id })"
           >
             <template v-slot:cart>
-              <button class="ss-reset-button cart-btn">去拼团</button>
+              <button class="ss-reset-button cart-btn">{{ t('去拼团') }}</button>
             </template>
           </s-goods-column>
         </view>
@@ -44,7 +44,7 @@
           v-if="state.pagination.total > 0"
           :status="state.loadStatus"
           :content-text="{
-            contentdown: '上拉加载更多',
+            contentdown: t('上拉加载更多'),
           }"
           @tap="loadMore"
         />
@@ -53,6 +53,7 @@
   </s-layout>
 </template>
 <script setup>
+  import { t } from '@/sheep/i18n';
   import { reactive } from 'vue';
   import { onLoad, onReachBottom } from '@dcloudio/uni-app';
   import sheep from '@/sheep';

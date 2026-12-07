@@ -4,9 +4,9 @@
     <!-- 标题栏 -->
     <view class="head-box ss-m-b-60 ss-flex-col">
       <view class="ss-flex ss-m-b-20">
-        <view class="head-title ss-m-r-40 head-title-animation">授权信息</view>
+        <view class="head-title ss-m-r-40 head-title-animation">{{ t('授权信息') }}</view>
       </view>
-      <view class="head-subtitle">完善您的头像、昵称、手机号</view>
+      <view class="head-subtitle">{{ t('完善您的头像、昵称、手机号') }}</view>
     </view>
 
     <!-- 表单项 -->
@@ -19,7 +19,7 @@
       labelAlign="center"
     >
       <!-- 获取头像昵称：https://developers.weixin.qq.com/miniprogram/dev/framework/open-ability/userProfile.html -->
-      <uni-forms-item name="avatar" label="头像">
+      <uni-forms-item name="avatar" :label="t('头像')">
         <button
           class="ss-reset-button avatar-btn"
           open-type="chooseAvatar"
@@ -34,22 +34,23 @@
           <text class="cicon-forward" />
         </button>
       </uni-forms-item>
-      <uni-forms-item name="nickname" label="昵称">
+      <uni-forms-item name="nickname" :label="t('昵称')">
         <uni-easyinput
           type="nickname"
-          placeholder="请输入昵称"
+          :placeholder="t('请输入昵称')"
           v-model="state.model.nickname"
           :inputBorder="false"
         />
       </uni-forms-item>
       <view class="foot-box">
-        <button class="ss-reset-button authorization-btn" @tap="onConfirm"> 确认授权 </button>
+        <button class="ss-reset-button authorization-btn" @tap="onConfirm"> {{ t('确认授权') }} </button>
       </view>
     </uni-forms>
   </view>
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import { computed, ref, reactive } from 'vue';
   import sheep from '@/sheep';
   import { closeAuthModal } from '@/sheep/hooks/useModal';
@@ -100,11 +101,11 @@
     const { model } = state;
     const { nickname, avatar } = model;
     if (!nickname) {
-      sheep.$helper.toast('请输入昵称');
+      sheep.$helper.toast(t('请输入昵称'));
       return;
     }
     if (!avatar) {
-      sheep.$helper.toast('请选择头像');
+      sheep.$helper.toast(t('请选择头像'));
       return;
     }
     // 发起更新
@@ -114,7 +115,7 @@
     });
     // 更新成功
     if (code === 0) {
-      sheep.$helper.toast('授权成功');
+      sheep.$helper.toast(t('授权成功'));
       await sheep.$store('user').getInfo();
       closeAuthModal();
     }

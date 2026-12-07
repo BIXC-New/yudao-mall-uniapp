@@ -1,3 +1,4 @@
+import { t } from '@/sheep/i18n';
 import request from '@/sheep/request';
 
 const SocialApi = {
@@ -27,8 +28,8 @@ const SocialApi = {
       custom: {
         custom: {
           showSuccess: true,
-          loadingMsg: '绑定中',
-          successMsg: '绑定成功',
+          loadingMsg: t('绑定中'),
+          successMsg: t('绑定成功'),
         },
       },
     });
@@ -44,8 +45,8 @@ const SocialApi = {
       },
       custom: {
         showLoading: false,
-        loadingMsg: '解除绑定',
-        successMsg: '解绑成功',
+        loadingMsg: t('解除绑定'),
+        successMsg: t('解绑成功'),
       },
     });
   },

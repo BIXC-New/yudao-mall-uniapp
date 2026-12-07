@@ -1,6 +1,6 @@
 <!-- 物流追踪 -->
 <template>
-  <s-layout title="物流追踪">
+  <s-layout :title="t('物流追踪')">
     <view class="log-wrap">
       <!-- 商品信息 -->
       <view class="log-card ss-flex ss-m-20 ss-r-10" v-if="goodsImages.length > 0">
@@ -17,8 +17,8 @@
           <!--            <view>物流状态：</view>-->
           <!--            <view class="warning-color">{{ state.info.status_text }}</view>-->
           <!--          </view>-->
-          <view class="ss-m-b-8">快递单号：{{ state.info.logisticsNo }}</view>
-          <view>快递公司：{{ state.info.logisticsName }}</view>
+          <view class="ss-m-b-8">{{ t('快递单号：') }}{{ state.info.logisticsNo }}</view>
+          <view>{{ t('快递公司：') }}{{ state.info.logisticsName }}</view>
         </view>
       </view>
 
@@ -54,6 +54,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import sheep from '@/sheep';
   import { onLoad } from '@dcloudio/uni-app';
   import { computed, reactive } from 'vue';
@@ -105,13 +106,13 @@
     const platform = uni.getSystemInfoSync().platform.toLowerCase();
 
     if (platform === 'devtools') {
-      uni.showToast({ title: '真机才可拨打电话', icon: 'none' });
+      uni.showToast({ title: t('真机才可拨打电话'), icon: 'none' });
       handleCopy(phoneNumber);
       return;
     }
 
     if (platform === 'wechat') {
-      uni.showToast({ title: '请手动拨打', icon: 'none' });
+      uni.showToast({ title: t('请手动拨打'), icon: 'none' });
       handleCopy(phoneNumber);
       return;
     }
@@ -123,7 +124,7 @@
       },
       fail: (err) => {
         console.error('拨打电话失败', err);
-        uni.showToast({ title: '拨号失败，请手动拨打', icon: 'none' });
+        uni.showToast({ title: t('拨号失败，请手动拨打'), icon: 'none' });
         handleCopy(phoneNumber);
       },
     });
@@ -132,10 +133,10 @@
     uni.setClipboardData({
       data: text,
       success: () => {
-        uni.showToast({ title: '已复制到剪贴板', icon: 'success' });
+        uni.showToast({ title: t('已复制到剪贴板'), icon: 'success' });
       },
       fail: () => {
-        uni.showToast({ title: '复制失败', icon: 'none' });
+        uni.showToast({ title: t('复制失败'), icon: 'none' });
       },
     });
   }

@@ -1,6 +1,6 @@
 <!-- 用户信息 -->
 <template>
-  <s-layout title="用户信息" class="set-userinfo-wrap">
+  <s-layout :title="t('用户信息')" class="set-userinfo-wrap">
     <uni-forms
       :model="state.model"
       :rules="state.rules"
@@ -28,11 +28,11 @@
               open-type="chooseAvatar"
               @chooseavatar="onChooseAvatar"
             >
-              修改
+              {{ t('修改') }}
             </button>
             <!-- #endif -->
             <!-- #ifndef MP -->
-            <button class="ss-reset-button avatar-action-btn" @tap="onChangeAvatar">修改</button>
+            <button class="ss-reset-button avatar-action-btn" @tap="onChangeAvatar">{{ t('修改') }}</button>
             <!-- #endif -->
           </view>
         </view>
@@ -40,16 +40,16 @@
 
       <view class="bg-white ss-p-x-30">
         <!-- 昵称 + 性别 -->
-        <uni-forms-item name="nickname" label="昵称">
+        <uni-forms-item name="nickname" :label="t('昵称')">
           <uni-easyinput
             v-model="state.model.nickname"
             type="nickname"
-            placeholder="设置昵称"
+            :placeholder="t('设置昵称')"
             :inputBorder="false"
             :placeholderStyle="placeholderStyle"
           />
         </uni-forms-item>
-        <uni-forms-item name="sex" label="性别">
+        <uni-forms-item name="sex" :label="t('性别')">
           <view class="ss-flex ss-col-center ss-h-100">
             <radio-group @change="onChangeGender" class="ss-flex ss-col-center">
               <label class="radio" v-for="item in sexRadioMap" :key="item.value">
@@ -67,10 +67,10 @@
           </view>
         </uni-forms-item>
 
-        <uni-forms-item name="mobile" label="手机号" @tap="onChangeMobile">
+        <uni-forms-item name="mobile" :label="t('手机号')" @tap="onChangeMobile">
           <uni-easyinput
             v-model="userInfo.mobile"
-            placeholder="请绑定手机号"
+            :placeholder="t('请绑定手机号')"
             :inputBorder="false"
             disabled
             :styles="{ disableColor: 'var(--ui-BG)', color: 'var(--ui-TC)' }"
@@ -88,10 +88,10 @@
           </uni-easyinput>
         </uni-forms-item>
 
-        <uni-forms-item name="password" label="登录密码" @tap="onSetPassword">
+        <uni-forms-item name="password" :label="t('登录密码')" @tap="onSetPassword">
           <uni-easyinput
             v-model="userInfo.password"
-            placeholder="点击修改登录密码"
+            :placeholder="t('点击修改登录密码')"
             :inputBorder="false"
             :styles="{ disableColor: 'var(--ui-BG)', color: 'var(--ui-TC)' }"
             disabled
@@ -119,7 +119,7 @@
           <uni-list-item
             clickable
             @tap="sheep.$router.go('/pages/user/address/list')"
-            title="地址管理"
+            :title="t('地址管理')"
             showArrow
             :border="false"
             class="list-border"
@@ -130,28 +130,28 @@
 
     <!-- 当前社交平台的绑定关系，只处理 wechat 微信场景 -->
     <view v-if="sheep.$platform.name !== 'H5'">
-      <view class="title-box ss-p-l-30">第三方账号绑定</view>
+      <view class="title-box ss-p-l-30">{{ t('第三方账号绑定') }}</view>
       <view class="account-list ss-flex ss-row-between">
         <view v-if="'WechatOfficialAccount' === sheep.$platform.name" class="ss-flex ss-col-center">
           <image
             class="list-img"
             :src="sheep.$url.static('/static/img/shop/platform/WechatOfficialAccount.png')"
           />
-          <text class="list-name">微信公众号</text>
+          <text class="list-name">{{ t('微信公众号') }}</text>
         </view>
         <view v-if="'WechatMiniProgram' === sheep.$platform.name" class="ss-flex ss-col-center">
           <image
             class="list-img"
             :src="sheep.$url.static('/static/img/shop/platform/WechatMiniProgram.png')"
           />
-          <text class="list-name">微信小程序</text>
+          <text class="list-name">{{ t('微信小程序') }}</text>
         </view>
         <view v-if="'App' === sheep.$platform.name" class="ss-flex ss-col-center">
           <image
             class="list-img"
             :src="sheep.$url.static('/static/img/shop/platform/wechat.png')"
           />
-          <text class="list-name">微信开放平台</text>
+          <text class="list-name">{{ t('微信开放平台') }}</text>
         </view>
         <view class="ss-flex ss-col-center">
           <view class="info ss-flex ss-col-center" v-if="state.thirdInfo">
@@ -164,9 +164,9 @@
               class="ss-reset-button relieve-btn"
               @tap="unBindThirdOauth"
             >
-              解绑
+              {{ t('解绑') }}
             </button>
-            <button v-else class="ss-reset-button bind-btn" @tap="bindThirdOauth">绑定</button>
+            <button v-else class="ss-reset-button bind-btn" @tap="bindThirdOauth">{{ t('绑定') }}</button>
           </view>
         </view>
       </view>
@@ -174,13 +174,14 @@
 
     <su-fixed bottom placeholder bg="none">
       <view class="footer-box ss-p-20">
-        <button class="ss-rest-button logout-btn ui-Shadow-Main" @tap="onSubmit">保存</button>
+        <button class="ss-rest-button logout-btn ui-Shadow-Main" @tap="onSubmit">{{ t('保存') }}</button>
       </view>
     </su-fixed>
   </s-layout>
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import { computed, reactive, onBeforeMount } from 'vue';
   import sheep from '@/sheep';
   import { clone } from '@/sheep/helper/lodash';
@@ -201,11 +202,11 @@
 
   const sexRadioMap = [
     {
-      name: '男',
+      get name() { return t('男'); },
       value: '1',
     },
     {
-      name: '女',
+      get name() { return t('女'); },
       value: '2',
     },
   ];
@@ -257,10 +258,10 @@
   // 解绑第三方账号
   function unBindThirdOauth() {
     uni.showModal({
-      title: '解绑提醒',
-      content: '解绑后您将无法通过微信登录此账号',
-      cancelText: '再想想',
-      confirmText: '确定',
+      title: t('解绑提醒'),
+      content: t('解绑后您将无法通过微信登录此账号'),
+      cancelText: t('再想想'),
+      confirmText: t('确定'),
       success: async function (res) {
         if (!res.confirm) {
           return;

@@ -1,9 +1,10 @@
 <template>
   <!-- SKU 选择的提示框 -->
-  <detail-cell label="选择" :value="value" />
+  <detail-cell :label="t('选择')" :value="value" />
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import { computed } from 'vue';
   import detailCell from './detail-cell.vue';
 
@@ -20,7 +21,7 @@
   });
   const value = computed(() => {
     if (!props.sku?.id) {
-      return '请选择商品规格';
+      return t('请选择商品规格');
     }
     let str = '';
     props.sku.properties.forEach(property => {

@@ -11,10 +11,10 @@
         state.goodsInfo === null ||
         state.goodsInfo.activity_type !== PromotionActivityTypeEnum.POINT.type
       "
-      text="活动不存在或已结束"
+      :text="t('活动不存在或已结束')"
       icon="/static/soldout-empty.png"
       showAction
-      actionText="再逛逛"
+      :actionText="t('再逛逛')"
       actionUrl="/pages/goods/list"
     />
     <block v-else>
@@ -50,7 +50,7 @@
             </view>
           </view>
           <view class="origin-price-text ss-m-b-60" v-if="state.goodsInfo.marketPrice">
-            原价：￥{{ fen2yuan(state.selectedSku.marketPrice || state.goodsInfo.marketPrice) }}
+            {{ t('原价：￥') }}{{ fen2yuan(state.selectedSku.marketPrice || state.goodsInfo.marketPrice) }}
           </view>
           <view class="title-text ss-line-2 ss-m-b-6">{{ state.goodsInfo.name || '' }}</view>
           <view class="subtitle-text ss-line-1">{{ state.goodsInfo.introduction }}</view>
@@ -86,7 +86,7 @@
           >
             <view>
               <view class="btn-price">{{ fen2yuan(state.goodsInfo.marketPrice) }}</view>
-              <view>原价购买</view>
+              <view>{{ t('原价购买') }}</view>
             </view>
           </button>
           <button
@@ -107,8 +107,8 @@
                 }}
               </text>
             </view>
-            <view v-if="state.goodsInfo.stock === 0">已售罄</view>
-            <view v-else>立即兑换</view>
+            <view v-if="state.goodsInfo.stock === 0">{{ t('已售罄') }}</view>
+            <view v-else>{{ t('立即兑换') }}</view>
           </button>
         </view>
       </detail-tabbar>
@@ -117,6 +117,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import { computed, reactive, ref, unref } from 'vue';
   import { onLoad, onPageScroll } from '@dcloudio/uni-app';
   import sheep from '@/sheep';
@@ -186,7 +187,7 @@
         type: 'goods', // 商品海报
         title: activity.value.name, // 商品标题
         image: sheep.$url.cdn(state.goodsInfo.picUrl), // 商品主图
-        price: (getShowPrice.value.price || 0) + ` + ${getShowPrice.value.point} 积分`, // 积分价格
+        price: t('{price} + {point} 积分', { price: getShowPrice.value.price || 0, point: getShowPrice.value.point }), // 积分价格
         marketPrice: fen2yuan(state.goodsInfo.marketPrice), // 商品原价
       },
     );

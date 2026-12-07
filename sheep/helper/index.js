@@ -1,3 +1,4 @@
+import { t } from '@/sheep/i18n';
 import test from './test.js';
 import { round } from './digit.js';
 /**
@@ -332,24 +333,24 @@ function timeFrom(timestamp = null, format = 'yyyy-mm-dd') {
   let tips = '';
   switch (true) {
     case timer < 300:
-      tips = '刚刚';
+      tips = t('刚刚');
       break;
     case timer >= 300 && timer < 3600:
-      tips = `${parseInt(timer / 60)}分钟前`;
+      tips = t('{count}分钟前', { count: parseInt(timer / 60) });
       break;
     case timer >= 3600 && timer < 86400:
-      tips = `${parseInt(timer / 3600)}小时前`;
+      tips = t('{count}小时前', { count: parseInt(timer / 3600) });
       break;
     case timer >= 86400 && timer < 2592000:
-      tips = `${parseInt(timer / 86400)}天前`;
+      tips = t('{count}天前', { count: parseInt(timer / 86400) });
       break;
     default:
       // 如果format为false，则无论什么时间戳，都显示xx之前
       if (format === false) {
         if (timer >= 2592000 && timer < 365 * 86400) {
-          tips = `${parseInt(timer / (86400 * 30))}个月前`;
+          tips = t('{count}个月前', { count: parseInt(timer / (86400 * 30)) });
         } else {
-          tips = `${parseInt(timer / (86400 * 365))}年前`;
+          tips = t('{count}年前', { count: parseInt(timer / (86400 * 365)) });
         }
       } else {
         tips = timeFormat(timestamp, format);
@@ -651,10 +652,10 @@ export function copyText(text) {
   uni.setClipboardData({
     data: text,
     success: function () {
-      toast('复制成功!');
+      toast(t('复制成功!'));
     },
     fail: function () {
-      toast('复制失败!');
+      toast(t('复制失败!'));
     },
   });
   // #endif
@@ -666,7 +667,7 @@ export function copyText(text) {
   document.execCommand('Copy');
   createInput.className = 'createInput';
   createInput.style.display = 'none';
-  toast('复制成功');
+  toast(t('复制成功'));
   // #endif
 }
 

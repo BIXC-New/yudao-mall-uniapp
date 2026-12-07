@@ -1,35 +1,35 @@
 <!-- 充值记录 -->
 <template>
-  <s-layout class="widthdraw-log-wrap" title="充值记录">
+  <s-layout class="widthdraw-log-wrap" :title="t('充值记录')">
     <!-- 记录卡片 -->
     <view class="wallet-log-box ss-p-b-30">
       <view class="log-list" v-for="item in state.pagination.list" :key="item">
         <view class="head ss-flex ss-col-center ss-row-between">
-          <view class="title">充值金额</view>
+          <view class="title">{{ t('充值金额') }}</view>
           <view class="num" :class="item.refundStatus === 10 ? 'danger-color' : 'success-color'">
-            {{ fen2yuan(item.payPrice) }} 元
-            <text v-if="item.bonusPrice > 0">（赠送 {{ fen2yuan(item.bonusPrice) }} 元）</text>
+            {{ fen2yuan(item.payPrice) }} {{ t('元') }}
+            <text v-if="item.bonusPrice > 0">{{ t('（赠送') }} {{ fen2yuan(item.bonusPrice) }} {{ t('元）') }}</text>
           </view>
         </view>
         <view class="status-box item ss-flex ss-col-center ss-row-between">
-          <view class="item-title">支付状态</view>
+          <view class="item-title">{{ t('支付状态') }}</view>
           <view
             class="status-text"
             :class="item.refundStatus === 10 ? 'danger-color' : 'success-color'"
           >
-            {{ item.refundStatus === 10 ? '已退款' : '已支付' }}
+            {{ item.refundStatus === 10 ? t('已退款') : t('已支付') }}
           </view>
         </view>
         <view class="time-box item ss-flex ss-col-center ss-row-between">
-          <text class="item-title">充值渠道</text>
-          <view class="time ss-ellipsis-1">{{ item.payChannelName }}</view>
+          <text class="item-title">{{ t('充值渠道') }}</text>
+          <view class="time ss-ellipsis-1">{{ rechargeChannelLabel(item) }}</view>
         </view>
         <view class="time-box item ss-flex ss-col-center ss-row-between">
-          <text class="item-title">充值单号</text>
+          <text class="item-title">{{ t('充值单号') }}</text>
           <view class="time"> {{ item.payOrderChannelOrderNo }} </view>
         </view>
         <view class="time-box item ss-flex ss-col-center ss-row-between">
-          <text class="item-title">充值时间</text>
+          <text class="item-title">{{ t('充值时间') }}</text>
           <view class="time">
             {{ sheep.$helper.timeFormat(item.payTime, 'yyyy-mm-dd hh:MM:ss') }}</view
           >
@@ -39,13 +39,13 @@
     <s-empty
       v-if="state.pagination.total === 0"
       icon="/static/comment-empty.png"
-      text="暂无充值记录"
+      :text="t('暂无充值记录')"
     />
     <uni-load-more
       v-if="state.pagination.total > 0"
       :status="state.loadStatus"
       :content-text="{
-        contentdown: '上拉加载更多',
+        contentdown: t('上拉加载更多'),
       }"
       @tap="loadMore"
     />
@@ -53,12 +53,22 @@
 </template>
 
 <script setup>
+  import { getLocale, t } from '@/sheep/i18n';
   import { reactive } from 'vue';
   import { onLoad, onReachBottom } from '@dcloudio/uni-app';
   import { concat } from '@/sheep/helper/lodash';
   import PayWalletApi from '@/sheep/api/pay/wallet';
   import sheep from '@/sheep';
   import { fen2yuan } from '../../sheep/hooks/useGoods';
+
+  function rechargeChannelLabel({ payChannelCode, payChannelName }) {
+    if (getLocale() !== 'en') return payChannelName;
+    if (payChannelCode?.startsWith('wx_')) return t('微信支付');
+    if (payChannelCode?.startsWith('alipay_')) return t('支付宝支付');
+    if (payChannelCode === 'wallet') return t('余额支付');
+    if (payChannelCode === 'mock') return t('模拟支付');
+    return t('支付方式');
+  }
 
   const state = reactive({
     pagination: {

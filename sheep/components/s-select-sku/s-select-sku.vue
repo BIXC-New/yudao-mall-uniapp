@@ -25,10 +25,10 @@
                 }}
                 <text v-if="hasSettlementPromotion">
                   <text class="iconBox" v-if="state.selectedSku.promotionType === 4">
-                    限时优惠
+                    {{ t('限时优惠') }}
                   </text>
                   <text class="iconBox" v-else-if="state.selectedSku.promotionType === 6">
-                    会员价
+                    {{ t('会员价') }}
                   </text>
                   <text class="origin-price-text">
                     {{ fen2yuan(state.selectedSku.price) }}
@@ -69,7 +69,7 @@
             </view>
           </view>
           <view class="buy-num-box ss-flex ss-col-center ss-row-between ss-m-b-40">
-            <view class="label-text">购买数量</view>
+            <view class="label-text">{{ t('购买数量') }}</view>
             <su-number-box
               :min="1"
               :max="state.selectedSku.stock"
@@ -85,9 +85,9 @@
       <view class="modal-footer border-top">
         <view class="buy-box ss-flex ss-col-center ss-flex ss-col-center ss-row-center">
           <button class="ss-reset-button add-btn ui-Shadow-Main" @tap="onAddCart"
-            >加入购物车</button
+            >{{ t('加入购物车') }}</button
           >
-          <button class="ss-reset-button buy-btn ui-Shadow-Main" @tap="onBuy">立即购买</button>
+          <button class="ss-reset-button buy-btn ui-Shadow-Main" @tap="onBuy">{{ t('立即购买') }}</button>
         </view>
       </view>
     </view>
@@ -95,6 +95,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import { computed, reactive, watch } from 'vue';
   import sheep from '@/sheep';
   import {
@@ -161,11 +162,11 @@
   // 加入购物车
   function onAddCart() {
     if (state.selectedSku.id <= 0) {
-      sheep.$helper.toast('请选择规格');
+      sheep.$helper.toast(t('请选择规格'));
       return;
     }
     if (state.selectedSku.stock <= 0) {
-      sheep.$helper.toast('库存不足');
+      sheep.$helper.toast(t('库存不足'));
       return;
     }
 
@@ -175,11 +176,11 @@
   // 立即购买
   function onBuy() {
     if (state.selectedSku.id <= 0) {
-      sheep.$helper.toast('请选择规格');
+      sheep.$helper.toast(t('请选择规格'));
       return;
     }
     if (state.selectedSku.stock <= 0) {
-      sheep.$helper.toast('库存不足');
+      sheep.$helper.toast(t('库存不足'));
       return;
     }
     emits('buy', state.selectedSku);

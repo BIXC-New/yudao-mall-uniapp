@@ -1,6 +1,6 @@
 <!-- 订单列表 -->
 <template>
-  <s-layout title="我的订单">
+  <s-layout :title="t('我的订单')">
     <su-sticky bgColor="var(--ui-BG)">
       <su-tabs
         :list="tabMaps"
@@ -9,7 +9,7 @@
         :current="state.currentTab"
       />
     </su-sticky>
-    <s-empty v-if="state.pagination.total === 0" icon="/static/order-empty.png" text="暂无订单" />
+    <s-empty v-if="state.pagination.total === 0" icon="/static/order-empty.png" :text="t('暂无订单')" />
     <view v-if="state.pagination.total > 0">
       <view
         class="bg-white order-list-card-box ss-r-10 ss-m-t-14 ss-m-20"
@@ -18,8 +18,8 @@
         @tap="onOrderDetail(order.id)"
       >
         <view class="order-card-header ss-flex ss-col-center ss-row-between ss-p-x-20">
-          <view class="order-no">订单号：{{ order.no }}</view>
-          <text v-if="order.deliveryType === 3" class="ss-font-24">同城配送</text>
+          <view class="order-no">{{ t('订单号：') }}{{ order.no }}</view>
+          <text v-if="order.deliveryType === 3" class="ss-font-24">{{ t('同城配送') }}</text>
           <view class="order-state ss-font-26" :class="formatOrderColor(order)">
             {{ formatOrderStatus(order) }}
           </view>
@@ -36,7 +36,7 @@
         <view class="pay-box ss-m-t-30 ss-flex ss-row-right ss-p-r-20">
           <view class="ss-flex ss-col-center">
             <view class="discounts-title pay-color"
-              >共 {{ order.productCount }} 件商品,总金额:</view
+              >{{ t('共') }} {{ order.productCount }} {{ t('件商品,总金额:') }}</view
             >
             <view class="discounts-money pay-color price-emphasis">
               ￥{{ fen2yuan(order.payPrice) }}
@@ -53,56 +53,56 @@
               class="tool-btn ss-reset-button"
               @tap.stop="onOrderGroupon(order)"
             >
-              拼团详情
+              {{ t('拼团详情') }}
             </button>
             <button
               v-if="order.buttons.length === 0"
               class="tool-btn ss-reset-button"
               @tap.stop="onOrderDetail(order.id)"
             >
-              查看详情
+              {{ t('查看详情') }}
             </button>
             <button
               v-if="order.buttons.includes('confirm')"
               class="tool-btn ss-reset-button"
               @tap.stop="onConfirm(order)"
             >
-              确认收货
+              {{ t('确认收货') }}
             </button>
             <button
               v-if="order.buttons.includes('express')"
               class="tool-btn ss-reset-button"
               @tap.stop="onExpress(order.id)"
             >
-              查看物流
+              {{ t('查看物流') }}
             </button>
             <button
               v-if="order.buttons.includes('cancel')"
               class="tool-btn ss-reset-button"
               @tap.stop="onCancel(order.id)"
             >
-              取消订单
+              {{ t('取消订单') }}
             </button>
             <button
               v-if="order.buttons.includes('comment')"
               class="tool-btn ss-reset-button"
               @tap.stop="onComment(order.id)"
             >
-              评价
+              {{ t('评价') }}
             </button>
             <button
               v-if="order.buttons.includes('delete')"
               class="delete-btn ss-reset-button"
               @tap.stop="onDelete(order.id)"
             >
-              删除订单
+              {{ t('删除订单') }}
             </button>
             <button
               v-if="order.buttons.includes('pay')"
               class="tool-btn ss-reset-button ui-BG-Main-Gradient"
               @tap.stop="onPay(order.payOrderId)"
             >
-              继续支付
+              {{ t('继续支付') }}
             </button>
           </view>
         </view>
@@ -114,7 +114,7 @@
       v-if="state.pagination.total > 0"
       :status="state.loadStatus"
       :content-text="{
-        contentdown: '上拉加载更多',
+        contentdown: t('上拉加载更多'),
       }"
       @tap="loadMore"
     />
@@ -122,6 +122,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import { reactive } from 'vue';
   import { onLoad, onReachBottom, onPullDownRefresh } from '@dcloudio/uni-app';
   import {
@@ -149,22 +150,22 @@
 
   const tabMaps = [
     {
-      name: '全部',
+      get name() { return t('全部'); },
     },
     {
-      name: '待付款',
+      get name() { return t('待付款'); },
       value: 0,
     },
     {
-      name: '待发货',
+      get name() { return t('待发货'); },
       value: 10,
     },
     {
-      name: '待收货',
+      get name() { return t('待收货'); },
       value: 20,
     },
     {
-      name: '待评价',
+      get name() { return t('待评价'); },
       value: 30,
     },
   ];
@@ -226,8 +227,8 @@
     }
 
     uni.showModal({
-      title: '提示',
-      content: '确认收货吗？',
+      title: t('提示'),
+      content: t('确认收货吗？'),
       success: async function (res) {
         if (!res.confirm) {
           return;
@@ -246,7 +247,7 @@
   // 小程序确认收货组件 TODO 芋艿：【微信物流】后续再接入
   function mpConfirm(order) {
     if (!wx.openBusinessView) {
-      sheep.$helper.toast(`请升级微信版本`);
+      sheep.$helper.toast(t('请升级微信版本'));
       return;
     }
     wx.openBusinessView({
@@ -284,8 +285,8 @@
   // 取消订单
   async function onCancel(orderId) {
     uni.showModal({
-      title: '提示',
-      content: '确定要取消订单吗?',
+      title: t('提示'),
+      content: t('确定要取消订单吗?'),
       success: async function (res) {
         if (!res.confirm) {
           return;
@@ -305,8 +306,8 @@
   // 删除订单
   function onDelete(orderId) {
     uni.showModal({
-      title: '提示',
-      content: '确定要删除订单吗?',
+      title: t('提示'),
+      content: t('确定要删除订单吗?'),
       success: async function (res) {
         if (res.confirm) {
           const { code } = await OrderApi.deleteOrder(orderId);

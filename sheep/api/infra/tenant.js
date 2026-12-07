@@ -11,6 +11,7 @@ export function getTenantByWebsite(website) {
     method: 'GET',
     params: { website },
     custom: {
+      skipMallLocale: true,
       isToken: false, // 避免登录情况下，跨租户访问被拦截
     },
   });

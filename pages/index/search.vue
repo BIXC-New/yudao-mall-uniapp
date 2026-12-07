@@ -1,20 +1,20 @@
 <!-- 搜索界面 -->
 <template>
-  <s-layout :bgStyle="{ color: '#FFF' }" class="set-wrap" title="搜索">
+  <s-layout :bgStyle="{ color: '#FFF' }" class="set-wrap" :title="t('搜索')">
     <view class="ss-p-x-24">
       <view class="ss-flex ss-col-center">
         <uni-search-bar
           class="ss-flex-1"
           radius="33"
-          placeholder="请输入关键字"
+          :placeholder="t('请输入关键字')"
           cancelButton="none"
           :focus="true"
           @confirm="onSearch($event.value)"
         />
       </view>
       <view class="ss-flex ss-row-between ss-col-center">
-        <view class="serach-history">搜索历史</view>
-        <button class="clean-history ss-reset-button" @tap="onDelete"> 清除搜索历史 </button>
+        <view class="serach-history">{{ t('搜索历史') }}</view>
+        <button class="clean-history ss-reset-button" @tap="onDelete"> {{ t('清除搜索历史') }} </button>
       </view>
       <view class="ss-flex ss-col-center ss-row-left ss-flex-wrap">
         <button
@@ -31,6 +31,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import { reactive } from 'vue';
   import sheep from '@/sheep';
   import { onLoad } from '@dcloudio/uni-app';
@@ -67,8 +68,8 @@
 
   function onDelete() {
     uni.showModal({
-      title: '提示',
-      content: '确认清除搜索历史吗？',
+      title: t('提示'),
+      content: t('确认清除搜索历史吗？'),
       success: function (res) {
         if (res.confirm) {
           state.historyTag = [];

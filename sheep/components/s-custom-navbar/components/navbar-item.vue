@@ -22,7 +22,7 @@
     <!-- 类型三： 搜索框 -->
     <view class="ss-flex-1" v-if="data.type === 'search'" :style="[{ width: width }]">
       <s-search-block
-        :placeholder="data.placeholder || '搜索关键字'"
+        :placeholder="data.placeholder || t('搜索关键字')"
         :placeholder-position="data.placeholderPosition"
         :radius="data.borderRadius"
         :el-background="data.backgroundColor"
@@ -37,6 +37,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import sheep from '@/sheep';
   import { computed } from 'vue';
 

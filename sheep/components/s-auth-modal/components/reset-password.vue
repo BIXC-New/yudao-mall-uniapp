@@ -3,8 +3,8 @@
   <view>
     <!-- 标题栏 -->
     <view class="head-box ss-m-b-60">
-      <view class="head-title ss-m-b-20">重置密码</view>
-      <view class="head-subtitle">为了您的账号安全，设置密码前请先进行安全验证</view>
+      <view class="head-title ss-m-b-20">{{ t('重置密码') }}</view>
+      <view class="head-subtitle">{{ t('为了您的账号安全，设置密码前请先进行安全验证') }}</view>
     </view>
 
     <!-- 表单项 -->
@@ -16,9 +16,9 @@
       labelWidth="140"
       labelAlign="center"
     >
-      <uni-forms-item name="mobile" label="手机号">
+      <uni-forms-item name="mobile" :label="t('手机号')">
         <uni-easyinput
-          placeholder="请输入手机号"
+          :placeholder="t('请输入手机号')"
           v-model="state.model.mobile"
           type="number"
           :inputBorder="false"
@@ -36,9 +36,9 @@
         </uni-easyinput>
       </uni-forms-item>
 
-      <uni-forms-item name="code" label="验证码">
+      <uni-forms-item name="code" :label="t('验证码')">
         <uni-easyinput
-          placeholder="请输入验证码"
+          :placeholder="t('请输入验证码')"
           v-model="state.model.code"
           type="number"
           maxlength="4"
@@ -46,16 +46,16 @@
         />
       </uni-forms-item>
 
-      <uni-forms-item name="password" label="密码">
+      <uni-forms-item name="password" :label="t('密码')">
         <uni-easyinput
           type="password"
-          placeholder="请输入密码"
+          :placeholder="t('请输入密码')"
           v-model="state.model.password"
           :inputBorder="false"
         >
           <template v-slot:right>
             <button class="ss-reset-button login-btn-start" @tap="resetPasswordSubmit">
-              确认
+              {{ t('确认') }}
             </button>
           </template>
         </uni-easyinput>
@@ -63,12 +63,13 @@
     </uni-forms>
 
     <button v-if="!isLogin" class="ss-reset-button type-btn" @tap="showAuthModal('accountLogin')">
-      返回登录
+      {{ t('返回登录') }}
     </button>
   </view>
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import { computed, ref, reactive, unref } from 'vue';
   import sheep from '@/sheep';
   import { code, mobile, password } from '@/sheep/validate/form';

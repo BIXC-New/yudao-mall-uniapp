@@ -1,6 +1,6 @@
 <!-- 收件地址列表 -->
 <template>
-  <s-layout :bgStyle="{ color: '#FFF' }" title="收货地址">
+  <s-layout :bgStyle="{ color: '#FFF' }" :title="t('收货地址')">
     <view v-if="state.list.length">
       <s-address-item
         hasBorderBottom
@@ -20,25 +20,26 @@
           class="border ss-reset-button sync-wxaddress ss-m-20 ss-flex ss-row-center ss-col-center"
         >
           <text class="cicon-weixin ss-p-r-10" style="color: #09bb07; font-size: 40rpx"></text>
-          导入微信地址
+          {{ t('导入微信地址') }}
         </button>
         <button
           class="add-btn ss-reset-button ui-Shadow-Main"
           @tap="sheep.$router.go('/pages/user/address/edit')"
         >
-          新增收货地址
+          {{ t('新增收货地址') }}
         </button>
       </view>
     </su-fixed>
     <s-empty
       v-if="state.list.length === 0 && !state.loading"
-      text="暂无收货地址"
+      :text="t('暂无收货地址')"
       icon="/static/data-empty.png"
     />
   </s-layout>
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import { onBeforeMount, reactive } from 'vue';
   import { onLoad, onShow } from '@dcloudio/uni-app';
   import sheep from '@/sheep';

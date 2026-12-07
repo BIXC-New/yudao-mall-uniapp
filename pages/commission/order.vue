@@ -1,6 +1,6 @@
 <!-- 分销 - 订单明细 -->
 <template>
-  <s-layout title="分销订单" :class="state.scrollTop ? 'order-warp' : ''" navbar="inner">
+  <s-layout :title="t('分销订单')" :class="state.scrollTop ? 'order-warp' : ''" navbar="inner">
     <view
       class="header-box"
       :style="[
@@ -14,7 +14,7 @@
       <view class="team-data-box ss-flex ss-col-center ss-row-between" style="width: 100%">
         <view class="data-card" style="width: 100%">
           <view class="total-item" style="width: 100%">
-            <view class="item-title" style="text-align: center">累计推广订单（单）</view>
+            <view class="item-title" style="text-align: center">{{ t('累计推广订单（单）') }}</view>
             <view class="total-num" style="text-align: center">
               {{ state.totals }}
             </view>
@@ -39,10 +39,10 @@
       <view class="order-item" v-for="item in state.pagination.list" :key="item">
         <view class="order-header">
           <view class="no-box ss-flex ss-col-center ss-row-between">
-            <text class="order-code">订单编号：{{ item.bizId }}</text>
+            <text class="order-code">{{ t('订单编号：') }}{{ item.bizId }}</text>
             <text class="order-state">
-              {{ item.status === 0 ? '待结算' : item.status === 1 ? '已结算' : '已取消' }}
-              ( 佣金 {{ fen2yuan(item.price) }} 元 )
+              {{ item.status === 0 ? t('待结算') : item.status === 1 ? t('已结算') : t('已取消') }}
+              {{ t('( 佣金') }} {{ fen2yuan(item.price) }} {{ t('元 )') }}
             </text>
           </view>
           <view class="order-from ss-flex ss-col-center ss-row-between">
@@ -56,13 +56,13 @@
         </view>
       </view>
       <!-- 数据为空 -->
-      <s-empty v-if="state.pagination.total === 0" icon="/static/order-empty.png" text="暂无订单" />
+      <s-empty v-if="state.pagination.total === 0" icon="/static/order-empty.png" :text="t('暂无订单')" />
       <!-- 加载更多 -->
       <uni-load-more
         v-if="state.pagination.total > 0"
         :status="state.loadStatus"
         :content-text="{
-          contentdown: '上拉加载更多',
+          contentdown: t('上拉加载更多'),
         }"
         @tap="loadMore"
       />
@@ -71,6 +71,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import sheep from '@/sheep';
   import { onLoad, onPageScroll, onReachBottom } from '@dcloudio/uni-app';
   import { reactive } from 'vue';
@@ -102,15 +103,15 @@
 
   const tabMaps = [
     {
-      name: '全部',
+      get name() { return t('全部'); },
       value: -1,
     },
     {
-      name: '待结算',
+      get name() { return t('待结算'); },
       value: 0, // 待结算
     },
     {
-      name: '已结算',
+      get name() { return t('已结算'); },
       value: 1, // 已结算
     },
   ];

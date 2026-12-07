@@ -19,7 +19,7 @@
                   <image :src="sheep.$url.static('/static/img/shop/goods/groupon-tag-white.png')" />
                 </view>
               </view>
-              <view class="tig-title">拼团价</view>
+              <view class="tig-title">{{ t('拼团价') }}</view>
             </view>
             <view class="info-title">
               {{ goodsInfo.name }}
@@ -35,7 +35,7 @@
             >
 
             <view class="stock-text ss-m-l-20">
-              库存{{ state.selectedSku.stock || goodsInfo.stock }}件
+              {{ t('库存') }}{{ state.selectedSku.stock || goodsInfo.stock }}{{ t('件') }}
             </view>
           </view>
         </view>
@@ -65,7 +65,7 @@
             </view>
           </view>
           <view class="buy-num-box ss-flex ss-col-center ss-row-between">
-            <view class="label-text">购买数量</view>
+            <view class="label-text">{{ t('购买数量') }}</view>
             <su-number-box
               :min="1"
               :max="state.selectedSku.stock"
@@ -83,7 +83,7 @@
         <view class="buy-box ss-flex ss-col-center ss-flex ss-col-center ss-row-center">
           <view class="ss-flex">
             <button class="ss-reset-button origin-price-btn ss-flex-col">
-              <view class="btn-title">{{ grouponNum + '人团' }}</view>
+              <view class="btn-title">{{ grouponNum + t('人团') }}</view>
             </button>
             <button class="ss-reset-button btn-tox ss-flex-col" @tap="onBuy">
               <view class="btn-price">
@@ -96,8 +96,8 @@
                   )
                 }}
               </view>
-              <view v-if="grouponAction === 'create'">立即开团</view>
-              <view v-else-if="grouponAction === 'join'">参与拼团</view>
+              <view v-if="grouponAction === 'create'">{{ t('立即开团') }}</view>
+              <view v-else-if="grouponAction === 'join'">{{ t('参与拼团') }}</view>
             </button>
           </view>
         </view>
@@ -107,6 +107,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import { computed, reactive, watch } from 'vue';
   import sheep from '@/sheep';
   import { convertProductPropertyList, initDefaultSelect, fen2yuan } from '@/sheep/hooks/useGoods';
@@ -168,11 +169,11 @@
   // 点击购买
   function onBuy() {
     if (!state.selectedSku.id || state.selectedSku.id <= 0) {
-      sheep.$helper.toast('请选择规格');
+      sheep.$helper.toast(t('请选择规格'));
       return;
     }
     if (state.selectedSku.stock <= 0) {
-      sheep.$helper.toast('库存不足');
+      sheep.$helper.toast(t('库存不足'));
       return;
     }
     emits('buy', state.selectedSku);

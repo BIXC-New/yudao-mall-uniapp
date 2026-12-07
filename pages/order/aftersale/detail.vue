@@ -1,6 +1,6 @@
 <!-- 售后详情 -->
 <template>
-  <s-layout title="售后详情" :navbar="!isEmpty(state.info) && state.loading ? 'inner' : 'normal'">
+  <s-layout :title="t('售后详情')" :navbar="!isEmpty(state.info) && state.loading ? 'inner' : 'normal'">
     <view class="content_box" v-if="!isEmpty(state.info) && state.loading">
       <!-- 步骤条 -->
       <view
@@ -59,7 +59,7 @@
 
       <!-- 退款金额 -->
       <view class="aftersale-money ss-flex ss-col-center ss-row-between">
-        <view class="aftersale-money--title">退款总额</view>
+        <view class="aftersale-money--title">{{ t('退款总额') }}</view>
         <view class="aftersale-money--num">￥{{ fen2yuan(state.info.refundPrice) }}</view>
       </view>
       <!-- 服务商品 -->
@@ -76,26 +76,26 @@
       <!-- 服务内容 -->
       <view class="aftersale-content">
         <view class="aftersale-item ss-flex ss-col-center">
-          <view class="item-title">服务单号：</view>
+          <view class="item-title">{{ t('服务单号：') }}</view>
           <view class="item-content ss-m-r-16">{{ state.info.no }}</view>
-          <button class="ss-reset-button copy-btn" @tap="onCopy">复制</button>
+          <button class="ss-reset-button copy-btn" @tap="onCopy">{{ t('复制') }}</button>
         </view>
         <view class="aftersale-item ss-flex ss-col-center">
-          <view class="item-title">申请时间：</view>
+          <view class="item-title">{{ t('申请时间：') }}</view>
           <view class="item-content">
             {{ sheep.$helper.timeFormat(state.info.createTime, 'yyyy-mm-dd hh:MM:ss') }}
           </view>
         </view>
         <view class="aftersale-item ss-flex ss-col-center">
-          <view class="item-title">售后类型：</view>
-          <view class="item-content">{{ state.info.way === 10 ? '仅退款' : '退款退货' }}</view>
+          <view class="item-title">{{ t('售后类型：') }}</view>
+          <view class="item-content">{{ state.info.way === 10 ? t('仅退款') : t('退款退货') }}</view>
         </view>
         <view class="aftersale-item ss-flex ss-col-center">
-          <view class="item-title">申请原因：</view>
+          <view class="item-title">{{ t('申请原因：') }}</view>
           <view class="item-content">{{ state.info.applyReason }}</view>
         </view>
         <view class="aftersale-item ss-flex ss-col-center">
-          <view class="item-title">相关描述：</view>
+          <view class="item-title">{{ t('相关描述：') }}</view>
           <view class="item-content">{{ state.info.applyDescription }}</view>
         </view>
       </view>
@@ -105,7 +105,7 @@
     <s-empty
       v-if="isEmpty(state.info) && state.loading"
       icon="/static/order-empty.png"
-      text="暂无该订单售后详情"
+      :text="t('暂无该订单售后详情')"
     />
     <su-fixed bottom placeholder bg="bg-white" v-if="!isEmpty(state.info)">
       <view class="foot_box">
@@ -114,20 +114,20 @@
           v-if="state.info.buttons?.includes('cancel')"
           @tap="onApply(state.info.id)"
         >
-          取消申请
+          {{ t('取消申请') }}
         </button>
         <button
           class="ss-reset-button btn"
           v-if="state.info.buttons?.includes('delivery')"
           @tap="sheep.$router.go('/pages/order/aftersale/return-delivery', { id: state.info.id })"
         >
-          填写退货
+          {{ t('填写退货') }}
         </button>
         <button
           class="ss-reset-button contcat-btn btn"
           @tap="sheep.$router.go('/pages/chat/index')"
         >
-          联系客服
+          {{ t('联系客服') }}
         </button>
       </view>
     </su-fixed>
@@ -135,6 +135,7 @@
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import sheep from '@/sheep';
   import { onLoad } from '@dcloudio/uni-app';
   import { reactive } from 'vue';
@@ -154,21 +155,21 @@
     active: 0, // 在 list 的激活位置
     list: [
       {
-        title: '提交申请',
+        title: t('提交申请'),
       },
       {
-        title: '处理中',
+        title: t('处理中'),
       },
       {
-        title: '完成',
+        title: t('完成'),
       },
     ], // 时间轴
   });
 
   function onApply(id) {
     uni.showModal({
-      title: '提示',
-      content: '确定要取消此申请吗？',
+      title: t('提示'),
+      content: t('确定要取消此申请吗？'),
       success: async function (res) {
         if (!res.confirm) {
           return;
@@ -210,7 +211,7 @@
 
   onLoad((options) => {
     if (!options.id) {
-      sheep.$helper.toast(`缺少订单信息，请检查`);
+      sheep.$helper.toast(t('缺少订单信息，请检查'));
       return;
     }
     state.id = options.id;

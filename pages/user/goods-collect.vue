@@ -1,12 +1,12 @@
 <!-- 我的商品收藏 -->
 <template>
-  <s-layout title="商品收藏">
+  <s-layout :title="t('商品收藏')">
     <view class="cart-box ss-flex ss-flex-col ss-row-between">
       <!-- 头部 -->
       <view class="cart-header ss-flex ss-col-center ss-row-between ss-p-x-30">
         <view class="header-left ss-flex ss-col-center ss-font-26">
-          共
-          <text class="goods-number ui-TC-Main ss-flex">{{ state.pagination.total }}</text> 件商品
+          {{ t('共') }}
+          <text class="goods-number ui-TC-Main ss-flex">{{ state.pagination.total }}</text> {{ t('件商品') }}
         </view>
         <view class="header-right">
           <button
@@ -14,14 +14,14 @@
             class="ss-reset-button"
             @tap="state.editMode = false"
           >
-            取消
+            {{ t('取消') }}
           </button>
           <button
             v-if="!state.editMode && state.pagination.total"
             class="ss-reset-button ui-TC-Main"
             @tap="state.editMode = true"
           >
-            编辑
+            {{ t('编辑') }}
           </button>
         </view>
       </view>
@@ -72,7 +72,7 @@
                 style="transform: scale(0.7)"
                 @tap.stop="onSelectAll"
               />
-              <view> 全选 </view>
+              <view> {{ t('全选') }} </view>
             </label>
           </view>
           <view class="footer-right">
@@ -80,7 +80,7 @@
               class="ss-reset-button ui-BG-Main-Gradient pay-btn ss-font-28 ui-Shadow-Main"
               @tap="onCancel"
             >
-              取消收藏
+              {{ t('取消收藏') }}
             </button>
           </view>
         </view>
@@ -90,15 +90,16 @@
       v-if="state.pagination.total > 0"
       :status="state.loadStatus"
       :content-text="{
-        contentdown: '上拉加载更多',
+        contentdown: t('上拉加载更多'),
       }"
       @tap="loadMore"
     />
-    <s-empty v-if="state.pagination.total === 0" text="暂无收藏" icon="/static/collect-empty.png" />
+    <s-empty v-if="state.pagination.total === 0" :text="t('暂无收藏')" icon="/static/collect-empty.png" />
   </s-layout>
 </template>
 
 <script setup>
+  import { t } from '@/sheep/i18n';
   import sheep from '@/sheep';
   import { reactive } from 'vue';
   import { onLoad, onReachBottom } from '@dcloudio/uni-app';

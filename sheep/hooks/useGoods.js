@@ -1,3 +1,4 @@
+import { getLocale, t } from '@/sheep/i18n';
 import { ref } from 'vue';
 import { LocalDeliveryStatusText } from '@/sheep/helper/const';
 import dayjs from 'dayjs';
@@ -11,7 +12,7 @@ import { formatDate } from '@/sheep/helper/utils';
  * @return {string} 格式化后的销量字符串
  */
 export function formatSales(type, num) {
-  let prefix = type !== 'exact' && num < 10 ? '销量' : '已售';
+  let prefix = type !== 'exact' && num < 10 ? t('销量') : t('已售');
   return formatNum(prefix, type, num);
 }
 
@@ -22,7 +23,7 @@ export function formatSales(type, num) {
  * @return {string} 格式化后的销量字符串
  */
 export function formatExchange(type, num) {
-  return formatNum('已兑换', type, num);
+  return formatNum(t('已兑换'), type, num);
 }
 
 /**
@@ -32,7 +33,7 @@ export function formatExchange(type, num) {
  * @return {string} 格式化后的销量字符串
  */
 export function formatStock(type, num) {
-  return formatNum('库存', type, num);
+  return formatNum(t('库存'), type, num);
 }
 
 /**
@@ -44,13 +45,14 @@ export function formatStock(type, num) {
  */
 export function formatNum(prefix, type, num) {
   num = num || 0;
+  const label = getLocale() === 'en' ? `${prefix} ` : prefix;
   // 情况一：精确数值
   if (type === 'exact') {
-    return prefix + num;
+    return label + num;
   }
   // 情况二：小于等于 10
   if (num < 10) {
-    return `${prefix}≤10`;
+    return `${label}≤10`;
   }
   // 情况三：大于 10，除第一位外，其它位都显示为0
   // 例如：100  - 199  显示为 100+
@@ -58,7 +60,7 @@ export function formatNum(prefix, type, num) {
   const numStr = num.toString();
   const first = numStr[0];
   const other = '0'.repeat(numStr.length - 1);
-  return `${prefix}${first}${other}+`;
+  return `${label}${first}${other}+`;
 }
 
 // 格式化价格
@@ -117,27 +119,27 @@ export function formatOrderColor(order) {
  */
 export function formatOrderStatus(order) {
   if (order.status === 0) {
-    return '待付款';
+    return t('待付款');
   }
   if ((order.status === 10 || order.status === 20) && order.deliveryType === 3) {
     return LocalDeliveryStatusText[order.localDelivery?.status || order.localDeliveryStatus] || '待下单';
   }
   if (order.status === 10 && order.deliveryType === 1) {
-    return '待发货';
+    return t('待发货');
   }
   if (order.status === 10 && order.deliveryType === 2) {
-    return '待核销';
+    return t('待核销');
   }
   if (order.status === 20) {
-    return '待收货';
+    return t('待收货');
   }
   if (order.status === 30 && !order.commentStatus) {
-    return '待评价';
+    return t('待评价');
   }
   if (order.status === 30 && order.commentStatus) {
-    return '已完成';
+    return t('已完成');
   }
-  return '已关闭';
+  return t('已关闭');
 }
 
 /**
@@ -147,27 +149,27 @@ export function formatOrderStatus(order) {
  */
 export function formatOrderStatusDescription(order) {
   if (order.status === 0) {
-    return `请在 ${formatDate(order.payExpireTime)} 前完成支付`;
+    return t('请在 {time} 前完成支付', { time: formatDate(order.payExpireTime) });
   }
   if (order.status === 10) {
     return order.deliveryType === 3
       ? LocalDeliveryStatusText[order.localDelivery?.status || order.localDeliveryStatus] || '等待同城配送'
-      : '商家未发货，请耐心等待';
+      : t('商家未发货，请耐心等待');
   }
   if (order.status === 20) {
     if (order.deliveryType === 3) {
       const deliveryStatus = order.localDelivery?.status || order.localDeliveryStatus;
       return deliveryStatus === 'DELIVERED' ? '同城配送已送达，请确认收货' : '请查看同城配送进度';
     }
-    return '商家已发货，请耐心等待';
+    return t('商家已发货，请耐心等待');
   }
   if (order.status === 30 && !order.commentStatus) {
-    return '已收货，快去评价一下吧';
+    return t('已收货，快去评价一下吧');
   }
   if (order.status === 30 && order.commentStatus) {
-    return '交易完成，感谢您的支持';
+    return t('交易完成，感谢您的支持');
   }
-  return '交易关闭';
+  return t('交易关闭');
 }
 
 /**
@@ -212,30 +214,30 @@ export function handleOrderButtons(order) {
  */
 export function formatAfterSaleStatus(afterSale) {
   if (afterSale.status === 10) {
-    return '申请售后';
+    return t('申请售后');
   }
   if (afterSale.status === 20) {
-    return '商品待退货';
+    return t('商品待退货');
   }
   if (afterSale.status === 30) {
-    return '商家待收货';
+    return t('商家待收货');
   }
   if (afterSale.status === 40) {
-    return '等待退款';
+    return t('等待退款');
   }
   if (afterSale.status === 50) {
-    return '退款成功';
+    return t('退款成功');
   }
   if (afterSale.status === 61) {
-    return '买家取消';
+    return t('买家取消');
   }
   if (afterSale.status === 62) {
-    return '商家拒绝';
+    return t('商家拒绝');
   }
   if (afterSale.status === 63) {
-    return '商家拒收货';
+    return t('商家拒收货');
   }
-  return '未知状态';
+  return t('未知状态');
 }
 
 /**
@@ -245,30 +247,30 @@ export function formatAfterSaleStatus(afterSale) {
  */
 export function formatAfterSaleStatusDescription(afterSale) {
   if (afterSale.status === 10) {
-    return '退款申请待商家处理';
+    return t('退款申请待商家处理');
   }
   if (afterSale.status === 20) {
-    return '请退货并填写物流信息';
+    return t('请退货并填写物流信息');
   }
   if (afterSale.status === 30) {
-    return '退货退款申请待商家处理';
+    return t('退货退款申请待商家处理');
   }
   if (afterSale.status === 40) {
-    return '等待退款';
+    return t('等待退款');
   }
   if (afterSale.status === 50) {
-    return '退款成功';
+    return t('退款成功');
   }
   if (afterSale.status === 61) {
-    return '退款关闭';
+    return t('退款关闭');
   }
   if (afterSale.status === 62) {
-    return `商家不同意退款申请，拒绝原因：${afterSale.auditReason}`;
+    return t('商家不同意退款申请，拒绝原因：{reason}', { reason: afterSale.auditReason });
   }
   if (afterSale.status === 63) {
-    return `商家拒绝收货，不同意退款，拒绝原因：${afterSale.auditReason}`;
+    return t('商家拒绝收货，不同意退款，拒绝原因：{reason}', { reason: afterSale.auditReason });
   }
-  return '未知状态';
+  return t('未知状态');
 }
 
 /**
@@ -371,6 +373,21 @@ export function formatDiscountPercent(discountPercent) {
   return (discountPercent / 10.0).toFixed(1).replace(/\.?0+$/, '');
 }
 
+export function formatCouponCondition(coupon) {
+  const amount = fen2yuanSimple(coupon.usePrice);
+  if (coupon.discountType === 1) {
+    return t('满{amount}元减{discount}元', {
+      amount,
+      discount: fen2yuanSimple(coupon.discountPrice),
+    });
+  }
+  return t('满{amount}元打{rate}折', {
+    amount,
+    rate: formatDiscountPercent(coupon.discountPercent),
+    off: 100 - coupon.discountPercent,
+  });
+}
+
 /**
  * 从商品 SKU 数组中，转换出商品属性的数组
  *
@@ -445,40 +462,39 @@ export function getRewardActivityRuleGroupDescriptions(activity) {
     return [];
   }
   const result = [
-    { name: '满减', values: [] },
-    { name: '赠品', values: [] },
-    { name: '包邮', values: [] },
+    { name: t('满减'), values: [] },
+    { name: t('赠品'), values: [] },
+    { name: t('包邮'), values: [] },
   ];
   activity.rules.forEach((rule) => {
     const conditionTypeStr =
-      activity.conditionType === 10 ? `满 ${fen2yuanSimple(rule.limit)} 元` : `满 ${rule.limit} 件`;
+      activity.conditionType === 10
+        ? t('满 {amount} 元', { amount: fen2yuanSimple(rule.limit) })
+        : t('满 {count} 件', { count: rule.limit });
     // 满减
     if (rule.limit) {
-      result[0].values.push(`${conditionTypeStr} 减 ${fen2yuanSimple(rule.discountPrice)} 元`);
+      result[0].values.push(t('{condition}，减 {amount} 元', {
+        condition: conditionTypeStr,
+        amount: fen2yuanSimple(rule.discountPrice),
+      }));
     }
     // 赠品
     if (rule.point || (rule.giveCouponTemplateCounts && rule.giveCouponTemplateCounts.length > 0)) {
       let tips = [];
       if (rule.point) {
-        tips.push(`送 ${rule.point} 积分`);
+        tips.push(t('送 {points} 积分', { points: rule.point }));
       }
       if (rule.giveCouponTemplateCounts && rule.giveCouponTemplateCounts.length > 0) {
-        tips.push(`送 ${rule.giveCouponTemplateCounts.length} 张优惠券`);
+        tips.push(t('送 {count} 张优惠券', { count: rule.giveCouponTemplateCounts.length }));
       }
-      result[1].values.push(`${conditionTypeStr} ${tips.join('、')}`);
+      result[1].values.push(t('{condition}，{bonus}', { condition: conditionTypeStr, bonus: tips.join(getLocale() === 'en' ? ', ' : '、') }));
     }
     // 包邮
     if (rule.freeDelivery) {
-      result[2].values.push(`${conditionTypeStr} 包邮`);
+      result[2].values.push(t('{condition}，包邮', { condition: conditionTypeStr }));
     }
   });
-  // 移除 values 为空的元素
-  result.forEach((item) => {
-    if (item.values.length === 0) {
-      result.splice(result.indexOf(item), 1);
-    }
-  });
-  return result;
+  return result.filter(({ values }) => values.length);
 }
 
 // 获得满减送活动的规则描述（item）
@@ -489,21 +505,32 @@ export function getRewardActivityRuleItemDescriptions(activity) {
   const result = [];
   activity.rules.forEach((rule) => {
     const conditionTypeStr =
-      activity.conditionType === 10 ? `满${fen2yuanSimple(rule.limit)}元` : `满${rule.limit}件`;
+      activity.conditionType === 10
+        ? t('满 {amount} 元', { amount: fen2yuanSimple(rule.limit) })
+        : t('满 {count} 件', { count: rule.limit });
     // 满减
     if (rule.limit) {
-      result.push(`${conditionTypeStr}减${fen2yuanSimple(rule.discountPrice)}元`);
+      result.push(t('{condition}，减 {amount} 元', {
+        condition: conditionTypeStr,
+        amount: fen2yuanSimple(rule.discountPrice),
+      }));
     }
     // 赠品
     if (rule.point) {
-      result.push(`${conditionTypeStr}送${rule.point}积分`);
+      result.push(t('{condition}，{bonus}', {
+        condition: conditionTypeStr,
+        bonus: t('送 {points} 积分', { points: rule.point }),
+      }));
     }
     if (rule.giveCouponTemplateCounts && rule.giveCouponTemplateCounts.length > 0) {
-      result.push(`${conditionTypeStr}送${rule.giveCouponTemplateCounts.length}张优惠券`);
+      result.push(t('{condition}，{bonus}', {
+        condition: conditionTypeStr,
+        bonus: t('送 {count} 张优惠券', { count: rule.giveCouponTemplateCounts.length }),
+      }));
     }
     // 包邮
     if (rule.freeDelivery) {
-      result.push(`${conditionTypeStr}包邮`);
+      result.push(t('{condition}，包邮', { condition: conditionTypeStr }));
     }
   });
   return result;
