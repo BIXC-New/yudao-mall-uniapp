@@ -1,13 +1,19 @@
 import { shallowRef } from 'vue';
 import dayjs from 'dayjs';
 import 'dayjs/locale/zh-cn';
+import 'dayjs/locale/ja';
+import 'dayjs/locale/fr';
+import ja from './ja.json';
+import fr from './fr.json';
 import englishMessages from './en.json';
 
 export const DEFAULT_LOCALE = 'zh-CN';
 export const LOCALE_STORAGE_KEY = 'mall-locale';
 export const LOCALES = [
-  { value: 'en', label: 'English' },
   { value: 'zh-CN', label: '简体中文' },
+  { value: 'en', label: 'English', messages: englishMessages },
+  { value: 'ja', label: '日本語', messages: ja },
+  { value: 'fr', label: 'Français', messages: fr },
 ];
 
 const locale = shallowRef(DEFAULT_LOCALE);
@@ -17,7 +23,7 @@ let pendingMallLocale;
 
 const isSupported = (value) => LOCALES.some((language) => language.value === value);
 
-function preferredLocale() {
+export function preferredLocale() {
   const saved = uni.getStorageSync(LOCALE_STORAGE_KEY);
   return isSupported(saved) ? saved : undefined;
 }
@@ -95,8 +101,9 @@ export function setLocale(value) {
 }
 
 export function t(source, params = {}) {
-  const text = getLocale() === 'en' && Object.prototype.hasOwnProperty.call(englishMessages, source)
-    ? englishMessages[source]
+  const messages = LOCALES.find(({ value }) => value === getLocale())?.messages;
+  const text = messages && Object.prototype.hasOwnProperty.call(messages, source)
+    ? messages[source]
     : source;
   return typeof text === 'string'
     ? text.replace(/\{(\w+)\}/g, (marker, key) => String(params[key] ?? marker))

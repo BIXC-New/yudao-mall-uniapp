@@ -18,7 +18,7 @@
           clickable
           :border="false"
           class="list-border"
-          @tap="onChooseLanguage"
+          @tap="state.showModal = true"
         />
         <uni-list-item
           :title="t('当前版本')"
@@ -101,11 +101,23 @@
         </button>
       </view>
     </su-fixed>
+    <su-popup :show="state.showModal" round="20" :showClose="true" @close="state.showModal = false">
+      <view class="language-sheet">
+        <view class="language-title">{{ t('语言') }}</view>
+        <view v-for="item in languageOptions" :key="item.value || 'default'"
+          class="language-row" :class="{ selected: state.preference === item.value }"
+          @tap="chooseLanguage(item.value)">
+          <text class="language-code">{{ item.value ? item.value.split('-')[0].toUpperCase() : '◎' }}</text>
+          <text class="language-label">{{ item.label }}</text>
+          <text v-if="state.preference === item.value">✓</text>
+        </view>
+      </view>
+    </su-popup>
   </s-layout>
 </template>
 
 <script setup>
-  import { getLocale, LOCALES, setLocale, t } from '@/sheep/i18n';
+  import { getLocale, preferredLocale, LOCALES, setLocale, t } from '@/sheep/i18n';
   import sheep from '@/sheep';
   import { computed, reactive } from 'vue';
   import AuthUtil from '@/sheep/api/member/auth';
@@ -114,30 +126,28 @@
   const isLogin = computed(() => sheep.$store('user').isLogin);
   const currentLanguage = computed(() => LOCALES.find(({ value }) => value === getLocale())?.label);
 
-  function onChooseLanguage() {
-    const languageOptions = [...LOCALES, { label: t('跟随商城默认语言'), value: null }];
-    uni.showActionSheet({
-      itemList: languageOptions.map(({ label }) => label),
-      success: async ({ tapIndex }) => {
-        if (!setLocale(languageOptions[tapIndex]?.value)) {
-          return;
-        }
-        const cart = sheep.$store('cart');
-        cart.emptyList();
-        const appStore = sheep.$store('app');
-        const updateTemplate = appStore.refreshTemplate();
-        if (isLogin.value) {
-          cart.getList();
-        }
-        await updateTemplate;
-        sheep.$store('sys').setTheme();
-        uni.reLaunch({ url: '/pages/index/user' });
-      },
-    });
+  const languageOptions = computed(() => [
+    { label: t('跟随商城默认语言'), value: null },
+    ...LOCALES.map(({ value, label }) => ({ value, label })),
+  ]);
+
+  async function chooseLanguage(value) {
+    state.showModal = false;
+    if (!setLocale(value)) return;
+    state.preference = value;
+    const cart = sheep.$store('cart');
+    cart.emptyList();
+    const appStore = sheep.$store('app');
+    const updateTemplate = appStore.refreshTemplate();
+    if (isLogin.value) cart.getList();
+    await updateTemplate;
+    sheep.$store('sys').setTheme();
+    uni.reLaunch({ url: '/pages/index/user' });
   }
   const storageSize = uni.getStorageInfoSync().currentSize + 'Kb';
   const state = reactive({
     showModal: false,
+    preference: preferredLocale() ?? null,
   });
 
   function onCheckUpdate() {
@@ -187,6 +197,33 @@
 </script>
 
 <style lang="scss" scoped>
+  .language-sheet {
+    padding: 40rpx 32rpx;
+    color: #202634;
+    .language-title { font-size: 36rpx; font-weight: 600; margin-bottom: 30rpx; }
+    .language-row {
+      display: flex;
+      align-items: center;
+      padding: 22rpx;
+      margin-top: 14rpx;
+      border-radius: 22rpx;
+      background: #f6f7fa;
+      font-size: 29rpx;
+      border: 2rpx solid transparent;
+    }
+    .language-label { flex: 1; margin: 0 20rpx; }
+    .language-code {
+      width: 64rpx;
+      line-height: 64rpx;
+      border-radius: 16rpx;
+      text-align: center;
+      font-size: 24rpx;
+      font-weight: 600;
+      background: white;
+    }
+    .selected { background: #eff5ff; border-color: #5084ec; color: #245dc2; font-weight: 600; }
+  }
+
   .container-list {
     width: 100%;
   }
