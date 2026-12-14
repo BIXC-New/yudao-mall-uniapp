@@ -5,11 +5,13 @@
 
 import Request from 'luch-request';
 import { getLocaleHeaders, localizeServerMessage, t, waitForMallLocale } from '@/sheep/i18n';
-import { apiPath, baseUrl, tenantId } from '@/sheep/config';
+import { apiAllowed, apiPath, baseUrl, sslVerify, tenantId } from '@/sheep/config';
 import $store from '@/sheep/store';
 import $platform from '@/sheep/platform';
 import { showAuthModal } from '@/sheep/hooks/useModal';
 import AuthUtil from '@/sheep/api/member/auth';
+import { credentialFailure } from './credential-result.mjs';
+import { isApiRoute } from '@/sheep/config/transport.mjs';
 import { getTerminal } from '@/sheep/helper/const';
 
 const options = {
@@ -58,7 +60,7 @@ const http = new Request({
     platform: $platform.name,
   },
   // #ifdef APP-PLUS
-  sslVerify: false,
+  sslVerify,
   // #endif
   // #ifdef H5
   // 跨域请求时是否携带凭证（cookies）仅H5支持（HBuilderX 2.6.15+）
@@ -72,6 +74,13 @@ const http = new Request({
  */
 http.interceptors.request.use(
   async (config) => {
+    if (!apiAllowed || config.baseURL !== baseUrl + apiPath || !isApiRoute(config.url)) {
+      uni.showToast({ title: t('请使用安全连接'), icon: 'none' });
+      return Promise.reject();
+    }
+    // #ifdef APP-PLUS
+    config.sslVerify = sslVerify;
+    // #endif
     if (!config.custom.skipMallLocale) {
       await waitForMallLocale();
     }
@@ -116,8 +125,17 @@ http.interceptors.request.use(
  */
 http.interceptors.response.use(
   (response) => {
+    if (response.config.custom.credential) {
+      delete response.config.data;
+      // One-time credentials must never enter the refresh queue, including on 401.
+      if (response.data?.code !== 0) {
+        response.config.custom.showLoading && closeLoading();
+        return credentialFailure(response);
+      }
+    }
     // 约定：如果是 /auth/ 下的 URL 地址，并且返回了 accessToken 说明是登录相关的接口，则自动设置登陆令牌
-    if (response.config.url.indexOf('/member/auth/') >= 0 && response.data?.data?.accessToken) {
+    if (response.config.url !== '/member/auth/password-challenge' &&
+        response.config.url.indexOf('/member/auth/') >= 0 && response.data?.data?.accessToken) {
       $store('user').setToken(response.data.data.accessToken, response.data.data.refreshToken);
     }
 
@@ -210,6 +228,11 @@ http.interceptors.response.use(
     }
 
     if (error && error.config) {
+      if (error.config.custom.credential) {
+        delete error.config.data;
+        error.config.custom.showLoading && closeLoading();
+        return credentialFailure(error);
+      }
       if (error.config.custom.showError) {
         uni.showToast({
           title: localizeServerMessage(error.data?.msg, errorMessage),

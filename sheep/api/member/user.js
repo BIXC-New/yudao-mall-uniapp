@@ -1,5 +1,6 @@
 import { t } from '@/sheep/i18n';
 import request from '@/sheep/request';
+import passwordRequest from './password';
 
 const UserApi = {
   // 获得基本信息
@@ -56,9 +57,8 @@ const UserApi = {
   },
   // 修改密码
   updateUserPassword: (data) => {
-    return request({
+    return passwordRequest({
       url: '/member/user/update-password',
-      method: 'PUT',
       data,
       custom: {
         loadingMsg: t('验证中'),
@@ -69,9 +69,8 @@ const UserApi = {
   },
   // 重置密码
   resetUserPassword: (data) => {
-    return request({
+    return passwordRequest({
       url: '/member/user/reset-password',
-      method: 'PUT',
       data,
       custom: {
         loadingMsg: t('验证中'),

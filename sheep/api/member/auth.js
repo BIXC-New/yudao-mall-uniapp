@@ -1,12 +1,12 @@
 import { t } from '@/sheep/i18n';
 import request from '@/sheep/request';
+import passwordRequest from './password';
 
 const AuthUtil = {
   // 使用手机 + 密码登录
   login: (data) => {
-    return request({
+    return passwordRequest({
       url: '/member/auth/login',
-      method: 'POST',
       data,
       custom: {
         showSuccess: true,
@@ -15,6 +15,7 @@ const AuthUtil = {
       },
     });
   },
+  register: (data) => passwordRequest({ url: '/member/auth/register', data }),
   // 使用手机 + 验证码登录
   smsLogin: (data) => {
     return request({

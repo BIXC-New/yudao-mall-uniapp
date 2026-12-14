@@ -90,7 +90,7 @@
 
         <uni-forms-item name="password" :label="t('登录密码')" @tap="onSetPassword">
           <uni-easyinput
-            v-model="userInfo.password"
+            modelValue=""
             :placeholder="t('点击修改登录密码')"
             :inputBorder="false"
             :styles="{ disableColor: 'var(--ui-BG)', color: 'var(--ui-TC)' }"

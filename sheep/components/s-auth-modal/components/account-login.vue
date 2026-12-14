@@ -39,7 +39,7 @@
           :inputBorder="false"
         >
           <template v-slot:right>
-            <button class="ss-reset-button login-btn-start" @tap="accountLoginSubmit">{{ t('登录') }}</button>
+            <button class="ss-reset-button login-btn-start" :disabled="pending" @tap="accountLoginSubmit">{{ t('登录') }}</button>
           </template>
         </uni-easyinput>
       </uni-forms-item>
@@ -66,6 +66,8 @@
     },
   });
 
+  const pending = ref(false);
+
   // 数据
   const state = reactive({
     model: {
@@ -80,12 +82,11 @@
 
   // 账号登录
   async function accountLoginSubmit() {
+    if (pending.value) return;
     // 表单验证
     const validate = await unref(accountLoginRef)
       .validate()
-      .catch((error) => {
-        console.log('error: ', error);
-      });
+      .catch(() => false);
     if (!validate) return;
 
     // 检查协议状态
@@ -100,8 +101,17 @@
     }
 
     // 提交数据
-    const { code, data } = await AuthUtil.login(state.model);
-    if (code === 0) {
+    if (pending.value) return;
+    pending.value = true;
+    const payload = { mobile: state.model.mobile, password: state.model.password };
+    state.model.password = '';
+    let result;
+    try {
+      result = await AuthUtil.login(payload);
+    } finally {
+      pending.value = false;
+    }
+    if (result?.code === 0) {
       closeAuthModal();
     }
   }

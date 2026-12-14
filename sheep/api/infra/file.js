@@ -1,11 +1,15 @@
 import { t } from '@/sheep/i18n';
-import { baseUrl, apiPath, tenantId } from '@/sheep/config';
+import { apiAllowed, baseUrl, apiPath, tenantId } from '@/sheep/config';
 import request, { getAccessToken } from '@/sheep/request';
 import { getLocaleHeaders, localizeServerMessage } from '@/sheep/i18n';
 
 const FileApi = {
   // 上传文件
   uploadFile: (file, directory = '') => {
+    if (!apiAllowed) {
+      uni.showToast({ title: t('请使用安全连接'), icon: 'none' });
+      return Promise.resolve(false);
+    }
     uni.showLoading({
       title: t('上传中'),
     });

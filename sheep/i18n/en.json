@@ -1,4 +1,9 @@
 {
+  "请求编号：{id}": "Request ID: {id}",
+  "复制编号": "Copy ID",
+  "请使用安全连接": "Please connect securely.",
+  "请重新登录": "Please sign in again.",
+  "无法安全提交密码，请稍后重试或使用短信登录": "Unable to send your password securely. Try again later or sign in by SMS.",
   " 张可用": " available",
   " 秒": " sec",
   "( 佣金": "(Commission:",

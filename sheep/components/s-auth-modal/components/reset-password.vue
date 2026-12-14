@@ -54,7 +54,7 @@
           :inputBorder="false"
         >
           <template v-slot:right>
-            <button class="ss-reset-button login-btn-start" @tap="resetPasswordSubmit">
+            <button class="ss-reset-button login-btn-start" :disabled="pending" @tap="resetPasswordSubmit">
               {{ t('确认') }}
             </button>
           </template>
@@ -79,6 +79,8 @@
   const resetPasswordRef = ref(null);
   const isLogin = computed(() => sheep.$store('user').isLogin);
 
+  const pending = ref(false);
+
   // 数据
   const state = reactive({
     isMobileEnd: false, // 手机号输入完毕
@@ -96,18 +98,27 @@
 
   // 重置密码
   const resetPasswordSubmit = async () => {
+    if (pending.value) return;
     // 参数校验
     const validate = await unref(resetPasswordRef)
       .validate()
-      .catch((error) => {
-        console.log('error: ', error);
-      });
+      .catch(() => false);
     if (!validate) {
       return;
     }
     // 发起请求
-    const { code } = await UserApi.resetUserPassword(state.model);
-    if (code !== 0) {
+    if (pending.value) return;
+    pending.value = true;
+    const payload = { mobile: state.model.mobile, code: state.model.code, password: state.model.password };
+    state.model.password = '';
+    state.model.code = '';
+    let result;
+    try {
+      result = await UserApi.resetUserPassword(payload);
+    } finally {
+      pending.value = false;
+    }
+    if (result?.code !== 0) {
       return;
     }
     // 成功后，用户重新登录

@@ -37,7 +37,7 @@
         </uni-easyinput>
       </uni-forms-item>
 
-      <uni-forms-item name="reNewPassword" :label="t('密码')">
+      <uni-forms-item name="password" :label="t('密码')">
         <uni-easyinput
           type="password"
           :placeholder="t('请输入密码')"
@@ -45,7 +45,7 @@
           :inputBorder="false"
         >
           <template v-slot:right>
-            <button class="ss-reset-button login-btn-start" @tap="changePasswordSubmit">
+            <button class="ss-reset-button login-btn-start" :disabled="pending" @tap="changePasswordSubmit">
               {{ t('确认') }}
             </button>
           </template>
@@ -68,6 +68,8 @@
 
   const changePasswordRef = ref(null);
 
+  const pending = ref(false);
+
   // 数据
   const state = reactive({
     model: {
@@ -83,18 +85,27 @@
 
   // 更改密码
   async function changePasswordSubmit() {
+    if (pending.value) return;
     // 参数校验
     const validate = await unref(changePasswordRef)
       .validate()
-      .catch((error) => {
-        console.log('error: ', error);
-      });
+      .catch(() => false);
     if (!validate) {
       return;
     }
     // 发起请求
-    const { code } = await UserApi.updateUserPassword(state.model);
-    if (code !== 0) {
+    if (pending.value) return;
+    pending.value = true;
+    const payload = { code: state.model.code, password: state.model.password };
+    state.model.password = '';
+    state.model.code = '';
+    let result;
+    try {
+      result = await UserApi.updateUserPassword(payload);
+    } finally {
+      pending.value = false;
+    }
+    if (result?.code !== 0) {
       return;
     }
     // 成功后，只需要关闭弹窗
