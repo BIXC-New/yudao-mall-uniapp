@@ -1,250 +1,272 @@
-<!-- 商品分类列表 -->
+<!-- 两栏分类：左侧保留当前位置，右侧聚焦分类与下一步。 -->
 <template>
   <s-layout navbar="tab" tabbar="/pages/index/category" :title="t('分类')">
-    <view class="s-category">
-      <view class="three-level-wrap ss-flex ss-col-top">
-        <!-- 商品分类（左） -->
-        <view class="side-menu-wrap">
-          <scroll-view scroll-y :style="scrollStyle">
-            <view
-              class="menu-item ss-flex"
-              v-for="(item, index) in state.categoryList"
-              :key="item.id"
-              :class="[{ 'menu-item-active': index === state.activeMenu }]"
-              @tap="onMenu(index)"
-            >
-              <view class="menu-title ss-line-1">
-                {{ item.name }}
-              </view>
-            </view>
-          </scroll-view>
-        </view>
-        <!-- 商品分类（右） -->
-        <view class="goods-list-box" v-if="state.categoryList?.length">
-          <scroll-view scroll-y :style="scrollStyle">
-            <image
-              v-if="state.categoryList[state.activeMenu].picUrl"
-              class="banner-img"
-              :src="sheep.$url.cdn(state.categoryList[state.activeMenu].picUrl)"
-              mode="widthFix"
-            />
-            <first-one v-if="state.style === 'first_one'" :pagination="state.pagination" />
-            <first-two v-if="state.style === 'first_two'" :pagination="state.pagination" />
-            <second-one
-              v-if="state.style === 'second_one'"
-              :data="state.categoryList"
-              :activeMenu="state.activeMenu"
-            />
-            <uni-load-more
-              v-if="
-                (state.style === 'first_one' || state.style === 'first_two') &&
-                state.pagination.total > 0
-              "
-              :status="state.loadStatus"
-              :content-text="{
-                contentdown: t('点击查看更多'),
-              }"
-              @tap="loadMore"
-            />
-          </scroll-view>
-        </view>
+    <view class="catalog">
+      <view class="catalog__top">
+        <button
+          class="ss-reset-button catalog__search"
+          hover-class="catalog__press"
+          @tap="sheep.$router.go('/pages/index/search')"
+        >
+          <text class="cicon-search" aria-hidden="true" />
+          <text>{{ t('搜索商品') }}</text>
+          <text class="cicon-forward catalog__search-end" aria-hidden="true" />
+        </button>
       </view>
+      <view v-if="currentCategory" class="catalog__body" :style="scrollStyle">
+        <scroll-view
+          scroll-y
+          class="catalog__rail"
+          :scroll-into-view="activeRail"
+          :style="scrollStyle"
+        >
+          <button
+            v-for="item in state.categoryList" :id="'catalog-' + item.id" :key="item.id"
+            class="ss-reset-button catalog__menu"
+            :class="{ 'catalog__menu--selected': item.id === state.activeId }"
+            :aria-pressed="item.id === state.activeId"
+            hover-class="catalog__press"
+            @tap="chooseCategory(item.id)"
+          ><text class="catalog__menu-text">{{ item.name }}</text></button>
+        </scroll-view>
+
+        <!-- 以分类为 key，新分类从顶部开始，不继承上一栏的滚动位置。 -->
+        <scroll-view
+          :key="currentCategory.id" scroll-y class="catalog__panel" :style="scrollStyle"
+          @scrolltolower="loadMore"
+        >
+          <view class="catalog__content">
+            <view class="catalog__hero">
+              <view class="catalog__hero-content">
+                <text class="catalog__kicker">{{ t('按分类逛') }}</text>
+                <text class="catalog__title">{{ currentCategory.name }}</text>
+                <button
+                  class="ss-reset-button catalog__all"
+                  hover-class="catalog__press"
+                  @tap="openCategory(currentCategory.id)"
+                >{{ t('浏览本分类商品') }} <text class="cicon-forward" aria-hidden="true" /></button>
+              </view>
+              <image
+                v-if="currentCategory.picUrl && !bannerError"
+                class="catalog__image" :src="sheep.$url.cdn(currentCategory.picUrl)"
+                mode="aspectFill" lazy-load @error="bannerError = true"
+              />
+              <view v-else class="catalog__motif" aria-hidden="true"><view /><view /></view>
+            </view>
+
+            <second-one
+              v-if="!listMode && currentCategory.children?.length"
+              :items="currentCategory.children"
+            />
+            <s-shop-state
+              v-else-if="!listMode"
+              :title="t('该分类没有子分类')"
+              :action="t('浏览本分类商品')"
+              @action="openCategory(currentCategory.id)"
+            />
+            <template v-if="listMode">
+              <first-one v-if="state.style === 'first_one'" :pagination="state.pagination" />
+              <first-two v-else :pagination="state.pagination" />
+              <s-shop-state
+                v-if="state.loadStatus === 'error' || !state.pagination.list.length"
+                :loading="state.loadStatus === 'loading'" :error="state.loadStatus === 'error'"
+                :title="t(state.loadStatus === 'loading' ? '正在加载商品' : state.loadStatus === 'error' ? '商品暂时加载不出来' : '暂时没有可展示的商品')"
+                :action="state.loadStatus === 'error' ? t('重试') : ''" @action="loadGoods()"
+              />
+              <uni-load-more
+                v-else :status="state.loadStatus"
+                :content-text="{ contentdown: t('点击查看更多') }"
+                @tap="loadMore"
+              />
+            </template>
+          </view>
+        </scroll-view>
+      </view>
+      <s-shop-state
+        v-else
+        :loading="state.status === 'loading'" :error="state.status === 'error'"
+        :title="t(state.status === 'loading' ? '正在加载分类' : state.status === 'error' ? '分类暂时加载不出来' : '暂时没有商品分类')"
+        :action="state.status === 'error' ? t('重试') : state.status === 'empty' ? t('浏览商品') : ''"
+        @action="state.status === 'error' ? loadCategories() : sheep.$router.go('/pages/goods/list')"
+      />
     </view>
   </s-layout>
 </template>
 
 <script setup>
-  import { t } from '@/sheep/i18n';
-  import secondOne from './components/second-one.vue';
-  import firstOne from './components/first-one.vue';
-  import firstTwo from './components/first-two.vue';
-  import sheep from '@/sheep';
+  import { computed, reactive, ref } from 'vue';
+  import { onShow } from '@dcloudio/uni-app';
+  import { getLocale, t } from '@/sheep/i18n';
   import CategoryApi from '@/sheep/api/product/category';
   import SpuApi from '@/sheep/api/product/spu';
-  import { onLoad, onShow } from '@dcloudio/uni-app';
-  import { reactive } from 'vue';
-  import { concat } from '@/sheep/helper/lodash';
   import { handleTree } from '@/sheep/helper/utils';
+  import sheep from '@/sheep';
+  import firstOne from './components/first-one.vue';
+  import firstTwo from './components/first-two.vue';
+  import secondOne from './components/second-one.vue';
 
   const state = reactive({
-    style: 'second_one', // first_one（一级 - 样式一）, first_two（二级 - 样式二）, second_one（二级）
-    categoryList: [], // 商品分类树
-    activeMenu: 0, // 选中的一级菜单，在 categoryList 的下标
-
-    pagination: {
-      // 商品分页
-      list: [], // 商品列表
-      total: [], // 商品总数
-      pageNo: 1,
-      pageSize: 6,
-    },
-    loadStatus: '',
+    style: 'second_one',
+    categoryList: [],
+    activeId: null,
+    status: 'loading',
+    pagination: { list: [], total: 0, pageNo: 0, pageSize: 6 },
+    loadStatus: 'noMore',
   });
-
+  const listMode = computed(() => ['first_one', 'first_two'].includes(state.style));
+  const currentCategory = computed(() => state.categoryList.find((item) => item.id === state.activeId));
+  const activeRail = computed(() => state.activeId == null ? undefined : 'catalog-' + state.activeId);
+  const bannerError = ref(false);
   const { navbar, device } = sheep.$platform;
-  const tabbarHeight = 56 + (device.safeAreaInsets?.bottom || 0);
-  const scrollStyle = { height: `calc(100vh - ${navbar + tabbarHeight}px)` };
+  const reservedHeight = navbar + 56 + (device.safeAreaInsets?.bottom || 0) + 68;
+  const scrollStyle = { height: `calc(100vh - ${reservedHeight}px)` };
+  let categoryRequest = 0;
+  let goodsRequest = 0;
+  let loadedLocale = '';
+  let pendingCategoryId;
 
-  // 加载商品分类
-  async function getList() {
-    const { code, data } = await CategoryApi.getCategoryList();
-    if (code !== 0) {
-      return;
-    }
-    state.categoryList = handleTree(data);
+  function openCategory(id) {
+    sheep.$router.go('/pages/goods/list', { categoryId: id });
   }
 
-  // 选中菜单
-  const onMenu = (val) => {
-    state.activeMenu = val;
-    if (state.style === 'first_one' || state.style === 'first_two') {
-      state.pagination.pageNo = 1;
-      state.pagination.list = [];
-      state.pagination.total = 0;
-      getGoodsList();
-    }
-  };
+  function selectIncomingCategory(nodes, requested) {
+    const contains = (node) => String(node.id) === String(requested) || node.children?.some(contains);
+    return nodes.find(contains)?.id;
+  }
 
-  // 加载商品列表
-  async function getGoodsList() {
-    // 加载列表
+  function chooseCategory(id, reset = false) {
+    if (id === state.activeId && !reset) return;
+    goodsRequest++;
+    state.activeId = id;
+    bannerError.value = false;
+    state.pagination.pageNo = 0;
+    state.pagination.list = [];
+    state.pagination.total = 0;
+    state.loadStatus = 'noMore';
+    if (listMode.value && currentCategory.value) void loadGoods();
+  }
+
+  async function loadCategories() {
+    const request = ++categoryRequest;
+    const locale = getLocale();
+    const keep = loadedLocale === locale ? state.activeId : null;
+    state.status = 'loading';
+    try {
+      const result = await CategoryApi.getCategoryList();
+      if (request !== categoryRequest || getLocale() !== locale) return;
+      if (result?.code !== 0 || !Array.isArray(result.data)) throw new Error('categories');
+      state.categoryList = handleTree(result.data);
+      loadedLocale = locale;
+      state.status = state.categoryList.length ? 'ready' : 'empty';
+      chooseCategory(selectIncomingCategory(state.categoryList, pendingCategoryId)
+        ?? selectIncomingCategory(state.categoryList, keep) ?? state.categoryList[0]?.id ?? null, true);
+      pendingCategoryId = undefined;
+    } catch {
+      if (request === categoryRequest && getLocale() === locale) {
+        state.categoryList = [];
+        chooseCategory(null, true);
+        state.status = 'error';
+      }
+    }
+  }
+
+  async function loadGoods() {
+    if (!currentCategory.value || state.loadStatus === 'loading') return;
+    const request = ++goodsRequest;
+    const categoryId = currentCategory.value.id;
+    const pageNo = state.pagination.pageNo + 1;
+    const locale = getLocale();
     state.loadStatus = 'loading';
-    const res = await SpuApi.getSpuPage({
-      categoryId: state.categoryList[state.activeMenu].id,
-      pageNo: state.pagination.pageNo,
-      pageSize: state.pagination.pageSize,
-    });
-    if (res.code !== 0) {
-      return;
+    try {
+      const result = await SpuApi.getSpuPage({ categoryId, pageNo, pageSize: state.pagination.pageSize });
+      if (request !== goodsRequest || locale !== getLocale() || categoryId !== state.activeId) return;
+      if (result?.code !== 0 || !Array.isArray(result?.data?.list)) throw new Error('goods');
+      const incoming = result.data.list;
+      const seen = new Set(state.pagination.list.map(({ id }) => id));
+      for (const item of incoming) if (!seen.has(item.id)) {
+        seen.add(item.id);
+        state.pagination.list.push(item);
+      }
+      state.pagination.pageNo = pageNo;
+      state.pagination.total = Number(result.data.total);
+      state.loadStatus = incoming.length && state.pagination.list.length < state.pagination.total
+        ? 'more' : 'noMore';
+    } catch {
+      if (request === goodsRequest && locale === getLocale() && categoryId === state.activeId) {
+        state.loadStatus = 'error';
+      }
     }
-    // 合并列表
-    state.pagination.list = concat(state.pagination.list, res.data.list);
-    state.pagination.total = res.data.total;
-    state.loadStatus = state.pagination.list.length < state.pagination.total ? 'more' : 'noMore';
   }
 
-  // 加载更多商品
   function loadMore() {
-    if (state.loadStatus === 'noMore') {
-      return;
-    }
-    state.pagination.pageNo++;
-    getGoodsList();
+    if (listMode.value && state.loadStatus === 'more') void loadGoods();
   }
-  function initMenuIndex() {
-    // TODO @AI：可优化：增加一个 params.id 的兼容
-    const appStore = sheep.$store('app');
-    // 处理 tabbar 传参的情况
-    const tabbarParams = appStore.paramsForTabbar || {};
-    const id = tabbarParams.id;
-    appStore.clearParamsForTabbar(); // 使用完后清理，避免影响下次跳转
-    // 首页点击分类的处理：查找满足条件的分类
-    const foundCategory = state.categoryList.find((category) => category.id === Number(id));
-    // 如果找到则调用 onMenu 自动勾选相应分类，否则调用 onMenu(0) 勾选第一个分类
-    onMenu(foundCategory ? state.categoryList.indexOf(foundCategory) : 0);
-  }
-  onShow(async () => {
-    uni.hideTabBar({ fail: () => {} });
-    await getList();
-    initMenuIndex();
-  });
 
-  function handleScrollToLower() {
-    loadMore();
-  }
+  onShow(() => {
+    uni.hideTabBar({ fail: () => {} });
+    const appStore = sheep.$store('app');
+    const id = appStore.paramsForTabbar?.id;
+    appStore.clearParamsForTabbar();
+    if (id != null) pendingCategoryId = id;
+    if (loadedLocale !== getLocale() || state.status === 'error') {
+      void loadCategories();
+    } else if (pendingCategoryId != null) {
+      const target = selectIncomingCategory(state.categoryList, pendingCategoryId);
+      pendingCategoryId = undefined;
+      if (target != null) chooseCategory(target);
+    }
+  });
 </script>
 
 <style lang="scss" scoped>
-  .s-category {
-    :deep() {
-      .side-menu-wrap {
-        flex: 0 0 212rpx;
-        padding-left: 12rpx;
-        background-color: var(--ui-BG-2);
-        box-sizing: border-box;
-
-        .menu-item {
-          width: 100%;
-          height: 88rpx;
-          position: relative;
-          transition: all linear 0.2s;
-
-          .menu-title {
-            line-height: 32rpx;
-            font-size: 30rpx;
-            font-weight: 400;
-            color: var(--ui-TC);
-            margin-left: 28rpx;
-            position: relative;
-            z-index: 0;
-
-            &::before {
-              content: '';
-              width: 64rpx;
-              height: 12rpx;
-              background: linear-gradient(
-                90deg,
-                var(--ui-BG-Main-gradient),
-                var(--ui-BG-Main-light)
-              ) !important;
-              position: absolute;
-              left: -64rpx;
-              bottom: 0;
-              z-index: -1;
-              transition: all linear 0.2s;
-            }
-          }
-
-          &.menu-item-active {
-            background-color: var(--ui-BG);
-            border-radius: 20rpx 0 0 20rpx;
-
-            &::before {
-              content: '';
-              position: absolute;
-              right: 0;
-              bottom: -20rpx;
-              width: 20rpx;
-              height: 20rpx;
-              background: radial-gradient(circle at 0 100%, transparent 20rpx, var(--ui-BG) 0);
-            }
-
-            &::after {
-              content: '';
-              position: absolute;
-              top: -20rpx;
-              right: 0;
-              width: 20rpx;
-              height: 20rpx;
-              background: radial-gradient(circle at 0% 0%, transparent 20rpx, var(--ui-BG) 0);
-            }
-
-            .menu-title {
-              font-weight: 600;
-              color: var(--ui-BG-Main);
-
-              &::before {
-                left: 0;
-              }
-            }
-          }
-        }
-      }
-
-      .goods-list-box {
-        background-color: var(--ui-BG);
-        flex: 1;
-        min-width: 0;
-        padding: 0 10px;
-        box-sizing: border-box;
-      }
-
-      .banner-img {
-        width: 100%;
-        border-radius: 5px;
-        margin-top: 10px;
-        margin-bottom: 20rpx;
-      }
-    }
+  .catalog { min-width: 0; background: var(--ui-BG-1); }
+  .catalog__top { padding: 9px 28rpx 11px; height: 68px; box-sizing: border-box; }
+  .catalog__search {
+    display: flex; width: 100%; min-height: 44px; box-sizing: border-box;
+    padding: 0 24rpx; gap: 15rpx; align-items: center; border-radius: 22rpx;
+    border: 1px solid var(--ui-Line); background: var(--ui-BG); color: var(--ui-TC-2);
+    font-size: 27rpx; line-height: 1.3;
   }
+  .catalog__search .cicon-search, .catalog__search-end { color: var(--shop-accent-text); }
+  .catalog__search-end { margin-left: auto; }
+  .catalog__body { display: flex; }
+  .catalog__rail { flex: 0 0 174rpx; width: 174rpx; }
+  .catalog__menu {
+    position: relative; display: flex; align-items: center; justify-content: flex-start;
+    width: calc(100% - 14rpx); padding: 10rpx 12rpx 10rpx 18rpx; margin: 0 0 8rpx 8rpx;
+    text-align: left; min-height: 46px; border-radius: 15rpx; box-sizing: border-box;
+    color: var(--ui-TC-2); font-size: 25rpx; line-height: 1.35;
+  }
+  .catalog__menu-text { min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
+  .catalog__menu--selected { background: var(--ui-BG); color: var(--shop-accent-text); font-weight: 700; }
+  .catalog__menu--selected::before {
+    position: absolute; content: ''; width: 5rpx; height: 30rpx; left: 2rpx; top: calc(50% - 15rpx);
+    border-radius: 5rpx; background: var(--shop-accent-text);
+  }
+  .catalog__panel { flex: 1; width: 0; min-width: 0; }
+  .catalog__content { padding: 0 22rpx 28rpx 12rpx; }
+  .catalog__hero {
+    position: relative; isolation: isolate; min-height: 174rpx; overflow: hidden;
+    padding: 21rpx 23rpx 12rpx; box-sizing: border-box;
+    border: 1px solid var(--ui-Line); border-radius: 26rpx; margin-bottom: 18rpx;
+    background: linear-gradient(110deg, var(--ui-BG) 25%, var(--ui-BG-Main-light));
+  }
+  .catalog__hero-content { min-width: 0; position: relative; z-index: 1; }
+  .catalog__kicker { display: block; color: var(--shop-accent-text); font-size: 21rpx; letter-spacing: .06em; }
+  .catalog__title {
+    display: block; margin-top: 9rpx; max-width: 66%; font-size: 38rpx; font-weight: 700;
+    color: var(--ui-TC); line-height: 1.17; overflow-wrap: anywhere; word-break: break-word;
+  }
+  .catalog__all {
+    display: inline-flex; align-items: center; gap: 7rpx; min-height: 44px; max-width: 100%;
+    color: var(--shop-accent-text); font-size: 24rpx; text-align: left; white-space: normal; line-height: 1.3;
+  }
+  .catalog__image {
+    position: absolute; right: 17rpx; top: 17rpx; width: 26%; height: 106rpx;
+    border-radius: 16rpx; z-index: 0; background: var(--ui-BG-2);
+  }
+  .catalog__motif { position: absolute; right: -37rpx; top: -38rpx; width: 173rpx; height: 173rpx; z-index: -1; }
+  .catalog__motif view { position: absolute; inset: 0; border: 1px solid var(--shop-accent-text); border-radius: 50%; opacity: .36; }
+  .catalog__motif view + view { inset: 21rpx; }
+  .catalog__press { opacity: .75; }
 </style>

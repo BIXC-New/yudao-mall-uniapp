@@ -6,6 +6,10 @@
 
       <!-- 骨架屏 -->
       <detailSkeleton v-if="state.skeletonLoading" />
+      <s-shop-state
+        v-else-if="state.loadFailed" error
+        :title="t('商品暂时加载不出来')" :action="t('重试')" @action="loadProduct"
+      />
       <!-- 下架/售罄提醒 -->
       <s-empty
         v-else-if="state.goodsInfo === null"
@@ -17,84 +21,53 @@
       />
       <block v-else>
         <view class="detail-swiper-selector">
-          <!-- 商品轮播图  -->
-          <su-swiper
-            class="ss-m-b-14"
-            isPreview
-            :list="formatGoodsSwiper(state.goodsInfo.sliderPicUrls)"
-            otStyle="tag"
-            imageMode="widthFix"
-            dotCur="bg-mask-40"
-            :seizeHeight="750"
-          />
-          <!-- 限时折扣/会员价的优惠信息 -->
-          <view
-            class="discount"
-            v-if="hasSettlementPromotion"
-          >
-            <image class="disImg" :src="sheep.$url.static('/static/img/shop/goods/dis.png')" />
-            <view class="discountCont">
-              <view class="disContT">
-                <view class="disContT1">
-                  <view class="disContT1P">
-                    ￥{{ fen2yuan(state.settlementSku.promotionPrice) }}
-                  </view>
-                  <view class="disContT1End">
-                    {{ t('直降￥') }}
-                    {{ fen2yuan(state.settlementSku.price - state.settlementSku.promotionPrice) }}
-                  </view>
-                </view>
-                <view class="disContT2" v-if="state.settlementSku.promotionType === 4">
-                  {{ t('限时折扣') }}
-                </view>
-                <view class="disContT2" v-else-if="state.settlementSku.promotionType === 6">
-                  {{ t('会员折扣') }}
-                </view>
+          <view class="product-gallery">
+            <su-swiper
+              v-if="gallery.length" isPreview :list="gallery" otStyle="tag"
+              imageMode="aspectFit" dotCur="bg-mask-40" :seizeHeight="680"
+            />
+            <view v-else class="product-gallery__empty">{{ t('暂无商品图片') }}</view>
+          </view>
+          <view v-if="hasSettlementPromotion" class="product-offer">
+            <view class="product-offer__copy">
+              <text class="product-offer__label">{{ t(activeOffer.promotionType === 4 ? '限时折扣' : '会员折扣') }}</text>
+              <view class="product-offer__price">
+                <text>￥{{ fen2yuan(activeOffer.promotionPrice) }}</text>
+                <text class="product-offer__old">￥{{ fen2yuan(activeOffer.price) }}</text>
               </view>
-              <view class="disContB">
-                <view class="disContB1">
-                  {{ t('价格：￥') }}{{ fen2yuan(state.settlementSku.price) }} {{ t('丨 剩余：') }}
-                  {{ state.settlementSku.stock }}
-                </view>
-                <view class="disContB2" v-if="state.settlementSku.promotionEndTime > 0">
-                  {{ t('距结束仅剩') }}
-                  <s-count-down
-                    :tipText="' '"
-                    :bgColor="bgColor"
-                    :dayText="':'"
-                    :hourText="':'"
-                    :minuteText="':'"
-                    :secondText="' '"
-                    :datatime="state.settlementSku.promotionEndTime / 1000"
-                    :isDay="false"
-                  />
-                </view>
-              </view>
+            </view>
+            <view class="product-offer__time" v-if="activeOffer.promotionEndTime > Date.now()">
+              <text>{{ t('距结束仅剩') }}</text>
+              <s-count-down
+                :tipText="' '" :bgColor="bgColor" :dayText="':'" :hourText="':'" :minuteText="':'"
+                :secondText="' '" :datatime="activeOffer.promotionEndTime / 1000" :isDay="false"
+              />
             </view>
           </view>
           <!-- 价格+标题 -->
-          <view class="title-card detail-card ss-p-y-30 ss-p-x-20">
-            <!-- 没有限时折扣/会员价的优惠信息时，展示的价格信息 -->
+          <view class="title-card detail-card">
+            <text class="title-text">{{ state.goodsInfo.name }}</text>
+            <text v-if="state.goodsInfo.introduction" class="subtitle-text">{{ state.goodsInfo.introduction }}</text>
             <view
-              class="ss-flex ss-row-between ss-col-center ss-m-b-26"
+              class="price-row ss-flex ss-row-between ss-col-center"
               v-if="!hasSettlementPromotion"
             >
               <view class="price-box ss-flex ss-col-bottom">
                 <view class="price-text ss-m-r-16">
-                  {{ fen2yuan(state.selectedSku.price || state.goodsInfo.price) }}
+                  {{ fen2yuan(state.selectedSku.price ?? state.goodsInfo.price) }}
                 </view>
                 <view
                   class="origin-price-text"
-                  v-if="state.goodsInfo.marketPrice > state.goodsInfo.price"
+                  v-if="shownMarketPrice > shownPrice"
                 >
-                  {{ fen2yuan(state.selectedSku.marketPrice || state.goodsInfo.marketPrice) }}
+                  {{ fen2yuan(shownMarketPrice) }}
                 </view>
               </view>
               <view class="sales-text">
                 {{ formatSales('exact', state.goodsInfo.salesCount) }}
               </view>
             </view>
-            <view class="discounts-box ss-flex ss-row-between ss-m-b-28">
+            <view v-if="state.couponInfo.length || visibleRewards.length" class="discounts-box ss-flex ss-row-between">
               <!-- 查看优惠劵的描述 -->
               <view
                 class="tag ss-m-r-10"
@@ -105,13 +78,11 @@
                 {{ formatCouponCondition(coupon) }}
               </view>
               <!-- 查看满减送的描述 -->
-              <div class="tag-content">
+              <view class="tag-content">
                 <view class="tag-box ss-flex">
                   <!-- 最多打印 3 条，所以需要扣除优惠劵已打印的 -->
                   <view
-                    v-for="item in getRewardActivityRuleItemDescriptions(
-                      state.rewardActivity,
-                    ).slice(0, 3 - state.couponInfo.slice(0, 1).length)"
+                    v-for="item in visibleRewards"
                     :key="item"
                     class="tag ss-m-r-10"
                     @tap="onOpenActivity"
@@ -119,7 +90,7 @@
                     <text>{{ item }}</text>
                   </view>
                 </view>
-              </div>
+              </view>
               <!-- 领取优惠劵的按钮 -->
               <view
                 class="get-coupon-box ss-flex ss-col-center ss-m-l-20"
@@ -130,27 +101,30 @@
                 <text class="cicon-forward"></text>
               </view>
             </view>
-            <view class="title-text ss-line-2 ss-m-b-6">{{ state.goodsInfo.name }}</view>
-            <view class="subtitle-text ss-line-1">{{ state.goodsInfo.introduction }}</view>
-            <view v-if="state.goodsInfo.deliveryTypes?.includes(3)" class="ss-font-24 ss-m-t-12">
+            <view v-if="state.goodsInfo.deliveryTypes?.includes(3)" class="local-delivery">
               <text>{{ t('支持同城配送') }}</text>
-              <text class="ss-m-l-12" @tap.stop="checkLocalDelivery">{{ t('检查当前位置') }}</text>
+              <button class="ss-reset-button local-delivery__action" @tap.stop="checkLocalDelivery">{{ t('检查当前位置') }}</button>
             </view>
           </view>
 
-          <!-- 功能卡片 -->
-          <view class="detail-cell-card detail-card ss-flex-col">
-            <detail-cell-sku
-              v-model="state.selectedSku.goods_sku_text"
-              :sku="state.selectedSku"
-              @tap="state.showSelectSku = true"
-            />
-          </view>
+          <button
+            v-if="state.goodsInfo.stock > 0"
+            class="ss-reset-button detail-card product-option"
+            hover-class="product-press" @tap="openSku('choose')"
+          >
+            <view class="product-option__text">
+              <text class="product-option__label">{{ t('规格与数量') }}</text>
+              <text class="product-option__hint">{{ selectedOptionLabel }}</text>
+            </view>
+            <text class="cicon-forward" aria-hidden="true" />
+          </button>
 
-          <!-- 规格与数量弹框 -->
+          <!-- SKU picker stays mounted so switching buy/cart retains a valid selection. -->
           <s-select-sku
             :goodsInfo="state.goodsInfo"
             :show="state.showSelectSku"
+            :intent="state.purchaseIntent"
+            :busy="state.adding"
             @addCart="onAddCart"
             @buy="onBuy"
             @change="onSkuChange"
@@ -173,21 +147,21 @@
 
         <!-- 详情 tabbar -->
         <detail-tabbar v-model="state.goodsInfo">
-          <view class="buy-box ss-flex ss-col-center ss-p-r-20" v-if="state.goodsInfo.stock > 0">
+          <view class="buy-box" v-if="state.goodsInfo.stock > 0">
             <button
-              class="ss-reset-button add-btn ui-Shadow-Main"
-              @tap="state.showSelectSku = true"
+              class="ss-reset-button add-btn"
+              hover-class="product-press" @tap="openSku('cart')"
             >
               {{ t('加入购物车') }}
             </button>
             <button
-              class="ss-reset-button buy-btn ui-Shadow-Main"
-              @tap="state.showSelectSku = true"
+              class="ss-reset-button buy-btn"
+              hover-class="product-press" @tap="openSku('buy')"
             >
               {{ t('立即购买') }}
             </button>
           </view>
-          <view class="buy-box ss-flex ss-col-center ss-p-r-20" v-else>
+          <view class="buy-box" v-else>
             <button class="ss-reset-button disabled-btn" disabled> {{ t('已售罄') }} </button>
           </view>
         </detail-tabbar>
@@ -222,7 +196,6 @@
     getRewardActivityRuleItemDescriptions,
   } from '@/sheep/hooks/useGoods';
   import detailNavbar from './components/detail/detail-navbar.vue';
-  import detailCellSku from './components/detail/detail-cell-sku.vue';
   import detailTabbar from './components/detail/detail-tabbar.vue';
   import detailSkeleton from './components/detail/detail-skeleton.vue';
   import detailCommentCard from './components/detail/detail-comment-card.vue';
@@ -236,15 +209,27 @@
   import { SharePageEnum } from '@/sheep/helper/const';
 
   const bgColor = {
-    bgColor: '#E93323',
-    Color: '#fff',
+    bgColor: 'var(--shop-promo-bg)',
+    Color: 'var(--shop-promo-text)',
     width: '44rpx',
     timeTxtwidth: '16rpx',
     isDay: true,
   };
   const isLogin = computed(() => sheep.$store('user').isLogin);
+  const activeOffer = computed(() => state.selectedSku.id ? state.selectedSku : state.settlementSku);
+  const gallery = computed(() => formatGoodsSwiper(state.goodsInfo?.sliderPicUrls?.some(Boolean)
+    ? state.goodsInfo.sliderPicUrls : [state.goodsInfo?.picUrl]));
+  const shownPrice = computed(() => state.selectedSku.price ?? state.goodsInfo?.price);
+  const shownMarketPrice = computed(() => state.selectedSku.marketPrice ?? state.goodsInfo?.marketPrice);
+  const selectedOptionLabel = computed(() => {
+    const sku = state.selectedSku;
+    if (!sku.id) return t('请选择商品规格');
+    return sku.properties?.map(({ valueName }) => valueName).filter(Boolean).join(' · ') || t('默认规格');
+  });
+  const visibleRewards = computed(() => getRewardActivityRuleItemDescriptions(state.rewardActivity)
+    .slice(0, state.couponInfo.length ? 2 : 3));
   const hasSettlementPromotion = computed(() => {
-    const sku = state.settlementSku;
+    const sku = activeOffer.value;
     return Boolean(
       sku?.id &&
         [4, 6].includes(sku.promotionType) &&
@@ -255,6 +240,9 @@
   });
   let state = reactive({
     goodsId: 0,
+    loadFailed: false,
+    purchaseIntent: 'choose',
+    adding: false,
     skeletonLoading: true, // SPU 加载中
     goodsInfo: {}, // SPU 信息
     showSelectSku: false, // 是否展示 SKU 选择弹窗
@@ -278,19 +266,24 @@
     });
   }
 
-  // 规格变更
-  function onSkuChange(e) {
-    state.selectedSku = e;
-    state.settlementSku = e;
+  function openSku(intent) {
+    state.purchaseIntent = intent;
+    state.showSelectSku = true;
   }
 
-  // 添加购物车
-  function onAddCart(e) {
-    if (!e.id) {
-      sheep.$helper.toast(t('请选择商品规格'));
-      return;
+  function onSkuChange(sku) {
+    state.selectedSku = sku;
+  }
+
+  async function onAddCart(sku) {
+    if (!sku.id || state.adding) return;
+    state.adding = true;
+    try {
+      const added = await sheep.$store('cart').add(sku);
+      if (added) state.showSelectSku = false;
+    } finally {
+      state.adding = false;
     }
-    sheep.$store('cart').add(e);
   }
 
   // 立即购买
@@ -299,6 +292,7 @@
       sheep.$helper.toast(t('请选择商品规格'));
       return;
     }
+    state.showSelectSku = false;
     sheep.$router.go('/pages/order/confirm', {
       data: JSON.stringify({
         items: [
@@ -355,21 +349,19 @@
 
   async function getCoupon() {
     const { code, data } = await CouponApi.getCouponTemplateList(state.goodsId, 2, 10);
-    if (code === 0) {
-      state.couponInfo = data;
-    }
+    if (code === 0) state.couponInfo = Array.isArray(data) ? data : [];
   }
 
   async function getSettlementByIds(ids) {
     let { data, code } = await OrderApi.getSettlementProduct(ids);
-    if (code !== 0 || data.length !== 1) {
+    if (code !== 0 || data?.length !== 1) {
       return;
     }
     data = data[0];
 
     // 补充 SKU 的价格信息
-    state.goodsInfo.skus.forEach((sku) => {
-      data.skus.forEach((item) => {
+    (state.goodsInfo.skus || []).forEach((sku) => {
+      (data.skus || []).forEach((item) => {
         if (sku.id === item.id) {
           sku.promotionType = item.promotionType;
           sku.promotionPrice = item.promotionPrice;
@@ -380,7 +372,7 @@
     });
 
     // 选择有 promotionPrice 且最小的
-    state.settlementSku = state.goodsInfo.skus
+    state.settlementSku = (state.goodsInfo.skus || [])
       .filter(
         (sku) =>
           sku.stock > 0 &&
@@ -409,290 +401,113 @@
     }
   }
 
+  async function loadProduct() {
+    state.skeletonLoading = true;
+    state.loadFailed = false;
+    try {
+      const res = await SpuApi.getSpuDetail(state.goodsId);
+      if (!res) throw new Error('catalog');
+      if (res.code !== 0 || !res.data) {
+        state.goodsInfo = null;
+        return;
+      }
+      state.goodsInfo = res.data;
+      void getSettlementByIds(state.goodsId).catch(() => {});
+      if (isLogin.value) {
+        FavoriteApi.isFavoriteExists(state.goodsId, 'goods').then((result) => {
+          if (result?.code === 0) state.goodsInfo.favorite = result.data;
+        }).catch(() => {});
+      }
+    } catch {
+      state.loadFailed = true;
+    } finally {
+      state.skeletonLoading = false;
+    }
+  }
+
   onLoad((options) => {
-    // 非法参数
     if (!options.id) {
       state.goodsInfo = null;
       state.skeletonLoading = false;
       return;
     }
     state.goodsId = options.id;
-    // 1. 加载商品信息
-    SpuApi.getSpuDetail(state.goodsId).then((res) => {
-      if (res.code !== 0 || !res.data) {
-        state.goodsInfo = null;
-        state.skeletonLoading = false;
-        return;
-      }
-      // 加载到商品
-      state.skeletonLoading = false;
-      state.goodsInfo = res.data;
-      // 获取结算信息
-      getSettlementByIds(state.goodsId);
-      // 加载是否收藏
-      if (isLogin.value) {
-        FavoriteApi.isFavoriteExists(state.goodsId, 'goods').then((res) => {
-          if (res.code !== 0) {
-            return;
-          }
-          state.goodsInfo.favorite = res.data;
-        });
-      }
-    });
-
-    // 2. 加载优惠劵信息
-    getCoupon();
-
-    // 3. 加载营销活动信息
+    void loadProduct();
+    void getCoupon().catch(() => {});
     ActivityApi.getActivityListBySpuId(state.goodsId).then((res) => {
-      if (res.code !== 0) {
-        return;
-      }
-      state.activityList = res.data;
-    });
+      if (res?.code === 0) state.activityList = res.data || [];
+    }).catch(() => {});
   });
 </script>
 
 <style lang="scss" scoped>
-  .detail-card {
-    background-color: var(--ui-BG, #fff);
-    margin: 14rpx 20rpx;
-    border-radius: 10rpx;
-    overflow: hidden;
+  .product-gallery {
+    margin: 16rpx var(--page-gutter, 32rpx); overflow: hidden; box-sizing: border-box;
+    border-radius: 26rpx; border: 1px solid var(--ui-Line); background: var(--ui-BG-2);
   }
-
-  // 价格标题卡片
-  .title-card {
-    .price-box {
-      .price-text {
-        font-size: 42rpx;
-        font-weight: 500;
-        color: var(--shop-price, var(--ui-BG-Main));
-        line-height: 30rpx;
-        font-family: OPPOSANS;
-
-        &::before {
-          content: '￥';
-          font-size: 30rpx;
-        }
-      }
-
-      .origin-price-text {
-        font-size: 26rpx;
-        font-weight: 400;
-        text-decoration: line-through;
-        color: var(--ui-TC-2, $gray-c);
-        font-family: OPPOSANS;
-
-        &::before {
-          content: '￥';
-        }
-      }
-    }
-
-    .sales-text {
-      font-size: 26rpx;
-      font-weight: 500;
-      color: var(--ui-TC-2, $gray-c);
-    }
-
-    .discounts-box {
-      .tag-content {
-        flex: 1;
-        min-width: 0;
-        white-space: nowrap;
-      }
-
-      .tag-box {
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-
-      .tag {
-        flex-shrink: 0;
-        padding: 4rpx 10rpx;
-        font-size: 24rpx;
-        font-weight: 500;
-        border-radius: 4rpx;
-        color: var(--ui-BG-Main);
-        background: var(--ui-BG-Main-tag);
-      }
-
-      .discounts-title {
-        font-size: 24rpx;
-        font-weight: 500;
-        color: var(--ui-BG-Main);
-        line-height: normal;
-      }
-
-      .cicon-forward {
-        color: var(--ui-BG-Main);
-        font-size: 24rpx;
-        line-height: normal;
-        margin-top: 4rpx;
-      }
-    }
-
-    .title-text {
-      font-size: 30rpx;
-      font-weight: bold;
-      line-height: 42rpx;
-    }
-
-    .subtitle-text {
-      font-size: 26rpx;
-      font-weight: 400;
-      color: var(--ui-TC-2, #777777);
-      line-height: 42rpx;
-    }
+  .product-gallery__empty {
+    display: flex; min-height: 330rpx; align-items: center; justify-content: center;
+    color: var(--ui-TC-2); font-size: 27rpx;
   }
-
-  // 购买
+  .detail-card, .product-offer {
+    margin: 16rpx var(--page-gutter, 32rpx); box-sizing: border-box; border: 1px solid var(--ui-Line);
+    background: var(--ui-BG); color: var(--ui-TC); border-radius: 25rpx;
+  }
+  .title-card { padding: 24rpx 26rpx; }
+  .title-text {
+    display: block; font-size: 35rpx; line-height: 1.31; font-weight: 700;
+    overflow-wrap: anywhere; word-break: break-word;
+  }
+  .subtitle-text { display: block; color: var(--ui-TC-2); font-size: 27rpx; line-height: 1.45; margin-top: 10rpx; overflow-wrap: anywhere; }
+  .price-row { flex-wrap: wrap; gap: 8rpx; margin-top: 17rpx; }
+  .price-box { flex-wrap: wrap; }
+  .price-text { color: var(--shop-price); font-size: 43rpx; line-height: 1.16; font-weight: 650; }
+  .price-text::before, .origin-price-text::before { content: '￥'; font-size: 25rpx; }
+  .origin-price-text { color: var(--ui-TC-2); text-decoration: line-through; font-size: 26rpx; }
+  .sales-text, .local-delivery { color: var(--ui-TC-2); font-size: 25rpx; }
+  .discounts-box { margin-top: 18rpx; align-items: center; flex-wrap: wrap; gap: 10rpx; }
+  .discounts-box .tag-content { flex: 1; min-width: 0; }
+  .discounts-box .tag-box { flex-wrap: wrap; row-gap: 8rpx; }
+  .discounts-box .tag {
+    padding: 6rpx 11rpx; font-size: 23rpx; font-weight: 650; border-radius: 10rpx;
+    background: var(--shop-promo-bg); color: var(--shop-promo-text);
+  }
+  .discounts-title, .discounts-box .cicon-forward, .local-delivery__action { color: var(--shop-accent-text); }
+  .get-coupon-box { min-height: 44px; }
+  .local-delivery { display: flex; align-items: center; flex-wrap: wrap; gap: 10rpx; margin-top: 10rpx; }
+  .local-delivery__action { min-height: 44px; padding: 0 10rpx; font-size: 25rpx; }
+  .product-option {
+    width: calc(100% - 2 * var(--page-gutter, 32rpx)); padding: 18rpx 24rpx; min-height: 56px;
+    display: flex; text-align: left; gap: 16rpx; align-items: center; justify-content: space-between;
+    color: var(--ui-TC); line-height: 1.35;
+  }
+  .product-option__text { min-width: 0; }
+  .product-option__label { display: block; font-size: 28rpx; font-weight: 700; }
+  .product-option__hint {
+    display: block; margin-top: 6rpx; color: var(--ui-TC-2); font-size: 24rpx;
+    overflow-wrap: anywhere; word-break: break-word;
+  }
+  .product-option .cicon-forward { color: var(--shop-accent-text); font-size: 26rpx; }
   .buy-box {
-    .add-btn {
-      width: 214rpx;
-      height: 72rpx;
-      font-weight: 500;
-      font-size: 28rpx;
-      border-radius: 40rpx 0 0 40rpx;
-      background-color: var(--ui-BG-Main-light);
-      color: var(--ui-BG-Main);
-    }
-
-    .buy-btn {
-      width: 214rpx;
-      height: 72rpx;
-      font-weight: 500;
-      font-size: 28rpx;
-
-      border-radius: 0 40rpx 40rpx 0;
-      background: linear-gradient(90deg, var(--ui-BG-Main), var(--ui-BG-Main-gradient));
-      color: var(--ui-BG-Main-TC, $white);
-    }
-
-    .disabled-btn {
-      width: 428rpx;
-      height: 72rpx;
-      border-radius: 40rpx;
-      background: #999999;
-      color: $white;
-    }
+    display: flex; flex: 1; align-items: stretch; gap: 9rpx; min-width: 0; margin-right: 16rpx;
   }
-
-  .model-box {
-    height: 60vh;
-
-    .model-content {
-      height: 56vh;
-    }
-
-    .title {
-      font-size: 36rpx;
-      font-weight: bold;
-      color: var(--ui-TC, #303030);
-    }
-
-    .subtitle {
-      font-size: 26rpx;
-      font-weight: 500;
-      color: var(--ui-TC, #303030);
-    }
+  .buy-box button {
+    flex: 1; min-width: 0; min-height: 44px; box-sizing: border-box;
+    padding: 5rpx 7rpx; font-size: 25rpx; font-weight: 700;
+    border-radius: 18rpx; white-space: normal; line-height: 1.18;
   }
-
-  // 限时折扣
-  .discount {
-    width: 750rpx;
-    height: 100rpx;
-    // background-color: red;
-    overflow: hidden;
-    position: relative;
+  .add-btn { border: 1px solid var(--ui-Line); background: var(--ui-BG-2); color: var(--ui-TC); }
+  .buy-btn { background: var(--ui-BG-Main); color: var(--shop-action-text); }
+  .disabled-btn {
+    background-color: var(--ui-BG-2) !important; color: var(--ui-Disabled-TC) !important;
   }
-
-  .disImg {
-    width: 750rpx;
-    height: 100rpx;
-    position: absolute;
-    top: 0;
-    z-index: -1;
+  .product-press { opacity: .72; }
+  .product-offer {
+    padding: 17rpx 23rpx; display: flex; justify-content: space-between; align-items: center;
+    gap: 13rpx; flex-wrap: wrap; background: var(--shop-promo-bg); color: var(--shop-promo-text);
   }
-
-  .discountCont {
-    width: 680rpx;
-    height: 90rpx;
-    margin: 10rpx auto 0 auto;
-    // background-color: gold;
-  }
-
-  .disContT {
-    width: 680rpx;
-    height: 50rpx;
-    display: flex;
-    justify-content: space-between;
-  }
-
-  .disContT1 {
-    width: 400rpx;
-    height: 50rpx;
-    // background-color: green;
-    display: flex;
-    justify-content: flex-start;
-    align-items: center;
-  }
-
-  .disContT2 {
-    width: 200rpx;
-    height: 50rpx;
-    line-height: 50rpx;
-    // background-color: gold;
-    font-size: 30rpx;
-    text-align: end;
-    color: white;
-    font-weight: bolder;
-    font-style: oblique 20deg;
-    letter-spacing: 0.1rem;
-  }
-
-  .disContT1P {
-    color: white;
-    font-weight: bold;
-    font-size: 28rpx;
-  }
-
-  .disContT1End {
-    // width: 180rpx;
-    padding: 0 10rpx;
-    height: 30rpx;
-    line-height: 28rpx;
-    text-align: center;
-    font-weight: bold;
-    background-color: white;
-    color: var(--shop-price, var(--ui-BG-Main));
-    font-size: 23rpx;
-    border-radius: 20rpx;
-    margin-left: 10rpx;
-  }
-
-  .disContB {
-    width: 680rpx;
-    height: 40rpx;
-    display: flex;
-    justify-content: space-between;
-    font-size: 20rpx;
-    color: white;
-    align-items: center;
-  }
-
-  .disContB1 {
-    width: 300rpx;
-    height: 40rpx;
-    line-height: 40rpx;
-  }
-
-  .disContB2 {
-    width: 300rpx;
-    height: 40rpx;
-    line-height: 40rpx;
-    display: flex;
-    justify-content: flex-end;
-  }
+  .product-offer__label { display: block; font-size: 24rpx; font-weight: 650; }
+  .product-offer__price { display: flex; gap: 11rpx; flex-wrap: wrap; align-items: baseline; margin-top: 5rpx; font-size: 38rpx; font-weight: 700; }
+  .product-offer__old { font-size: 25rpx; font-weight: 500; text-decoration: line-through; }
+  .product-offer__time { font-size: 23rpx; }
 </style>

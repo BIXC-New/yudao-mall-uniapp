@@ -1,6 +1,6 @@
 <!-- 商品详情的底部导航 -->
 <template>
-  <su-fixed bottom placeholder bg="bg-white">
+  <su-fixed bottom placeholder :bgStyles="{ background: 'var(--ui-BG)' }">
     <view class="ui-tabbar-box">
       <view class="ui-tabbar ss-flex ss-col-center ss-row-between">
         <view
@@ -127,32 +127,9 @@
 </script>
 
 <style lang="scss" scoped>
-  .ui-tabbar-box {
-    box-shadow: 0px -6px 10px 0px rgba(51, 51, 51, 0.2);
-  }
-  .ui-tabbar {
-    display: flex;
-    height: 50px;
-    background: var(--ui-BG, #fff);
-
-    .detail-tabbar-item {
-      width: 100rpx;
-
-      .item-icon {
-        width: 40rpx;
-        height: 40rpx;
-        font-size: 40rpx;
-        line-height: 40rpx;
-        color: var(--shop-accent-text);
-      }
-
-      .item-title {
-        font-size: 20rpx;
-        font-weight: 500;
-        line-height: 20rpx;
-        margin-top: 12rpx;
-        color: var(--ui-TC-2);
-      }
-    }
-  }
+  .ui-tabbar-box { border-top: 1px solid var(--ui-Line); background: var(--ui-BG); }
+  .ui-tabbar { display: flex; align-items: center; min-height: 59px; padding: 5px 0; box-sizing: border-box; }
+  .ui-tabbar .detail-tabbar-item { flex: 0 0 87rpx; min-width: 44px; min-height: 44px; box-sizing: border-box; padding: 0 4rpx; }
+  .item-icon { font-size: 36rpx; line-height: 1; color: var(--shop-accent-text); }
+  .item-title { font-size: 20rpx; line-height: 1.15; font-weight: 550; text-align: center; color: var(--ui-TC-2); margin-top: 6rpx; overflow-wrap: anywhere; }
 </style>

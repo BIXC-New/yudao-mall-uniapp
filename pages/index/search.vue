@@ -1,120 +1,110 @@
-<!-- 搜索界面 -->
 <template>
-  <s-layout :bgStyle="{ color: '#FFF' }" class="set-wrap" :title="t('搜索')">
-    <view class="ss-p-x-24">
-      <view class="ss-flex ss-col-center">
-        <uni-search-bar
-          class="ss-flex-1"
-          radius="33"
-          :placeholder="t('请输入关键字')"
-          cancelButton="none"
-          :focus="true"
-          @confirm="onSearch($event.value)"
+  <s-layout :title="t('搜索')">
+    <view class="shop-search">
+      <view class="shop-search__field">
+        <text class="cicon-search" aria-hidden="true" />
+        <input
+          v-model="keyword" class="shop-search__input" confirm-type="search" :maxlength="80"
+          :placeholder="t('请输入关键字')" placeholder-class="shop-search-placeholder"
+          :aria-label="t('搜索商品')" :focus="true" @confirm="onSearch($event.detail.value)"
         />
-      </view>
-      <view class="ss-flex ss-row-between ss-col-center">
-        <view class="serach-history">{{ t('搜索历史') }}</view>
-        <button class="clean-history ss-reset-button" @tap="onDelete"> {{ t('清除搜索历史') }} </button>
-      </view>
-      <view class="ss-flex ss-col-center ss-row-left ss-flex-wrap">
         <button
-          class="history-btn ss-reset-button"
-          @tap="onSearch(item)"
-          v-for="(item, index) in state.historyList"
-          :key="index"
-        >
-          {{ item }}
-        </button>
+          v-if="keyword"
+          class="ss-reset-button shop-search__clear" :aria-label="t('清除关键词')"
+          hover-class="shop-search__press" @tap="keyword = ''"
+        >×</button>
+      </view>
+      <button
+        class="ss-reset-button shop-search__submit" :disabled="!keyword.trim()"
+        hover-class="shop-search__press" @tap="onSearch(keyword)"
+      >{{ t('搜索') }}</button>
+      <view v-if="history.length" class="shop-search__history">
+        <view class="shop-search__heading">
+          <text>{{ t('搜索历史') }}</text>
+          <button class="ss-reset-button shop-search__remove" hover-class="shop-search__press" @tap="clearHistory">
+            {{ t('清除搜索历史') }}
+          </button>
+        </view>
+        <view class="shop-search__tags">
+          <button
+            v-for="item in history" :key="item" class="ss-reset-button shop-search__tag"
+            hover-class="shop-search__press" @tap="onSearch(item)"
+          >{{ item }}</button>
+        </view>
       </view>
     </view>
   </s-layout>
 </template>
 
 <script setup>
-  import { t } from '@/sheep/i18n';
-  import { reactive } from 'vue';
-  import sheep from '@/sheep';
+  import { ref } from 'vue';
   import { onLoad } from '@dcloudio/uni-app';
+  import { t } from '@/sheep/i18n';
+  import sheep from '@/sheep';
 
-  const state = reactive({
-    historyList: [],
-  });
+  const keyword = ref('');
+  const history = ref([]);
 
-  // 搜索
-  function onSearch(keyword) {
-    if (!keyword) {
-      return;
-    }
-    saveSearchHistory(keyword);
-    // 前往商品列表（带搜索条件）
-    sheep.$router.go('/pages/goods/list', { keyword });
+  function onSearch(value) {
+    const term = String(value || '').trim();
+    if (!term) return;
+    history.value = [term, ...history.value.filter((entry) => entry !== term)].slice(0, 10);
+    try { uni.setStorageSync('searchHistory', history.value); } catch { /* still allow navigation */ }
+    sheep.$router.go('/pages/goods/list', { keyword: encodeURIComponent(term) });
   }
 
-  // 保存搜索历史
-  function saveSearchHistory(keyword) {
-    // 如果关键词在搜索历史中，则把此关键词先移除
-    if (state.historyList.includes(keyword)) {
-      state.historyList.splice(state.historyList.indexOf(keyword), 1);
-    }
-    // 置顶关键词
-    state.historyList.unshift(keyword);
-
-    // 最多保留 10 条记录
-    if (state.historyList.length >= 10) {
-      state.historyList.length = 10;
-    }
-    uni.setStorageSync('searchHistory', state.historyList);
-  }
-
-  function onDelete() {
+  function clearHistory() {
     uni.showModal({
-      title: t('提示'),
-      content: t('确认清除搜索历史吗？'),
-      success: function (res) {
-        if (res.confirm) {
-          state.historyTag = [];
-          uni.removeStorageSync('searchHistory');
-        }
+      title: t('提示'), content: t('确认清除搜索历史吗？'),
+      success: ({ confirm }) => {
+        if (!confirm) return;
+        history.value = [];
+        try { uni.removeStorageSync('searchHistory'); } catch { /* current view is cleared */ }
       },
     });
   }
 
   onLoad(() => {
-    state.historyList = uni.getStorageSync('searchHistory') || [];
+    try {
+      const initial = uni.getStorageSync('searchHistory');
+      if (Array.isArray(initial)) history.value = [...new Set(initial.filter(
+        (value) => typeof value === 'string' && value.trim(),
+      ))].slice(0, 10);
+    } catch { /* history is optional */ }
   });
 </script>
 
 <style lang="scss" scoped>
-  .serach-title {
-    font-size: 30rpx;
-    font-weight: 500;
-    color: var(--ui-TC, #333333);
+  .shop-search { padding: 18rpx var(--page-gutter, 32rpx) 28rpx; }
+  .shop-search__field {
+    display: flex; align-items: center; gap: 12rpx; min-height: 50px;
+    padding: 0 16rpx; border: 1px solid var(--ui-Input-Border); border-radius: 22rpx;
+    background: var(--ui-BG); color: var(--shop-accent-text);
   }
-
-  .uni-searchbar {
-    padding-left: 0;
+  .shop-search__input { flex: 1; min-width: 0; min-height: 44px; font-size: 29rpx; color: var(--ui-TC); }
+  .shop-search-placeholder { color: var(--ui-Placeholder); }
+  .shop-search__clear { min-width: 44px; min-height: 44px; color: var(--ui-TC-2); font-size: 38rpx; }
+  .shop-search__submit {
+    margin-top: 14rpx; width: 100%; min-height: 44px; background: var(--ui-BG-Main);
+    color: var(--shop-action-text); border-radius: 20rpx; font-size: 28rpx; font-weight: 650;
   }
-
-  .serach-history {
-    font-weight: bold;
-    color: var(--ui-TC, #333333);
-    font-size: 30rpx;
+  .shop-search__submit[disabled] {
+    color: var(--ui-Disabled-TC) !important; background-color: var(--ui-BG-2) !important;
   }
-
-  .clean-history {
-    font-weight: 500;
-    color: var(--ui-TC-2, #999999);
-    font-size: 28rpx;
+  .shop-search__history { margin-top: 28rpx; }
+  .shop-search__heading {
+    display: flex; align-items: center; justify-content: space-between; gap: 14rpx;
+    color: var(--ui-TC); font-size: 31rpx; font-weight: 650;
   }
-
-  .history-btn {
-    padding: 0 38rpx;
-    height: 60rpx;
-    background: var(--ui-BG-2, #f5f6f8);
-    border-radius: 30rpx;
-    font-size: 28rpx;
-    color: var(--ui-TC, #333333);
-    max-width: 690rpx;
-    margin: 0 20rpx 20rpx 0;
+  .shop-search__remove {
+    min-height: 44px; color: var(--shop-accent-text); font-size: 25rpx;
+    white-space: normal; text-align: right; line-height: 1.25;
   }
+  .shop-search__tags { display: flex; align-items: center; flex-wrap: wrap; gap: 13rpx; }
+  .shop-search__tag {
+    max-width: 100%; min-height: 44px; padding: 6rpx 20rpx; color: var(--ui-TC);
+    border: 1px solid var(--ui-Line); border-radius: 18rpx; background: var(--ui-BG);
+    font-size: 27rpx; line-height: 1.25; white-space: normal; overflow-wrap: anywhere; word-break: break-word;
+  }
+  .shop-search__press { opacity: .74; }
 </style>

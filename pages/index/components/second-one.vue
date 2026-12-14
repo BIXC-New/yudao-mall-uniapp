@@ -1,90 +1,50 @@
-<!-- 分类展示：second-one 风格  -->
+<!-- 二级分类卡片：支持较长名称，缺失或加载失败的图片使用文字占位。 -->
 <template>
-  <view>
-    <!-- 一级分类的名字 -->
-    <view class="title-box ss-flex ss-col-center ss-row-center ss-p-b-30">
-      <view class="title-line-left" />
-      <view class="title-text ss-p-x-20">{{ props.data[activeMenu].name }}</view>
-      <view class="title-line-right" />
-    </view>
-    <!-- 二级分类的名字 -->
-    <view class="goods-item-box ss-flex ss-flex-wrap ss-p-b-20">
-      <view
-        class="goods-item"
-        v-for="item in props.data[activeMenu].children"
-        :key="item.id"
-        @tap="
-          sheep.$router.go('/pages/goods/list', {
-            categoryId: item.id,
-          })
-        "
-      >
-        <view class="goods-image-wrap">
-          <image class="goods-img" :src="item.picUrl" mode="aspectFill" />
-        </view>
-        <view class="ss-p-10">
-          <view class="goods-title ss-line-1">{{ item.name }}</view>
-        </view>
+  <view class="catalog-tiles">
+    <button v-for="item in items" :key="item.id"
+      class="ss-reset-button catalog-tile"
+      hover-class="catalog-tile--press"
+      @tap="sheep.$router.go('/pages/goods/list', { categoryId: item.id })"
+    >
+      <view class="catalog-tile__visual" aria-hidden="true">
+        <image
+          v-if="item.picUrl && failed[item.id] !== item.picUrl"
+          class="catalog-tile__image" :src="sheep.$url.cdn(item.picUrl)"
+          mode="aspectFill" lazy-load @error="failed[item.id] = item.picUrl"
+        />
+        <text v-else class="catalog-tile__initial">{{ firstLetter(item.name) }}</text>
       </view>
-    </view>
+      <view class="catalog-tile__name">{{ item.name }}</view>
+    </button>
   </view>
 </template>
 
 <script setup>
+  import { reactive } from 'vue';
   import sheep from '@/sheep';
-
-  const props = defineProps({
-    data: {
-      type: Object,
-      default: () => ({}),
-    },
-    activeMenu: [Number, String],
-  });
+  defineProps({ items: { type: Array, default: () => [] } });
+  const failed = reactive({});
+  const firstLetter = (label) => Array.from((label || '·').trim())[0]?.toUpperCase() || '·';
 </script>
 
 <style lang="scss" scoped>
-  .title-box {
-    .title-line-left,
-    .title-line-right {
-      width: 15px;
-      height: 1px;
-      background: var(--ui-Line);
-    }
+  .catalog-tiles { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 15rpx; }
+  .catalog-tile {
+    display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start;
+    width: calc((100% - 15rpx) / 2); min-height: 44px; min-width: 0; box-sizing: border-box;
+    overflow: hidden; border: 1px solid var(--ui-Line); border-radius: 20rpx;
+    color: var(--ui-TC); background: var(--ui-BG); text-align: left;
   }
-
-  .goods-item {
-    width: calc((100% - 20px) / 3);
-    margin-right: 10px;
-    margin-bottom: 10px;
-
-    &:nth-of-type(3n) {
-      margin-right: 0;
-    }
-
-    .goods-image-wrap {
-      position: relative;
-      padding-top: 100%;
-    }
-
-    .goods-img {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-    }
-
-    .goods-title {
-      font-size: 26rpx;
-      font-weight: bold;
-      color: var(--ui-TC);
-      line-height: 40rpx;
-      text-align: center;
-    }
-
-    .goods-price {
-      color: $red;
-      line-height: 40rpx;
-    }
+  .catalog-tile__visual { display: flex; align-items: center; justify-content: center; position: relative; height: 139rpx; width: 100%; background: var(--ui-BG-2); }
+  .catalog-tile__image { display: block; width: 100%; height: 100%; }
+  .catalog-tile__initial {
+    display: flex; align-items: center; justify-content: center; width: 57rpx; height: 57rpx;
+    border: 1px solid var(--ui-Line); border-radius: 50%; color: var(--shop-accent-text);
+    font-size: 32rpx; font-weight: 600;
   }
+  .catalog-tile__name {
+    display: block; padding: 11rpx 12rpx 13rpx; max-width: 100%;
+    font-size: 25rpx; line-height: 1.28; font-weight: 650; overflow-wrap: anywhere; word-break: break-word;
+  }
+  .catalog-tile--press { opacity: .74; }
 </style>

@@ -42,14 +42,14 @@ const cart = defineStore('cart', {
     // 添加购物车
     async add(goodsInfo) {
       // 添加购物项
-      const { code } = await CartApi.addCart({
+      const result = await CartApi.addCart({
         skuId: goodsInfo.id,
         count: goodsInfo.goods_num,
       });
-      // 刷新购物车列表
-      if (code === 0) {
-        await this.getList();
-      }
+      if (result?.code !== 0) return false;
+      // Updating the counter is best effort once the cart mutation has succeeded.
+      await this.getList().catch(() => {});
+      return true;
     },
 
     // 更新购物车
