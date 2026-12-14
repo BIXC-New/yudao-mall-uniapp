@@ -172,6 +172,11 @@ export function formatOrderStatusDescription(order) {
   return t('交易关闭');
 }
 
+// 与服务端同一口径：已退款、未发、售后中及已评价行不进入评价表单。
+export function canCommentItem(item) {
+  return !item.deliveryExcluded && item.afterSaleStatus === 0 && item.commentStatus === false;
+}
+
 /**
  * 处理订单的 button 操作按钮数组
  *
@@ -197,7 +202,7 @@ export function handleOrderButtons(order) {
     order.buttons.push('cancel');
     order.buttons.push('pay');
   }
-  if (order.status === 30 && !order.commentStatus) {
+  if (order.status === 30 && !order.commentStatus && order.items?.some(canCommentItem)) {
     // 发起评价
     order.buttons.push('comment');
   }
@@ -223,6 +228,10 @@ export function formatAfterSaleStatus(afterSale) {
     return t('商家待收货');
   }
   if (afterSale.status === 40) {
+    if (afterSale.refundState === 'WAITING') return t('渠道退款处理中');
+    if (afterSale.refundState === 'FAILURE') return t('退款失败，待商家处理');
+    if (afterSale.refundState === 'SUCCESS') return t('渠道已退款，待同步');
+    if (afterSale.refundState === 'REVIEW') return t('退款核对中');
     return t('等待退款');
   }
   if (afterSale.status === 50) {
@@ -256,7 +265,7 @@ export function formatAfterSaleStatusDescription(afterSale) {
     return t('退货退款申请待商家处理');
   }
   if (afterSale.status === 40) {
-    return t('等待退款');
+    return formatAfterSaleStatus(afterSale);
   }
   if (afterSale.status === 50) {
     return t('退款成功');

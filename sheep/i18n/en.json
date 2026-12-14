@@ -790,5 +790,9 @@
   "默认": "Default",
   "（每笔佣金的冻结期为": "(Each commission is held for",
   "（赠送": "(Bonus:",
-  "已退款，不随包裹发货": "Refunded and excluded from shipment"
+  "已退款，不随包裹发货": "Refunded and excluded from shipment",
+  "渠道退款处理中": "Refund in progress",
+  "退款失败，待商家处理": "Refund failed. Awaiting seller action",
+  "渠道已退款，待同步": "Refund issued by the payment provider. Update pending",
+  "退款核对中": "Refund under review"
 }

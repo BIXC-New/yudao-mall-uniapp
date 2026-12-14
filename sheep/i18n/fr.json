@@ -59,5 +59,11 @@
   "完成": "Terminer",
   "管理": "Gérer",
   "返回": "Retour",
-  "已退款，不随包裹发货": "Remboursé et non inclus dans le colis"
+  "已退款，不随包裹发货": "Remboursé et non inclus dans le colis",
+  "渠道退款处理中": "Remboursement en cours",
+  "退款失败，待商家处理": "Échec du remboursement, intervention du vendeur requise",
+  "渠道已退款，待同步": "Remboursement émis, mise à jour en attente",
+  "退款核对中": "Remboursement en vérification",
+  "等待退款": "En attente du remboursement",
+  "退款成功": "Remboursement effectué"
 }
