@@ -257,7 +257,11 @@
   }
 
   .pay-result-box {
-    padding: 60rpx 0;
+    padding: 60rpx 28rpx;
+    box-sizing: border-box;
+    text-align: center;
+    word-break: normal;
+    overflow-wrap: anywhere;
 
     .pay-waiting {
       margin-top: 20rpx;
@@ -292,9 +296,17 @@
     .btn-box {
       width: 100%;
 
+      flex-wrap: wrap;
+      gap: 16rpx;
+
+      .ss-reset-button {
+        flex: 1 1 200rpx;
+        min-height: 44px;
+        padding: 10rpx 16rpx;
+        white-space: normal;
+        line-height: 1.35;
+      }
       .back-btn {
-        width: 190rpx;
-        height: 70rpx;
         font-size: 28rpx;
         border: 2rpx solid var(--ui-Border, #dfdfdf);
         border-radius: 35rpx;
@@ -303,14 +315,12 @@
       }
 
       .check-btn {
-        width: 190rpx;
-        height: 70rpx;
         font-size: 28rpx;
         border: 2rpx solid var(--ui-Border, #dfdfdf);
         border-radius: 35rpx;
         font-weight: 400;
         color: var(--ui-TC, #595959);
-        margin-left: 32rpx;
+        background: var(--ui-BG-2);
       }
     }
 

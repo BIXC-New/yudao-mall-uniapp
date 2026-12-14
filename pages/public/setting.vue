@@ -1,12 +1,8 @@
 <template>
   <s-layout :bgStyle="{ color: '#fff' }" class="set-wrap" :title="t('系统设置')">
     <view class="header-box ss-flex-col ss-row-center ss-col-center">
-      <image
-        class="logo-img ss-m-b-46"
-        :src="sheep.$url.cdn(appInfo.logo)"
-        mode="aspectFit"
-      ></image>
-      <view class="name ss-m-b-24">{{ t(appInfo.name) }}</view>
+      <view class="settings-brand" aria-hidden="true">暮</view>
+      <view class="name ss-m-b-24">{{ t('暮雪商城') }}</view>
     </view>
 
     <view class="container-list">
@@ -87,8 +83,6 @@
           </view>
         </view>
       </view>
-      <view class="copyright-text ss-m-b-10">{{ t(appInfo.copyright) }}</view>
-      <view class="copyright-text">{{ appInfo.copytime }}</view>
     </view>
     <su-fixed bottom placeholder>
       <view class="ss-p-x-20 ss-p-b-40">
@@ -199,7 +193,8 @@
 <style lang="scss" scoped>
   .language-sheet {
     padding: 40rpx 32rpx;
-    color: #202634;
+    background: var(--ui-BG, #fff);
+    color: var(--ui-TC, #202634);
     .language-title { font-size: 36rpx; font-weight: 600; margin-bottom: 30rpx; }
     .language-row {
       display: flex;
@@ -207,7 +202,7 @@
       padding: 22rpx;
       margin-top: 14rpx;
       border-radius: 22rpx;
-      background: #f6f7fa;
+      background: var(--ui-BG-1, #f6f7fa);
       font-size: 29rpx;
       border: 2rpx solid transparent;
     }
@@ -219,9 +214,14 @@
       text-align: center;
       font-size: 24rpx;
       font-weight: 600;
-      background: white;
+      background: var(--ui-BG, #fff);
     }
-    .selected { background: #eff5ff; border-color: #5084ec; color: #245dc2; font-weight: 600; }
+    .selected {
+      background: var(--ui-BG-Main-light, #eff5ff);
+      color: var(--shop-accent-text, var(--ui-TC));
+      border-color: currentColor;
+      font-weight: 600;
+    }
   }
 
   .container-list {
@@ -233,12 +233,21 @@
   }
 
   .header-box {
-    padding: 100rpx 0;
+    padding: 60rpx 32rpx 32rpx;
+    text-align: center;
 
-    .logo-img {
-      width: 160rpx;
-      height: 160rpx;
-      border-radius: 50%;
+    .settings-brand {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 112rpx;
+      height: 112rpx;
+      margin-bottom: 22rpx;
+      border-radius: 30rpx;
+      color: var(--ui-BG-Main-TC);
+      background: var(--ui-BG-Main);
+      font-size: 50rpx;
+      font-weight: 700;
     }
 
     .name {
@@ -256,21 +265,17 @@
   }
 
   .set-footer {
-    margin: 100rpx 0 0 0;
-
-    .copyright-text {
-      font-size: 22rpx;
-      font-weight: 500;
-      color: var(--ui-TC-2, $gray-c);
-      line-height: 30rpx;
-    }
+    margin: 60rpx 32rpx 0;
+    text-align: center;
+    word-break: normal;
+    overflow-wrap: anywhere;
 
     .agreement-box {
       font-size: 26rpx;
       font-weight: 500;
 
       .tcp-text {
-        color: var(--ui-BG-Main);
+        color: var(--shop-accent-text, var(--ui-BG-Main));
       }
 
       .agreement-text {
@@ -281,7 +286,7 @@
 
   .loginout-btn {
     width: 100%;
-    height: 80rpx;
+    min-height: 44px;
     border-radius: 40rpx;
     font-size: 30rpx;
   }

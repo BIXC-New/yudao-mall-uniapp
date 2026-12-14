@@ -608,8 +608,12 @@
   }
 
   .apply-btn {
-    width: 140rpx;
-    height: 50rpx;
+    min-width: 140rpx;
+    max-width: 100%;
+    min-height: 36px;
+    padding: 8rpx 16rpx;
+    white-space: normal;
+    word-break: normal;
     border-radius: 25rpx;
     font-size: 24rpx;
     border: 2rpx solid var(--shop-accent-text, var(--ui-BG-Main));
@@ -640,8 +644,7 @@
     }
 
     .state-mark {
-      position: absolute;
-      right: calc(50% + 74rpx);
+      margin-right: 12rpx;
       width: 42rpx;
       height: 42rpx;
       display: flex;
@@ -757,9 +760,11 @@
 
     .progress-label {
       margin-top: 10rpx;
-      font-size: 20rpx;
+      font-size: 23rpx;
       line-height: 1.35;
-      white-space: nowrap;
+      word-break: normal;
+      overflow-wrap: anywhere;
+      max-width: 100%;
     }
   }
 
@@ -773,6 +778,7 @@
     font-weight: 500;
     color: var(--ui-TC);
 
+    > .ss-flex { flex-wrap: wrap; }
     .address-username {
       margin-right: 20rpx;
     }
@@ -927,15 +933,24 @@
 
   // 底部
   .footer-box {
-    height: 100rpx;
+    min-height: 56px;
+    padding-block: 6px;
+    flex-wrap: wrap;
+    row-gap: 8rpx;
     width: 100%;
     box-sizing: border-box;
     border-radius: 10rpx;
     padding-right: 20rpx;
 
+    .ss-reset-button {
+      min-width: 144rpx;
+      min-height: 40px;
+      padding: 10rpx 20rpx;
+      line-height: 1.35;
+      white-space: normal;
+      word-break: normal;
+    }
     .cancel-btn {
-      width: 160rpx;
-      height: 60rpx;
       background: var(--ui-BG-2, #eeeeee);
       border-radius: 30rpx;
       margin-right: 20rpx;
@@ -945,8 +960,6 @@
     }
 
     .pay-btn {
-      width: 160rpx;
-      height: 60rpx;
       font-size: 26rpx;
       border-radius: 30rpx;
       font-weight: 500;

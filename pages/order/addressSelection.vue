@@ -44,7 +44,7 @@
         </view>
         <view class="flex flex-wrap">
           <text class="default font-color" v-if="state.addressInfo.defaultStatus">{{ t('[默认]') }}</text>
-          <text class="line2">
+          <text class="address-copy">
             {{ state.addressInfo.areaName }} {{ state.addressInfo.detailAddress }}
           </text>
         </view>
@@ -69,7 +69,7 @@
           >{{ state.pickUpInfo.name }}
           <text class="phone">{{ state.pickUpInfo.phone }}</text>
         </view>
-        <view class="line1">
+        <view class="address-copy">
           {{ state.pickUpInfo.areaName }}{{ ', ' + state.pickUpInfo.detailAddress }}
         </view>
       </view>
@@ -173,152 +173,71 @@
     font-weight: 600;
   }
 
-  .allAddress .font-color {
-    color: var(--shop-accent-text, var(--ui-BG-Main)) !important;
-  }
-  .line2 {
-    width: 504rpx;
-  }
-  .textR {
-    text-align: right;
-  }
-
-  .line {
-    width: 100%;
-    height: 3rpx;
-  }
-
-  .line image {
-    width: 100%;
-    height: 100%;
-    display: block;
-  }
-
-  .address {
-    padding: 28rpx;
-    background-color: var(--ui-BG, #fff);
+  .allAddress {
+    padding: 24rpx var(--page-gutter, 30rpx);
     box-sizing: border-box;
   }
-
-  .address .addressCon {
-    width: 596rpx;
-    font-size: 26rpx;
-    color: var(--ui-TC-1, #525252);
-  }
-
-  .address .addressCon .name {
-    font-size: 30rpx;
-    color: var(--ui-TC, #282828);
-    font-weight: bold;
-    margin-bottom: 10rpx;
-  }
-
-  .address .addressCon .name .phone {
-    margin-left: 50rpx;
-  }
-
-  .address .addressCon .default {
-    margin-right: 12rpx;
-  }
-
-  .address .addressCon .setaddress {
-    color: var(--ui-TC, #303030);
-    font-size: 28rpx;
-  }
-
-  .address .iconfont {
-    font-size: 35rpx;
-    color: var(--ui-TC-2, #707070);
-  }
-
-  .allAddress {
-    width: 100%;
-    background: linear-gradient(to bottom, var(--ui-BG-Main) 0%, var(--ui-BG-1) 100%);
-    //padding: 100rpx 30rpx 0 30rpx;
-    padding-top: 100rpx;
-    padding-bottom: 10rpx;
-  }
-
   .allAddress .nav {
-    width: 690rpx;
-    margin: 0 auto;
+    display: flex;
+    min-width: 0;
+    gap: 8rpx;
   }
-
   .allAddress .nav .item {
     display: flex;
-    flex: 1;
-    align-items: center;
     justify-content: center;
-    min-height: 76rpx;
-    border-radius: 14rpx 14rpx 0 0;
-    background: #f7c1bd;
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    padding: 8rpx;
+    background: var(--ui-BG-2, #eee);
+    color: var(--ui-TC-2, #555);
     font-size: 28rpx;
+    text-align: center;
+    border-radius: 16rpx 16rpx 0 0;
   }
-
   .allAddress .nav .item.on {
-    position: relative;
-    width: 230rpx;
-  }
-
-  .allAddress .nav .item.on::before {
-    position: absolute;
-    bottom: 0;
-    content: t('快递配送');
-    font-size: 28rpx;
-    display: block;
-    height: 0;
-    width: 336rpx;
-    border-width: 0 20rpx 80rpx 0;
-    border-style: none solid solid;
-    border-color: transparent transparent var(--ui-BG);
+    background: var(--ui-BG, #fff);
     color: var(--shop-accent-text, var(--ui-BG-Main));
-    z-index: 2;
-    border-radius: 14rpx 36rpx 0 0;
-    text-align: center;
-    line-height: 80rpx;
+    font-weight: 600;
   }
-
-  .allAddress .nav .item:nth-of-type(2).on::before {
-    content: t('到店自提');
-    border-width: 0 0 80rpx 20rpx;
-    border-radius: 36rpx 14rpx 0 0;
+  .address {
+    display: flex;
+    align-items: center;
+    gap: 16rpx;
+    padding: 28rpx;
+    background: var(--ui-BG, #fff);
+    box-sizing: border-box;
+    border-radius: 0 0 20rpx 20rpx;
   }
-
-  .allAddress .nav .item.on2 {
-    position: relative;
+  .addressCon {
+    min-width: 0;
+    flex: 1;
+    line-height: 1.6;
+    font-size: 27rpx;
+    color: var(--ui-TC-2, #555);
+    overflow-wrap: anywhere;
+    word-break: normal;
   }
-
-  .allAddress .nav .item.on2::before {
-    position: absolute;
-    bottom: 0;
-    content: t('到店自提');
-    font-size: 28rpx;
-    display: block;
-    height: 0;
-    width: 401rpx;
-    border-width: 0 0 60rpx 60rpx;
-    border-style: none solid solid;
-    border-color: transparent transparent var(--ui-BG-Main-light);
-    color: var(--shop-accent-text, var(--ui-BG-Main));
-    border-radius: 36rpx 14rpx 0 0;
-    text-align: center;
-    line-height: 60rpx;
+  .addressCon .name,
+  .addressCon .setaddress {
+    font-size: 30rpx;
+    font-weight: 600;
+    color: var(--ui-TC, #282828);
   }
-
-  .allAddress .nav .item:nth-of-type(1).on2::before {
-    content: t('快递配送');
-    border-width: 0 60rpx 60rpx 0;
-    border-radius: 14rpx 36rpx 0 0;
+  .addressCon .name {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4rpx 20rpx;
+    margin-bottom: 8rpx;
   }
-
-  .allAddress .address {
-    width: 690rpx;
-    max-height: 180rpx;
-    margin: 0 auto;
+  .addressCon .phone {
+    font-size: 27rpx;
+    font-weight: 400;
+    color: var(--ui-TC-2, #555);
   }
-
-  .allAddress .line {
-    width: 100%;
-    margin: 0 auto;
-  }
+  .addressCon .default { margin-right: 8rpx; color: var(--shop-accent-text); }
+  .address .iconfont { font-size: 35rpx; color: var(--ui-TC-2, #707070); }
+  .line { height: 4rpx; margin-inline: 20rpx; }
+  .line image { display: block; width: 100%; height: 100%; }
 </style>

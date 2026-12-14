@@ -1,71 +1,45 @@
 <!-- 分销 - 订单明细 -->
 <template>
-  <s-layout :title="t('分销订单')" :class="state.scrollTop ? 'order-warp' : ''" navbar="inner">
-    <view
-      class="header-box"
-      :style="[
-        {
-          marginTop: '-' + Number(statusBarHeight + 88) + 'rpx',
-          paddingTop: Number(statusBarHeight + 108) + 'rpx',
-        },
-      ]"
-    >
-      <!-- 团队数据总览 -->
-      <view class="team-data-box ss-flex ss-col-center ss-row-between" style="width: 100%">
-        <view class="data-card" style="width: 100%">
-          <view class="total-item" style="width: 100%">
-            <view class="item-title" style="text-align: center">{{ t('累计推广订单（单）') }}</view>
-            <view class="total-num" style="text-align: center">
-              {{ state.totals }}
-            </view>
-          </view>
-        </view>
+  <s-layout :title="t('分销订单')">
+    <view class="commission-page">
+      <view class="commission-summary">
+        <text class="summary-label">{{ t('累计推广订单（单）') }}</text>
+        <text class="summary-value">{{ state.totals }}</text>
       </view>
-    </view>
 
-    <!-- tab -->
-    <su-sticky bgColor="#fff">
-      <su-tabs
-        :list="tabMaps"
-        :scrollable="false"
-        :current="state.currentTab"
-        @change="onTabsChange"
-      >
-      </su-tabs>
-    </su-sticky>
+      <view class="commission-toolbar order-tabs">
+        <button
+          v-for="(tab, index) in tabMaps"
+          :key="tab.value"
+          class="commission-control"
+          :class="{ 'control-active': state.currentTab === index }"
+          :aria-pressed="state.currentTab === index"
+          @click="onTabsChange(index)"
+        >{{ tab.name }}</button>
+      </view>
 
-    <!-- 订单 -->
-    <view class="order-box">
-      <view class="order-item" v-for="item in state.pagination.list" :key="item">
-        <view class="order-header">
-          <view class="no-box ss-flex ss-col-center ss-row-between">
-            <text class="order-code">{{ t('订单编号：') }}{{ item.bizId }}</text>
-            <text class="order-state">
+      <view class="commission-results">
+        <view class="commission-row" v-for="item in state.pagination.list" :key="item.id || item.bizId">
+          <view class="row-main">
+            <text class="row-title">{{ item.title }}</text>
+            <text class="row-meta">{{ t('订单编号：') }}{{ item.bizId }}</text>
+            <text class="row-meta">{{ sheep.$helper.timeFormat(item.createTime, 'yyyy-mm-dd hh:MM:ss') }}</text>
+          </view>
+          <view class="row-actions">
+            <text class="row-status">
               {{ item.status === 0 ? t('待结算') : item.status === 1 ? t('已结算') : t('已取消') }}
-              {{ t('( 佣金') }} {{ fen2yuan(item.price) }} {{ t('元 )') }}
             </text>
-          </view>
-          <view class="order-from ss-flex ss-col-center ss-row-between">
-            <view class="from-user ss-flex ss-col-center">
-              <text>{{ item.title }}</text>
-            </view>
-            <view class="order-time">
-              {{ sheep.$helper.timeFormat(item.createTime, 'yyyy-mm-dd hh:MM:ss') }}
-            </view>
+            <text class="row-amount">{{ t('( 佣金') }} {{ fen2yuan(item.price) }} {{ t('元 )') }}</text>
           </view>
         </view>
+        <s-empty v-if="state.pagination.total === 0" icon="/static/order-empty.png" :text="t('暂无订单')" />
+        <uni-load-more
+          v-if="state.pagination.total > 0"
+          :status="state.loadStatus"
+          :content-text="{ contentdown: t('上拉加载更多') }"
+          @tap="loadMore"
+        />
       </view>
-      <!-- 数据为空 -->
-      <s-empty v-if="state.pagination.total === 0" icon="/static/order-empty.png" :text="t('暂无订单')" />
-      <!-- 加载更多 -->
-      <uni-load-more
-        v-if="state.pagination.total > 0"
-        :status="state.loadStatus"
-        :content-text="{
-          contentdown: t('上拉加载更多'),
-        }"
-        @tap="loadMore"
-      />
     </view>
   </s-layout>
 </template>
@@ -73,23 +47,15 @@
 <script setup>
   import { t } from '@/sheep/i18n';
   import sheep from '@/sheep';
-  import { onLoad, onPageScroll, onReachBottom } from '@dcloudio/uni-app';
+  import { onLoad, onReachBottom } from '@dcloudio/uni-app';
   import { reactive } from 'vue';
   import { concat } from '@/sheep/helper/lodash';
   import { resetPagination } from '@/sheep/helper/utils';
   import BrokerageApi from '@/sheep/api/trade/brokerage';
   import { fen2yuan } from '../../sheep/hooks/useGoods';
 
-  const statusBarHeight = sheep.$platform.device.statusBarHeight * 2;
-  const headerBg = sheep.$url.css('/static/img/shop/user/withdraw_bg.png');
-
-  onPageScroll((e) => {
-    state.scrollTop = e.scrollTop <= 100;
-  });
-
   const state = reactive({
     totals: 0, // 累计推广订单（单）
-    scrollTop: false,
 
     currentTab: 0,
     loadStatus: '',
@@ -117,9 +83,10 @@
   ];
 
   // 切换选项卡
-  function onTabsChange(e) {
+  function onTabsChange(index) {
+    if (state.currentTab === index) return;
     resetPagination(state.pagination);
-    state.currentTab = e.index;
+    state.currentTab = index;
     getOrderList();
   }
 
@@ -168,166 +135,12 @@
 </script>
 
 <style lang="scss" scoped>
-  .header-box {
-    box-sizing: border-box;
-    padding: 0 20rpx 20rpx 20rpx;
-    width: 750rpx;
-    background: v-bind(headerBg) no-repeat,
-      linear-gradient(90deg, var(--ui-BG-Main), var(--ui-BG-Main-gradient));
-    background-size: 750rpx 100%;
-
-    // 团队信息总览
-    .team-data-box {
-      .data-card {
-        width: 305rpx;
-        background: var(--ui-BG, #ffffff);
-        border-radius: 20rpx;
-        padding: 20rpx;
-
-        .total-item {
-          margin-bottom: 30rpx;
-
-          .item-title {
-            font-size: 24rpx;
-            font-weight: 500;
-            color: var(--ui-TC-2, #999999);
-            line-height: normal;
-            margin-bottom: 20rpx;
-          }
-
-          .total-num {
-            font-size: 38rpx;
-            font-weight: 500;
-            color: var(--ui-TC, #333333);
-            font-family: OPPOSANS;
-          }
-        }
-
-        .category-num {
-          font-size: 26rpx;
-          font-weight: 500;
-          color: var(--ui-TC, #333333);
-          font-family: OPPOSANS;
-        }
-      }
-    }
-
-    // 直推
-    .direct-box {
-      margin-top: 20rpx;
-
-      .direct-item {
-        width: 340rpx;
-        background: var(--ui-BG, #ffffff);
-        border-radius: 20rpx;
-        padding: 20rpx;
-        box-sizing: border-box;
-
-        .item-title {
-          font-size: 22rpx;
-          font-weight: 500;
-          color: var(--ui-TC-2, #999999);
-          margin-bottom: 6rpx;
-        }
-
-        .item-value {
-          font-size: 38rpx;
-          font-weight: 500;
-          color: var(--ui-TC, #333333);
-          font-family: OPPOSANS;
-        }
-      }
-    }
-  }
-
-  // 订单
-  .order-box {
-    .order-item {
-      background: var(--ui-BG, #ffffff);
-      border-radius: 10rpx;
-      margin: 20rpx;
-
-      .order-footer {
-        padding: 20rpx;
-        font-size: 24rpx;
-        color: var(--ui-TC-2, #999);
-      }
-
-      .order-header {
-        .no-box {
-          padding: 20rpx;
-
-          .order-code {
-            font-size: 26rpx;
-            font-weight: 500;
-            color: var(--ui-TC, #333333);
-          }
-
-          .order-state {
-            font-size: 26rpx;
-            font-weight: 500;
-            color: var(--ui-BG-Main);
-          }
-        }
-
-        .order-from {
-          padding: 20rpx;
-
-          .from-user {
-            font-size: 24rpx;
-            font-weight: 400;
-            color: var(--ui-TC-2, #666666);
-
-            .user-avatar {
-              width: 26rpx;
-              height: 26rpx;
-              border-radius: 50%;
-              margin-right: 8rpx;
-            }
-
-            .user-name {
-              font-size: 24rpx;
-              font-weight: 400;
-              color: var(--ui-TC-2, #999999);
-            }
-          }
-
-          .order-time {
-            font-size: 24rpx;
-            font-weight: 400;
-            color: var(--ui-TC-2, #999999);
-          }
-        }
-      }
-
-      .commission-box {
-        .name {
-          font-size: 24rpx;
-          font-weight: 400;
-          color: var(--ui-TC-2, #999999);
-        }
-      }
-
-      .commission-num {
-        font-size: 30rpx;
-        font-weight: 500;
-        color: $red;
-        font-family: OPPOSANS;
-
-        &::before {
-          content: '￥';
-          font-size: 22rpx;
-        }
-      }
-
-      .order-status {
-        line-height: 30rpx;
-        padding: 0 10rpx;
-        border-radius: 30rpx;
-        margin-left: 20rpx;
-        font-size: 24rpx;
-        color: var(--ui-BG-Main);
-      }
-    }
+  @import "./commission-page.scss";
+  .order-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12rpx;
+    padding: 16rpx;
+    > button { flex: 1 1 128rpx; }
   }
 </style>

@@ -4,7 +4,7 @@
     <su-sticky bgColor="var(--ui-BG)">
       <su-tabs
         :list="tabMaps"
-        :scrollable="false"
+        :scrollable="longTabs"
         @change="onTabsChange"
         :current="state.currentTab"
       />
@@ -122,6 +122,7 @@
 </template>
 
 <script setup>
+  import { computed } from 'vue';
   import { t } from '@/sheep/i18n';
   import { reactive } from 'vue';
   import { onLoad, onReachBottom, onPullDownRefresh } from '@dcloudio/uni-app';
@@ -148,6 +149,7 @@
     loadStatus: '',
   });
 
+  const longTabs = computed(() => tabMaps.some((tab) => tab.name.length > 5));
   const tabMaps = [
     {
       get name() { return t('全部'); },
@@ -431,13 +433,22 @@
   }
 
   .order-list-card-box {
+    border-radius: var(--lux-radius, 20rpx);
+    border: 1px solid var(--ui-Line);
     .order-card-header {
-      height: 80rpx;
+      min-height: 84rpx;
+      padding-block: 12rpx;
+      box-sizing: border-box;
+      gap: 12rpx;
+      flex-wrap: wrap;
+      word-break: normal;
+      overflow-wrap: anywhere;
 
       .order-no {
+        color: var(--ui-TC-2);
+        min-width: 0;
         font-size: 26rpx;
         font-weight: 500;
-        color: var(--ui-TC, #303030);
       }
 
       .order-state {
@@ -459,6 +470,7 @@
     }
 
     .pay-box {
+      > .ss-flex { flex-wrap: wrap; justify-content: flex-end; gap: 8rpx; }
       .discounts-title {
         font-size: 24rpx;
         line-height: normal;
@@ -466,7 +478,9 @@
       }
 
       .discounts-money {
-        font-size: 24rpx;
+        white-space: nowrap;
+        font-weight: 600;
+        font-size: 30rpx;
         line-height: normal;
         color: var(--ui-TC-2, #777777);
         font-family: OPPOSANS;
@@ -478,7 +492,22 @@
     }
 
     .order-card-footer {
-      height: 100rpx;
+      min-height: 100rpx;
+      padding-block: 16rpx;
+      box-sizing: border-box;
+      > .ss-flex { flex-wrap: wrap; justify-content: flex-end; row-gap: 12rpx; }
+      .ss-reset-button {
+        width: auto;
+        max-width: 100%;
+        min-width: 144rpx;
+        height: auto;
+        min-height: 38px;
+        padding: 10rpx 22rpx;
+        line-height: 1.35;
+        word-break: normal;
+        overflow-wrap: anywhere;
+        white-space: normal;
+      }
 
       .more-item-box {
         padding: 20rpx;

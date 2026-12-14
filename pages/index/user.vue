@@ -8,20 +8,19 @@
     :navbarStyle="template.navigationBar"
     onShareAppMessage
   >
-    <uni-list v-if="!template.components?.length" :border="false">
-      <uni-list-item
-        :title="t('用户信息')"
-        showArrow
-        clickable
-        @tap="sheep.$router.go('/pages/user/info')"
-      />
-      <uni-list-item
-        :title="t('我的订单')"
-        showArrow
-        clickable
-        @tap="sheep.$router.go('/pages/order/list')"
-      />
-    </uni-list>
+    <view v-if="!template.components?.length" class="account-menu">
+      <button
+        v-for="entry in shortcuts"
+        :key="entry.path"
+        class="ss-reset-button account-link"
+        hover-class="account-pressed"
+        @tap="sheep.$router.go(entry.path)"
+      >
+        <text class="account-symbol" :class="entry.icon" aria-hidden="true" />
+        <text class="account-label">{{ t(entry.label) }}</text>
+        <text class="cicon-forward" aria-hidden="true" />
+      </button>
+    </view>
     <s-block
       v-for="(item, index) in template.components"
       :key="index"
@@ -29,14 +28,17 @@
     >
       <s-block-item :type="item.id" :data="item.property" :styles="item.property.style" />
     </s-block>
-    <uni-list :border="false">
-      <uni-list-item
-        :title="t('系统设置')"
-        showArrow
-        clickable
+    <view class="account-menu">
+      <button
+        class="ss-reset-button account-link"
+        hover-class="account-pressed"
         @tap="sheep.$router.go('/pages/public/setting')"
-      />
-    </uni-list>
+      >
+        <text class="account-symbol cicon-settings-o" aria-hidden="true" />
+        <text class="account-label">{{ t('系统设置') }}</text>
+        <text class="cicon-forward" aria-hidden="true" />
+      </button>
+    </view>
   </s-layout>
 </template>
 
@@ -51,6 +53,13 @@
   uni.hideTabBar({
     fail: () => {},
   });
+
+  const shortcuts = [
+    { label: '用户信息', icon: 'cicon-my-o', path: '/pages/user/info' },
+    { label: '我的订单', icon: 'cicon-order-o', path: '/pages/order/list' },
+    { label: '售后列表', icon: 'cicon-repair-o', path: '/pages/order/aftersale/list' },
+    { label: '收货地址', icon: 'cicon-location-on-o', path: '/pages/user/address/list' },
+  ];
 
   const template = computed(() =>
     themePage(
@@ -73,4 +82,40 @@
   onPageScroll(() => {});
 </script>
 
-<style></style>
+<style lang="scss" scoped>
+  .account-menu {
+    margin: 24rpx var(--page-gutter, 32rpx);
+    padding: 0 24rpx;
+    background: var(--ui-BG, #fff);
+    border: 1px solid var(--ui-Line, #eee);
+    border-radius: var(--lux-radius, 24rpx);
+  }
+  .account-link {
+    display: flex;
+    align-items: center;
+    gap: 20rpx;
+    width: 100%;
+    min-height: 56px;
+    padding: 20rpx 0;
+    text-align: left;
+    color: var(--ui-TC, #252525);
+    font-size: 30rpx;
+    font-weight: 500;
+    white-space: normal;
+    line-height: 1.4;
+  }
+  .account-link + .account-link { border-top: 1px solid var(--ui-Line, #eee); }
+  .account-symbol {
+    width: 64rpx;
+    height: 64rpx;
+    line-height: 64rpx;
+    text-align: center;
+    font-size: 36rpx;
+    border-radius: 20rpx;
+    background: var(--ui-BG-1);
+    color: var(--shop-accent-text, var(--ui-BG-Main));
+  }
+  .account-label { flex: 1; min-width: 0; overflow-wrap: anywhere; word-break: normal; }
+  .cicon-forward { color: var(--ui-TC-2); font-size: 24rpx; }
+  .account-pressed { opacity: 0.7; }
+</style>

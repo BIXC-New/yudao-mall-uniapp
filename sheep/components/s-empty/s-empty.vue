@@ -53,7 +53,7 @@
     //主题色
     buttonColor: {
       type: String,
-      default: 'var(--ui-BG-Main)',
+      default: 'var(--shop-accent-text, var(--ui-BG-Main))',
     },
   });
 
@@ -70,6 +70,13 @@
 <style lang="scss" scoped>
   .empty-box {
     width: 100%;
+    box-sizing: border-box;
+    padding-inline: 40rpx;
+    padding-bottom: 32rpx;
+    text-align: center;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    word-break: normal;
   }
   .empty-icon {
     width: 240rpx;
@@ -82,8 +89,12 @@
   }
 
   .empty-btn {
-    width: 320rpx;
-    height: 70rpx;
+    min-width: 280rpx;
+    max-width: 100%;
+    min-height: 44px;
+    padding: 12rpx 32rpx;
+    white-space: normal;
+    line-height: 1.35;
     border: 2rpx solid v-bind('buttonColor');
     border-radius: 35rpx;
     font-weight: 500;

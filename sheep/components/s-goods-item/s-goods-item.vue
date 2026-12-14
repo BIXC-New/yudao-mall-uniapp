@@ -1,5 +1,5 @@
 <template>
-  <view>
+  <view class="line-product">
     <view>
       <slot name="top"></slot>
     </view>
@@ -19,8 +19,8 @@
         <view class="groupon-box">
           <slot name="groupon"></slot>
         </view>
-        <view class="ss-flex">
-          <view class="ss-flex ss-col-center">
+        <view class="line-meta ss-flex ss-col-center">
+          <view class="line-price ss-flex ss-col-center">
             <view
               class="price-text ss-flex ss-col-center"
               :style="[{ color: priceColor }]"
@@ -39,9 +39,9 @@
             <view v-if="num" class="total-text ss-flex ss-col-center">x {{ num }}</view>
             <slot name="priceSuffix"></slot>
           </view>
-        </view>
-        <view class="tool-box">
-          <slot name="tool"></slot>
+          <view class="tool-box">
+            <slot name="tool"></slot>
+          </view>
         </view>
         <view>
           <slot name="rightBottom"></slot>
@@ -121,6 +121,20 @@
 </script>
 
 <style lang="scss" scoped>
+  /* #ifdef MP */
+  :host { min-width: 0; flex: 1; }
+  /* #endif */
+  .line-product {
+    min-width: 0;
+    flex: 1;
+  }
+  .line-meta,
+  .line-price {
+    flex-wrap: wrap;
+    min-width: 0;
+    row-gap: 8rpx;
+  }
+  .line-meta { column-gap: 12rpx; }
   .point-img {
     width: 36rpx;
     height: 36rpx;
@@ -130,6 +144,7 @@
     padding: 20rpx;
 
     .img-box {
+      flex-shrink: 0;
       width: 164rpx;
       height: 164rpx;
       border-radius: 10rpx;
@@ -143,14 +158,13 @@
 
     .box-right {
       flex: 1;
-      // width: 500rpx;
-      // height: 164rpx;
-      position: relative;
+      min-width: 0;
+      word-break: normal;
+      overflow-wrap: anywhere;
 
       .tool-box {
-        position: absolute;
-        right: 0rpx;
-        bottom: -10rpx;
+        margin-left: auto;
+        max-width: 100%;
       }
     }
 
@@ -174,8 +188,9 @@
     }
 
     .price-text {
-      font-size: 24rpx;
-      font-weight: 500;
+      font-size: 27rpx;
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
       font-family: OPPOSANS;
       color: var(--shop-price, var(--shop-accent-text, var(--ui-BG-Main)));
     }

@@ -200,9 +200,13 @@
 </script>
 <style lang="scss" scoped>
   .card-btn {
-    // width: 144rpx;
-    padding: 0 16rpx;
-    height: 50rpx;
+    max-width: 100%;
+    padding: 8rpx 16rpx;
+    min-height: 36px;
+    line-height: 1.3;
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: anywhere;
     border-radius: 40rpx;
     background: linear-gradient(90deg, var(--ui-BG-Main), var(--ui-BG-Main-gradient));
     color: var(--ui-BG-Main-TC, #ffffff);

@@ -5,7 +5,7 @@
     <su-sticky bgColor="var(--ui-BG)">
       <su-tabs
         :list="tabMaps"
-        :scrollable="false"
+        :scrollable="longTabs"
         @change="onTabsChange"
         :current="state.currentTab"
       />
@@ -36,12 +36,11 @@
           </view>
           <text class="_icon-forward"></text>
         </view>
-        <view class="tool-btn-box ss-flex ss-col-center ss-row-right ss-p-r-20">
+        <view v-if="order?.buttons.includes('cancel')" class="tool-btn-box ss-flex ss-col-center ss-row-right ss-p-r-20">
           <view>
             <button
               class="ss-reset-button tool-btn"
               @tap.stop="onApply(order.id)"
-              v-if="order?.buttons.includes('cancel')"
             >
               {{ t('取消申请') }}
             </button>
@@ -61,6 +60,7 @@
 </template>
 
 <script setup>
+  import { computed } from 'vue';
   import { t } from '@/sheep/i18n';
   import sheep from '@/sheep';
   import { onLoad, onReachBottom } from '@dcloudio/uni-app';
@@ -86,6 +86,7 @@
     loadStatus: '',
   });
 
+  const longTabs = computed(() => tabMaps.some((tab) => tab.name.length > 5));
   const tabMaps = [
     {
       get name() { return t('全部'); },
@@ -176,30 +177,44 @@
   .list-box {
     background-color: var(--ui-BG, #fff);
 
+    margin-inline: 20rpx;
+    border-radius: var(--lux-radius, 20rpx);
+    border: 1px solid var(--ui-Line);
+    word-break: normal;
+    overflow-wrap: anywhere;
     .order-head {
-      padding: 0 25rpx;
-      height: 77rpx;
+      padding: 16rpx 20rpx;
+      min-height: 84rpx;
+      box-sizing: border-box;
+      gap: 12rpx;
+      flex-wrap: wrap;
+      .no { color: var(--ui-TC-2); font-size: 26rpx; }
+      .state { color: var(--shop-accent-text); font-size: 26rpx; font-weight: 600; }
     }
 
     .apply-box {
-      height: 82rpx;
+      min-height: 88rpx;
+      padding-block: 12rpx;
+      > .ss-flex { flex-wrap: wrap; gap: 8rpx; }
 
       .title {
         font-size: 24rpx;
       }
 
       .value {
-        font-size: 22rpx;
+        font-size: 25rpx;
         color: var(--ui-TC-1, #525252);
       }
     }
 
     .tool-btn-box {
-      height: 100rpx;
+      min-height: 100rpx;
 
       .tool-btn {
-        width: 160rpx;
-        height: 60rpx;
+        min-height: 38px;
+        padding: 12rpx 24rpx;
+        line-height: 1.35;
+        white-space: normal;
         background: var(--ui-BG-1, #f6f6f6);
         border-radius: 30rpx;
         font-size: 26rpx;

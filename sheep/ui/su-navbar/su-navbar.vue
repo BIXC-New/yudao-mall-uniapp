@@ -351,7 +351,7 @@
   }
 
   .uni-navbar__content_view {
-    // box-sizing: border-box;
+    min-width: 0;
   }
 
   .uni-navbar-btn-text {
@@ -417,9 +417,9 @@
     /* #ifndef APP-NVUE */
     // display: flex;
     /* #endif */
-    // flex: 1;
-    // padding: 0 10px;
-    // overflow: hidden;
+    max-width: calc(100% - 176px);
+    font-weight: 600;
+    line-height: 1.25;
     position: absolute;
     left: 50%;
     transform: translateX(-50%) translateY(-50%);

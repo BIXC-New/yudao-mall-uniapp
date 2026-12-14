@@ -241,7 +241,7 @@
 </script>
 
 <style lang="scss" scoped>
-  .discover { padding: 18rpx var(--page-gutter, 32rpx) 24rpx; }
+  .discover { word-break: normal; overflow-wrap: anywhere; padding: 18rpx var(--page-gutter, 32rpx) 24rpx; }
   .discover__hero {
     position: relative; isolation: isolate; overflow: hidden;
     padding: 38rpx 32rpx 34rpx; min-height: 244rpx; box-sizing: border-box;
@@ -270,7 +270,7 @@
     font-size: 52rpx; font-weight: 700; line-height: 1.15; overflow-wrap: break-word;
   }
   .discover__subtitle {
-    display: block; color: var(--ui-TC-1); font-size: 27rpx; line-height: 1.5;
+    display: block; max-width: 95%; color: var(--ui-TC-1); font-size: 27rpx; line-height: 1.5;
   }
   .discover__actions { display: flex; align-items: stretch; flex-wrap: wrap; gap: 14rpx; margin-top: 28rpx; }
   .discover__primary, .discover__secondary, .discover__quick-link, .discover__link {
@@ -278,16 +278,17 @@
     min-height: 44px; box-sizing: border-box; border-radius: 22rpx;
     font-size: 26rpx; font-weight: 600; white-space: normal; line-height: 1.26;
   }
+  .discover__primary, .discover__secondary { flex: 1 1 210rpx; min-width: 0; }
   .discover__primary { padding: 0 19rpx; background: var(--ui-BG-Main); color: var(--shop-action-text); }
   .discover__secondary { padding: 0 17rpx; background: var(--ui-BG); border: 1px solid var(--ui-Line); color: var(--ui-TC); }
   .discover__arrow { font-size: 29rpx; }
   .discover__press { opacity: .74; }
   .discover__section { margin-top: 28rpx; }
-  .discover__heading { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; margin-bottom: 12rpx; }
+  .discover__heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16rpx; margin-bottom: 12rpx; }
   .discover__heading-text { display: flex; align-items: center; gap: 12rpx; min-width: 0; }
   .discover__marker { font-size: 23rpx; color: var(--shop-accent-text); font-variant-numeric: tabular-nums; }
   .discover__heading-title { color: var(--ui-TC); font-size: 34rpx; font-weight: 700; }
-  .discover__link { padding: 0 8rpx; color: var(--shop-accent-text); min-width: 72px; }
+  .discover__link { padding: 0 8rpx; margin-left: auto; color: var(--shop-accent-text); min-width: 72px; }
   .discover__grid { display: flex; flex-wrap: wrap; align-items: stretch; column-gap: 20rpx; row-gap: 20rpx; }
   .discover__product {
     display: flex; flex-direction: column; align-items: stretch; text-align: left;
@@ -318,7 +319,7 @@
     display: flex; gap: 8rpx; justify-content: space-between; min-height: 34rpx;
     align-items: center; color: var(--shop-price);
   }
-  .discover__product-price { font-size: 28rpx; font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; }
+  .discover__product-price { font-size: 30rpx; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.25; overflow-wrap: anywhere; }
   .discover__quick { display: flex; gap: 14rpx; padding: 12rpx var(--page-gutter, 32rpx) 14rpx; }
   .discover__quick-link { flex: 1; padding: 0 12rpx; border: 1px solid var(--ui-Line); background: var(--ui-BG); color: var(--ui-TC); }
   .discover__quick-link text { color: var(--shop-accent-text); }

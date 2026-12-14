@@ -12,7 +12,7 @@
           },
         ]"
       >
-        <view class="ss-flex">
+        <view class="ss-flex steps-track">
           <view class="steps-item" v-for="(item, index) in state.list" :key="index">
             <view class="ss-flex">
               <text
@@ -222,57 +222,36 @@
 <style lang="scss" scoped>
   // 步骤条
   .steps-box {
+    box-sizing: border-box;
     width: 100%;
-    height: 190rpx;
     background: linear-gradient(90deg, var(--ui-BG-Main), var(--ui-BG-Main-gradient));
-    background-size: 750rpx 100%;
-    padding-left: 72rpx;
-
-    .steps-item {
-      .sicon-circleclose {
-        font-size: 24rpx;
-        color: var(--ui-BG-Main-TC, #ffffff);
-      }
-
-      .sicon-circlecheck {
-        font-size: 24rpx;
-      }
-
-      .steps-item-title {
-        font-size: 24rpx;
-        font-weight: 400;
-        margin-top: 16rpx;
-        margin-left: -36rpx;
-        width: 100rpx;
-        text-align: center;
-      }
-    }
+    color: var(--ui-BG-Main-TC, #fff);
+    padding: 0 20rpx 56rpx;
   }
-
-  .activity-color {
-    color: var(--ui-BG-Main-TC, #ffffff);
+  .steps-track { width: 100%; padding-top: 32rpx; align-items: flex-start; }
+  .steps-item {
+    flex: 1;
+    min-width: 0;
+    position: relative;
+    text-align: center;
+    > .ss-flex { justify-content: center; font-size: 34rpx; line-height: 40rpx; }
   }
-
-  .info-color {
-    color: var(--ui-BG-Main-TC, #ffffff);
-    opacity: 0.6;
+  .steps-item-title {
+    margin: 12rpx 8rpx 0;
+    font-size: 25rpx;
+    line-height: 1.4;
+    word-break: normal;
+    overflow-wrap: anywhere;
   }
-
-  .activity-bg {
-    background: var(--ui-BG-Main);
-  }
-
-  .info-bg {
-    background: var(--ui-BG-Main-light);
-  }
-
-  .status-forward {
-    color: var(--ui-TC-2, #666666);
-  }
-
+  .activity-color { font-weight: 600; }
+  .info-color, .info-bg { opacity: 0.7; }
   .line {
-    width: 270rpx;
-    height: 4rpx;
+    position: absolute;
+    top: 19rpx;
+    left: calc(50% + 28rpx);
+    width: calc(100% - 56rpx);
+    height: 3rpx;
+    background: currentColor;
   }
 
   // 服务状态
@@ -336,23 +315,32 @@
     margin: 0 20rpx;
 
     .aftersale-item {
-      height: 60rpx;
+      min-height: 72rpx;
+      gap: 12rpx;
+      padding: 8rpx 0;
+      word-break: normal;
+      overflow-wrap: anywhere;
 
       .copy-btn {
         background: var(--ui-BG-2, #eeeeee);
         color: var(--ui-TC, #303030);
         border-radius: 20rpx;
-        width: 75rpx;
-        height: 40rpx;
+        padding: 8rpx 16rpx;
+        min-height: 36px;
+        flex: none;
+        line-height: 1.35;
         font-size: 22rpx;
       }
 
       .item-title {
+        flex: 0 0 28%;
         color: var(--ui-TC-2, #777777);
         font-size: 28rpx;
       }
 
       .item-content {
+        flex: 1;
+        min-width: 0;
         color: var(--ui-TC, #303030);
         font-size: 28rpx;
       }
@@ -361,19 +349,23 @@
 
   // 底部功能
   .foot_box {
-    height: 100rpx;
+    min-height: 56px;
+    flex-wrap: wrap;
+    gap: 10rpx;
+    padding: 8rpx 16rpx;
     background-color: var(--ui-BG, #fff);
     display: flex;
     align-items: center;
     justify-content: flex-end;
 
     .btn {
-      width: 160rpx;
-      line-height: 60rpx;
+      min-height: 40px;
+      line-height: 1.35;
+      white-space: normal;
+      word-break: normal;
       background: var(--ui-BG-2, #eeeeee);
       border-radius: 30rpx;
-      padding: 0;
-      margin-right: 20rpx;
+      padding: 8rpx 24rpx;
       font-size: 26rpx;
 
       font-weight: 400;

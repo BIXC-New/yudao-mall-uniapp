@@ -328,42 +328,47 @@
   }
 
   .wallet-num-box {
-    padding: 0 40rpx 80rpx;
+    padding: 0 26rpx 80rpx;
+    gap: 12rpx 20rpx;
+    flex-wrap: wrap;
     background: var(--ui-BG-Main) v-bind(headerBg) center/750rpx 100% no-repeat;
     border-radius: 0 0 5% 5%;
 
     .num-title {
       font-size: 26rpx;
       font-weight: 500;
-      color: $white;
+      color: var(--ui-BG-Main-TC, $white);
       margin-bottom: 20rpx;
     }
 
     .wallet-num {
       font-size: 60rpx;
       font-weight: 500;
-      color: $white;
+      color: var(--ui-BG-Main-TC, $white);
       font-family: OPPOSANS;
     }
 
     .log-btn {
-      width: 170rpx;
-      height: 60rpx;
-      line-height: 60rpx;
-      border: 1rpx solid $white;
+      min-height: 44px;
+      max-width: 100%;
+      line-height: 1.35;
+      border: 1rpx solid var(--ui-BG-Main-TC, $white);
       border-radius: 30rpx;
-      padding: 0;
+      padding: 8rpx 20rpx;
       font-size: 26rpx;
+      white-space: normal;
+      overflow-wrap: anywhere;
       font-weight: 500;
-      color: $white;
+      color: var(--ui-BG-Main-TC, $white);
     }
   }
 
   // 提现输入卡片
   .draw-card {
-    background-color: $white;
+    background-color: var(--ui-BG, #fff);
+    color: var(--ui-TC);
+    border: 1rpx solid var(--ui-Line, var(--ui-Border));
     border-radius: 20rpx;
-    width: 690rpx;
     min-height: 560rpx;
     margin: -60rpx 30rpx 30rpx 30rpx;
     padding: 30rpx;
@@ -378,6 +383,10 @@
     }
 
     .bank-box {
+      flex-wrap: wrap;
+      gap: 8rpx 14rpx;
+      overflow-wrap: anywhere;
+
       .name {
         font-size: 28rpx;
         font-weight: 500;
@@ -396,7 +405,8 @@
       }
 
       .input-box {
-        width: 624rpx;
+        width: 100%;
+        min-width: 0;
         height: 100rpx;
         margin-bottom: 40rpx;
 
@@ -417,9 +427,12 @@
       }
 
       .save-btn {
-        width: 616rpx;
-        height: 86rpx;
-        line-height: 86rpx;
+        width: 100%;
+        min-height: 44px;
+        line-height: 1.35;
+        padding: 12rpx;
+        white-space: normal;
+        color: var(--ui-BG-Main-TC);
         border-radius: 40rpx;
         margin-top: 80rpx;
       }
@@ -443,7 +456,8 @@
     }
 
     .input-box {
-      width: 624rpx;
+      width: 100%;
+      min-width: 0;
       height: 100rpx;
       margin-bottom: 40rpx;
 
@@ -463,9 +477,12 @@
     }
 
     .save-btn {
-      width: 616rpx;
-      height: 86rpx;
-      line-height: 86rpx;
+      width: 100%;
+      min-height: 44px;
+      line-height: 1.35;
+      padding: 12rpx;
+      white-space: normal;
+      color: var(--ui-BG-Main-TC);
       border-radius: 40rpx;
       margin-top: 80rpx;
     }
@@ -473,9 +490,8 @@
 
   // 提现说明
   .draw-notice {
-    width: 684rpx;
     background: var(--ui-BG, #ffffff);
-    border: 2rpx solid #fffaee;
+    border: 1rpx solid var(--ui-Line, var(--ui-Border));
     border-radius: 20rpx;
     margin: 20rpx 32rpx 0 32rpx;
     padding: 30rpx;

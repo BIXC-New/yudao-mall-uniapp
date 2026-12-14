@@ -9,6 +9,27 @@
     box-sizing: border-box;
   }
 
+  // 顶层只接管跟随主题的系统控件，装修页关闭跟随时保留自定义配色。
+  .uni-easyinput__content-input,
+  .uni-numbox__value {
+    background-color: var(--ui-Input-BG) !important;
+    border-radius: 12rpx;
+    font-variant-numeric: tabular-nums;
+  }
+  .uni-easyinput__content-input:focus-within,
+  .uni-numbox__value:focus-within {
+    box-shadow: inset 0 0 0 1px var(--shop-accent-text);
+  }
+  .ss-reset-button:focus-visible {
+    outline: 2px solid var(--shop-accent-text);
+    outline-offset: -2px;
+  }
+  .price-text,
+  .price-emphasis,
+  .total-num,
+  .value-text {
+    font-variant-numeric: tabular-nums;
+  }
   .ss-title-wrap {
     min-height: 44px;
     height: auto;

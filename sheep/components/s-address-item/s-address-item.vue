@@ -9,7 +9,7 @@
         <uni-tag
           class="ss-m-r-10"
           size="small"
-          custom-style="background-color: var(--ui-BG-Main); border-color: var(--ui-BG-Main); color: #fff;"
+          custom-style="background-color: var(--ui-BG-Main); border-color: var(--ui-BG-Main); color: var(--ui-BG-Main-TC, #fff);"
           v-if="props.item.defaultStatus"
           :text="t('默认')"
         />
@@ -24,10 +24,8 @@
       <view class="address-text ss-m-b-10">{{ t('请选择收货地址') }}</view>
     </view>
     <slot>
-      <button class="ss-reset-button edit-btn" @tap.stop="onEdit">
-        <view class="edit-icon ss-flex ss-row-center ss-col-center">
-          <image :src="sheep.$url.static('/static/img/shop/user/address/edit.png')" />
-        </view>
+      <button class="ss-reset-button edit-btn" :aria-label="t('编辑')" @tap.stop="onEdit">
+        <text>{{ t('编辑') }}</text>
       </button>
     </slot>
   </view>
@@ -70,7 +68,11 @@
     padding: 24rpx 30rpx;
 
     .item-left {
-      width: 600rpx;
+      flex: 1;
+      min-width: 0;
+      margin-right: 16rpx;
+      word-break: normal;
+      overflow-wrap: anywhere;
     }
 
     .area-text {
@@ -94,18 +96,14 @@
   }
 
   .edit-btn {
-    width: 44rpx;
-    height: 44rpx;
+    min-width: 44px;
+    min-height: 44px;
+    padding-inline: 14rpx;
+    font-size: 26rpx;
+    font-weight: 500;
+    color: var(--shop-accent-text, var(--ui-TC));
     background: var(--ui-BG-2);
-    border-radius: 50%;
-
-    .edit-icon {
-      width: 24rpx;
-      height: 24rpx;
-    }
-  }
-  image {
-    width: 100%;
-    height: 100%;
+    border-radius: 20rpx;
+    line-height: 1.3;
   }
 </style>

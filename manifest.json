@@ -214,7 +214,7 @@
     "async": {
       "timeout": 20000
     },
-    "title": "芋道商城",
+    "title": "暮雪商城",
     "optimization": {
       "treeShaking": {
         "enable": true

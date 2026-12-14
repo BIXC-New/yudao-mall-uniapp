@@ -4,11 +4,14 @@
       v-if="state.list.length === 0"
       icon="/static/cart-empty.png"
       :text="t('购物车空空如也,快去逛逛吧~')"
+      showAction
+      :actionText="t('再逛逛')"
+      actionUrl="/pages/goods/list"
     />
 
     <!-- 头部 -->
     <view v-if="state.list.length" class="cart-box ss-flex ss-flex-col ss-row-between">
-      <su-fixed placeholder>
+      <view class="cart-heading">
         <view class="cart-header ss-flex ss-col-center ss-row-between">
           <text class="cart-item-count">
             {{ t('共 {count} 件商品', { count: state.list.length }) }}
@@ -17,7 +20,7 @@
             {{ state.editMode ? t('取消') : t('编辑') }}
           </button>
         </view>
-      </su-fixed>
+      </view>
       <!-- 内容 -->
       <view class="cart-content ss-flex-1 ss-p-x-30 ss-m-b-40">
         <!-- #ifdef H5 -->
@@ -34,7 +37,7 @@
         </aside>
         <!-- #endif -->
         <view v-for="item in state.list" :key="item.id" class="goods-box ss-r-10 ss-m-b-14">
-          <view class="ss-flex ss-col-center">
+          <view class="cart-line ss-flex ss-col-center">
             <label class="check-box ss-flex ss-col-center ss-p-l-10" @tap="onSelectSingle(item.id)">
               <radio
                 :checked="state.selectedIds.includes(item.id)"
@@ -73,7 +76,7 @@
       <!-- 底部 -->
       <su-fixed v-if="state.list.length > 0" class="web-cart-mobile-footer" :isInset="false" :val="48" bottom placeholder>
         <view class="cart-footer ss-flex ss-col-center ss-row-between ss-p-x-30 border-bottom">
-          <view class="footer-left ss-flex ss-col-center">
+          <view class="footer-left ss-flex ss-col-center ss-row-between">
             <label class="check-box ss-flex ss-col-center ss-p-r-30" @tap="onSelectAll">
               <radio
                 :checked="state.isAllSelected"
@@ -83,9 +86,9 @@
               />
               <view class="ss-m-l-8"> {{ t('全选') }}</view>
             </label>
-            <text>{{ t('合计：') }}</text>
-            <view class="text-price price-text">
-              {{ fen2yuan(state.totalPriceSelected) }}
+            <view class="cart-sum">
+              <text>{{ t('合计：') }}</text>
+              <text class="text-price price-text">{{ fen2yuan(state.totalPriceSelected) }}</text>
             </view>
           </view>
           <view class="footer-right">
@@ -245,6 +248,9 @@
   .cart-box {
     width: 100%;
 
+    box-sizing: border-box;
+    min-width: 0;
+    .cart-content, .cart-heading { width: 100%; }
     .cart-header {
       min-height: 84rpx;
       padding: 0 var(--page-gutter, 32rpx);
@@ -259,7 +265,7 @@
 
     .cart-edit {
       min-width: 88rpx;
-      height: 56rpx;
+      min-height: 36px;
       padding: 0 20rpx;
       border: 1px solid var(--ui-Border, #ddd);
       border-radius: 28rpx;
@@ -269,12 +275,30 @@
     }
 
     .cart-footer {
-      height: 100rpx;
+      box-sizing: border-box;
+      min-height: 110rpx;
+      gap: 16rpx;
+      padding-top: 12rpx;
+      padding-bottom: 12rpx;
+      border-top: 1px solid var(--ui-Line);
+      .footer-left { flex: 1; min-width: 0; gap: 8rpx; }
+      .footer-right { flex-shrink: 0; }
+      .check-box { min-height: 40px; padding-right: 0; }
+      .cart-sum { text-align: right; font-size: 26rpx; }
+      .price-text {
+        white-space: nowrap;
+        font-size: 31rpx;
+        font-weight: 650;
+        font-variant-numeric: tabular-nums;
+      }
       background-color: var(--ui-BG, #fff);
 
       .pay-btn {
-        width: 180rpx;
-        height: 70rpx;
+        box-sizing: border-box;
+        min-width: 180rpx;
+        min-height: 44px;
+        padding: 12rpx 24rpx;
+        white-space: normal;
         font-size: 28rpx;
         line-height: 28rpx;
         font-weight: 500;
@@ -282,10 +306,25 @@
       }
     }
 
+    @media (max-width: 520px) {
+      .cart-footer { flex-wrap: wrap; gap: 0; }
+      .cart-footer .footer-left,
+      .cart-footer .footer-right,
+      .cart-footer .pay-btn { flex: 0 0 100%; width: 100%; }
+    }
+
     .cart-content {
+      box-sizing: border-box;
+      min-width: 0;
+      padding-top: 20rpx;
+      .cart-line { min-width: 0; }
+      .check-box { flex-shrink: 0; min-height: 44px; }
+
       .goods-box {
         background-color: var(--ui-BG, #fff);
         position: relative;
+        border: 1px solid var(--ui-Line);
+        overflow: hidden;
       }
       // 下架商品
       .down-box {
@@ -294,7 +333,8 @@
         top: 0;
         width: 100%;
         height: 100%;
-        background: rgba(#fff, 0.8);
+        background: var(--ui-BG, #fff);
+        opacity: 0.93;
         z-index: 2;
         display: flex;
         justify-content: center;

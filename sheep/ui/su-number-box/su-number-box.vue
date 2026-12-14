@@ -200,19 +200,24 @@
   }
 
   .uni-numbox__value {
-    width: 74rpx;
+    width: 76rpx;
+    min-width: 34px;
+    height: 32px;
+    border-radius: 10rpx;
+    background-color: var(--ui-Input-BG, var(--ui-BG-1, #f5f5f5));
     text-align: center;
     font-size: 30rpx;
   }
 
-  .cicon-move-round {
-    font-size: 44rpx;
-    color: var(--ui-BG-Main);
-  }
-
+  .cicon-move-round,
   .cicon-add-round {
-    font-size: 44rpx;
-    color: var(--ui-BG-Main);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 40px;
+    font-size: 23px;
+    color: var(--shop-accent-text, var(--ui-BG-Main));
   }
 
   .groupon-btn {

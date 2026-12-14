@@ -475,7 +475,7 @@
 <style lang="scss" scoped>
   :deep() {
     .uni-input-wrapper {
-      width: 320rpx;
+      min-width: 0;
     }
 
     .uni-easyinput__content-input {
@@ -494,6 +494,7 @@
     }
 
     .uni-easyinput__content {
+      background-color: var(--ui-Input-BG, var(--ui-BG)) !important;
       display: flex !important;
       align-items: center !important;
       justify-content: right !important;
@@ -522,7 +523,11 @@
   }
 
   .order-item {
-    height: 80rpx;
+    min-height: 88rpx;
+    gap: 16rpx;
+    word-break: normal;
+    overflow-wrap: anywhere;
+    > .ss-flex { min-width: 0; flex-wrap: wrap; justify-content: flex-end; }
     color: var(--ui-TC, #303030);
 
     .item-title {
@@ -561,7 +566,8 @@
   }
 
   .total-box-footer {
-    height: 90rpx;
+    min-height: 90rpx;
+    flex-wrap: wrap;
     color: var(--ui-TC, #303030);
 
     .total-num {
@@ -571,11 +577,20 @@
   }
 
   .footer-box {
-    height: 100rpx;
+    min-height: 56px;
+    padding-block: 6px;
+    box-sizing: border-box;
+    flex-wrap: wrap;
+    gap: 8rpx;
+    .price-emphasis { white-space: nowrap; font-size: 34rpx; font-weight: 600; }
 
     .submit-btn {
-      width: 240rpx;
-      height: 70rpx;
+      min-width: 240rpx;
+      max-width: 100%;
+      min-height: 44px;
+      padding: 10rpx 24rpx;
+      white-space: normal;
+      line-height: 1.3;
       font-size: 28rpx;
       font-weight: 500;
 

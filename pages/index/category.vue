@@ -222,7 +222,7 @@
 </script>
 
 <style lang="scss" scoped>
-  .catalog { min-width: 0; background: var(--ui-BG-1); }
+  .catalog { min-width: 0; word-break: normal; overflow-wrap: anywhere; background: var(--ui-BG-1); }
   .catalog__top { padding: 9px 28rpx 11px; height: 68px; box-sizing: border-box; }
   .catalog__search {
     display: flex; width: 100%; min-height: 44px; box-sizing: border-box;
@@ -237,11 +237,11 @@
   .catalog__menu {
     position: relative; display: flex; align-items: center; justify-content: flex-start;
     width: calc(100% - 14rpx); padding: 10rpx 12rpx 10rpx 18rpx; margin: 0 0 8rpx 8rpx;
-    text-align: left; min-height: 46px; border-radius: 15rpx; box-sizing: border-box;
-    color: var(--ui-TC-2); font-size: 25rpx; line-height: 1.35;
+    text-align: left; min-height: 48px; border-radius: 16rpx; box-sizing: border-box;
+    color: var(--ui-TC-2); font-size: 27rpx; line-height: 1.4;
   }
-  .catalog__menu-text { min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
-  .catalog__menu--selected { background: var(--ui-BG); color: var(--shop-accent-text); font-weight: 700; }
+  .catalog__menu-text { min-width: 0; white-space: normal; overflow-wrap: anywhere; word-break: break-word; }
+  .catalog__menu--selected { background: var(--ui-BG-Main-light, var(--ui-BG)); color: var(--shop-accent-text); font-weight: 700; }
   .catalog__menu--selected::before {
     position: absolute; content: ''; width: 5rpx; height: 30rpx; left: 2rpx; top: calc(50% - 15rpx);
     border-radius: 5rpx; background: var(--shop-accent-text);
