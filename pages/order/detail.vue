@@ -143,7 +143,13 @@
               </view>
             </template>
             <template #priceSuffix>
-              <button class="ss-reset-button tag-btn" v-if="item.status_text">
+              <text
+                v-if="item.deliveryExcluded || (state.orderInfo.status === 10 && item.afterSaleStatus === 20)"
+                class="tag-btn"
+              >
+                {{ t('已退款，不随包裹发货') }}
+              </text>
+              <button class="ss-reset-button tag-btn" v-else-if="item.status_text">
                 {{ item.status_text }}
               </button>
             </template>

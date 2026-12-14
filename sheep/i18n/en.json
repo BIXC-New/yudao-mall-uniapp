@@ -789,5 +789,6 @@
   "骑手 {name}": "Courier: {name}",
   "默认": "Default",
   "（每笔佣金的冻结期为": "(Each commission is held for",
-  "（赠送": "(Bonus:"
+  "（赠送": "(Bonus:",
+  "已退款，不随包裹发货": "Refunded and excluded from shipment"
 }
