@@ -2,13 +2,13 @@
   <view>
     <s-layout :onShareAppMessage="shareInfo" navbar="goods">
       <!-- 标题栏 -->
-      <detailNavbar />
+      <detailNavbar v-if="!storefront" />
 
       <!-- 骨架屏 -->
       <detailSkeleton v-if="state.skeletonLoading" />
       <s-shop-state
         v-else-if="state.loadFailed" error
-        :title="t('商品暂时加载不出来')" :action="t('重试')" @action="loadProduct"
+        :title="t('商品暂时加载不出来')" :action="t('重试')" @action="loadProduct()"
       />
       <!-- 下架/售罄提醒 -->
       <s-empty
@@ -28,6 +28,7 @@
             />
             <view v-else class="product-gallery__empty">{{ t('暂无商品图片') }}</view>
           </view>
+          <view class="web-product-info">
           <view v-if="hasSettlementPromotion" class="product-offer">
             <view class="product-offer__copy">
               <text class="product-offer__label">{{ t(activeOffer.promotionType === 4 ? '限时折扣' : '会员折扣') }}</text>
@@ -119,6 +120,16 @@
             <text class="cicon-forward" aria-hidden="true" />
           </button>
 
+          <!-- #ifdef H5 -->
+          <view v-if="storefront" class="web-buy-actions buy-box">
+            <template v-if="state.goodsInfo.stock > 0">
+              <button class="ss-reset-button add-btn" hover-class="product-press" @tap="openSku('cart')">{{ t('加入购物车') }}</button>
+              <button class="ss-reset-button buy-btn" hover-class="product-press" @tap="openSku('buy')">{{ t('立即购买') }}</button>
+            </template>
+            <button v-else class="ss-reset-button disabled-btn" disabled>{{ t('已售罄') }}</button>
+          </view>
+          <!-- #endif -->
+          </view>
           <!-- SKU picker stays mounted so switching buy/cart retains a valid selection. -->
           <s-select-sku
             :goodsInfo="state.goodsInfo"
@@ -146,7 +157,7 @@
         />
 
         <!-- 详情 tabbar -->
-        <detail-tabbar v-model="state.goodsInfo">
+        <detail-tabbar class="web-compact-actions" v-model="state.goodsInfo">
           <view class="buy-box" v-if="state.goodsInfo.stock > 0">
             <button
               class="ss-reset-button add-btn"
@@ -202,7 +213,10 @@
   import detailContentCard from './components/detail/detail-content-card.vue';
   import detailActivityTip from './components/detail/detail-activity-tip.vue';
   import { isEmpty } from '@/sheep/helper/lodash';
+  import { isWebStorefront, onWebLocaleRefresh } from '@/sheep/helper/use-web-storefront';
   import SpuApi from '@/sheep/api/product/spu';
+
+  const storefront = isWebStorefront();
 
   onPageScroll(() => {});
   import OrderApi from '@/sheep/api/trade/order';
@@ -401,29 +415,33 @@
     }
   }
 
-  async function loadProduct() {
-    state.skeletonLoading = true;
-    state.loadFailed = false;
+  let productRequest = 0;
+  async function loadProduct(quiet = false) {
+    const request = ++productRequest;
+    if (!quiet) { state.skeletonLoading = true; state.loadFailed = false; }
     try {
       const res = await SpuApi.getSpuDetail(state.goodsId);
+      if (request !== productRequest) return;
       if (!res) throw new Error('catalog');
       if (res.code !== 0 || !res.data) {
-        state.goodsInfo = null;
+        if (!quiet) state.goodsInfo = null;
         return;
       }
       state.goodsInfo = res.data;
       void getSettlementByIds(state.goodsId).catch(() => {});
       if (isLogin.value) {
         FavoriteApi.isFavoriteExists(state.goodsId, 'goods').then((result) => {
-          if (result?.code === 0) state.goodsInfo.favorite = result.data;
+          if (request === productRequest && state.goodsInfo && result?.code === 0) state.goodsInfo.favorite = result.data;
         }).catch(() => {});
       }
     } catch {
-      state.loadFailed = true;
+      if (!quiet && request === productRequest) state.loadFailed = true;
     } finally {
-      state.skeletonLoading = false;
+      if (request === productRequest) state.skeletonLoading = false;
     }
   }
+
+  onWebLocaleRefresh(() => state.goodsId && loadProduct(Boolean(state.goodsInfo?.id)));
 
   onLoad((options) => {
     if (!options.id) {
@@ -510,4 +528,29 @@
   .product-offer__price { display: flex; gap: 11rpx; flex-wrap: wrap; align-items: baseline; margin-top: 5rpx; font-size: 38rpx; font-weight: 700; }
   .product-offer__old { font-size: 25rpx; font-weight: 500; text-decoration: line-through; }
   .product-offer__time { font-size: 23rpx; }
+
+
+</style>
+
+<style lang="scss">
+  /* #ifdef H5 */
+
+  .web-buy-actions { display: none; }
+  @media (min-width: 920px) {
+    .web-storefront .detail-swiper-selector {
+      display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 25px; align-items: start;
+    }
+    .web-storefront .product-gallery { margin: 0; }
+    .web-storefront .product-gallery uni-swiper { height: min(42vw, 560px) !important; }
+    .web-storefront .web-product-info { display: flex; flex-direction: column; gap: 15px; }
+    .web-storefront .web-product-info .detail-card,
+    .web-storefront .web-product-info .product-offer { margin: 0; width: 100%; }
+    .web-storefront .title-card { padding: 22px; }
+    .web-storefront .title-text { font-size: 29px; }
+    .web-storefront .subtitle-text { font-size: 16px; }
+    .web-storefront .web-buy-actions { display: flex; margin: 0; gap: 12px; }
+    .web-storefront .web-buy-actions button { min-height: 48px; font-size: 16px; }
+    .web-storefront .web-compact-actions { display: none; }
+  }
+  /* #endif */
 </style>

@@ -47,4 +47,18 @@
     font-size: 25rpx; line-height: 1.28; font-weight: 650; overflow-wrap: anywhere; word-break: break-word;
   }
   .catalog-tile--press { opacity: .74; }
+
+
+</style>
+
+<style lang="scss">
+  /* #ifdef H5 */
+
+  @media (min-width: 920px) {
+    .web-storefront .catalog-tiles { gap: 16px; }
+    .web-storefront .catalog-tile { width: calc((100% - 48px) / 4); }
+    .web-storefront .catalog-tile__visual { height: clamp(80px,10vw,155px); }
+    .web-storefront .catalog-tile__name { padding: 12px; font-size: 15px; }
+  }
+  /* #endif */
 </style>

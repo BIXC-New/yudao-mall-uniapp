@@ -1,5 +1,7 @@
 import { t } from '@/sheep/i18n';
 import sheep from '@/sheep';
+import { isWebStorefront } from '@/sheep/helper/use-web-storefront';
+import { webAlipayChannel, isAlipayRedirect } from '@/sheep/helper/web-storefront.mjs';
 // #ifdef H5
 import $wxsdk from '@/sheep/libs/sdk-h5-weixin';
 // #endif
@@ -45,6 +47,7 @@ export default class SheepPay {
       H5: {
         wechat: () => this.wechatWapPay(),
         alipay: () => this.redirectPay(),
+        alipay_pc: () => this.alipayPcPay(),
         wallet: () => this.walletPay(),
         mock: () => this.mockPay(),
       },
@@ -53,12 +56,13 @@ export default class SheepPay {
   }
 
   // 预支付
-  async prepay(channel, returnUrl) {
+  async prepay(channel, returnUrl, displayMode) {
     const data = {
       id: this.id,
       channelCode: channel,
       channelExtras: {},
       ...(returnUrl && { returnUrl }),
+      ...(displayMode && { displayMode }),
     };
     if (['wx_pub', 'wx_lite'].includes(channel)) {
       const openid = await sheep.$platform.useProvider('wechat').getOpenid(true);
@@ -110,9 +114,26 @@ export default class SheepPay {
   }
 
   async redirectPay() {
-    const { code, data } = await this.prepay('alipay_wap', this.getResultUrl());
+    const web = isWebStorefront();
+    const { code, data } = await this.prepay('alipay_wap', this.getResultUrl(), web ? 'url' : undefined);
     if (code !== 0) return;
-    location.href = data.displayContent;
+    if (web) this.redirectToValidatedAlipay(data);
+    else location.href = data.displayContent;
+  }
+
+  async alipayPcPay() {
+    if (!isWebStorefront()) return this.payResult('fail');
+    const { code, data } = await this.prepay('alipay_pc', this.getResultUrl(), 'url');
+    if (code !== 0) return;
+    return this.redirectToValidatedAlipay(data);
+  }
+
+  redirectToValidatedAlipay(data) {
+    // Use a provider redirect URL, never inject a returned form/HTML into the storefront.
+    if (data?.displayMode !== 'url' || !isAlipayRedirect(data?.displayContent)) {
+      return this.payResult('fail');
+    }
+    location.assign(data.displayContent);
   }
 
   getResultUrl() {
@@ -290,7 +311,14 @@ export function getPayMethods(channels) {
 
   // 2. 处理【支付宝支付】
   const alipayMethod = payMethods[1];
-  if (
+  if (platform === 'H5' && isWebStorefront()) {
+    const desktop = typeof window !== 'undefined' && window.matchMedia('(min-width: 920px)').matches;
+    const channel = webAlipayChannel(channels, desktop);
+    if (channel) {
+      alipayMethod.disabled = false;
+      if (channel === 'alipay_pc') alipayMethod.value = 'alipay_pc';
+    }
+  } else if (
     (platform === 'H5' && channels.includes('alipay_wap')) ||
     (platform === 'WechatOfficialAccount' && channels.includes('alipay_wap')) ||
     (platform === 'WechatMiniProgram' && channels.includes('alipay_wap')) ||
@@ -309,7 +337,7 @@ export function getPayMethods(channels) {
   if (channels.includes('mock')) {
     mockMethod.disabled = false;
   }
-  return payMethods;
+  return isWebStorefront() ? payMethods.filter((method) => !method.disabled && method.value !== 'mock') : payMethods;
 }
 
 // 支付结果跳转,success:成功，fail:失败

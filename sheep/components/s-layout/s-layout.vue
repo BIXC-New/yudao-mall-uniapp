@@ -6,13 +6,16 @@
       'theme-' + sys?.mode,
       'main-' + sys?.theme,
       'font-' + sys?.fontSize,
-      { 'shop-theme': followTheme },
+      { 'shop-theme': followTheme, 'web-storefront': storefront },
     ]"
   >
     <view class="page-main" :style="[bgMain]">
+      <!-- #ifdef H5 -->
+      <s-web-header v-if="storefront" :active="webRoute" :initial-query="defaultSearch" />
+      <!-- #endif -->
       <!-- 顶部导航栏-情况1：默认通用顶部导航栏 -->
       <su-navbar
-        v-if="navbar === 'normal'"
+        v-if="!storefront && navbar === 'normal'"
         :title="title"
         statusBar
         :color="color || 'var(--ui-TC)'"
@@ -25,31 +28,34 @@
 
       <!-- 标准装修导航栏及分类、购物车的页面标题 -->
       <s-custom-navbar
-        v-else-if="navbarMode === 'normal' && (navbar === 'custom' || navbar === 'tab')"
+        v-if="!storefront && navbarMode === 'normal' && (navbar === 'custom' || navbar === 'tab')"
         :data="navbar === 'tab' ? tabNavbarStyle : navbarStyle"
         :pageTitle="navbar === 'tab' ? title : ''"
         :showLeftButton="showLeftButton"
       />
       <view class="page-body" :style="[bgBody]">
         <!-- 顶部导航栏-情况3：沉浸式头部 -->
-        <su-inner-navbar v-if="navbar === 'inner'" :title="title" />
+        <su-inner-navbar v-if="!storefront && navbar === 'inner'" :title="title" />
         <view
-          v-if="navbar === 'inner'"
+          v-if="!storefront && navbar === 'inner'"
           :style="[{ paddingTop: sheep?.$platform?.navbar + 'px' }]"
         ></view>
 
         <!-- 顶部导航栏-情况4：装修组件导航栏-沉浸式 -->
         <s-custom-navbar
-          v-if="navbar === 'custom' && navbarMode === 'inner'"
+          v-if="!storefront && navbar === 'custom' && navbarMode === 'inner'"
           :data="navbarStyle"
           :showLeftButton="showLeftButton"
         />
 
+        <!-- #ifdef H5 -->
+        <h1 v-if="storefront && title && webRoute !== '/pages/index/index'" class="web-page-title">{{ title }}</h1>
+        <!-- #endif -->
         <!-- 页面内容插槽 -->
         <slot />
 
         <!-- 底部导航 -->
-        <s-tabbar v-if="tabbar !== ''" :path="tabbar" />
+        <s-tabbar v-if="tabbar !== ''" class="web-compact-tabbar" :path="tabbar" />
       </view>
     </view>
 
@@ -71,6 +77,7 @@
   import { computed, onMounted } from 'vue';
   import sheep from '@/sheep';
   import { getThemeStyles } from '@/sheep/theme';
+  import { isWebStorefront } from '@/sheep/helper/use-web-storefront';
   import { isEmpty } from '@/sheep/helper/lodash';
   // #ifdef MP-WEIXIN
   import { onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app';
@@ -153,6 +160,8 @@
   });
   const emits = defineEmits(['search']);
 
+  const storefront = isWebStorefront();
+  const webRoute = storefront && typeof window !== 'undefined' ? window.location.pathname : '';
   const sysStore = sheep.$store('sys');
   const userStore = sheep.$store('user');
   const appStore = sheep.$store('app');
@@ -181,6 +190,7 @@
 
   // 背景1
   const bgMain = computed(() => {
+    if (storefront) return {};
     if (navbarMode.value === 'inner') {
       return {
         background: `${props.bgStyle.backgroundColor || props.bgStyle.color} url(${sheep.$url.cdn(
@@ -193,6 +203,7 @@
 
   // 背景2
   const bgBody = computed(() => {
+    if (storefront && (followTheme.value || props.navbar !== 'custom')) return {};
     if (navbarMode.value === 'normal') {
       return {
         background: `${props.bgStyle.backgroundColor || props.bgStyle.color} url(${sheep.$url.cdn(
@@ -287,4 +298,25 @@
       }
     }
   }
+  /* #ifdef H5 */
+  .web-storefront {
+    --web-edge: clamp(16px, 3vw, 40px);
+    height: auto;
+    min-height: 100vh;
+    .page-main { position: relative; }
+    .page-body {
+      max-width: 1320px; margin-inline: auto; padding: 14px var(--web-edge) 18px;
+      box-sizing: border-box;
+    }
+    .web-page-title {
+      margin: 0 0 17px; color: var(--ui-TC); font-weight: 700;
+      font-size: clamp(23px, 2.2vw, 33px); letter-spacing: -.02em; line-height: 1.2;
+    }
+  }
+  @media (min-width: 920px) {
+    .web-storefront .web-compact-tabbar { display: none; }
+    .web-storefront .page-body { padding-top: 26px; padding-bottom: 44px; }
+    .web-storefront .web-page-title { margin-bottom: 26px; }
+  }
+  /* #endif */
 </style>

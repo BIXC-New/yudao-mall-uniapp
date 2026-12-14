@@ -63,8 +63,11 @@ export function getThemeStyles(theme, config = {}, backgroundColor = '') {
   const surface = dark ? '#24211e' : '#ffffff';
   const text = dark ? '#f3eee5' : '#303030';
   const muted = dark ? '#302c27' : '#f1f1f1';
-  const primaryText =
+  const preferredActionText =
     contrast(primary, '#ffffff') >= contrast(primary, '#211c14') ? '#ffffff' : '#211c14';
+  // Preserve the merchant's background and established presets. On a failing midtone,
+  // pure black restores normal-text contrast (even white was below the threshold).
+  const primaryText = contrast(primary, preferredActionText) >= 4.5 ? preferredActionText : '#000000';
   // 金黄等浅色在白底上改用更深的同色系文字，按钮仍保留原主题色。
   const accentText = readableAccent(primary, surface);
   const promoBackground = blend(surface, primary, dark ? 0.22 : 0.12);

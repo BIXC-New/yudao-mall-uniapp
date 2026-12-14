@@ -97,6 +97,7 @@
   import { computed, reactive, ref } from 'vue';
   import { onShow } from '@dcloudio/uni-app';
   import { getLocale, t } from '@/sheep/i18n';
+  import { onWebLocaleRefresh } from '@/sheep/helper/use-web-storefront';
   import CategoryApi from '@/sheep/api/product/category';
   import SpuApi from '@/sheep/api/product/spu';
   import { handleTree } from '@/sheep/helper/utils';
@@ -149,7 +150,7 @@
   async function loadCategories() {
     const request = ++categoryRequest;
     const locale = getLocale();
-    const keep = loadedLocale === locale ? state.activeId : null;
+    const keep = state.activeId;
     state.status = 'loading';
     try {
       const result = await CategoryApi.getCategoryList();
@@ -201,6 +202,8 @@
   function loadMore() {
     if (listMode.value && state.loadStatus === 'more') void loadGoods();
   }
+
+  onWebLocaleRefresh(loadCategories);
 
   onShow(() => {
     uni.hideTabBar({ fail: () => {} });
@@ -269,4 +272,23 @@
   .catalog__motif view { position: absolute; inset: 0; border: 1px solid var(--shop-accent-text); border-radius: 50%; opacity: .36; }
   .catalog__motif view + view { inset: 21rpx; }
   .catalog__press { opacity: .75; }
+
+
+</style>
+
+<style lang="scss">
+  /* #ifdef H5 */
+
+  @media (min-width: 920px) {
+    .web-storefront .catalog__top { display: none; }
+    .web-storefront .catalog__body { gap: 24px; min-height: 470px; }
+    .web-storefront .catalog__rail { flex-basis: 220px; width: 220px; }
+    .web-storefront .catalog__menu { font-size: 15px; padding-inline: 15px; margin-left: 0; }
+    .web-storefront .catalog__content { padding: 0 0 25px; }
+    .web-storefront .catalog__hero { min-height: 178px; padding: 22px 25px 8px; }
+    .web-storefront .catalog__image { height: 136px; width: 160px; }
+    .web-storefront .catalog__title { font-size: 29px; }
+    .web-storefront .catalog__kicker, .web-storefront .catalog__all { font-size: 14px; }
+  }
+  /* #endif */
 </style>

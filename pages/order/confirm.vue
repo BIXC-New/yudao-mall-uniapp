@@ -1,7 +1,12 @@
 <template>
   <s-layout :title="t('确认订单')">
+    <view class="web-checkout-grid">
+    <view class="web-checkout-main">
     <!-- 头部地址选择【配送地址】【自提地址】 -->
-    <AddressSelection v-model="addressState" />
+    <view class="web-address-card">
+      <view v-if="storefront" class="web-checkout-heading">{{ t('收货地址') }}</view>
+      <AddressSelection v-model="addressState" />
+    </view>
     <view v-if="addressState.deliveryType === DeliveryTypeEnum.LOCAL.type" class="ss-p-20">
       <text v-if="state.orderInfo.localDeliveryUnavailableReason">
         {{ localizeServerMessage(state.orderInfo.localDeliveryUnavailableReason, '同城配送暂不可用') }}
@@ -18,7 +23,7 @@
         :key="item.skuId"
         :img="item.picUrl"
         :title="item.spuName"
-        :skuText="item.properties.map((property) => property.valueName).join(' ')"
+        :skuText="(item.properties || []).map((property) => property.valueName).join(' ')"
         :price="item.price"
         :num="item.count"
         marginBottom="10"
@@ -26,7 +31,13 @@
       <view class="order-item ss-flex ss-col-center ss-row-between ss-p-x-20 bg-white ss-r-10">
         <view class="item-title">{{ t('订单备注') }}</view>
         <view class="ss-flex ss-col-center">
+          <input
+            v-if="storefront" v-model="state.orderPayload.remark"
+            class="web-checkout-remark" maxlength="20"
+            :aria-label="t('订单备注')" :placeholder="t('建议留言前先与商家沟通')"
+          />
           <uni-easyinput
+            v-else
             maxlength="20"
             :placeholder="t('建议留言前先与商家沟通')"
             v-model="state.orderPayload.remark"
@@ -37,6 +48,9 @@
       </view>
     </view>
 
+    </view>
+    <view class="web-checkout-summary">
+    <view v-if="storefront" class="web-checkout-heading">{{ t('订单概览') }}</view>
     <!-- 价格信息 -->
     <view class="bg-white total-card-box ss-p-20 ss-m-b-14 ss-r-10">
       <view class="total-box-content border-bottom">
@@ -197,6 +211,16 @@
       </view>
     </view>
 
+    <!-- #ifdef H5 -->
+    <view v-if="storefront" class="web-checkout-actions">
+      <button class="ss-reset-button web-submit" @tap="onConfirm"
+        :disabled="state.loading || state.submitting || !state.quoteReady || webNeedsAddress">{{ t('提交订单') }}</button>
+      <view v-if="webNeedsAddress" class="web-checkout-hint">{{ t('请选择收货地址') }}</view>
+    </view>
+    <!-- #endif -->
+    </view>
+    </view>
+
     <!-- 选择优惠券弹框 -->
     <s-coupon-select
       v-model="state.couponInfo"
@@ -213,7 +237,7 @@
     />
 
     <!-- 底部 -->
-    <su-fixed bottom :opacity="false" bg="bg-white" placeholder :noFixed="false" :index="200">
+    <su-fixed class="web-checkout-mobile-footer" bottom :opacity="false" bg="bg-white" placeholder :noFixed="false" :index="200">
       <view class="footer-box border-top ss-flex ss-row-between ss-p-x-20 ss-col-center">
         <view class="total-box-footer ss-flex ss-col-center">
           <view class="total-num ss-font-30 price-emphasis">
@@ -223,7 +247,7 @@
         <button
           class="ss-reset-button ui-BG-Main-Gradient ss-r-40 submit-btn ui-Shadow-Main"
           @tap="onConfirm"
-          :disabled="state.loading || state.submitting || !state.quoteReady"
+          :disabled="state.loading || state.submitting || !state.quoteReady || (storefront && webNeedsAddress)"
         >
           {{ t('提交订单') }}
         </button>
@@ -234,8 +258,9 @@
 
 <script setup>
   import { localizeServerMessage, t } from '@/sheep/i18n';
-  import { reactive, ref, watch } from 'vue';
+  import { computed, reactive, ref, watch } from 'vue';
   import { onLoad } from '@dcloudio/uni-app';
+  import { isWebStorefront, onWebLocaleRefresh } from '@/sheep/helper/use-web-storefront';
   import AddressSelection from '@/pages/order/addressSelection.vue';
   import sheep from '@/sheep';
   import OrderApi from '@/sheep/api/trade/order';
@@ -405,6 +430,13 @@
       if (request === settlementRequest) state.loading = false;
     }
   }
+
+  const storefront = isWebStorefront();
+  const webNeedsAddress = computed(() =>
+    [DeliveryTypeEnum.EXPRESS.type, DeliveryTypeEnum.LOCAL.type].includes(addressState.value.deliveryType)
+    && !addressState.value.addressInfo?.id,
+  );
+  onWebLocaleRefresh(() => initialized && getOrderInfo());
 
   onLoad(async (options) => {
     if (!options.data) {
@@ -581,4 +613,45 @@
     font-size: 36rpx;
     color: var(--ui-TC-2, #777777);
   }
+
+
+</style>
+
+<style lang="scss">
+  /* #ifdef H5 */
+
+  .web-checkout-actions { display: none; }
+  .web-storefront .web-checkout-heading {
+    font-size: 17px; font-weight: 700; color: var(--ui-TC); padding: 12px 15px 8px;
+  }
+  .web-storefront .web-checkout-hint { margin-top: 8px; font-size: 13px; color: var(--ui-TC-2); }
+  .web-storefront .web-checkout-remark {
+    box-sizing: border-box; border: 1px solid var(--ui-Line); border-radius: 8px;
+    background: var(--ui-BG-2); color: var(--ui-TC); font-size: 14px;
+    height: 40px; width: min(100%, 335px); min-width: 0; padding: 0 9px;
+  }
+  @media (min-width: 920px) {
+    .web-storefront .web-checkout-mobile-footer { display: none; }
+    .web-storefront .web-checkout-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(280px,385px); gap: 28px; align-items: start; }
+    .web-storefront .web-checkout-summary { position: sticky; top: 15px; border: 1px solid var(--ui-Line); border-radius: 15px; background: var(--ui-BG); padding: 0 14px 14px; }
+    .web-storefront .web-address-card {
+      margin-bottom: 15px; border: 1px solid var(--ui-Line); border-radius: 14px; background: var(--ui-BG);
+    }
+    .web-storefront .web-address-card .allAddress { padding: 0 !important; background: transparent !important; }
+    .web-storefront .web-address-card .allAddress .line { display: none; }
+    .web-storefront .web-address-card .allAddress .address {
+      box-sizing: border-box; margin: 0; padding: 11px 16px 17px; width: 100%;
+      justify-content: space-between !important;
+      background: transparent; border: 0; border-radius: 0 !important;
+    }
+    .web-storefront .web-checkout-actions { display: block; }
+    .web-storefront .web-submit {
+      width: 100%; min-height: 48px; border-radius: 10px; font-size: 15px; font-weight: 650;
+      background: var(--ui-BG-Main); color: var(--shop-action-text);
+    }
+    .web-storefront .web-submit[disabled] {
+      background: var(--ui-BG-2) !important; color: var(--ui-Disabled-TC) !important;
+    }
+  }
+  /* #endif */
 </style>

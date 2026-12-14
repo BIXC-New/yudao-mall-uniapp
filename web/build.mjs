@@ -1,0 +1,71 @@
+import { spawnSync } from 'node:child_process';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const app = resolve(here, '..');
+const scratch = join(here, '.build');
+const src = join(scratch, 'app');
+const candidate = join(scratch, 'dist');
+const output = join(here, 'dist');
+const requirePackage = (p) => JSON.parse(readFileSync(p, 'utf8'));
+const desktop = requirePackage(join(here, 'package.json'));
+const installed = join(here, 'node_modules', '@dcloudio', 'vite-plugin-uni', 'bin', 'uni.js');
+if (!existsSync(installed)) throw new Error('Install the pinned web dependencies with npm ci before building.');
+
+rmSync(scratch, { recursive: true, force: true });
+mkdirSync(src, { recursive: true });
+const skipped = new Set(['web', '.git', 'node_modules', 'unpackage', '.idea', '.vscode', '.hbuilderx', 'tests']);
+const copyOptions = {
+  recursive: true,
+  filter: (path) => {
+    const rel = relative(app, path);
+    if (!rel) return true;
+    const parts = rel.split(/[\\/]/);
+    // Do not copy other build output, editor state or private local environment files.
+    return !parts.some((part) => skipped.has(part))
+      && parts.every((part) => !part.startsWith('.env') || part === '.env')
+      && !isAbsolute(rel);
+  },
+};
+for (const entry of readdirSync(app, { withFileTypes: true })) {
+  if (entry.isSymbolicLink() || !copyOptions.filter(join(app, entry.name))) continue;
+  cpSync(join(app, entry.name), join(src, entry.name), copyOptions);
+}
+const project = requirePackage(join(src, 'package.json'));
+writeFileSync(join(src, 'package.json'), JSON.stringify({
+  ...project, dependencies: desktop.dependencies, devDependencies: {},
+}, null, 2));
+const mod = (from) => join(here, 'node_modules', ...from.split('/')).replaceAll('\\', '/');
+writeFileSync(join(src, 'vite.web.config.js'), `
+  import base from './vite.config.js';
+  export default (...args) => {
+    const config = base(...args);
+    config.resolve = {
+      ...config.resolve,
+      alias: {
+        ...(config.resolve?.alias || {}),
+        vue: ${JSON.stringify(mod('@dcloudio/uni-h5-vue/dist/vue.runtime.esm.js'))},
+        ...${JSON.stringify(Object.fromEntries(
+          ['runtime-core','runtime-dom','reactivity','shared'].map((name) => ['@vue/' + name, mod('@vue/' + name)]),
+        ))},
+      },
+    };
+    return config;
+  };
+`);
+const env = {
+  ...process.env, CI: 'true', UNI_INPUT_DIR: src, UNI_OUTPUT_DIR: candidate,
+  SHOPRO_WEB_STOREFRONT: '1',
+  // Same origin by default; no copying of local secrets or reliance on a CDN gateway.
+  SHOPRO_BASE_URL: process.env.SHOPRO_BASE_URL ?? '',
+};
+const result = spawnSync(process.execPath, [installed, 'build', '-p', 'h5', '--config', 'vite.web.config.js'], {
+  cwd: src, env, stdio: 'inherit',
+});
+if (result.error) throw result.error;
+if (result.status !== 0 || !existsSync(join(candidate, 'index.html'))) process.exit(result.status || 1);
+rmSync(output, { recursive: true, force: true });
+renameSync(candidate, output);
+console.log('Web storefront built at web/dist.');

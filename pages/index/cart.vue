@@ -20,6 +20,19 @@
       </su-fixed>
       <!-- 内容 -->
       <view class="cart-content ss-flex-1 ss-p-x-30 ss-m-b-40">
+        <!-- #ifdef H5 -->
+        <aside v-if="storefront" class="web-cart-summary">
+          <h2>{{ t('订单概览') }}</h2>
+          <button class="ss-reset-button web-cart-summary__select" :aria-pressed="state.isAllSelected"
+            @tap="onSelectAll">{{ t(state.isAllSelected ? '取消全选' : '全选') }}</button>
+          <div class="web-cart-summary__row"><span>{{ t('合计：') }}</span>
+            <strong>￥{{ fen2yuan(state.totalPriceSelected) }}</strong></div>
+          <button v-if="!state.editMode" class="ss-reset-button web-cart-summary__action"
+            :disabled="checking || !state.selectedIds?.length" @tap="onConfirm">{{ t('去结算') }}</button>
+          <button v-else class="ss-reset-button web-cart-summary__action"
+            :disabled="!state.selectedIds?.length" @tap="onDelete">{{ t('删除') }}</button>
+        </aside>
+        <!-- #endif -->
         <view v-for="item in state.list" :key="item.id" class="goods-box ss-r-10 ss-m-b-14">
           <view class="ss-flex ss-col-center">
             <label class="check-box ss-flex ss-col-center ss-p-l-10" @tap="onSelectSingle(item.id)">
@@ -48,7 +61,7 @@
                 <su-number-box
                   v-model="item.count"
                   :max="item.sku.stock"
-                  :min="0"
+                  :min="storefront ? 1 : 0"
                   :step="1"
                   @change="onNumberChange($event, item)"
                 />
@@ -58,7 +71,7 @@
         </view>
       </view>
       <!-- 底部 -->
-      <su-fixed v-if="state.list.length > 0" :isInset="false" :val="48" bottom placeholder>
+      <su-fixed v-if="state.list.length > 0" class="web-cart-mobile-footer" :isInset="false" :val="48" bottom placeholder>
         <view class="cart-footer ss-flex ss-col-center ss-row-between ss-p-x-30 border-bottom">
           <view class="footer-left ss-flex ss-col-center">
             <label class="check-box ss-flex ss-col-center ss-p-r-30" @tap="onSelectAll">
@@ -103,7 +116,8 @@
   import sheep from '@/sheep';
   import { onShow } from '@dcloudio/uni-app';
   import SpuApi from '@/sheep/api/product/spu';
-  import { computed, reactive } from 'vue';
+  import { computed, reactive, ref } from 'vue';
+  import { isWebStorefront, onWebLocaleRefresh } from '@/sheep/helper/use-web-storefront';
   import { fen2yuan } from '@/sheep/hooks/useGoods';
   import { isEmpty } from '@/sheep/helper/utils';
 
@@ -112,6 +126,8 @@
     fail: () => {},
   });
 
+  const storefront = isWebStorefront();
+  const checking = ref(false);
   const cart = sheep.$store('cart');
 
   const state = reactive({
@@ -140,6 +156,7 @@
 
   // 结算
   async function onConfirm() {
+    if (checking.value) return;
     const items = [];
     state.selectedList = state.list.filter((item) => state.selectedIds.includes(item.id));
     state.selectedList.map((item) => {
@@ -155,12 +172,15 @@
       sheep.$helper.toast(t('请先选择商品'));
       return;
     }
-    await validateDeliveryType(state.selectedList.map((item) => item.spu).map((spu) => spu.id));
-    sheep.$router.go('/pages/order/confirm', {
-      data: JSON.stringify({
-        items,
-      }),
-    });
+    checking.value = true;
+    try {
+      await validateDeliveryType(state.selectedList.map((item) => item.spu).map((spu) => spu.id));
+      sheep.$router.go('/pages/order/confirm', { data: JSON.stringify({ items }) });
+    } catch {
+      // Existing validation handles user feedback; do not continue to checkout.
+    } finally {
+      checking.value = false;
+    }
   }
 
   /**
@@ -211,8 +231,10 @@
   }
 
   function getCartList() {
-    cart.getList();
+    return cart.getList();
   }
+
+  onWebLocaleRefresh(getCartList);
 
   onShow(() => {
     getCartList();
@@ -282,4 +304,43 @@
       }
     }
   }
+
+
+</style>
+
+<style lang="scss">
+  /* #ifdef H5 */
+
+  .web-cart-summary { display: none; }
+  @media (min-width: 920px) {
+    .web-storefront .web-cart-mobile-footer { display: none; }
+    .web-storefront .cart-header { position: relative; }
+    .web-storefront .cart-content {
+      padding-inline: 0; display: grid; grid-template-columns: minmax(0,1fr) minmax(235px,320px);
+      gap: 13px 26px; align-items: start;
+    }
+    .web-storefront .cart-content .goods-box {
+      grid-column: 1; margin: 0; border: 1px solid var(--ui-Line);
+      border-radius: 14px; background: var(--ui-BG); padding: 8px;
+    }
+    .web-storefront .web-cart-summary {
+      display: block; position: sticky; top: 15px; grid-column: 2; grid-row: 1 / span 20;
+      border: 1px solid var(--ui-Line); background: var(--ui-BG); padding: 20px; border-radius: 16px;
+    }
+    .web-storefront .web-cart-summary h2 { margin: 0 0 19px; font-size: 19px; }
+    .web-storefront .web-cart-summary__select {
+      color: var(--shop-accent-text); min-height: 44px; padding-inline: 9px;
+      margin: 0 0 12px; border: 1px solid var(--ui-Line); border-radius: 8px;
+    }
+    .web-storefront .web-cart-summary__row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 19px; color: var(--ui-TC-2); }
+    .web-storefront .web-cart-summary__row strong { color: var(--shop-price); font-size: 21px; }
+    .web-storefront .web-cart-summary__action {
+      width: 100%; min-height: 46px; background: var(--ui-BG-Main); color: var(--shop-action-text);
+      font-size: 15px; font-weight: 650; border-radius: 10px;
+    }
+    .web-storefront .web-cart-summary__action[disabled] {
+      background: var(--ui-BG-2) !important; color: var(--ui-Disabled-TC) !important;
+    }
+  }
+  /* #endif */
 </style>

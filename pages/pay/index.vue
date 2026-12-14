@@ -15,6 +15,7 @@
       <!-- 支付方式 -->
       <view class="modal-content ss-flex-1">
         <view class="pay-title ss-p-l-30 ss-m-y-30">{{ t('选择支付方式') }}</view>
+        <view v-if="storefront && state.payStatus === 1 && !state.payMethods.length" class="ss-p-30">{{ t('网页暂无可用支付方式，订单已保留') }}</view>
         <radio-group @change="onTapPay">
           <label class="pay-type-item" v-for="item in state.payMethods" :key="item.title">
             <view
@@ -65,7 +66,7 @@
           v-else
           class="ss-reset-button save-btn"
           @tap="onPay"
-          :disabled="state.payStatus !== 1 || state.paying"
+           :disabled="state.payStatus !== 1 || state.paying || (storefront && !state.payMethods.length)"
           :class="{ 'disabled-btn': state.payStatus !== 1 || state.paying }"
         >
           {{ t('立即支付') }}
@@ -83,6 +84,8 @@
   import PayOrderApi from '@/sheep/api/pay/order';
   import PayChannelApi from '@/sheep/api/pay/channel';
   import { getPayMethods, goPayResult } from '@/sheep/platform/pay';
+  import { isWebStorefront, onWebLocaleRefresh } from '@/sheep/helper/use-web-storefront';
+  const storefront = isWebStorefront();
 
   const userWallet = computed(() => sheep.$store('user').userWallet);
 
@@ -97,7 +100,7 @@
   });
 
   async function onPay() {
-    if (state.payStatus !== 1 || state.paying) return;
+    if (state.payStatus !== 1 || state.paying || (storefront && !state.payMethods.length)) return;
     if (!state.payment) {
       sheep.$helper.toast(t('请选择支付方式'));
       return;
@@ -181,14 +184,13 @@
     if (code !== 0) {
       return;
     }
-    state.payMethods = getPayMethods(data);
-    state.payMethods.find((item) => {
-      if (item.value && !item.disabled) {
-        state.payment = item.value;
-        return true;
-      }
-    });
+    state.payMethods = getPayMethods(Array.isArray(data) ? data : []);
+    state.payment = state.payMethods.some((item) => !item.disabled && item.value === state.payment)
+      ? state.payment
+      : (state.payMethods.find((item) => item.value && !item.disabled)?.value || '');
   }
+
+  onWebLocaleRefresh(() => state.payStatus === 1 && setPayMethods());
 
   onLoad((options) => {
     if (

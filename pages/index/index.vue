@@ -328,4 +328,29 @@
     border: 1px solid var(--ui-Line); border-radius: 27rpx;
     background: linear-gradient(115deg, var(--ui-BG) 44%, var(--ui-BG-Main-light));
   }
+
+
+</style>
+
+<style lang="scss">
+  /* #ifdef H5 */
+
+  @media (min-width: 920px) {
+    .web-storefront .discover { padding: 0; }
+    .web-storefront .discover__hero { min-height: 265px; padding: 40px 48px; border-radius: 24px; }
+    .web-storefront .discover__title { font-size: clamp(46px, 5.5vw, 78px); }
+    .web-storefront .discover__subtitle { font-size: 17px; max-width: 600px; }
+    .web-storefront .discover__edition { font-size: 14px; }
+    .web-storefront .discover__orbit { top: -38px; right: -70px; transform: scale(1.62); }
+    .web-storefront .discover__actions { display: none; }
+    .web-storefront .discover__section { margin-top: 31px; }
+    .web-storefront .discover__grid { gap: 19px; }
+    .web-storefront .discover__product { width: calc((100% - 57px) / 4); border-radius: 15px; }
+    .web-storefront .discover__product-content { gap: 15px; padding: 17px 15px; }
+    .web-storefront .discover__product-name { font-size: 16px; }
+    .web-storefront .discover__product-price { font-size: 16px; }
+    .web-storefront .discover__heading-title { font-size: 26px; }
+    .web-storefront .discover__lead { margin: 0 0 24px; padding: 27px 35px; border-radius: 22px; }
+  }
+  /* #endif */
 </style>
