@@ -13,8 +13,8 @@
       v-model="state.model"
       :rules="state.rules"
       validateTrigger="bind"
-      labelWidth="140"
-      labelAlign="center"
+      labelPosition="top"
+      labelAlign="left"
     >
       <uni-forms-item name="code" :label="t('验证码')">
         <uni-easyinput
@@ -23,19 +23,16 @@
           type="number"
           maxlength="4"
           :inputBorder="false"
-        >
-          <template v-slot:right>
-            <button
-              class="ss-reset-button code-btn code-btn-start"
-              :disabled="state.isMobileEnd"
-              :class="{ 'code-btn-end': state.isMobileEnd }"
-              @tap="getSmsCode('changePassword')"
-            >
-              {{ getSmsTimer('resetPassword') }}
-            </button>
-          </template>
-        </uni-easyinput>
+        />
       </uni-forms-item>
+      <button
+        class="ss-reset-button code-btn code-btn-start"
+        :disabled="state.isMobileEnd"
+        :class="{ 'code-btn-end': state.isMobileEnd }"
+        @tap="getSmsCode('changePassword')"
+      >
+        {{ getSmsTimer('resetPassword') }}
+      </button>
 
       <uni-forms-item name="password" :label="t('密码')">
         <uni-easyinput
@@ -43,14 +40,11 @@
           :placeholder="t('请输入密码')"
           v-model="state.model.password"
           :inputBorder="false"
-        >
-          <template v-slot:right>
-            <button class="ss-reset-button login-btn-start" :disabled="pending" @tap="changePasswordSubmit">
-              {{ t('确认') }}
-            </button>
-          </template>
-        </uni-easyinput>
+        />
       </uni-forms-item>
+      <button class="ss-reset-button login-btn-start" :disabled="pending" @tap="changePasswordSubmit">
+        {{ t('确认') }}
+      </button>
     </uni-forms>
 
     <button class="ss-reset-button type-btn" @tap="closeAuthModal">

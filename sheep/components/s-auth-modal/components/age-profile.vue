@@ -123,7 +123,9 @@
   .age { color: var(--ui-TC); }
   .title { font-weight: bold; font-size: 36rpx; }
   .note { margin: 18rpx 0; line-height: 1.5; color: var(--ui-TC-2); font-size: 26rpx; }
-  .field, .sms { padding: 18rpx 0; display: flex; align-items: center; gap: 16rpx; }
+  .sms { flex-direction: column; }
+  .sms .link { align-self: flex-end; }
+  .field, .sms { padding: 18rpx 0; display: flex; align-items: stretch; gap: 16rpx; }
   .field { border-bottom: 1px solid var(--ui-Border); font-size: 28rpx; }
   .link, .primary { font-size: 28rpx; padding: 18rpx 12rpx; line-height: 1.4; }
   .link { color: var(--shop-accent-text, var(--ui-BG-Main)); }

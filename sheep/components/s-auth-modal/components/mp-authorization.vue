@@ -4,7 +4,7 @@
     <!-- 标题栏 -->
     <view class="head-box ss-m-b-60 ss-flex-col">
       <view class="ss-flex ss-m-b-20">
-        <view class="head-title ss-m-r-40 head-title-animation">{{ t('授权信息') }}</view>
+        <view class="head-title">{{ t('授权信息') }}</view>
       </view>
       <view class="head-subtitle">{{ t('完善您的头像、昵称、手机号') }}</view>
     </view>
@@ -15,8 +15,8 @@
       v-model="state.model"
       :rules="state.rules"
       validateTrigger="bind"
-      labelWidth="140"
-      labelAlign="center"
+      labelPosition="top"
+      labelAlign="left"
     >
       <!-- 获取头像昵称：https://developers.weixin.qq.com/miniprogram/dev/framework/open-ability/userProfile.html -->
       <uni-forms-item name="avatar" :label="t('头像')">
@@ -131,8 +131,10 @@
     justify-content: center;
   }
   .authorization-btn {
-    width: 686rpx;
-    height: 80rpx;
+    width: 100%;
+    min-height: 44px;
+    white-space: normal;
+    line-height: 1.4;
     background-color: var(--ui-BG-Main);
     border-radius: 40rpx;
     color: var(--ui-BG-Main-TC, #fff);

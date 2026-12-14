@@ -1,7 +1,7 @@
 <!-- 装修基础组件：宫格导航 -->
 <template>
   <view :style="[bgStyle, { marginLeft: `${data.space}px` }]">
-    <view class="menu-grid" :class="{ 'menu-grid--border': data.border }">
+    <view class="menu-grid" :class="{ 'menu-grid--border': data.border, 'menu-grid--long': longLabels }">
       <view
         v-for="(item, index) in data.list"
         :key="index"
@@ -21,8 +21,8 @@
               {{ item.badge.text }}
             </view>
             <uni-icons
-              v-if="getThemeIcon(item.iconUrl)"
-              :type="getThemeIcon(item.iconUrl)"
+              v-if="serviceIcon(item, followTheme)"
+              :type="serviceIcon(item, followTheme)"
               size="24"
               color="var(--shop-accent-text)"
             />
@@ -45,9 +45,12 @@
 
 <script setup>
   import sheep from '@/sheep';
-  import { getThemeIcon } from '@/sheep/theme';
+  import { serviceIcon } from '@/sheep/theme';
   import { computed } from 'vue';
 
+  const followTheme = computed(() =>
+    sheep.$store('app').template.basic?.tabbar?.themeConfig?.followTheme !== false,
+  );
   const props = defineProps({
     // 装修数据
     data: {
@@ -60,6 +63,9 @@
       default: () => ({}),
     },
   });
+  const longLabels = computed(() => props.data.list?.some((item) =>
+    String(item.title || '').length > 8 || String(item.subtitle || '').length > 8,
+  ));
   // 按容器比例分列，避免挂载时测量的像素宽度在窗口缩放后失效。
   const gridItemStyle = computed(() => {
     const column = Math.max(1, Math.floor(Number(props.data.column) || 4));
@@ -91,6 +97,9 @@
     min-width: 0;
     box-sizing: border-box;
   }
+  @media (max-width: 359px) {
+    .menu-grid--long .menu-grid-item { min-width: 50%; }
+  }
 
   .menu-grid--border {
     border-top: 1px solid var(--ui-Line, #d2d2d2);
@@ -112,7 +121,8 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
+    height: 100%;
     min-height: 88px;
     padding: 16px 4px;
     box-sizing: border-box;
@@ -143,20 +153,19 @@
       .grid-text,
       .grid-tip {
         max-width: 100%;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
+        text-align: center;
+        white-space: normal;
+        word-break: normal;
+        overflow-wrap: anywhere;
       }
 
       .grid-text {
-        font-size: 26rpx;
+        font-size: clamp(12px, 26rpx, 15px);
         line-height: 1.5;
       }
 
       .grid-tip {
         font-size: 24rpx;
-        white-space: nowrap;
-        text-align: center;
       }
     }
   }

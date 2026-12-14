@@ -21,6 +21,8 @@
 <script setup>
   import { computed, reactive } from 'vue';
   import sheep from '@/sheep';
+  import { getLocale, t } from '@/sheep/i18n';
+  import { decoratePage } from '@/sheep/i18n/decoration';
   import { themePage } from '@/sheep/theme';
   import { onLoad, onPageScroll } from '@dcloudio/uni-app';
   import DiyApi from '@/sheep/api/promotion/diy';
@@ -33,7 +35,7 @@
   });
   const template = computed(() =>
     themePage(
-      state,
+      decoratePage(state, getLocale(), t),
       sheep.$store('app').template.basic?.tabbar?.themeConfig?.followTheme !== false,
     ),
   );

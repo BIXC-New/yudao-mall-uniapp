@@ -1,7 +1,8 @@
 <template>
-  <!-- 规格弹窗 -->
-  <su-popup :show="authType !== ''" round="10" :showClose="!gated" :isMaskClick="!gated" @close="closeAuthModal">
+  <!-- 登录与账户验证 -->
+  <su-popup backgroundColor="var(--ui-BG)" :show="authType !== ''" round="10" :showClose="false" :isMaskClick="!gated" @close="closeAuthModal">
     <view class="login-wrap" style="max-height: 85vh; overflow-y: auto; box-sizing: border-box">
+      <button v-if="!gated" class="ss-reset-button auth-close" :aria-label="t('关闭')" @tap="closeAuthModal">×</button>
       <age-profile v-if="gated || authType === 'register'" :key="authType"
         :registering="authType === 'register'" :agreed="state.protocol === true" />
       <button v-if="['accountLogin','smsLogin'].includes(authType)" class="ss-reset-button register-link"
@@ -108,11 +109,11 @@
                 style="transform: scale(0.8)"
                 @tap.stop="onAgree"
               />
-              <view class="agreement-text ss-flex ss-col-center ss-m-l-8">
+              <view class="agreement-text">
                 {{ t('我已阅读并同意遵守') }}
-                <view class="tcp-text" @tap.stop="onProtocol('用户协议')"> {{ t('《用户协议》') }} </view>
-                <view class="agreement-text">{{ t('与') }}</view>
-                <view class="tcp-text" @tap.stop="onProtocol('隐私协议')"> {{ t('《隐私协议》') }} </view>
+                <text class="tcp-text" @tap.stop="onProtocol('用户协议')"> {{ t('《用户协议》') }} </text>
+                <text> {{ t('与') }} </text>
+                <text class="tcp-text" @tap.stop="onProtocol('隐私协议')"> {{ t('《隐私协议》') }} </text>
               </view>
             </view>
           </view>
@@ -126,11 +127,11 @@
                 style="transform: scale(0.8)"
                 @tap.stop="onRefuse"
               />
-              <view class="agreement-text ss-flex ss-col-center ss-m-l-8">
+              <view class="agreement-text">
                 {{ t('我拒绝遵守') }}
-                <view class="tcp-text" @tap.stop="onProtocol('用户协议')"> {{ t('《用户协议》') }} </view>
-                <view class="agreement-text">{{ t('与') }}</view>
-                <view class="tcp-text" @tap.stop="onProtocol('隐私协议')"> {{ t('《隐私协议》') }} </view>
+                <text class="tcp-text" @tap.stop="onProtocol('用户协议')"> {{ t('《用户协议》') }} </text>
+                <text> {{ t('与') }} </text>
+                <text class="tcp-text" @tap.stop="onProtocol('隐私协议')"> {{ t('《隐私协议》') }} </text>
               </view>
             </view>
           </view>
@@ -240,7 +241,34 @@
     animation: shake 0.05s linear 4 alternate;
   }
 
-  .register-link { color: var(--shop-accent-text, var(--ui-BG-Main)); margin-bottom: 28rpx; font-size: 28rpx; }
+  .auth-close {
+    float: right;
+    width: 40px;
+    height: 40px;
+    color: var(--ui-TC);
+    font-size: 26px;
+    line-height: 1;
+  }
+  .login-wrap {
+    word-break: normal;
+    :deep(.agreement-text), :deep(.agreement-title), :deep(.tcp-text), :deep(.head-subtitle), :deep(.head-title), :deep(.head-title-active) { word-break: normal; }
+
+    padding: 20px 6% calc(20px + env(safe-area-inset-bottom));
+    color: var(--ui-TC);
+    background: var(--ui-BG);
+    overflow-wrap: anywhere;
+    :deep(.uni-easyinput__content) {
+      min-height: 44px;
+      background: var(--ui-Input-BG, var(--ui-BG)) !important;
+      color: var(--ui-TC) !important;
+      border: 1px solid var(--ui-Input-Border, var(--ui-Border));
+      border-radius: 10px;
+    }
+    :deep(.uni-easyinput__content:focus-within) { outline: 2px solid var(--shop-accent-text, var(--ui-TC)); }
+    :deep(.label-text) { color: var(--ui-TC); font-size: 14px; }
+    :deep(.uni-forms-item__label) { width: 100% !important; }
+  }
+  .register-link { width: fit-content; margin-left: 0; max-width: calc(100% - 60px); min-height: 36px; white-space: normal; color: var(--shop-accent-text, var(--ui-BG-Main)); margin-bottom: 28rpx; font-size: 28rpx; }
   @keyframes shake {
     from {
       transform: translateX(-10rpx);
@@ -290,30 +318,18 @@
     height: calc(env(safe-area-inset-bottom) / 5 * 3);
   }
 
-  .tcp-text {
-    color: var(--ui-BG-Main);
+  .agreement-box {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--ui-Border);
+    color: var(--ui-TC-2);
+    font-size: 13px;
+    line-height: 1.6;
   }
-
-  .agreement-text {
-    color: var(--ui-TC-2, #777777);
-  }
-  
-  .agreement-title {
-    font-size: 28rpx;
-    color: var(--ui-TC-2, #777777);
-    text-align: left;
-    width: 100%;
-    padding-left: 60rpx;
-  }
-  
-  .agreement-options-container {
-    width: 100%;
-    padding-left: 100rpx;
-  }
-  
-  .agreement-option {
-    width: 100%;
-    display: flex;
-    justify-content: flex-start;
-  }
+  .agreement-options-container, .agreement-title { width: 100%; }
+  .radio { min-height: 44px; gap: 6px; }
+  .agreement-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .tcp-text { margin: 0 3px; color: var(--shop-accent-text, var(--ui-TC)); text-decoration: underline; }
+  .auto-login-btn { margin-top: 12px; padding: 6px; }
+  .auto-login-img { width: 36px; height: 36px; }
 </style>

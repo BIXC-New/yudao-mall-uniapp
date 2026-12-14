@@ -157,14 +157,16 @@ export function themePage(page, followTheme = true) {
       property.textColor = 'var(--ui-TC-2)';
     }
     if (component.id === 'TitleBar' && property) {
-      const title = property.title || '';
+      // Typography follows the configured hierarchy, not a Chinese phrase in the title.
+      const hero = Number(property.titleSize) >= 26;
+      const section = Number(property.titleSize) >= 20;
       property.titleColor = 'var(--ui-TC)';
       property.descriptionColor = 'var(--ui-TC-2)';
       property.descriptionSize = 14;
-      property.height = title.includes('自在亲密') ? 70 : title.includes('用心甄选') ? 44 : 34;
-      property.titleSize = title.includes('自在亲密') ? 26 : title.includes('用心甄选') ? 20 : 17;
-      if (title.includes('自在亲密')) property.descriptionWeight = 400;
-      if (property.style) property.style.marginBottom = title.includes('自在亲密') ? 24 : 16;
+      property.height = hero ? 70 : section ? 44 : 34;
+      property.titleSize = hero ? 26 : section ? 20 : 17;
+      if (hero) property.descriptionWeight = 400;
+      if (property.style) property.style.marginBottom = hero ? 24 : 16;
     }
   }
   return result;
@@ -172,8 +174,34 @@ export function themePage(page, followTheme = true) {
 
 // 本地预置线性图标使用字体着色；用户上传的图片保留原素材。
 export function getThemeIcon(url = '') {
-  const match = url.match(/\/static\/theme\/nav-(\d)-/);
+  if (typeof url !== 'string') return '';
+  const match = url.match(/^\/static\/theme\/nav-([0-3])-[01]\.svg$/);
   if (match) return ['home', 'list', 'cart', 'person'][Number(match[1])];
-  const legacy = url.match(/\/static\/images\/([1-4])-(?:001|002)\.png/);
+  const legacy = url.match(/^\/static\/images\/([1-4])-(?:001|002)\.png$/);
   return legacy ? ['home', 'list', 'cart', 'person'][Number(legacy[1]) - 1] : '';
+}
+
+// The starter service panel reuses four navigation placeholders. Never replace an uploaded asset.
+const serviceIcons = {
+  '/pages/app/sign': 'calendar',
+  '/pages/pay/recharge': 'wallet',
+  '/pages/commission/withdraw': 'upload',
+  '/pages/public/setting': 'gear',
+  '/pages/user/goods-collect': 'heart',
+  '/pages/user/goods-log': 'eye',
+  '/pages/public/richtext?title=意见反馈': 'compose',
+  '/pages/commission/index': 'staff',
+  '/pages/activity/groupon/order': 'flag',
+  '/pages/public/richtext?title=常见问题': 'help',
+  '/pages/activity/point/list': 'gift',
+  '/pages/public/richtext?title=关于我们': 'info',
+  '/pages/public/richtext?title=隐私协议': 'locked',
+  '/pages/user/address/list': 'location',
+  '/pages/public/richtext?title=发票管理': 'mail-open',
+  '/pages/chat/index': 'headphones',
+};
+
+export function serviceIcon(item, followTheme) {
+  const preset = followTheme && getThemeIcon(item.iconUrl);
+  return preset && (serviceIcons[item.url] || preset);
 }

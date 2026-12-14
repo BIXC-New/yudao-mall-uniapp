@@ -1,4 +1,5 @@
-import { getLocale, loadMallLocale } from '@/sheep/i18n';
+import { decoratePage, mergeLocaleTemplate } from '@/sheep/i18n/decoration';
+import { getLocale, loadMallLocale, t } from '@/sheep/i18n';
 import TradeConfigApi from '@/sheep/api/trade/config';
 import DiyApi from '@/sheep/api/promotion/diy';
 import { getTenantByWebsite } from '@/sheep/api/infra/tenant';
@@ -12,6 +13,9 @@ import { baseUrl, h5Url } from '@/sheep/config';
 
 let activeTemplateId;
 let templateRequestId = 0;
+// Keep only a same-session, same-tenant preview visible while switching languages.
+let liveScope;
+const templateScope = (id) => JSON.stringify([String(getTenantId()), id ?? null]);
 
 const app = defineStore('app', {
   state: () => ({
@@ -46,18 +50,32 @@ const app = defineStore('app', {
     has_wechat_trade_managed: 0, // 小程序发货信息管理  0 没有 || 1 有
   }),
   getters: {
-    localizedTemplate: (state) => (state.templateLocale === getLocale() ? state.template : {}),
+    localizedTemplate(state) {
+      const locale = getLocale();
+      if (state.templateLocale !== locale && liveScope !== templateScope(activeTemplateId)) return {};
+      return {
+        ...state.template,
+        home: decoratePage(state.template.home, locale, t),
+        user: decoratePage(state.template.user, locale, t),
+      };
+    },
   },
   actions: {
     async refreshTemplate(templateId = activeTemplateId) {
       activeTemplateId = templateId;
       const requestId = ++templateRequestId;
       const requestedLocale = getLocale();
+      const scope = templateScope(templateId);
       const template = await adaptTemplate(templateId);
       if (requestId !== templateRequestId || requestedLocale !== getLocale()) {
         return;
       }
-      this.template = template;
+      if (scope !== templateScope(templateId)) return;
+      const previous = liveScope === scope && this.templateLocale !== requestedLocale
+        ? this.template
+        : undefined;
+      liveScope = scope;
+      this.template = mergeLocaleTemplate(template, previous);
       this.templateLocale = requestedLocale;
     },
     // 获取Shopro应用配置和模板
@@ -214,6 +232,9 @@ const adaptTemplate = async (templateId) => {
   }
   // #endif
   const tabbar = diyTemplate?.property?.tabBar;
+  if (!tabbar && !diyTemplate?.home?.components?.length && !diyTemplate?.user?.components?.length) {
+    return null;
+  }
   return {
     basic: { tabbar, theme: tabbar?.theme },
     home: diyTemplate?.home || {},

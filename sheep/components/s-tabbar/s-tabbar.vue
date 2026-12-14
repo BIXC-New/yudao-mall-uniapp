@@ -13,7 +13,7 @@
       <su-tabbar-item
         v-for="(item, index) in tabbar.items"
         :key="item.url"
-        :text="item.text"
+        :text="decorationText(item.text, getLocale(), t)"
         :name="item.url.split('?')[0]"
         :badge="item.badge"
         :dot="item.dot"
@@ -24,8 +24,8 @@
       >
         <template v-slot:active-icon>
           <uni-icons
-            v-if="followTheme && getThemeIcon(item.iconUrl)"
-            :type="getThemeIcon(item.iconUrl)"
+            v-if="followTheme && tabIcon(item.activeIconUrl || item.iconUrl)"
+            :type="tabIcon(item.activeIconUrl || item.iconUrl)"
             size="24"
             color="var(--shop-accent-text)"
           />
@@ -37,8 +37,8 @@
         </template>
         <template v-slot:inactive-icon>
           <uni-icons
-            v-if="followTheme && getThemeIcon(item.iconUrl)"
-            :type="getThemeIcon(item.iconUrl)"
+            v-if="followTheme && tabIcon(item.iconUrl)"
+            :type="tabIcon(item.iconUrl)"
             size="24"
             color="var(--ui-TC-2)"
           />
@@ -51,11 +51,14 @@
 
 <script setup>
   import { computed, unref } from 'vue';
-  import { t } from '@/sheep/i18n';
+  import { decorationText } from '@/sheep/i18n/decoration';
+  import { getLocale, t } from '@/sheep/i18n';
   import sheep from '@/sheep';
   import { getThemeIcon } from '@/sheep/theme';
   import SuTabbar from '@/sheep/ui/su-tabbar/su-tabbar.vue';
 
+  // The no-template fallback uses local uni-icons names, not CDN image paths.
+  const tabIcon = (url) => ['home', 'list', 'cart', 'person'].includes(url) ? url : getThemeIcon(url);
   const tabbar = computed(() => {
     const configured = sheep.$store('app').localizedTemplate.basic?.tabbar;
     if (configured?.items?.length) return configured;

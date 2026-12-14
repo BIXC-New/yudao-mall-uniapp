@@ -4,8 +4,8 @@
     <!-- 标题栏 -->
     <view class="head-box ss-m-b-60">
       <view class="ss-flex ss-m-b-20">
-        <view class="head-title head-title-line head-title-animation">{{ t('短信登录') }}</view>
-        <view class="head-title-active ss-m-r-40" @tap="showAuthModal('accountLogin')">
+        <view class="head-title">{{ t('短信登录') }}</view>
+        <view class="head-title-active" @tap="showAuthModal('accountLogin')">
           {{ t('账号登录') }}
         </view>
       </view>
@@ -18,8 +18,8 @@
       v-model="state.model"
       :rules="state.rules"
       validateTrigger="bind"
-      labelWidth="140"
-      labelAlign="center"
+      labelPosition="top"
+      labelAlign="left"
     >
       <uni-forms-item name="mobile" :label="t('手机号')">
         <uni-easyinput
@@ -27,19 +27,16 @@
           v-model="state.model.mobile"
           :inputBorder="false"
           type="number"
-        >
-          <template v-slot:right>
-            <button
-              class="ss-reset-button code-btn code-btn-start"
-              :disabled="state.isMobileEnd || props.agreeStatus === false"
-              :class="{ 'code-btn-end': state.isMobileEnd || props.agreeStatus === false }"
-              @tap="checkAgreementAndGetSmsCode"
-            >
-              {{ getSmsTimer('smsLogin') }}
-            </button>
-          </template>
-        </uni-easyinput>
+        />
       </uni-forms-item>
+      <button
+        class="ss-reset-button code-btn code-btn-start"
+        :disabled="state.isMobileEnd || props.agreeStatus === false"
+        :class="{ 'code-btn-end': state.isMobileEnd || props.agreeStatus === false }"
+        @tap="checkAgreementAndGetSmsCode"
+      >
+        {{ getSmsTimer('smsLogin') }}
+      </button>
 
       <uni-forms-item name="code" :label="t('验证码')">
         <uni-easyinput
@@ -48,12 +45,9 @@
           :inputBorder="false"
           type="number"
           maxlength="4"
-        >
-          <template v-slot:right>
-            <button class="ss-reset-button login-btn-start" @tap="smsLoginSubmit"> {{ t('登录') }} </button>
-          </template>
-        </uni-easyinput>
+        />
       </uni-forms-item>
+      <button class="ss-reset-button login-btn-start" @tap="smsLoginSubmit"> {{ t('登录') }} </button>
     </uni-forms>
   </view>
 </template>

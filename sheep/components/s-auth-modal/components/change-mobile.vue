@@ -15,8 +15,8 @@
       v-model="state.model"
       :rules="state.rules"
       validateTrigger="bind"
-      labelWidth="140"
-      labelAlign="center"
+      labelPosition="top"
+      labelAlign="left"
     >
       <uni-forms-item name="mobile" :label="t('手机号')">
         <uni-easyinput
@@ -24,19 +24,16 @@
           v-model="state.model.mobile"
           :inputBorder="false"
           type="number"
-        >
-          <template v-slot:right>
-            <button
-              class="ss-reset-button code-btn-start"
-              :disabled="state.isMobileEnd"
-              :class="{ 'code-btn-end': state.isMobileEnd }"
-              @tap="getSmsCode('changeMobile', state.model.mobile)"
-            >
-              {{ getSmsTimer('changeMobile') }}
-            </button>
-          </template>
-        </uni-easyinput>
+        />
       </uni-forms-item>
+      <button
+        class="ss-reset-button code-btn-start"
+        :disabled="state.isMobileEnd"
+        :class="{ 'code-btn-end': state.isMobileEnd }"
+        @tap="getSmsCode('changeMobile', state.model.mobile)"
+      >
+        {{ getSmsTimer('changeMobile') }}
+      </button>
 
       <uni-forms-item name="code" :label="t('验证码')">
         <uni-easyinput
@@ -45,14 +42,11 @@
           :inputBorder="false"
           type="number"
           maxlength="4"
-        >
-          <template v-slot:right>
-            <button class="ss-reset-button login-btn-start" @tap="changeMobileSubmit">
-              {{ t('确认') }}
-            </button>
-          </template>
-        </uni-easyinput>
+        />
       </uni-forms-item>
+      <button class="ss-reset-button login-btn-start" @tap="changeMobileSubmit">
+        {{ t('确认') }}
+      </button>
     </uni-forms>
 
     <!-- 微信独有：读取手机号 -->

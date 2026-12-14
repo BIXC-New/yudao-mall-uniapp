@@ -90,6 +90,7 @@
 
     .title-content {
       min-width: 0;
+      overflow-wrap: anywhere;
       flex: 1;
       .title-text {
         font-size: 30rpx;
