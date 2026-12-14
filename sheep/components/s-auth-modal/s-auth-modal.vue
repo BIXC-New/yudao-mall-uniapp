@@ -1,7 +1,11 @@
 <template>
   <!-- 规格弹窗 -->
-  <su-popup :show="authType !== ''" round="10" :showClose="true" @close="closeAuthModal">
-    <view class="login-wrap">
+  <su-popup :show="authType !== ''" round="10" :showClose="!gated" :isMaskClick="!gated" @close="closeAuthModal">
+    <view class="login-wrap" style="max-height: 85vh; overflow-y: auto; box-sizing: border-box">
+      <age-profile v-if="gated || authType === 'register'" :key="authType"
+        :registering="authType === 'register'" :agreed="state.protocol === true" />
+      <button v-if="['accountLogin','smsLogin'].includes(authType)" class="ss-reset-button register-link"
+        @tap="showAuthModal('register')">{{ t('注册新账号') }}</button>
       <!-- 1. 账号密码登录 accountLogin -->
       <account-login
         v-if="authType === 'accountLogin'"
@@ -88,7 +92,7 @@
 
       <!-- 用户协议的勾选 -->
       <view
-        v-if="['accountLogin', 'smsLogin'].includes(authType)"
+        v-if="['accountLogin', 'smsLogin', 'register'].includes(authType)"
         class="agreement-box ss-flex ss-flex-col ss-col-center"
         :class="{ shake: currentProtocol }"
       >
@@ -141,6 +145,7 @@
   import { t } from '@/sheep/i18n';
   import { computed, reactive, ref } from 'vue';
   import sheep from '@/sheep';
+  import AgeProfile from './components/age-profile.vue';
   import accountLogin from './components/account-login.vue';
   import smsLogin from './components/sms-login.vue';
   import resetPassword from './components/reset-password.vue';
@@ -151,7 +156,8 @@
 
   const modalStore = sheep.$store('modal');
   // 授权弹窗类型
-  const authType = computed(() => modalStore.auth);
+  const gated = computed(() => !!modalStore.ageGate);
+  const authType = computed(() => gated.value ? 'ageProfile' : modalStore.auth);
 
   const state = reactive({
     protocol: null, // null表示未选择，true表示同意，false表示拒绝
@@ -200,18 +206,16 @@
       }
       return;
     }
-    const loginRes = await sheep.$platform.useProvider(provider).login();
-    if (loginRes) {
-      const userInfo = await sheep.$store('user').getInfo();
-      closeAuthModal();
-      // 如果用户已经有头像和昵称，不需要再次授权
-      if (userInfo.avatar && userInfo.nickname) {
-        return;
-      }
-
-      // 触发小程序授权信息弹框
+    // #ifdef MP-WEIXIN
+    modalStore.wechatProfilePending = provider === 'wechat';
+    // #endif
+    let loginRes = false;
+    try {
+      loginRes = await sheep.$platform.useProvider(provider).login();
+      if (loginRes) closeAuthModal();
+    } finally {
       // #ifdef MP-WEIXIN
-      showAuthModal('mpAuthorization');
+      if (!loginRes) modalStore.wechatProfilePending = false;
       // #endif
     }
   };
@@ -236,6 +240,7 @@
     animation: shake 0.05s linear 4 alternate;
   }
 
+  .register-link { color: var(--shop-accent-text, var(--ui-BG-Main)); margin-bottom: 28rpx; font-size: 28rpx; }
   @keyframes shake {
     from {
       transform: translateX(-10rpx);

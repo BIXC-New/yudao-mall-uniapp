@@ -3,6 +3,14 @@ import request from '@/sheep/request';
 import passwordRequest from './password';
 
 const UserApi = {
+  agePolicy: () => request({ url: '/member/auth/age-policy', method: 'GET',
+    custom: { showLoading: false, showError: false, isToken: false } }),
+  ageStatus: () => request({ url: '/member/user/age-status', method: 'GET',
+    custom: { auth: true, showLoading: false, showError: false } }),
+  completeAge: ({ birthday, sex }) => request({
+    url: '/member/user/complete-age-profile', method: 'PUT', data: { birthday, sex },
+    custom: { auth: true, credential: true, showError: false },
+  }),
   // 获得基本信息
   getUserInfo: () => {
     return request({

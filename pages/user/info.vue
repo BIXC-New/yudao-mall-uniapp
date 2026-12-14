@@ -2,6 +2,7 @@
 <template>
   <s-layout :title="t('用户信息')" class="set-userinfo-wrap">
     <uni-forms
+      v-if="state.ready && !ageGate"
       :model="state.model"
       :rules="state.rules"
       labelPosition="left"
@@ -182,7 +183,7 @@
 
 <script setup>
   import { t } from '@/sheep/i18n';
-  import { computed, reactive, onBeforeMount } from 'vue';
+  import { computed, reactive, onBeforeMount, watch } from 'vue';
   import sheep from '@/sheep';
   import { clone } from '@/sheep/helper/lodash';
   import { showAuthModal } from '@/sheep/hooks/useModal';
@@ -194,6 +195,7 @@
 
   const state = reactive({
     model: {}, // 个人信息
+    ready: false,
     rules: {},
     thirdInfo: {}, // 社交用户的信息
   });
@@ -201,6 +203,7 @@
   const placeholderStyle = 'color:#BBBBBB;font-size:28rpx;line-height:normal';
 
   const sexRadioMap = [
+    { get name() { return t('不愿透露'); }, value: '0' },
     {
       get name() { return t('男'); },
       value: '1',
@@ -212,6 +215,7 @@
   ];
 
   const userInfo = computed(() => sheep.$store('user').userInfo);
+  const ageGate = computed(() => sheep.$store('modal').ageGate);
 
   // 选择性别
   function onChangeGender(e) {
@@ -289,8 +293,11 @@
   // 获得用户信息
   const getUserInfo = async () => {
     // 个人信息
-    const userInfo = await sheep.$store('user').getInfo();
-    state.model = clone(userInfo);
+    if (ageGate.value) return;
+    const profile = await sheep.$store('user').getInfo();
+    if (!profile || ageGate.value) return;
+    state.model = clone(profile);
+    state.ready = true;
 
     // 获得社交用户的信息
     if (sheep.$platform.name !== 'H5') {
@@ -299,8 +306,10 @@
     }
   };
 
-  onBeforeMount(() => {
-    getUserInfo();
+  onBeforeMount(() => { getUserInfo(); });
+  watch(ageGate, (gate, previous) => {
+    if (gate) state.ready = false;
+    else if (previous && sheep.$store('user').isLogin) getUserInfo();
   });
 </script>
 

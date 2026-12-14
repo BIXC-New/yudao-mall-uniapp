@@ -3,6 +3,7 @@
  * @description api模块管理，loading配置，请求拦截，错误处理
  */
 
+import { gateAction } from '@/sheep/helper/age-policy.mjs';
 import Request from 'luch-request';
 import { getLocaleHeaders, localizeServerMessage, t, waitForMallLocale } from '@/sheep/i18n';
 import { apiAllowed, apiPath, baseUrl, sslVerify, tenantId } from '@/sheep/config';
@@ -13,6 +14,19 @@ import AuthUtil from '@/sheep/api/member/auth';
 import { credentialFailure } from './credential-result.mjs';
 import { isApiRoute } from '@/sheep/config/transport.mjs';
 import { getTerminal } from '@/sheep/helper/const';
+
+function handleGate(config, code) {
+  const user = $store('user');
+  const action = gateAction(config?.url, code, user.isLogin);
+  if (!action) return false;
+  const modal = $store('modal');
+  if (config.method === 'GET' && /^\/(product|promotion|trade)\//.test(config.url)) modal.catalogBlocked = true;
+  if (action === 'LOGIN' && !modal.auth) modal.auth = 'smsLogin';
+  if (action === 'AGE' && !modal.ageGate && config.header?.Authorization === getAccessToken()) {
+    user.loginAfter();
+  }
+  return true;
+}
 
 const options = {
   // 显示操作成功消息 默认不显示
@@ -144,6 +158,8 @@ http.interceptors.response.use(
 
     // 自定义处理【error 错误提示】：如果需要显示错误提示，则显示错误提示
     if (response.data.code !== 0) {
+      if (handleGate(response.config, response.data.code)) return { code: response.data.code };
+      if (response.data.code === 401 && !getAccessToken()) return { code: 401 };
       // 特殊：如果 401 错误码，则跳转到登录页 or 刷新令牌
       if (response.data.code === 401 && !response.config.custom.skipMallLocale) {
         return refreshToken(response.config);
@@ -232,6 +248,10 @@ http.interceptors.response.use(
         delete error.config.data;
         error.config.custom.showLoading && closeLoading();
         return credentialFailure(error);
+      }
+      if (handleGate(error.config, error.data?.code ?? error.statusCode)) {
+        error.config.custom.showLoading && closeLoading();
+        return { code: error.data?.code ?? error.statusCode };
       }
       if (error.config.custom.showError) {
         uni.showToast({

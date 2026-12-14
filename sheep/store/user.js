@@ -1,6 +1,8 @@
 import { defineStore } from 'pinia';
 import $share from '@/sheep/platform/share';
 import { clone, cloneDeep } from '@/sheep/helper/lodash';
+import modal from './modal';
+import { ageResult } from '@/sheep/helper/age-policy.mjs';
 import cart from './cart';
 import app from './app';
 import { showAuthModal } from '@/sheep/hooks/useModal';
@@ -49,11 +51,12 @@ const user = defineStore('user', {
     // 获取用户信息
     async getInfo() {
       const { code, data } = await UserApi.getUserInfo();
-      if (code !== 0) {
+      if (code !== 0 || !data) {
         return;
       }
-      this.userInfo = data;
-      return Promise.resolve(data);
+      const { birthday, ...profile } = data;
+      this.userInfo = profile;
+      return Promise.resolve(profile);
     },
 
     // 获得用户钱包
@@ -82,6 +85,9 @@ const user = defineStore('user', {
     // 设置 token
     setToken(token = '', refreshToken = '') {
       if (token === '') {
+        modal().ageGate = null;
+        modal().catalogBlocked = false;
+        modal().wechatProfilePending = false;
         this.isLogin = false;
         uni.removeStorageSync('token');
         uni.removeStorageSync('refresh-token');
@@ -108,10 +114,10 @@ const user = defineStore('user', {
       this.lastUpdateTime = nowTime;
 
       // 获取最新信息
-      await this.getInfo();
+      const profile = await this.getInfo();
       this.getWallet();
       this.getNumData();
-      return this.userInfo;
+      return profile;
     },
 
     // 重置用户默认数据
@@ -128,7 +134,33 @@ const user = defineStore('user', {
 
     // 登录后，加载各种信息
     async loginAfter() {
-      await this.updateUserData();
+      const token = uni.getStorageSync('token');
+      if (!token || !this.isLogin) return;
+      const gate = modal();
+      const revision = (gate.ageGate?.revision || 0) + 1;
+      gate.ageGate = { status: 'CHECKING', revision };
+      const result = await UserApi.ageStatus().catch(() => null);
+      if (token !== uni.getStorageSync('token') || gate.ageGate?.revision !== revision) return;
+      const decision = ageResult(result);
+      if (decision.status !== 'VERIFIED') {
+        gate.ageGate = { ...decision, revision };
+        return;
+      }
+      gate.ageGate = null;
+      if (gate.catalogBlocked) {
+        gate.catalogBlocked = false;
+        const pages = getCurrentPages();
+        const page = pages[pages.length - 1];
+        // Never replay a POST, return URL, checkout payload or payment callback.
+        if (page?.route === 'pages/goods/index' && /^\d+$/.test(page.options?.id || '')) {
+          uni.reLaunch({ url: '/pages/goods/index?id=' + page.options.id });
+        } else if (['pages/index/index', 'pages/index/category', 'pages/goods/list'].includes(page?.route)) {
+          uni.reLaunch({ url: '/pages/index/index' });
+        }
+      }
+      this.lastUpdateTime = 0;
+      const profile = await this.updateUserData();
+      if (token !== uni.getStorageSync('token') || gate.ageGate) return;
 
       // 加载购物车
       cart().getList();
@@ -139,6 +171,12 @@ const user = defineStore('user', {
       if (app().platform.bind_mobile && !this.userInfo.mobile) {
         showAuthModal('changeMobile');
       }
+      // #ifdef MP-WEIXIN
+      else if (gate.wechatProfilePending && profile && (!profile.avatar || !profile.nickname)) {
+        showAuthModal('mpAuthorization');
+      }
+      gate.wechatProfilePending = false;
+      // #endif
 
       // 绑定推广员
       $share.bindBrokerageUser();
