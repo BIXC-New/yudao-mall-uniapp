@@ -1,4 +1,4 @@
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -31,6 +31,34 @@ const copyOptions = {
       && !isAbsolute(rel);
   },
 };
+// Watch before copying so edits during startup also reach the isolated Vite root.
+let watcher;
+if (serve) {
+  const { default: chokidar } = await import('chokidar');
+  watcher = chokidar.watch(app, {
+    ignored: (path) => !copyOptions.filter(path),
+    followSymlinks: false,
+    ignoreInitial: true,
+    awaitWriteFinish: { stabilityThreshold: 100, pollInterval: 25 },
+  });
+  watcher.on('error', (error) => console.error('Web source watcher:', error));
+  watcher.on('all', (event, path, stats) => {
+    const name = relative(app, path);
+    if (!name || name === 'package.json' || name === 'vite.web.config.js' ||
+        name.startsWith('..') || isAbsolute(name) || stats?.isSymbolicLink()) return;
+    const target = join(src, name);
+    try {
+      if (event === 'unlink' || event === 'unlinkDir') {
+        rmSync(target, { recursive: true, force: true });
+      } else if (event === 'add' || event === 'change') {
+        cpSync(path, target);
+      }
+    } catch (error) {
+      console.error('Web source sync failed:', name, error);
+    }
+  });
+  await new Promise((ready) => watcher.once('ready', ready));
+}
 for (const entry of readdirSync(app, { withFileTypes: true })) {
   if (entry.isSymbolicLink() || !copyOptions.filter(join(app, entry.name))) continue;
   cpSync(join(app, entry.name), join(src, entry.name), copyOptions);
@@ -70,11 +98,22 @@ const env = {
   SHOPRO_BASE_URL: serve ? '' : process.env.SHOPRO_BASE_URL ?? '',
 };
 const command = serve ? ['dev', '--host', '127.0.0.1', '--port', '3000', '--strictPort'] : ['build'];
-const result = spawnSync(process.execPath, [installed, ...command, '-p', 'h5', '--config', 'vite.web.config.js'], {
+const args = [installed, ...command, '-p', 'h5', '--config', 'vite.web.config.js'];
+if (serve) {
+  args.unshift('--import', new URL('./vite-proxy-compat.mjs', import.meta.url).href);
+  const child = spawn(process.execPath, args, { cwd: src, env, stdio: 'inherit' });
+  const status = await new Promise((resolve, reject) => {
+    child.once('error', reject);
+    child.once('exit', resolve);
+  });
+  await watcher.close();
+  process.exit(status ?? 1);
+}
+const result = spawnSync(process.execPath, args, {
   cwd: src, env, stdio: 'inherit',
 });
 if (result.error) throw result.error;
-if (serve) process.exit(result.status ?? 1);
+
 if (result.status !== 0 || !existsSync(join(candidate, 'index.html'))) process.exit(result.status || 1);
 rmSync(output, { recursive: true, force: true });
 // Windows can deny directory renames even when individual files are writable.
