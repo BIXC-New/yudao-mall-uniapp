@@ -48,7 +48,7 @@
       </view>
     </view>
 
-    <su-sticky>
+    <su-sticky bgColor="var(--ui-BG)">
       <!-- 统计 -->
       <view class="filter-box ss-p-x-30 ss-flex ss-col-center ss-row-between">
         <uni-datetime-picker
@@ -436,29 +436,42 @@
   // 筛选
 
   .filter-box {
-    height: 120rpx;
-    padding: 0 30rpx;
-    background-color: $bg-page;
+    box-sizing: border-box;
+    min-height: 114rpx;
+    padding: 18rpx 30rpx;
+    flex-wrap: wrap;
+    gap: 12rpx 20rpx;
+    background: var(--ui-BG);
+    border-bottom: 1px solid var(--ui-Border);
 
     .total-box {
-      font-size: 24rpx;
+      margin-inline-start: auto;
+      font-size: 26rpx;
       font-weight: 500;
-      color: var(--ui-TC-2, $dark-9);
+      line-height: 1.4;
+      text-align: end;
+      color: var(--ui-TC);
+      overflow-wrap: anywhere;
+      font-variant-numeric: tabular-nums;
     }
 
     .date-btn {
-      background-color: $white;
-      line-height: 54rpx;
-      border-radius: 27rpx;
-      padding: 0 20rpx;
-      font-size: 24rpx;
-      font-weight: 500;
-      color: var(--ui-TC-2, $dark-6);
+      display: flex;
+      align-items: center;
+      gap: 8rpx;
+      min-height: 44px;
+      max-width: 100%;
+      padding: 8rpx 16rpx;
+      background: var(--ui-BG-1);
+      border: 1px solid var(--ui-Border);
+      border-radius: 16rpx;
+      font-size: 26rpx;
+      line-height: 1.4;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      color: var(--ui-TC);
 
-      .ss-seldate-icon {
-        font-size: 50rpx;
-        color: var(--ui-TC-2, $dark-9);
-      }
+      .ss-seldate-icon { flex: none; font-size: 30rpx; color: var(--ui-TC-1); }
     }
   }
 

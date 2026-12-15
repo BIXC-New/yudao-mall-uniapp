@@ -38,13 +38,13 @@
         <view v-if="state.data.headRecord.status === 1">
           <view v-if="state.data.orderId">
             <view class="countdown-title ss-flex">
-              <text class="cicon-check-round" />
+              <text class="cicon-check-round group-status-icon group-status-icon--success" />
               {{ t('恭喜您~拼团成功') }}
             </view>
           </view>
           <view v-else>
             <view class="countdown-title ss-flex">
-              <text class="cicon-info" />
+              <text class="cicon-info-o group-status-icon" />
               {{ t('抱歉~该团已满员') }}
             </view>
           </view>
@@ -53,7 +53,7 @@
         <!-- 情况二：拼团失败 -->
         <view v-if="state.data.headRecord.status === 2">
           <view class="countdown-title ss-flex">
-            <text class="cicon-info"></text>
+            <text class="cicon-info-o group-status-icon"></text>
             {{ state.data.orderId ? t('拼团超时,已自动退款') : t('该团已解散') }}
           </view>
         </view>
@@ -62,7 +62,7 @@
         <view v-if="state.data.headRecord.status === 0">
           <view v-if="state.data.headRecord.expireTime <= new Date().getTime()">
             <view class="countdown-title ss-flex">
-              <text class="cicon-info"></text>
+              <text class="cicon-info-o group-status-icon"></text>
               {{ t('拼团已结束,请关注下次活动') }}
             </view>
           </view>
@@ -398,14 +398,18 @@
       font-weight: 500;
       color: var(--ui-TC, #333333);
 
-      .cicon-check-round {
-        color: #42b111;
-        margin-right: 24rpx;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      column-gap: 14rpx;
+
+      .group-status-icon {
+        flex-shrink: 0;
+        color: var(--ui-TC-2);
       }
 
-      .cicon-info {
-        color: #d71e08;
-        margin-right: 24rpx;
+      .group-status-icon--success {
+        color: var(--shop-accent-text, var(--ui-BG-Main));
       }
 
       .num {
@@ -418,7 +422,7 @@
       height: 86rpx;
       background: var(--ui-BG-2, #ececec);
       border-radius: 50%;
-      border: 4rpx solid #edc36c;
+      border: 2rpx solid var(--ui-Line);
       position: relative;
       box-sizing: border-box;
 
@@ -429,15 +433,19 @@
       }
 
       .header-tag {
-        width: 72rpx;
-        height: 36rpx;
-        font-size: 24rpx;
-        line-height: nor;
-        background: linear-gradient(132deg, #f3dfb1, #f3dfb1, #ecbe60);
-        border-radius: 16rpx;
+        min-height: 32rpx;
+        padding: 0 10rpx;
+        font-size: 22rpx;
+        line-height: 1.3;
+        color: var(--shop-accent-text, var(--ui-BG-Main));
+        background: var(--ui-BG-2);
+        border: 1rpx solid var(--ui-Line);
+        border-radius: 100rpx;
+        white-space: nowrap;
         position: absolute;
-        left: 4rpx;
-        top: -36rpx;
+        left: 50%;
+        top: -32rpx;
+        transform: translateX(-50%);
       }
     }
     .default-avatar {

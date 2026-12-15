@@ -191,8 +191,7 @@
     border-radius: 12rpx;
     padding: 8rpx 16rpx;
     margin-bottom: 16rpx;
-    background-color: var(--ui-BG-3);
-    color: var(--ui-TC-2, #999);
+    color: var(--ui-TC-2, #666);
     font-size: 24rpx;
   }
 
@@ -247,11 +246,12 @@
     max-width: 50%;
     font-size: 16px;
     white-space: normal;
-    word-break: break-all;
-    word-wrap: break-word;
+    word-break: normal;
+    overflow-wrap: anywhere;
     padding: 20rpx;
-    color: #fff;
-    background: linear-gradient(90deg, var(--ui-BG-Main), var(--ui-BG-Main-gradient));
+    color: var(--ui-TC, #333);
+    background: var(--ui-BG-3, #e8e8e8);
+    border: 1px solid var(--ui-Line, #ddd);
     margin-top: 3px;
     margin-bottom: 9px;
     border-top-left-radius: 10px;

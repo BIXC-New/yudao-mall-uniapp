@@ -248,7 +248,7 @@
     height: v-bind(chatScrollHeight);
     width: 100%;
     position: relative;
-    background-color: var(--ui-BG-2, #f8f8f8);
+    background-color: var(--ui-BG-1, #f6f6f6);
     z-index: 1;
   }
 

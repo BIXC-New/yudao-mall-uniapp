@@ -202,22 +202,9 @@
       position: absolute;
       top: 0;
       left: 0;
-      background-color: var(--ui-BG-Main);
+      background-color: var(--ui-BG, #fff);
       z-index: 1;
     }
 
-    .status {
-      position: relative;
-      box-sizing: border-box;
-      z-index: 3;
-      height: 70rpx;
-      padding: 0 30rpx;
-      background: var(--ui-BG-Main-opacity-1);
-      display: flex;
-      align-items: center;
-      font-size: 30rpx;
-      font-weight: 400;
-      color: var(--ui-BG-Main);
-    }
   }
 </style>

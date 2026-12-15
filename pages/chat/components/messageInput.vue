@@ -74,11 +74,22 @@
   .send-wrap {
     padding: 18rpx 20rpx;
     background: var(--ui-BG, #fff);
+    border-top: 1px solid var(--ui-Line, #ddd);
 
     .left {
+      min-width: 0;
       height: 64rpx;
       border-radius: 32rpx;
       background: var(--ui-BG-1);
+      box-shadow: inset 0 0 0 1px var(--ui-Line);
+
+      &:focus-within {
+        box-shadow: inset 0 0 0 1px var(--shop-accent-text, var(--ui-BG-Main));
+      }
+    }
+
+    .bq, .sicon-edit {
+      color: var(--shop-accent-text, var(--ui-BG-Main));
     }
 
     .bq {
@@ -98,13 +109,15 @@
     }
 
     .send-btn {
-      width: 100rpx;
+      min-width: 100rpx;
+      flex-shrink: 0;
+      padding: 0 16rpx;
       height: 60rpx;
       line-height: 60rpx;
       border-radius: 30rpx;
-      background: linear-gradient(90deg, var(--ui-BG-Main), var(--ui-BG-Main-gradient));
+      background: var(--ui-BG-Main);
       font-size: 26rpx;
-      color: var(--ui-BG-Main-TC, #fff);
+      color: var(--shop-action-text, var(--ui-BG-Main-TC, #fff));
       margin-left: 11rpx;
     }
   }

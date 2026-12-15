@@ -1,5 +1,5 @@
 <template>
-  <su-popup :show="show" showClose round="10" backgroundColor="#eee" @close="emits('close')">
+  <su-popup :show="show" showClose round="10" backgroundColor="var(--ui-BG-1, #f6f6f6)" @close="emits('close')">
     <view class="select-popup">
       <view class="title">
         <span>{{ mode == 'goods' ? t('我的浏览') : t('我的订单') }}</span>
