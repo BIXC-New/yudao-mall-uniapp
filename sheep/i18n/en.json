@@ -886,5 +886,8 @@
   "付款成功": "Payment successful",
   "订单已发货": "Order shipped",
   "售后申请已提交": "After-sales request submitted",
-  "退款待处理": "Refund pending"
+  "退款待处理": "Refund pending",
+  "确认密码": "Confirm password",
+  "请再次输入密码": "Enter your password again",
+  "两次输入的密码不一致": "The passwords do not match"
 }

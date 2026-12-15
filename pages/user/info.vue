@@ -100,6 +100,7 @@
 </template>
 
 <script setup>
+  import { showThemedModal } from '@/sheep/helper/themed-modal.mjs';
   import dayjs from 'dayjs';
   import { ageError, ageResult, validBirthday } from '@/sheep/helper/age-policy.mjs';
   import { t } from '@/sheep/i18n';
@@ -189,7 +190,7 @@
 
   // 解绑第三方账号
   function unBindThirdOauth() {
-    uni.showModal({
+    showThemedModal({
       title: t('解绑提醒'),
       content: t('解绑后您将无法通过微信登录此账号'),
       cancelText: t('再想想'),
@@ -210,7 +211,7 @@
   function registerBirthday(event) {
     const birthday = event.detail.value;
     if (state.savingBirthday || !validBirthday(birthday, today)) return;
-    uni.showModal({
+    showThemedModal({
       title: t('出生日期'),
       content: t('确认登记 {date}？保存后无法自行修改。', { date: birthday }),
       confirmText: t('确定'),

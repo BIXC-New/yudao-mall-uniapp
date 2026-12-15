@@ -4,7 +4,6 @@
     <!-- 标题栏 -->
     <view class="head-box ss-m-b-60">
       <view class="head-title ss-m-b-20">{{ t('重置密码') }}</view>
-      <view class="head-subtitle">{{ t('为了您的账号安全，设置密码前请先进行安全验证') }}</view>
     </view>
 
     <!-- 表单项 -->
@@ -55,6 +54,14 @@
           :inputBorder="false"
         />
       </uni-forms-item>
+      <uni-forms-item name="confirmPassword" :label="t('确认密码')">
+        <uni-easyinput
+          type="password"
+          :placeholder="t('请再次输入密码')"
+          v-model="state.model.confirmPassword"
+          :inputBorder="false"
+        />
+      </uni-forms-item>
       <button class="ss-reset-button login-btn-start" :disabled="pending" @tap="resetPasswordSubmit">
         {{ t('确认') }}
       </button>
@@ -86,11 +93,28 @@
       mobile: '', // 手机号
       code: '', // 验证码
       password: '', // 密码
+      confirmPassword: '', // 仅在本地校验，不提交
     },
     rules: {
       code,
       mobile,
       password,
+      confirmPassword: {
+        rules: [
+          {
+            required: true,
+            get errorMessage() {
+              return t('请再次输入密码');
+            },
+          },
+          {
+            validateFunction(_rule, value, _data, callback) {
+              if (value !== state.model.password) callback(t('两次输入的密码不一致'));
+              return true;
+            },
+          },
+        ],
+      },
     },
   });
 
@@ -104,11 +128,12 @@
     if (!validate) {
       return;
     }
-    // 发起请求
-    if (pending.value) return;
+    // Validate again at the async boundary before constructing the payload.
+    if (pending.value || !state.model.confirmPassword || state.model.confirmPassword !== state.model.password) return;
     pending.value = true;
     const payload = { mobile: state.model.mobile, code: state.model.code, password: state.model.password };
     state.model.password = '';
+    state.model.confirmPassword = '';
     state.model.code = '';
     let result;
     try {

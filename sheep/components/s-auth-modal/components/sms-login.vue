@@ -9,7 +9,6 @@
           {{ t('账号登录') }}
         </view>
       </view>
-      <view class="head-subtitle">{{ t('未注册的手机号，验证后自动注册账号') }}</view>
     </view>
 
     <!-- 表单项 -->

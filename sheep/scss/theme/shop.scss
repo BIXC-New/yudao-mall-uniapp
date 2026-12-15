@@ -99,9 +99,12 @@
   }
   .bg-white,
   .ss-order-menu-wrap,
-  .bind-mobile-box,
-  .uni-popup__wrapper {
+  .bind-mobile-box {
     background: var(--ui-BG) !important;
+    color: var(--ui-TC);
+  }
+  // The panel owns its background, including explicit transparent image popups.
+  .uni-popup__wrapper {
     color: var(--ui-TC);
   }
   .xs-goods-card,

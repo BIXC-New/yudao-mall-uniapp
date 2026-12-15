@@ -186,6 +186,7 @@
 </template>
 
 <script setup>
+  import { showThemedModal } from '@/sheep/helper/themed-modal.mjs';
   import { t } from '@/sheep/i18n';
   import { computed, reactive } from 'vue';
   import { onLoad, onReachBottom } from '@dcloudio/uni-app';
@@ -278,7 +279,7 @@
       sheep.$helper.toast(t('请输入正确的金额'));
       return;
     }
-    uni.showModal({
+    showThemedModal({
       title: t('提示'),
       content: t('确认把您的佣金转入到余额钱包中？'),
       success: async function (res) {

@@ -5,7 +5,7 @@
     round="20"
     @close="emits('close')"
     showClose
-    backgroundColor="#f2f2f2"
+    backgroundColor="var(--ui-BG, #fff)"
   >
     <view class="model-box">
       <view class="title ss-m-t-38 ss-m-l-20 ss-m-b-40">{{ t('活动优惠') }}</view>
@@ -92,6 +92,6 @@
   }
 
   .price-text {
-    color: #ff3000;
+    color: var(--shop-price, var(--ui-TC));
   }
 </style>

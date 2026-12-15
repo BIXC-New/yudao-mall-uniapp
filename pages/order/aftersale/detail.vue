@@ -132,6 +132,7 @@
 </template>
 
 <script setup>
+  import { showThemedModal } from '@/sheep/helper/themed-modal.mjs';
   import { t } from '@/sheep/i18n';
   import sheep from '@/sheep';
   import { onLoad, onUnload } from '@dcloudio/uni-app';
@@ -192,7 +193,7 @@
   }
 
   function onApply(id) {
-    uni.showModal({
+    showThemedModal({
       title: t('提示'),
       content: t('确定要取消此申请吗？'),
       success: async function (res) {

@@ -6,7 +6,7 @@
     round="20"
     @close="emits('close')"
     showClose
-    backgroundColor="#f2f2f2"
+    backgroundColor="var(--ui-BG, #fff)"
   >
     <view class="model-box">
       <view class="title ss-m-t-16 ss-m-l-20 ss-flex">{{ t('优惠券') }}</view>
@@ -104,7 +104,7 @@
     font-weight: 400;
   }
   .boder-btn {
-    background: linear-gradient(90deg, var(--ui-BG-Main-opacity-4), var(--ui-BG-Main-light));
-    color: #fff !important;
+    background: var(--shop-promo-bg, var(--ui-BG-2));
+    color: var(--shop-promo-text, var(--ui-TC));
   }
 </style>

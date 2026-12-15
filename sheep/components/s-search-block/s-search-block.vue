@@ -72,6 +72,7 @@
 </template>
 
 <script setup>
+  import { showThemedModal } from '@/sheep/helper/themed-modal.mjs';
   import { t } from '@/sheep/i18n';
   /**
    * 基础组件 - 搜索栏
@@ -213,7 +214,7 @@
   function showScanResult(text) {
     const isUrl = isValidUrl(text);
     // 显示结果弹窗
-    uni.showModal({
+    showThemedModal({
       title: t('扫描结果'),
       content: text,
       confirmText: isUrl ? t('访问') : t('复制'),

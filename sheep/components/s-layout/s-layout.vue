@@ -83,6 +83,7 @@
     <view class="page-modal">
       <!-- 全局授权弹窗 -->
       <s-auth-modal />
+      <s-themed-modal />
       <!-- 全局分享弹窗 -->
       <s-share-modal :shareInfo="shareInfo" />
       <!-- 全局快捷入口 -->

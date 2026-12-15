@@ -156,6 +156,7 @@
 </template>
 
 <script setup>
+  import { showThemedModal } from '@/sheep/helper/themed-modal.mjs';
   import { t } from '@/sheep/i18n';
   import { onBeforeMount, reactive, computed } from 'vue';
   import sheep from '@/sheep';
@@ -247,7 +248,7 @@
       return;
     }
     // 提示
-    uni.showModal({
+    showThemedModal({
       title: t('操作成功'),
       content: t('您的提现申请已成功提交'),
       cancelText: t('继续提现'),

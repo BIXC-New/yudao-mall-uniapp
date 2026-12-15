@@ -76,6 +76,7 @@
   </s-layout>
 </template>
 <script setup>
+  import { showThemedModal } from '@/sheep/helper/themed-modal.mjs';
   import { t } from '@/sheep/i18n';
   import { computed, reactive } from 'vue';
   import { onLoad } from '@dcloudio/uni-app';
@@ -114,7 +115,7 @@
     try {
       if (state.payment === 'wallet') {
         const confirmed = await new Promise((resolve) => {
-          uni.showModal({
+          showThemedModal({
             title: t('提示'),
             content: t('确定要支付吗?'),
             success: ({ confirm }) => resolve(confirm),

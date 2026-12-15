@@ -87,7 +87,7 @@
       border-radius: 35rpx;
       font-size: 28rpx;
       font-weight: 500;
-      color: #ffffff;
+      color: var(--ui-BG-Main-TC, #ffffff);
       margin-bottom: 10rpx;
     }
     .back-btn {
@@ -95,7 +95,7 @@
       line-height: 70rpx;
       font-size: 28rpx;
       font-weight: 500;
-      color: var(--ui-BG-Main-gradient);
+      color: var(--shop-accent-text, var(--ui-TC));
       background: none;
     }
   }

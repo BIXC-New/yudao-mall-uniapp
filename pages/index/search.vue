@@ -37,6 +37,7 @@
 </template>
 
 <script setup>
+  import { showThemedModal } from '@/sheep/helper/themed-modal.mjs';
   import { ref } from 'vue';
   import { onLoad } from '@dcloudio/uni-app';
   import { t } from '@/sheep/i18n';
@@ -54,7 +55,7 @@
   }
 
   function clearHistory() {
-    uni.showModal({
+    showThemedModal({
       title: t('提示'), content: t('确认清除搜索历史吗？'),
       success: ({ confirm }) => {
         if (!confirm) return;

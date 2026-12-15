@@ -53,6 +53,7 @@
   </view>
 </template>
 <script setup>
+  import { showThemedModal } from '@/sheep/helper/themed-modal.mjs';
   import { t } from '@/sheep/i18n';
   import { reactive, onMounted } from 'vue';
   import sheep from '@/sheep';
@@ -86,7 +87,7 @@
     // #endif
 
     // #ifndef MP-WEIXIN
-    uni.showModal({
+    showThemedModal({
       title: t('提示'),
       confirmText: t('允许'),
       content: t('将打开小程序访问'),

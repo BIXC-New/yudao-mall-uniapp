@@ -138,7 +138,7 @@
     font-weight: 600;
     font-size: 20rpx;
     line-height: 26rpx;
-    color: #ff0003;
+    color: var(--shop-accent-text, var(--ui-TC));
   }
 
   .reason-desc {

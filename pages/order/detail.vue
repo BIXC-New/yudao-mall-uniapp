@@ -292,6 +292,7 @@
 </template>
 
 <script setup>
+  import { showThemedModal } from '@/sheep/helper/themed-modal.mjs';
   import { t } from '@/sheep/i18n';
   import sheep from '@/sheep';
   import { onHide, onLoad, onShow, onUnload } from '@dcloudio/uni-app';
@@ -403,7 +404,7 @@
 
   // 取消订单
   async function onCancel(orderId) {
-    uni.showModal({
+    showThemedModal({
       title: t('提示'),
       content: t('确定要取消订单吗?'),
       success: async function (res) {
@@ -442,7 +443,7 @@
       return;
     }
 
-    uni.showModal({
+    showThemedModal({
       title: t('提示'),
       content: t('确认收货吗？'),
       success: async function (res) {

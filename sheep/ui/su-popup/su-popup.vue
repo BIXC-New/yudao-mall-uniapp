@@ -139,7 +139,7 @@
       // 可设置none
       backgroundColor: {
         type: String,
-        default: '#ffffff',
+        default: 'var(--ui-BG, #ffffff)',
       },
       backgroundImage: {
         type: String,

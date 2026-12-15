@@ -289,5 +289,8 @@
   "付款成功": "Paiement réussi",
   "订单已发货": "Commande expédiée",
   "售后申请已提交": "Demande de service après-vente envoyée",
-  "退款待处理": "Remboursement en attente"
+  "退款待处理": "Remboursement en attente",
+  "确认密码": "Confirmer le mot de passe",
+  "请再次输入密码": "Saisissez à nouveau votre mot de passe",
+  "两次输入的密码不一致": "Les mots de passe ne correspondent pas"
 }

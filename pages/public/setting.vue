@@ -111,6 +111,7 @@
 </template>
 
 <script setup>
+  import { showThemedModal } from '@/sheep/helper/themed-modal.mjs';
   import { getLocale, preferredLocale, LOCALES, setLocale, t } from '@/sheep/i18n';
   import sheep from '@/sheep';
   import { computed, reactive } from 'vue';
@@ -153,7 +154,7 @@
 
   // 注销账号
   function onLogoff() {
-    uni.showModal({
+    showThemedModal({
       title: t('提示'),
       content: t('确认注销账号？'),
       success: async function (res) {
@@ -172,7 +173,7 @@
 
   // 退出账号
   function onLogout() {
-    uni.showModal({
+    showThemedModal({
       title: t('提示'),
       content: t('确认退出账号？'),
       success: async function (res) {

@@ -93,6 +93,7 @@
 </template>
 
 <script setup>
+  import { showThemedModal } from '@/sheep/helper/themed-modal.mjs';
   import { t } from '@/sheep/i18n';
   import { ref, reactive, unref } from 'vue';
   import sheep from '@/sheep';
@@ -188,7 +189,7 @@
 
   // 删除收货地址
   const onDelete = () => {
-    uni.showModal({
+    showThemedModal({
       title: t('提示'),
       content: t('确认删除此收货地址吗？'),
       success: async function (res) {

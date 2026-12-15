@@ -46,7 +46,7 @@
       type="top"
       round="10"
       :space="sys_navBar + 38"
-      backgroundColor="#F6F6F6"
+      backgroundColor="var(--ui-BG, #fff)"
       :zIndex="10"
       @close="state.showFilter = false"
     >
@@ -422,7 +422,7 @@
     }
 
     .filter-item-active {
-      color: var(--ui-BG-Main);
+      color: var(--shop-accent-text, var(--ui-TC));
     }
   }
 

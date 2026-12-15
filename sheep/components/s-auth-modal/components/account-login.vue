@@ -9,7 +9,6 @@
         </view>
         <view class="head-title">{{ t('账号登录') }}</view>
       </view>
-      <view class="head-subtitle">{{ t('如果未设置过密码，请点击忘记密码') }}</view>
     </view>
 
     <!-- 表单项 -->

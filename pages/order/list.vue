@@ -128,6 +128,7 @@
 </template>
 
 <script setup>
+  import { showThemedModal } from '@/sheep/helper/themed-modal.mjs';
   import { computed } from 'vue';
   import { t } from '@/sheep/i18n';
   import { reactive } from 'vue';
@@ -234,7 +235,7 @@
       return;
     }
 
-    uni.showModal({
+    showThemedModal({
       title: t('提示'),
       content: t('确认收货吗？'),
       success: async function (res) {
@@ -292,7 +293,7 @@
 
   // 取消订单
   async function onCancel(orderId) {
-    uni.showModal({
+    showThemedModal({
       title: t('提示'),
       content: t('确定要取消订单吗?'),
       success: async function (res) {
@@ -313,7 +314,7 @@
 
   // 删除订单
   function onDelete(orderId) {
-    uni.showModal({
+    showThemedModal({
       title: t('提示'),
       content: t('确定要删除订单吗?'),
       success: async function (res) {

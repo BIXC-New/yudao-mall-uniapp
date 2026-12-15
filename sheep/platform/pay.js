@@ -1,3 +1,4 @@
+import { showThemedModal } from '@/sheep/helper/themed-modal.mjs';
 import { t } from '@/sheep/i18n';
 import sheep from '@/sheep';
 import { isWebStorefront } from '@/sheep/helper/use-web-storefront';
@@ -189,7 +190,7 @@ export default class SheepPay {
       return;
     }
     // 引入 showModal 点击确认：复制链接；
-    uni.showModal({
+    showThemedModal({
       title: t('支付宝支付'),
       content: t('复制链接到外部浏览器'),
       confirmText: t('复制链接'),
@@ -353,7 +354,7 @@ export function goPayResult(id, orderType, resultType) {
 }
 
 export function goBindWeixin() {
-  uni.showModal({
+  showThemedModal({
     title: t('微信支付'),
     content: t('请先绑定微信再使用微信支付'),
     success: function (res) {
