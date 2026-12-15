@@ -1,16 +1,10 @@
 <template>
-  <su-popup :show="show" showClose round="10" backgroundColor="var(--ui-BG-1, #f6f6f6)" @close="emits('close')">
+  <su-popup :show="show" showClose round="10" backgroundColor="var(--ui-BG-1, #f6f6f6)" @close="emits('close')" @scrolltolower="loadmore">
     <view class="select-popup">
       <view class="title">
         <span>{{ mode == 'goods' ? t('我的浏览') : t('我的订单') }}</span>
       </view>
-      <scroll-view
-        class="scroll-box"
-        scroll-y="true"
-        :scroll-with-animation="true"
-        :show-scrollbar="false"
-        @scrolltolower="loadmore"
-      >
+      <view>
         <view
           class="item"
           v-for="item in state.pagination.data"
@@ -24,8 +18,11 @@
             <OrderItem :orderData="item" />
           </template>
         </view>
-        <uni-load-more :status="state.loadStatus" :content-text="{ contentdown: t('上拉加载更多') }" />
-      </scroll-view>
+        <button v-if="state.loadStatus === 'more'" class="ss-reset-button load-more" @click="loadmore">
+          {{ t('加载更多') }}
+        </button>
+        <uni-load-more v-else :status="state.loadStatus" />
+      </view>
     </view>
   </su-popup>
 </template>
@@ -96,7 +93,7 @@
   }
 
   function loadmore() {
-    if (state.loadStatus !== 'noMore') {
+    if (state.loadStatus === 'more') {
       getList(state.pagination.current_page + 1);
     }
   }
@@ -104,7 +101,6 @@
 
 <style lang="scss" scoped>
   .select-popup {
-    max-height: 600rpx;
 
     .title {
       height: 100rpx;
@@ -132,8 +128,10 @@
       }
     }
 
-    .scroll-box {
-      height: 500rpx;
+    .load-more {
+      margin: 16rpx auto;
+      min-height: 44px;
+      color: var(--shop-accent-text, var(--ui-TC));
     }
 
     .item {

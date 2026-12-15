@@ -5,11 +5,8 @@
       <view class="title ss-m-t-16 ss-m-l-20 ss-flex">{{ t('优惠') }}</view>
       <view v-if="state.rewardActivity && state.rewardActivity.id > 0">
         <view class="titleLi">{{ t('促销') }}</view>
-        <scroll-view
+        <view
           class="model-content"
-          scroll-y
-          :scroll-with-animation="false"
-          :enable-back-to-top="true"
         >
           <view
             class="actBox"
@@ -34,14 +31,11 @@
               <text class="cicon-forward" />
             </view>
           </view>
-        </scroll-view>
+        </view>
       </view>
       <view class="titleLi">{{ t('可领优惠券') }}</view>
-      <scroll-view
+      <view
         class="model-content"
-        scroll-y
-        :scroll-with-animation="false"
-        :enable-back-to-top="true"
         v-if="state.couponInfo.length"
       >
         <view class="actBox" v-for="item in state.couponInfo" :key="item.id">
@@ -68,7 +62,7 @@
             <view class="coupon2" v-else> {{ t('已领取') }} </view>
           </view>
         </view>
-      </scroll-view>
+      </view>
       <view class="nullBox" v-else> {{ t('暂无可领优惠券') }} </view>
     </view>
   </su-popup>
@@ -108,7 +102,6 @@
 </script>
 <style lang="scss" scoped>
   .model-box {
-    height: 60vh;
 
     .title {
       justify-content: center;
@@ -121,7 +114,6 @@
 
   .model-content {
     height: fit-content;
-    max-height: 380rpx;
     padding: 0 20rpx;
     box-sizing: border-box;
     margin-top: 20rpx;

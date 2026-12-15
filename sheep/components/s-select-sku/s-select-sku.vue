@@ -19,7 +19,7 @@
         >×</button>
       </view>
 
-      <scroll-view scroll-y class="sku-sheet__options">
+      <view class="sku-sheet__options">
         <view v-for="group in groups" :key="group.id" class="sku-sheet__group">
           <text class="sku-sheet__label">{{ group.name }}</text>
           <view class="sku-sheet__chips">
@@ -45,7 +45,7 @@
           </view>
         </view>
         <text v-else class="sku-sheet__hint">{{ t(available.length ? '请选择商品规格' : '库存不足') }}</text>
-      </scroll-view>
+      </view>
 
       <view class="sku-sheet__footer">
         <button
@@ -138,7 +138,7 @@
   .sku-sheet__old-price { font-size: 25rpx; color: var(--ui-TC-2); text-decoration: line-through; }
   .sku-sheet__stock { display: block; color: var(--ui-TC-2); font-size: 25rpx; }
   .sku-sheet__close { flex: 0 0 44px; height: 44px; color: var(--ui-TC-2); background: var(--ui-BG-2); border-radius: 50%; font-size: 40rpx; line-height: 1; }
-  .sku-sheet__options { max-height: 45vh; }
+
   .sku-sheet__group { padding: 0 28rpx 18rpx; }
   .sku-sheet__label { display: block; font-size: 27rpx; color: var(--ui-TC); font-weight: 650; }
   .sku-sheet__chips { display: flex; flex-wrap: wrap; align-items: center; gap: 13rpx; margin-top: 13rpx; }
@@ -181,7 +181,7 @@
     .sku-sheet__price { font-size: 22px; margin-top: 5px; gap: 8px; }
     .sku-sheet__stock, .sku-sheet__old-price { font-size: 13px; }
     .sku-sheet__close { font-size: 24px; }
-    .sku-sheet__options { max-height: min(42vh, 360px); }
+    .sku-sheet--desktop .sku-sheet__options { max-height: min(42vh, 360px); overflow-y: auto; }
     .sku-sheet__group, .sku-sheet__quantity, .sku-sheet__hint { padding: 0 24px 16px; }
     .sku-sheet__label, .sku-sheet__hint, .sku-sheet__chip, .sku-sheet__step-value { font-size: 14px; }
     .sku-sheet__chips { gap: 8px; margin-top: 8px; }

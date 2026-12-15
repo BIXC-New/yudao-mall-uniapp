@@ -136,7 +136,6 @@
     }
 
     .modal-content {
-      overflow-y: auto;
 
       .container-list {
         height: 96rpx;

@@ -10,11 +10,8 @@
   >
     <view class="model-box">
       <view class="title ss-m-t-16 ss-m-l-20 ss-flex">{{ t('优惠券') }}</view>
-      <scroll-view
+      <view
         class="model-content"
-        scroll-y
-        :scroll-with-animation="false"
-        :enable-back-to-top="true"
       >
         <!--可使用的优惠券区域-->
         <view class="subtitle ss-m-l-20">{{ t('可使用优惠券') }}</view>
@@ -47,7 +44,7 @@
             </template>
           </s-coupon-list>
         </view>
-      </scroll-view>
+      </view>
     </view>
     <view class="modal-footer ss-flex">
       <button class="confirm-btn ss-reset-button" @tap="onConfirm">{{ t('确认') }}</button>
@@ -99,7 +96,6 @@
   }
 
   .model-box {
-    height: 60vh;
   }
 
   .title {
@@ -116,7 +112,6 @@
   }
 
   .model-content {
-    height: 54vh;
   }
 
   .modal-footer {

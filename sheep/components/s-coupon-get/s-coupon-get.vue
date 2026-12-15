@@ -10,11 +10,8 @@
   >
     <view class="model-box">
       <view class="title ss-m-t-16 ss-m-l-20 ss-flex">{{ t('优惠券') }}</view>
-      <scroll-view
+      <view
         class="model-content"
-        scroll-y
-        :scroll-with-animation="false"
-        :enable-back-to-top="true"
       >
         <view class="subtitle ss-m-l-20">{{ t('可使用优惠券') }}</view>
         <view v-for="item in state.couponInfo" :key="item.id">
@@ -31,7 +28,7 @@
             </template>
           </s-coupon-list>
         </view>
-      </scroll-view>
+      </view>
     </view>
   </su-popup>
 </template>
@@ -63,7 +60,6 @@
 </script>
 <style lang="scss" scoped>
   .model-box {
-    height: 60vh;
     .title {
       font-size: 36rpx;
       height: 80rpx;
@@ -77,7 +73,6 @@
     }
   }
   .model-content {
-    height: 54vh;
   }
   .modal-footer {
     width: 100%;

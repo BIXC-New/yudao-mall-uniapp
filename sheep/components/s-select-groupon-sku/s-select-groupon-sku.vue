@@ -41,7 +41,7 @@
         </view>
       </view>
       <view class="modal-content ss-flex-1">
-        <scroll-view scroll-y="true" class="modal-content-scroll">
+        <view class="modal-content-scroll">
           <view class="sku-item ss-m-b-20" v-for="property in propertyList" :key="property.id">
             <view class="label-text ss-m-b-20">{{ property.name }}</view>
             <view class="ss-flex ss-col-center ss-flex-wrap">
@@ -75,7 +75,7 @@
               activity="groupon"
             />
           </view>
-        </scroll-view>
+        </view>
       </view>
 
       <!-- 操作区 -->
@@ -373,7 +373,6 @@
 
   .ss-modal-box {
     border-radius: 30rpx 30rpx 0 0;
-    max-height: 1000rpx;
 
     .modal-header {
       position: relative;
@@ -463,7 +462,6 @@
       padding: 0 20rpx;
 
       .modal-content-scroll {
-        max-height: 600rpx;
 
         .label-text {
           font-size: 26rpx;

@@ -1,8 +1,14 @@
 <template>
   <!-- 登录与账户验证 -->
   <su-popup :type="desktop || challengeStage ? 'center' : 'bottom'" :safe-area="!desktop && !challengeStage"
-    :static-content="!desktop" :isMaskClick="challengeStage ? false : null" @maskClick="cancelChallenge" backgroundColor="var(--ui-BG)" :show="authType !== ''" round="10" :showClose="false" @close="closeAuthModal">
-    <view class="login-wrap" :class="{ 'login-wrap--desktop': desktop, 'login-wrap--challenge': challengeStage }" style="max-height: 85vh; overflow-y: auto; box-sizing: border-box">
+    :static-content="!desktop" persistent-content :isMaskClick="challengeStage ? false : null" @maskClick="cancelChallenge" backgroundColor="var(--ui-BG)" :show="authType !== ''" round="10" :showClose="false" @close="closeAuthModal">
+    <view class="login-wrap"
+      :class="{
+        'login-wrap--desktop': desktop,
+        'login-wrap--challenge': challengeStage,
+        'login-wrap--bottom': !desktop && !challengeStage,
+        'login-wrap--reset': authType === 'resetPassword',
+      }">
       <button class="ss-reset-button auth-close" :aria-label="t('关闭')" @tap="challengeStage ? cancelChallenge() : closeAuthModal()">×</button>
       <age-profile v-if="authType === 'register'" :key="authType"
         :agreed="state.protocol === true" />
@@ -262,6 +268,7 @@
     line-height: 1;
   }
   .login-wrap {
+    box-sizing: border-box;
     --auth-font-size: 15px;
     --auth-support-size: 14px;
     // Field validation guides correction; service/CAPTCHA failures keep their own error styles.
@@ -372,6 +379,24 @@
   .tcp-text { margin: 0 3px; color: var(--shop-accent-text, var(--ui-TC)); text-decoration: underline; }
   .auto-login-btn { margin-top: 12px; padding: 6px; }
   .auto-login-img { width: 36px; height: 36px; }
+  // The bottom popup owns overflow so nested form scrollers never compete.
+  .login-wrap--bottom {
+    padding-top: 12px;
+    padding-bottom: 12px;
+    .auth-close { width: 44px; height: 44px; }
+    :deep(.uni-forms-item__label) { height: auto; min-height: 0; padding: 0 0 4px; }
+    :deep(.uni-forms-item__inner) { padding-bottom: 8px; }
+    :deep(.uni-forms-item-error .uni-forms-item__inner) { padding-bottom: 0; }
+    :deep(.uni-error-message) { margin-top: 4px; margin-bottom: 8px; }
+    &.login-wrap--reset {
+      :deep(.head-box) { margin-bottom: 8px !important; }
+      :deep(.head-title) { margin-bottom: 0; }
+      :deep(.type-btn) { margin-top: 4px; margin-bottom: 0; }
+    }
+  }
+  .login-wrap--desktop,
+  .login-wrap--challenge { max-height: 85vh; overflow-y: auto; }
+
   .login-wrap--challenge {
     position: relative;
     width: 296px;

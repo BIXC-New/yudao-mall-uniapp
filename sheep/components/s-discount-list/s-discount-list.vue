@@ -9,11 +9,8 @@
   >
     <view class="model-box">
       <view class="title ss-m-t-38 ss-m-l-20 ss-m-b-40">{{ t('活动优惠') }}</view>
-      <scroll-view
+      <view
         class="model-content ss-m-l-20"
-        scroll-y
-        :scroll-with-animation="false"
-        :enable-back-to-top="true"
       >
         <view v-for="(item, index) in state.orderInfo.promotions" :key="index">
           <!-- 不展示积分、优惠劵、会员折扣，因为它们已经单独展示了 -->
@@ -21,7 +18,7 @@
             <view> {{ item.description }} </view>
           </view>
         </view>
-      </scroll-view>
+      </view>
     </view>
     <view class="modal-footer ss-flex">
       <button class="confirm-btn ss-reset-button" @tap="emits('close')">{{ t('确认') }}</button>
@@ -56,11 +53,9 @@
 </script>
 <style lang="scss" scoped>
   .model-box {
-    height: 60vh;
   }
 
   .model-content {
-    height: 54vh;
   }
 
   .modal-footer {

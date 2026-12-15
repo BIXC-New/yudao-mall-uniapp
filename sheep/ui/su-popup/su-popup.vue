@@ -4,7 +4,7 @@
     class="uni-popup"
     :class="[popupstyle, isDesktop ? 'fixforpc-z-index' : '']"
     :style="[{ zIndex: zIndex }]"
-    @touchmove.stop.prevent="clear"
+    @touchmove="guardMaskScroll"
   >
     <view @touchstart="touchstart">
       <uni-transition
@@ -13,6 +13,7 @@
         name="mask"
         mode-class="fade"
         :styles="maskClass"
+        @touchmove.stop.prevent="clear"
         :duration="duration"
         :show="showTrans"
         @click="onTap"
@@ -32,6 +33,7 @@
           :style="[{ backgroundColor: bg }, borderRadius]"
           :class="[popupstyle]"
           @click="clear"
+          @touchmove="allowBottomScroll"
         >
           <uni-icons
             v-if="showClose"
@@ -41,7 +43,17 @@
             size="32"
             @click="close"
           ></uni-icons>
-          <slot />
+          <scroll-view
+            v-if="bottomScroll && (popupstyle === 'bottom' || persistentContent)"
+            :class="popupstyle === 'bottom' ? 'su-popup__bottom-scroll' : 'su-popup__persistent-content'"
+            :style="popupstyle === 'bottom' ? { '--su-popup-bottom-space': bottomSpace + 'px' } : {}"
+            :scroll-y="popupstyle === 'bottom'"
+            :show-scrollbar="false"
+            @scrolltolower="$emit('scrolltolower', $event)"
+          >
+            <slot />
+          </scroll-view>
+          <slot v-else />
         </view>
       </uni-transition>
     </view>
@@ -85,6 +97,11 @@
    */
   import sheep from '@/sheep';
 
+  // #ifdef H5
+  const openPopups = new Set();
+  let bodyOverflow;
+  // #endif
+
   export default {
     name: 'SuPopup',
     components: {
@@ -92,7 +109,7 @@
       keypress,
       // #endif
     },
-    emits: ['change', 'maskClick', 'close'],
+    emits: ['change', 'maskClick', 'close', 'scrolltolower'],
     props: {
       // 开启状态
       show: {
@@ -103,6 +120,16 @@
       space: {
         type: Number,
         default: 0,
+      },
+      // Only disable if the drawer has its own bounded, functional scroll-view.
+      bottomScroll: {
+        type: Boolean,
+        default: true,
+      },
+      // A drawer that changes to center must not unmount its form and lose input.
+      persistentContent: {
+        type: Boolean,
+        default: false,
       },
       // 默认圆角
       round: {
@@ -208,16 +235,14 @@
       },
       // H5 下禁止底部滚动
       showPopup(show) {
-        // #ifdef H5
-        // fix by mehaotian 处理 h5 滚动穿透的问题
-        document.getElementsByTagName('body')[0].style.overflow = show ? 'hidden' : 'visible';
-        // #endif
+        this.setH5Visible(show);
       },
     },
     data() {
       return {
         sheep,
         duration: 300,
+        safeAreaInsets: 0,
         ani: [],
         showPopup: false,
         showTrans: false,
@@ -255,10 +280,14 @@
       contentStyles() {
         return {
           ...this.transClass,
+          ...(this.popupstyle === 'bottom' ? { paddingBottom: this.bottomSpace + 'px' } : {}),
           ...this.borderRadius,
           // A live type switch must not reuse the previous transition's transform or opacity.
           ...(this.staticContent ? { transform: 'none', opacity: this.showTrans ? 1 : 0 } : {}),
         };
+      },
+      bottomSpace() {
+        return (this.safeArea ? this.safeAreaInsets : 0) + this.space;
       },
       isDesktop() {
         return this.popupWidth >= 500 && this.popupHeight >= 500;
@@ -306,7 +335,7 @@
           this.safeAreaInsets = screenHeight - safeArea.bottom;
           // #endif
           // #ifndef MP-WEIXIN
-          this.safeAreaInsets = safeAreaInsets.bottom;
+          this.safeAreaInsets = safeAreaInsets?.bottom || 0;
           // #endif
         } else {
           this.safeAreaInsets = 0;
@@ -351,11 +380,26 @@
       this.maskClass.backgroundColor = this.maskBackgroundColor;
     },
     methods: {
-      setH5Visible() {
+      setH5Visible(open = false) {
         // #ifdef H5
-        // fix by mehaotian 处理 h5 滚动穿透的问题
-        document.getElementsByTagName('body')[0].style.overflow = 'visible';
+        const body = document.body;
+        if (open) {
+          if (!openPopups.size) bodyOverflow = body.style.overflow;
+          openPopups.add(this);
+          body.style.overflow = 'hidden';
+        } else if (openPopups.delete(this) && !openPopups.size) {
+          body.style.overflow = bodyOverflow;
+        }
         // #endif
+      },
+      allowBottomScroll(e) {
+        if (this.popupstyle === 'bottom') e.stopPropagation?.();
+      },
+      guardMaskScroll(e) {
+        // Bottom content must be allowed to scroll; its touchmove stops in the wrapper.
+        e.stopPropagation?.();
+        e.preventDefault?.();
+        this.clear(e);
       },
       /**
        * 公用方法，不显示遮罩层
@@ -460,7 +504,7 @@
           left: 0,
           right: 0,
           bottom: 0,
-          paddingBottom: this.safeAreaInsets + this.space + 'px',
+          paddingBottom: this.bottomSpace + 'px',
           backgroundColor: this.bg,
         };
         // TODO 兼容 type 属性 ，后续会废弃
@@ -534,6 +578,25 @@
   };
 </script>
 <style lang="scss">
+  .su-popup__bottom-scroll {
+    width: 100%;
+    max-height: calc(100vh - var(--su-popup-bottom-space, 0px) - 12px);
+    max-height: calc(100dvh - var(--su-popup-bottom-space, 0px) - 12px);
+    overscroll-behavior: contain;
+  }
+
+  /* #ifdef H5 */
+  .su-popup__bottom-scroll .uni-scroll-view {
+    max-height: inherit;
+    overscroll-behavior: contain;
+  }
+  .su-popup__persistent-content,
+  .su-popup__persistent-content .uni-scroll-view,
+  .su-popup__persistent-content .uni-scroll-view-content {
+    display: contents;
+  }
+  /* #endif */
+
   // 关闭icon
   .close-icon {
     position: absolute;

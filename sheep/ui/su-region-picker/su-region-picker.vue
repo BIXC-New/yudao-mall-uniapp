@@ -1,6 +1,6 @@
 <!-- 省市区选择弹窗 -->
 <template>
-  <su-popup :show="show" @close="onCancel" round="20">
+  <su-popup :show="show" :bottom-scroll="false" @close="onCancel" round="20">
     <view class="ui-region-picker">
       <su-toolbar
         :cancelColor="cancelColor"
@@ -214,6 +214,8 @@
   .ui-picker-body {
     width: 100%;
     height: 500rpx;
+    height: min(500rpx, calc(100vh - 100rpx - env(safe-area-inset-bottom) - 12px));
+    height: min(500rpx, calc(100dvh - 100rpx - env(safe-area-inset-bottom) - 12px));
     overflow: hidden;
     background-color: var(--ui-BG, #fff);
   }
