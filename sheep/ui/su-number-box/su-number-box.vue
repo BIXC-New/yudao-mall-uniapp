@@ -1,14 +1,14 @@
 <template>
   <view class="uni-numbox">
     <!-- <view @click="_calcValue('minus')" class="uni-numbox__minus uni-numbox-btns" :style="{ background }"> -->
-    <!-- <text class="uni-numbox--text" :class="{ 'uni-numbox--disabled': inputValue <= min || disabled }"
+    <!-- <text class="uni-numbox--text" :class="{ 'uni-numbox--disabled': (inputValue <= min && !requestZero) || disabled }"
 				:style="{ color }">
 				-
 			</text> -->
     <text
       class="cicon-move-round"
       :class="{
-        'uni-numbox--disabled': inputValue <= min || disabled,
+        'uni-numbox--disabled': (inputValue <= min && !requestZero) || disabled,
         'groupon-btn': activity === 'groupon',
         'seckill-btn': activity === 'seckill',
       }"
@@ -57,7 +57,7 @@
 
   export default {
     name: 'UniNumberBox',
-    emits: ['change', 'input', 'update:modelValue', 'blur', 'focus'],
+    emits: ['change', 'input', 'update:modelValue', 'blur', 'focus', 'request-zero'],
     props: {
       value: {
         type: [Number, String],
@@ -70,6 +70,10 @@
       min: {
         type: Number,
         default: 0,
+      },
+      requestZero: {
+        type: Boolean,
+        default: false,
       },
       max: {
         type: Number,
@@ -126,6 +130,11 @@
         let value = this.inputValue * scale;
         let step = this.step * scale;
         if (type === 'minus') {
+          if (this.requestZero && value <= this.min * scale) {
+            this.inputValue = +this.modelValue;
+            if (this.inputValue === 1) this.$emit('request-zero');
+            return;
+          }
           value -= step;
           if (value < this.min * scale) {
             return;
@@ -164,10 +173,16 @@
         this.$emit('blur', event);
         let value = event.detail.value;
         if (!value) {
+          if (this.requestZero) this.inputValue = +this.modelValue;
           // this.inputValue = 0;
           return;
         }
         value = +value;
+        if (this.requestZero && (!Number.isInteger(value) || value <= 0)) {
+          this.inputValue = +this.modelValue;
+          if (value === 0) this.$emit('request-zero');
+          return;
+        }
         if (value > this.max) {
           value = this.max;
         } else if (value < this.min) {

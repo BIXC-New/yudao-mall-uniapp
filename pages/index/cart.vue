@@ -97,7 +97,10 @@
                 <su-number-box
                   v-model="item.count"
                   :max="item.sku.stock"
-                  :min="storefront ? 1 : 0"
+                  :min="1"
+                  request-zero
+                  :disabled="removalPending"
+                  @request-zero="confirmRemoveItem(item)"
                   :step="1"
                   @change="onNumberChange($event, item)"
                 />
@@ -172,6 +175,7 @@
 
   const storefront = isWebStorefront();
   const checking = ref(false);
+  const removalPending = ref(false);
   const cart = sheep.$store('cart');
 
   function productUrl(item) {
@@ -281,17 +285,32 @@
     return !(first || []).some((type) => rest.every((types) => types?.includes(type)));
   }
 
-  function onNumberChange(e, cartItem) {
-    if (e === 0) {
-      cart.delete(cartItem.id);
-      return;
+  async function confirmRemoveItem(item) {
+    if (state.editMode || removalPending.value) return;
+    removalPending.value = true;
+    try {
+      const confirmed = await new Promise((resolve) => uni.showModal({
+        title: t('删除'),
+        content: t('从购物车移除此商品？'),
+        confirmText: t('删除'),
+        cancelText: t('取消'),
+        success: (result) => resolve(result.confirm === true),
+        fail: () => resolve(false),
+      }));
+      if (confirmed) await cart.delete(item.id);
+    } catch {
+      // Keep the cart unchanged on a failed deletion.
+    } finally {
+      removalPending.value = false;
     }
-    if (cartItem.goods_num === e) return;
-    cartItem.goods_num = e;
+  }
+
+  function onNumberChange(e, cartItem) {
+    if (removalPending.value || !Number.isInteger(e) || e < 1) return;
+    if (Number(cartItem.count) === e) return;
     cart.update({
       goods_id: cartItem.id,
       goods_num: e,
-      goods_sku_price_id: cartItem.goods_sku_price_id,
     });
   }
 
