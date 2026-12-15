@@ -1,10 +1,10 @@
 <template>
   <!-- 登录与账户验证 -->
-  <su-popup backgroundColor="var(--ui-BG)" :show="authType !== ''" round="10" :showClose="false" :isMaskClick="!gated" @close="closeAuthModal">
+  <su-popup backgroundColor="var(--ui-BG)" :show="authType !== ''" round="10" :showClose="false" @close="closeAuthModal">
     <view class="login-wrap" style="max-height: 85vh; overflow-y: auto; box-sizing: border-box">
-      <button v-if="!gated" class="ss-reset-button auth-close" :aria-label="t('关闭')" @tap="closeAuthModal">×</button>
-      <age-profile v-if="gated || authType === 'register'" :key="authType"
-        :registering="authType === 'register'" :agreed="state.protocol === true" />
+      <button class="ss-reset-button auth-close" :aria-label="t('关闭')" @tap="closeAuthModal">×</button>
+      <age-profile v-if="authType === 'register'" :key="authType"
+        :agreed="state.protocol === true" />
       <button v-if="['accountLogin','smsLogin'].includes(authType)" class="ss-reset-button register-link"
         @tap="showAuthModal('register')">{{ t('注册新账号') }}</button>
       <!-- 1. 账号密码登录 accountLogin -->
@@ -157,8 +157,7 @@
 
   const modalStore = sheep.$store('modal');
   // 授权弹窗类型
-  const gated = computed(() => !!modalStore.ageGate);
-  const authType = computed(() => gated.value ? 'ageProfile' : modalStore.auth);
+  const authType = computed(() => modalStore.auth);
 
   const state = reactive({
     protocol: null, // null表示未选择，true表示同意，false表示拒绝

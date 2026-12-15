@@ -23,8 +23,8 @@ test('the server alone can verify age; missing or malformed decisions are blocke
 });
 test('anonymous catalog prompts once; auth, legal, setup and age calls never recursively gate', () => {
   assert.equal(gateAction('/product/spu/page', 401, false), 'LOGIN');
-  assert.equal(gateAction('/trade/cart/add', 1004001005, true), 'AGE');
-  assert.equal(gateAction('/trade/order/create', 1004001006, true), 'AGE');
+  assert.equal(gateAction('/trade/cart/add', 1004001005, true), '');
+  assert.equal(gateAction('/trade/order/create', 1004001006, true), '');
   for (const path of ['/member/auth/login', '/member/auth/age-policy', '/member/user/age-status',
     '/member/user/complete-age-profile', '/promotion/diy-template/used', '/trade/config/mall-language',
     '/system/tenant/get-by-website', '/promotion/article/get']) {
@@ -46,4 +46,11 @@ test('registration carries birthday and optional gender in the sealed body, not 
   assert.equal(calls.length, 2);
   assert.ok(!JSON.stringify(calls).includes(data.birthday));
   assert.deepEqual(calls[1].data, { sealedPassword: 'fixture' });
+});
+
+test('missing and underage decisions never trigger a global modal or sign-out', () => {
+  for (const path of ['/product/spu/page', '/trade/cart/add', '/member/user/get',
+    '/trade/order/settlement?items=1', '/trade/order/create']) {
+    for (const code of [1004001005, 1004001006]) assert.equal(gateAction(path, code, true), '');
+  }
 });

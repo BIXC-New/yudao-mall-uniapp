@@ -3,8 +3,6 @@ import request from '@/sheep/request';
 import passwordRequest from './password';
 
 const UserApi = {
-  agePolicy: () => request({ url: '/member/auth/age-policy', method: 'GET',
-    custom: { showLoading: false, showError: false, isToken: false } }),
   ageStatus: () => request({ url: '/member/user/age-status', method: 'GET',
     custom: { auth: true, showLoading: false, showError: false } }),
   completeAge: ({ birthday, sex }) => request({

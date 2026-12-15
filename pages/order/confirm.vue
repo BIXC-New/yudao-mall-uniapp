@@ -1,5 +1,27 @@
 <template>
   <s-layout :title="t('确认订单')">
+    <su-popup
+      type="center" round="16" backgroundColor="var(--ui-BG)"
+      :show="['REQUIRED', 'UNDERAGE', 'ERROR'].includes(decision.status)"
+      @close="cancelPurchase"
+    >
+      <view class="purchase-age">
+        <view class="age-heading">
+          <view class="age-title">{{ t('年龄确认') }}</view>
+          <button class="ss-reset-button age-close" :aria-label="t('关闭')" @tap="cancelPurchase">×</button>
+        </view>
+        <view v-if="decision.status === 'ERROR'">{{ t('暂时无法确认年龄，请重试') }}</view>
+        <view v-else-if="decision.status === 'UNDERAGE'">{{ t('未达到购买年龄') }}</view>
+        <view v-else>{{ t('为了您能更好地使用本程序，我们需要验证您年满18岁') }}</view>
+        <button v-if="decision.status === 'ERROR'" class="ss-reset-button age-confirm"
+          :disabled="checking" @tap="verify">{{ t('重新检查') }}</button>
+        <button v-else class="ss-reset-button age-confirm" @tap="maintainAge">
+          {{ t(decision.status === 'REQUIRED' ? '验证' : '查看个人资料') }}
+        </button>
+        <button class="ss-reset-button age-back" @tap="cancelPurchase">{{ t('暂不购买') }}</button>
+      </view>
+    </su-popup>
+    <template v-if="decision.status === 'VERIFIED'">
     <view class="web-checkout-grid">
     <view class="web-checkout-main">
     <!-- 头部地址选择【配送地址】【自提地址】 -->
@@ -253,13 +275,16 @@
         </button>
       </view>
     </su-fixed>
+    </template>
   </s-layout>
 </template>
 
 <script setup>
   import { localizeServerMessage, t } from '@/sheep/i18n';
   import { computed, reactive, ref, watch } from 'vue';
-  import { onLoad } from '@dcloudio/uni-app';
+  import User from '@/sheep/api/member/user';
+  import { ageResult } from '@/sheep/helper/age-policy.mjs';
+  import { onLoad, onUnload } from '@dcloudio/uni-app';
   import { isWebStorefront, onWebLocaleRefresh } from '@/sheep/helper/use-web-storefront';
   import AddressSelection from '@/pages/order/addressSelection.vue';
   import sheep from '@/sheep';
@@ -311,9 +336,55 @@
     state.showCoupon = false;
   }
 
+  const decision = ref({ status: 'CHECKING' });
+  const checking = ref(false);
+  let disposed = false;
+  function dispose() {
+    disposed = true;
+    settlementRequest++;
+  }
+  onUnload(dispose);
+  function maintainAge() {
+    if (disposed) return;
+    dispose();
+    sheep.$router.redirect('/pages/user/info');
+  }
+  function cancelPurchase() {
+    if (disposed) return;
+    dispose();
+    if (getCurrentPages().length > 1) uni.navigateBack();
+    else uni.reLaunch({ url: '/pages/index/index' });
+  }
+  async function verify() {
+    if (checking.value || disposed) return;
+    checking.value = true;
+    const token = uni.getStorageSync('token');
+    try {
+      const result = await User.ageStatus().catch(() => null);
+      if (disposed) return;
+      decision.value = token && token === uni.getStorageSync('token')
+        ? ageResult(result) : { status: 'ERROR' };
+      // After a timeout, refresh the quote only. Never replay the purchase automatically.
+      if (decision.value.status === 'VERIFIED') {
+        await initializeQuote();
+      }
+    } finally {
+      checking.value = false;
+    }
+  }
+  function expired(code) {
+    if (code !== 1004001005 && code !== 1004001006) return false;
+    initialized = false;
+    state.quoteReady = false;
+    decision.value = code === 1004001006
+      ? { ...decision.value, status: 'UNDERAGE' }
+      : { ...decision.value, status: 'REQUIRED' };
+    return true;
+  }
+
   // 提交订单
   function onConfirm() {
-    if (!state.quoteReady || state.loading || state.submitting) return;
+    if (decision.value.status !== 'VERIFIED' || !state.quoteReady || state.loading || state.submitting) return;
     if (addressState.value.deliveryType !== 2 && !addressState.value.addressInfo.id) {
       sheep.$helper.toast(t('请选择收货地址'));
       return;
@@ -369,6 +440,7 @@
       bargainRecordId: state.orderPayload.bargainRecordId,
       pointActivityId: state.orderPayload.pointActivityId,
     });
+    if (expired(code)) return;
     if (code !== 0) {
       if (addressState.value.deliveryType === DeliveryTypeEnum.LOCAL.type) await getOrderInfo();
       return;
@@ -416,7 +488,7 @@
         bargainRecordId: state.orderPayload.bargainRecordId,
         pointActivityId: state.orderPayload.pointActivityId,
       });
-      if (request !== settlementRequest || code !== 0) return code;
+      if (request !== settlementRequest || expired(code) || code !== 0) return code;
       state.orderInfo = data;
       state.couponInfo = data.coupons || [];
       state.quoteReady = Boolean(deliveryType) && !data.localDeliveryUnavailableReason;
@@ -445,6 +517,10 @@
       return;
     }
     state.orderPayload = JSON.parse(options.data);
+    await verify();
+  });
+
+  async function initializeQuote() {
     if ((await getOrderInfo()) !== 0) return;
     const express = DeliveryTypeEnum.EXPRESS;
     const supportsExpress = state.orderInfo.items.length > 0 &&
@@ -457,7 +533,7 @@
     } else {
       sheep.$helper.toast(t('所选商品无法使用普通快递配送'));
     }
-  });
+  }
 
   watch(
     [
@@ -473,6 +549,27 @@
 </script>
 
 <style lang="scss" scoped>
+  .purchase-age {
+    width: calc(100vw - 40px);
+    max-width: 420px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 12px 20px 14px;
+    line-height: 1.6;
+    background: var(--ui-BG);
+    border-radius: var(--lux-radius, 16px);
+    color: var(--ui-TC);
+    font-size: 15px;
+  }
+  .age-heading { display: flex; align-items: center; justify-content: space-between; }
+  .age-close { width: 44px; height: 44px; font-size: 24px; color: var(--ui-TC); }
+  .age-title { font-size: 18px; font-weight: 600; }
+  .age-confirm, .age-back { min-height: 44px; border-radius: 10px; }
+  .age-confirm { color: var(--ui-BG-Main-TC); background: var(--ui-BG-Main); }
+  .age-back { color: var(--shop-accent-text); }
+
   :deep() {
     .uni-input-wrapper {
       min-width: 0;

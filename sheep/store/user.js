@@ -2,7 +2,6 @@ import { defineStore } from 'pinia';
 import $share from '@/sheep/platform/share';
 import { clone, cloneDeep } from '@/sheep/helper/lodash';
 import modal from './modal';
-import { ageResult } from '@/sheep/helper/age-policy.mjs';
 import cart from './cart';
 import app from './app';
 import { showAuthModal } from '@/sheep/hooks/useModal';
@@ -49,14 +48,14 @@ const user = defineStore('user', {
 
   actions: {
     // 获取用户信息
-    async getInfo() {
+    async getInfo(includeBirthdayStatus = false) {
       const { code, data } = await UserApi.getUserInfo();
       if (code !== 0 || !data) {
         return;
       }
       const { birthday, ...profile } = data;
       this.userInfo = profile;
-      return Promise.resolve(profile);
+      return includeBirthdayStatus ? { ...profile, birthdayRegistered: birthday != null } : profile;
     },
 
     // 获得用户钱包
@@ -85,7 +84,6 @@ const user = defineStore('user', {
     // 设置 token
     setToken(token = '', refreshToken = '') {
       if (token === '') {
-        modal().ageGate = null;
         modal().catalogBlocked = false;
         modal().wechatProfilePending = false;
         this.isLogin = false;
@@ -137,16 +135,6 @@ const user = defineStore('user', {
       const token = uni.getStorageSync('token');
       if (!token || !this.isLogin) return;
       const gate = modal();
-      const revision = (gate.ageGate?.revision || 0) + 1;
-      gate.ageGate = { status: 'CHECKING', revision };
-      const result = await UserApi.ageStatus().catch(() => null);
-      if (token !== uni.getStorageSync('token') || gate.ageGate?.revision !== revision) return;
-      const decision = ageResult(result);
-      if (decision.status !== 'VERIFIED') {
-        gate.ageGate = { ...decision, revision };
-        return;
-      }
-      gate.ageGate = null;
       if (gate.catalogBlocked) {
         gate.catalogBlocked = false;
         const pages = getCurrentPages();
@@ -160,7 +148,7 @@ const user = defineStore('user', {
       }
       this.lastUpdateTime = 0;
       const profile = await this.updateUserData();
-      if (token !== uni.getStorageSync('token') || gate.ageGate) return;
+      if (token !== uni.getStorageSync('token')) return;
 
       // 加载购物车
       cart().getList();

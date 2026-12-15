@@ -2,7 +2,7 @@
 <template>
   <s-layout :title="t('用户信息')" class="set-userinfo-wrap">
     <uni-forms
-      v-if="state.ready && !ageGate"
+      v-if="state.ready"
       :model="state.model"
       :rules="state.rules"
       labelPosition="left"
@@ -66,6 +66,14 @@
               </label>
             </radio-group>
           </view>
+        </uni-forms-item>
+
+        <uni-forms-item :label="t('出生日期')">
+          <view v-if="state.model.birthdayRegistered">{{ t('已登记') }}</view>
+          <picker v-else mode="date" start="1900-01-01" :end="today" :value="today"
+            :disabled="state.savingBirthday" @change="registerBirthday">
+            <view class="birthday-action">{{ t('补充生日') }} ›</view>
+          </picker>
         </uni-forms-item>
 
         <uni-forms-item name="mobile" :label="t('手机号')" @tap="onChangeMobile">
@@ -182,8 +190,10 @@
 </template>
 
 <script setup>
+  import dayjs from 'dayjs';
+  import { ageError, validBirthday } from '@/sheep/helper/age-policy.mjs';
   import { t } from '@/sheep/i18n';
-  import { computed, reactive, onBeforeMount, watch } from 'vue';
+  import { computed, reactive, onBeforeMount } from 'vue';
   import sheep from '@/sheep';
   import { clone } from '@/sheep/helper/lodash';
   import { showAuthModal } from '@/sheep/hooks/useModal';
@@ -196,6 +206,7 @@
   const state = reactive({
     model: {}, // 个人信息
     ready: false,
+    savingBirthday: false,
     rules: {},
     thirdInfo: {}, // 社交用户的信息
   });
@@ -215,7 +226,6 @@
   ];
 
   const userInfo = computed(() => sheep.$store('user').userInfo);
-  const ageGate = computed(() => sheep.$store('modal').ageGate);
 
   // 选择性别
   function onChangeGender(e) {
@@ -278,6 +288,31 @@
     });
   }
 
+  const today = dayjs().format('YYYY-MM-DD');
+  function registerBirthday(event) {
+    const birthday = event.detail.value;
+    if (state.savingBirthday || !validBirthday(birthday, today)) return;
+    uni.showModal({
+      title: t('出生日期'),
+      content: t('确认登记 {date}？保存后无法自行修改。', { date: birthday }),
+      confirmText: t('确定'),
+      cancelText: t('取消'),
+      success: async ({ confirm }) => {
+        if (!confirm || state.savingBirthday) return;
+        state.savingBirthday = true;
+        try {
+          const result = await UserApi.completeAge({ birthday, sex: Number(state.model.sex || 0) });
+          if (result?.code === 0 || result?.code === 1004001007) state.model.birthdayRegistered = true;
+          if (result?.code !== 0) sheep.$helper.toast(t(ageError(result?.code) || '操作失败，请稍后再试'));
+        } catch {
+          sheep.$helper.toast(t('操作失败，请稍后再试'));
+        } finally {
+          state.savingBirthday = false;
+        }
+      },
+    });
+  }
+
   // 保存信息
   async function onSubmit() {
     const { code } = await UserApi.updateUser({
@@ -293,9 +328,8 @@
   // 获得用户信息
   const getUserInfo = async () => {
     // 个人信息
-    if (ageGate.value) return;
-    const profile = await sheep.$store('user').getInfo();
-    if (!profile || ageGate.value) return;
+    const profile = await sheep.$store('user').getInfo(true);
+    if (!profile) return;
     state.model = clone(profile);
     state.ready = true;
 
@@ -307,13 +341,10 @@
   };
 
   onBeforeMount(() => { getUserInfo(); });
-  watch(ageGate, (gate, previous) => {
-    if (gate) state.ready = false;
-    else if (previous && sheep.$store('user').isLogin) getUserInfo();
-  });
 </script>
 
 <style lang="scss" scoped>
+  .birthday-action { color: var(--shop-accent-text); line-height: 44px; }
   :deep() {
     .uni-file-picker {
       border-radius: 50%;

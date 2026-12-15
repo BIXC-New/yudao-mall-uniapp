@@ -845,5 +845,14 @@
   "暂时无法刷新商城内容": "Could not refresh the storefront.",
   "网页暂无可用支付方式，订单已保留": "No payment method is available on this browser. Your order is saved.",
   "无法获取商品信息": "Could not load product information",
-  "取消全选": "Deselect all"
+  "取消全选": "Deselect all",
+  "生日和性别选填，生日登记后不能自行修改。": "Birthday and gender are optional. You cannot edit a saved birthday.",
+  "未达到购买年龄": "You are too young to purchase",
+  "暂不购买": "Not now",
+  "已登记": "Registered",
+  "补充生日": "Add birthday",
+  "确认登记 {date}？保存后无法自行修改。": "Save {date}? You cannot change it yourself later.",
+  "为了您能更好地使用本程序，我们需要验证您年满18岁": "To continue with your purchase, we need to confirm you are at least 18.",
+  "验证": "Verify",
+  "查看个人资料": "View profile"
 }

@@ -189,5 +189,14 @@
   "账号登录": "Mot de passe",
   "还没有账号?": "Pas de compte ?",
   "重置密码": "Réinitialiser le mot de passe",
-  "验证码": "Code de vérification"
+  "验证码": "Code de vérification",
+  "生日和性别选填，生日登记后不能自行修改。": "Date de naissance et genre facultatifs. La date enregistrée ne sera plus modifiable.",
+  "未达到购买年龄": "Âge minimum non atteint",
+  "暂不购买": "Pas maintenant",
+  "已登记": "Enregistrée",
+  "补充生日": "Ajouter ma date de naissance",
+  "确认登记 {date}？保存后无法自行修改。": "Enregistrer le {date} ? Vous ne pourrez plus modifier cette date.",
+  "为了您能更好地使用本程序，我们需要验证您年满18岁": "Pour poursuivre votre achat, nous devons vérifier que vous avez au moins 18 ans.",
+  "验证": "Vérifier",
+  "查看个人资料": "Voir mon profil"
 }

@@ -22,9 +22,6 @@ function handleGate(config, code) {
   const modal = $store('modal');
   if (config.method === 'GET' && /^\/(product|promotion|trade)\//.test(config.url)) modal.catalogBlocked = true;
   if (action === 'LOGIN' && !modal.auth) modal.auth = 'smsLogin';
-  if (action === 'AGE' && !modal.ageGate && config.header?.Authorization === getAccessToken()) {
-    user.loginAfter();
-  }
   return true;
 }
 

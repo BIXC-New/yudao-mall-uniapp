@@ -13,7 +13,7 @@ export function ageResult(result) {
 export function ageError(code) {
   return ({
     1004001005: '请补充出生日期',
-    1004001006: '暂未达到商城使用年龄',
+    1004001006: '未达到购买年龄',
     1004001007: '出生日期已登记，不能重复修改',
     1004001008: '请选择有效的出生日期',
   })[code];
@@ -21,6 +21,5 @@ export function ageError(code) {
 export function gateAction(path, code, loggedIn) {
   if (!path || /^\/(member\/auth\/|member\/user\/(age-status|complete-age-profile)|system\/tenant\/|promotion\/(diy-|article\/)|trade\/config\/mall-language)/.test(path)) return '';
   if (!loggedIn && code === 401) return 'LOGIN';
-  if (loggedIn && (code === 1004001005 || code === 1004001006)) return 'AGE';
   return '';
 }
