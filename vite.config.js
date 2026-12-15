@@ -11,8 +11,13 @@ export default (command, mode) => {
 	const env = loadEnv(mode, __dirname, 'SHOPRO_');
 	return {
 		envPrefix: "SHOPRO_",
+		resolve: {
+			// 语言包和插件共用同一个 ES 模块实例，避免依赖浏览器全局 dayjs。
+			alias: { dayjs: path.resolve(__dirname, 'node_modules/dayjs/esm') },
+		},
 		optimizeDeps: {
 			noDiscovery: true,
+			include: ['weixin-js-sdk'],
 		},
 		plugins: [
 			uni(),

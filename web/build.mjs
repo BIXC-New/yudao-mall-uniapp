@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -46,6 +46,7 @@ writeFileSync(join(src, 'vite.web.config.js'), `
       ...config.resolve,
       alias: {
         ...(config.resolve?.alias || {}),
+        dayjs: ${JSON.stringify(mod('dayjs/esm'))},
         vue: ${JSON.stringify(mod('@dcloudio/uni-h5-vue/dist/vue.runtime.esm.js'))},
         ...${JSON.stringify(Object.fromEntries(
           ['runtime-core','runtime-dom','reactivity','shared'].map((name) => ['@vue/' + name, mod('@vue/' + name)]),
@@ -67,5 +68,11 @@ const result = spawnSync(process.execPath, [installed, 'build', '-p', 'h5', '--c
 if (result.error) throw result.error;
 if (result.status !== 0 || !existsSync(join(candidate, 'index.html'))) process.exit(result.status || 1);
 rmSync(output, { recursive: true, force: true });
-renameSync(candidate, output);
+// Windows can deny directory renames even when individual files are writable.
+try {
+  cpSync(candidate, output, { recursive: true });
+} catch (error) {
+  rmSync(output, { recursive: true, force: true });
+  throw error;
+}
 console.log('Web storefront built at web/dist.');
