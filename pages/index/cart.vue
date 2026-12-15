@@ -48,20 +48,17 @@
       <!-- #endif -->
         <view v-for="item in state.list" :key="item.id" class="goods-box ss-r-10 ss-m-b-14">
           <view class="cart-line ss-flex ss-col-center">
-            <label class="check-box ss-flex ss-col-center ss-p-l-10" @tap="onSelectSingle(item.id)">
+            <label class="check-box ss-flex ss-col-center ss-p-l-10" @tap="onSelectProduct(item)">
               <radio
                 :checked="state.selectedIds.includes(item.id)"
+                :disabled="!canSelectProduct(item)"
                 color="var(--ui-BG-Main)"
                 style="transform: scale(0.8)"
-                @tap.stop="onSelectSingle(item.id)"
+                @tap.stop="onSelectProduct(item)"
               />
             </label>
             <view v-if="item.spu?.status !== 1 && !state.editMode" class="down-box">
               {{ t('该商品已下架') }}
-            </view>
-            <view v-else-if="item.spu?.stock <= 0 && !state.editMode" class="down-box"
-              :class="{ 'down-box-link': item.spu?.id }" @tap="onGoodsDetail(item)">
-              {{ t('该商品无库存') }}
             </view>
             <s-goods-item
               :img="item.spu?.picUrl || item.sku?.picUrl || item.goods?.image"
@@ -69,11 +66,34 @@
               :skuText="item.sku?.properties?.map(({ valueName }) => valueName).join(' ')"
               :title="item.spu?.name || t('该商品已下架')"
               :titleWidth="400"
-              :clickable="!!item.spu?.id && item.spu?.status === 1"
-              @product-tap="onGoodsDetail(item)"
+              :clickable="!!productUrl(item)"
+              @product-tap="openCartProduct(item)"
               priceColor="var(--shop-price, var(--shop-accent-text))"
             >
-              <template v-if="!state.editMode && item.sku" v-slot:tool>
+              <template v-if="productUrl(item)" #product-image>
+                <!-- #ifdef H5 -->
+                <a v-if="storefront" class="cart-product-link cart-product-link--image" :aria-label="item.spu.name" :href="productUrl(item)" @click.stop="followProductLink($event, item)">
+                  <image class="cart-product-image" :src="sheep.$url.cdn(item.spu?.picUrl || item.sku?.picUrl || item.goods?.image)" mode="aspectFill" />
+                </a>
+                <!-- #endif -->
+                <navigator v-if="!storefront" class="cart-product-link cart-product-link--image" :url="productUrl(item)" @tap.stop>
+                  <image class="cart-product-image" :src="sheep.$url.cdn(item.spu?.picUrl || item.sku?.picUrl || item.goods?.image)" mode="aspectFill" />
+                </navigator>
+              </template>
+              <template v-if="productUrl(item)" #product-title>
+                <!-- #ifdef H5 -->
+                <a v-if="storefront" class="cart-product-link cart-product-link--title" :href="productUrl(item)" @click.stop="followProductLink($event, item)">
+                  {{ item.spu.name }}
+                </a>
+                <!-- #endif -->
+                <navigator v-if="!storefront" class="cart-product-link cart-product-link--title" :url="productUrl(item)" @tap.stop>
+                  {{ item.spu.name }}
+                </navigator>
+              </template>
+              <template v-if="!state.editMode && item.spu?.status === 1 && item.spu.stock <= 0" #tool>
+                <text class="cart-stock-note">{{ t('该商品无库存') }}</text>
+              </template>
+              <template v-else-if="!state.editMode && item.sku" #tool>
                 <su-number-box
                   v-model="item.count"
                   :max="item.sku.stock"
@@ -154,6 +174,27 @@
   const checking = ref(false);
   const cart = sheep.$store('cart');
 
+  function productUrl(item) {
+    const id = String(item.spu?.id ?? '');
+    // Stock affects checkout, not whether the active product page is viewable.
+    if (item.spu?.status !== 1 || !/^[1-9]\d*$/.test(id)) return '';
+    return `/pages/goods/index?id=${id}`;
+  }
+
+  function openCartProduct(item) {
+    const url = productUrl(item);
+    if (url) sheep.$router.go(url);
+  }
+
+  // #ifdef H5
+  function followProductLink(event, item) {
+    if (event.defaultPrevented || event.button !== 0 ||
+        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    openCartProduct(item);
+  }
+  // #endif
+
   const state = reactive({
     editMode: computed(() => cart.editMode),
     list: computed(() => cart.list),
@@ -163,15 +204,13 @@
     totalPriceSelected: computed(() => cart.totalPriceSelected),
   });
 
-  // 使用商品 SPU ID，而不是购物车记录 ID 或 SKU ID。
-  function onGoodsDetail(item) {
-    if (!item.spu?.id || item.spu.status !== 1) return;
-    sheep.$router.go('/pages/goods/index', { id: item.spu.id });
+  // Sold-out products remain viewable but cannot be selected for checkout.
+  function canSelectProduct(item) {
+    return state.editMode || (item.spu?.status === 1 && item.spu.stock > 0);
   }
 
-  // 单选选中
-  function onSelectSingle(id) {
-    cart.selectSingle(id);
+  function onSelectProduct(item) {
+    if (canSelectProduct(item)) cart.selectSingle(item.id);
   }
 
   // 编辑、取消
@@ -272,6 +311,18 @@
 </script>
 
 <style lang="scss" scoped>
+  .cart-product-link {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+    &:focus-visible { outline: 2px solid var(--shop-accent-text, var(--ui-BG-Main)); outline-offset: -2px; }
+    &--image { width: 100%; height: 100%; }
+    &--title:hover { text-decoration: underline; }
+  }
+
+  .cart-product-image { display: block; width: 100%; height: 100%; }
+  .cart-stock-note { color: var(--ui-TC-2); overflow-wrap: anywhere; }
+
   .cart-box {
     width: 100%;
 
@@ -353,8 +404,6 @@
         border: 1px solid var(--ui-Line);
         overflow: hidden;
       }
-      // 在售但无库存的商品仍可查看详情。
-      .down-box-link { cursor: pointer; }
       // 下架商品
       .down-box {
         position: absolute;

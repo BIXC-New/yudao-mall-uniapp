@@ -7,14 +7,20 @@
       class="ss-order-card-warp ss-flex ss-col-stretch ss-row-between bg-white"
       :style="[{ borderRadius: radius + 'rpx', marginBottom: marginBottom + 'rpx' }]"
     >
-      <view class="img-box ss-m-r-24" @tap="onProductTap">
-        <image class="order-img" :src="sheep.$url.cdn(img)" mode="aspectFill"></image>
+      <view class="img-box ss-m-r-24">
+        <slot name="product-image">
+          <image class="order-img" :src="sheep.$url.cdn(img)" mode="aspectFill" @tap="onProductTap"></image>
+        </slot>
       </view>
       <view
         class="box-right ss-flex-col ss-row-between"
         :style="[{ width: titleWidth ? titleWidth + 'rpx' : '' }]"
       >
-        <view class="title-text ss-line-2" v-if="title" @tap="onProductTap">{{ title }}</view>
+        <view class="title-text ss-line-2" v-if="title">
+          <slot name="product-title">
+            <text @tap="onProductTap">{{ title }}</text>
+          </slot>
+        </view>
         <view v-if="skuString" class="spec-text ss-m-t-8 ss-m-b-12" @tap="onProductTap">{{ skuString }}</view>
         <view class="groupon-box">
           <slot name="groupon"></slot>
