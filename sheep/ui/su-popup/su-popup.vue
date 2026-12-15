@@ -19,9 +19,9 @@
       />
       <uni-transition
         key="2"
-        :mode-class="fadeOnly ? 'fade' : ani"
+        :mode-class="staticContent ? [] : ani"
         name="content"
-        :styles="{ ...transClass, ...borderRadius }"
+        :styles="contentStyles"
         :duration="duration"
         :show="showTrans"
         @click="onTap"
@@ -115,7 +115,7 @@
         default: false,
       },
       // 开启动画
-      fadeOnly: Boolean,
+      staticContent: Boolean,
       animation: {
         type: Boolean,
         default: true,
@@ -252,6 +252,14 @@
       };
     },
     computed: {
+      contentStyles() {
+        return {
+          ...this.transClass,
+          ...this.borderRadius,
+          // A live type switch must not reuse the previous transition's transform or opacity.
+          ...(this.staticContent ? { transform: 'none', opacity: this.showTrans ? 1 : 0 } : {}),
+        };
+      },
       isDesktop() {
         return this.popupWidth >= 500 && this.popupHeight >= 500;
       },

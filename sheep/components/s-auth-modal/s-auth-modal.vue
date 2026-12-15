@@ -1,7 +1,7 @@
 <template>
   <!-- 登录与账户验证 -->
   <su-popup :type="desktop || challengeStage ? 'center' : 'bottom'" :safe-area="!desktop && !challengeStage"
-    :fade-only="!desktop" :isMaskClick="challengeStage ? false : null" @maskClick="cancelChallenge" backgroundColor="var(--ui-BG)" :show="authType !== ''" round="10" :showClose="false" @close="closeAuthModal">
+    :static-content="!desktop" :isMaskClick="challengeStage ? false : null" @maskClick="cancelChallenge" backgroundColor="var(--ui-BG)" :show="authType !== ''" round="10" :showClose="false" @close="closeAuthModal">
     <view class="login-wrap" :class="{ 'login-wrap--desktop': desktop, 'login-wrap--challenge': challengeStage }" style="max-height: 85vh; overflow-y: auto; box-sizing: border-box">
       <button class="ss-reset-button auth-close" :aria-label="t('关闭')" @tap="challengeStage ? cancelChallenge() : closeAuthModal()">×</button>
       <age-profile v-if="authType === 'register'" :key="authType"
