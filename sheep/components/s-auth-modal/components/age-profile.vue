@@ -8,9 +8,11 @@
     <template v-else-if="status === 'REQUIRED'">
       <template v-if="registering">
         <uni-easyinput v-model="mobile" type="number" maxlength="11" :placeholder="t('请输入手机号')" />
-        <view class="sms">
-          <uni-easyinput v-model="code" type="number" maxlength="6" :placeholder="t('请输入验证码')" />
-          <button class="ss-reset-button link" @tap="send">{{ getSmsTimer('register') }}</button>
+        <view class="sms sms-row">
+          <view class="sms-input">
+            <uni-easyinput v-model="code" type="number" maxlength="6" :placeholder="t('验证码')" />
+          </view>
+          <button class="ss-reset-button code-btn-start" @tap="send">{{ getSmsTimer('register') }}</button>
         </view>
         <uni-easyinput v-model="password" type="password" maxlength="16" :placeholder="t('请输入密码')" />
       </template>
@@ -120,12 +122,12 @@
   }
 </script>
 <style lang="scss" scoped>
+  @import '../index.scss';
   .age { color: var(--ui-TC); }
   .title { font-weight: bold; font-size: 36rpx; }
   .note { margin: 18rpx 0; line-height: 1.5; color: var(--ui-TC-2); font-size: 26rpx; }
-  .sms { flex-direction: column; }
-  .sms .link { align-self: flex-end; }
-  .field, .sms { padding: 18rpx 0; display: flex; align-items: stretch; gap: 16rpx; }
+
+  .field, .sms { padding: 18rpx 0; }
   .field { border-bottom: 1px solid var(--ui-Border); font-size: 28rpx; }
   .link, .primary { font-size: 28rpx; padding: 18rpx 12rpx; line-height: 1.4; }
   .link { color: var(--shop-accent-text, var(--ui-BG-Main)); }

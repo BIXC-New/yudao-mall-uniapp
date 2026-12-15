@@ -2,7 +2,7 @@
 const defaults = {
   首页: [], 分类: [], 购物车: [], 我的: [],
   常用服务: ['Services', 'よく使うサービス', 'Services'],
-  我的账户: ['My account', 'マイアカウント', 'Mon compte'],
+  我的账户: ['Account', 'マイアカウント', 'Mon compte'],
   签到: ['Check in', 'チェックイン', 'Pointage'],
   充值: ['Top up', 'チャージ', 'Recharger'],
   提现: ['Withdraw', '出金', 'Retrait'],
@@ -19,9 +19,9 @@ const defaults = {
   收货地址: ['Addresses', '配送先', 'Adresses'],
   发票管理: ['Invoices', '請求書', 'Factures'],
   联系客服: ['Support', 'お問い合わせ', 'Assistance'],
-  全部好物: ['All products', '全商品', 'Tous les produits'],
-  人气精选: ['Popular picks', '人気商品', 'Sélection populaire'],
-  购物袋: ['Shopping bag', '買い物かご', 'Panier'],
+  全部好物: ['Products', '全商品', 'Tous les produits'],
+  人气精选: ['Popular', '人気商品', 'Sélection populaire'],
+  购物袋: ['Bag', '買い物かご', 'Panier'],
   查看更多: ['See more', 'もっと見る', 'Voir plus'],
   查看商品: ['View product', '商品を見る', 'Voir le produit'],
   '亲密 · 有度': ['Intimacy in balance', '心地よい距離感', 'Intimité en équilibre'],
@@ -39,8 +39,9 @@ export function decorationText(value, locale, t) {
   if (typeof value !== 'string' || !Object.prototype.hasOwnProperty.call(defaults, value)) return value;
   const index = ['en', 'ja', 'fr'].indexOf(locale);
   if (index < 0) return value;
-  // “收藏” on a service tile means the saved collection, not the Save action.
-  const translated = value === '收藏' && locale === 'en' ? value : t(value);
+  // Use the compact navigation names, not the longer labels used elsewhere.
+  if (locale === 'en' && ['收藏', '我的账户'].includes(value)) return defaults[value][index];
+  const translated = t(value);
   return translated !== value ? translated : defaults[value][index] || value;
 }
 

@@ -43,11 +43,31 @@
   border-radius: 12px;
   &[disabled] { opacity: .6; }
 }
-.code-btn-start, .forgot-btn {
+.forgot-btn {
   width: fit-content;
   margin: 0 0 8px auto;
 }
-.code-btn-start { border: 1px solid var(--ui-BG-Main); }
+.sms-row {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  .sms-input {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .code-btn-start {
+    flex: 0 0 auto;
+    max-width: 44%;
+    margin: 0;
+    border: 1px solid var(--ui-BG-Main);
+    border-radius: 10px;
+    padding: 4px 10px;
+    word-break: normal;
+    line-height: 1.25;
+  }
+}
 .type-btn { margin: 8px auto; }
 .login-btn-start {
   width: 100%;

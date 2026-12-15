@@ -265,6 +265,25 @@
       border-radius: 10px;
     }
     :deep(.uni-easyinput__content:focus-within) { outline: 2px solid var(--shop-accent-text, var(--ui-TC)); }
+    // Keep multi-line validation in the document flow; the accent also marks the field.
+    :deep(.uni-forms-item__inner) { padding-bottom: 16px; }
+    :deep(.uni-forms-item-error .uni-forms-item__inner) { padding-bottom: 0; }
+    :deep(.uni-forms-item-error .uni-easyinput__content) {
+      border-color: var(--shop-accent-text, var(--ui-TC)) !important;
+    }
+    :deep(.uni-error-message) {
+      position: static;
+      margin: 8px 0 16px;
+      border-left: 3px solid var(--shop-accent-text, var(--ui-TC));
+      padding-left: 8px !important;
+      line-height: 20px;
+      word-break: normal;
+    }
+    :deep(.uni-error-message-text) {
+      color: var(--shop-accent-text, var(--ui-TC));
+      font-size: 14px;
+      line-height: 20px;
+    }
     :deep(.label-text) { color: var(--ui-TC); font-size: 14px; }
     :deep(.uni-forms-item__label) { width: 100% !important; }
   }

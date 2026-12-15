@@ -17,21 +17,25 @@
       labelAlign="left"
     >
       <uni-forms-item name="mobile" :label="t('手机号')">
-        <uni-easyinput
-          :placeholder="t('请输入手机号')"
-          v-model="state.model.mobile"
-          type="number"
-          :inputBorder="false"
-        />
+        <view class="sms-row">
+          <view class="sms-input">
+            <uni-easyinput
+              :placeholder="t('手机号')"
+              v-model="state.model.mobile"
+              type="number"
+              :inputBorder="false"
+            />
+          </view>
+          <button
+            class="ss-reset-button code-btn code-btn-start"
+            :disabled="state.isMobileEnd"
+            :class="{ 'code-btn-end': state.isMobileEnd }"
+            @tap="getSmsCode('resetPassword', state.model.mobile)"
+          >
+            {{ getSmsTimer('resetPassword') }}
+          </button>
+        </view>
       </uni-forms-item>
-      <button
-        class="ss-reset-button code-btn code-btn-start"
-        :disabled="state.isMobileEnd"
-        :class="{ 'code-btn-end': state.isMobileEnd }"
-        @tap="getSmsCode('resetPassword', state.model.mobile)"
-      >
-        {{ getSmsTimer('resetPassword') }}
-      </button>
 
       <uni-forms-item name="code" :label="t('验证码')">
         <uni-easyinput

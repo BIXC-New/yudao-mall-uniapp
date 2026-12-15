@@ -22,21 +22,25 @@
       labelAlign="left"
     >
       <uni-forms-item name="mobile" :label="t('手机号')">
-        <uni-easyinput
-          :placeholder="t('请输入手机号')"
-          v-model="state.model.mobile"
-          :inputBorder="false"
-          type="number"
-        />
+        <view class="sms-row">
+          <view class="sms-input">
+            <uni-easyinput
+              :placeholder="t('手机号')"
+              v-model="state.model.mobile"
+              :inputBorder="false"
+              type="number"
+            />
+          </view>
+          <button
+            class="ss-reset-button code-btn code-btn-start"
+            :disabled="state.isMobileEnd || props.agreeStatus === false"
+            :class="{ 'code-btn-end': state.isMobileEnd || props.agreeStatus === false }"
+            @tap="checkAgreementAndGetSmsCode"
+          >
+            {{ getSmsTimer('smsLogin') }}
+          </button>
+        </view>
       </uni-forms-item>
-      <button
-        class="ss-reset-button code-btn code-btn-start"
-        :disabled="state.isMobileEnd || props.agreeStatus === false"
-        :class="{ 'code-btn-end': state.isMobileEnd || props.agreeStatus === false }"
-        @tap="checkAgreementAndGetSmsCode"
-      >
-        {{ getSmsTimer('smsLogin') }}
-      </button>
 
       <uni-forms-item name="code" :label="t('验证码')">
         <uni-easyinput

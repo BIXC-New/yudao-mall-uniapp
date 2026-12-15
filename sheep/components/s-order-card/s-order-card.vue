@@ -1,84 +1,73 @@
 <!-- 装修用户组件：用户订单 -->
 <template>
   <view
-    class="ss-order-menu-wrap ss-flex ss-col-center"
+    class="ss-order-menu-wrap"
     :style="[style, { marginLeft: `${data.space}px` }]"
   >
-    <view
-      class="menu-item ss-flex-1 ss-flex-col ss-row-center ss-col-center"
-      v-for="(item, index) in orderMap"
-      :key="item.title"
-      @tap="sheep.$router.go(item.path, { type: item.value })"
-    >
-      <uni-badge
-        class="uni-badge-left-margin"
-        :text="numData.orderCount[item.count]"
-        absolute="rightTop"
-        size="small"
-        :custom-style="{
-          backgroundColor: 'var(--ui-BG-Main)',
-          borderColor: 'var(--ui-BG-Main)',
-          color: 'var(--ui-BG-Main-TC, #ffffff)',
-        }"
+    <view class="order-heading">
+      <text class="order-heading__title">{{ copy.heading }}</text>
+      <button
+        class="ss-reset-button order-view-all"
+        :aria-label="t('全部订单')"
+        hover-class="order-pressed"
+        @tap="sheep.$router.go('/pages/order/list', { type: '0' })"
       >
-        <uni-icons
-          :type="['wallet', 'shop', 'chat', 'refreshempty', 'list'][index]"
-          size="24"
-          color="var(--shop-accent-text)"
-        />
-      </uni-badge>
-      <view class="menu-title ss-m-t-28">{{ item.title }}</view>
+        <text>{{ copy.all }}</text>
+        <uni-icons type="right" size="14" color="var(--shop-accent-text)" />
+      </button>
+    </view>
+    <view class="order-actions">
+      <button
+        v-for="(item, index) in orderMap"
+        :key="item.count"
+        class="ss-reset-button order-action"
+        :aria-label="copy.labels[index]"
+        hover-class="order-pressed"
+        @tap="sheep.$router.go(item.path, { type: item.value })"
+      >
+        <uni-badge
+          class="uni-badge-left-margin"
+          :text="numData.orderCount[item.count]"
+          absolute="rightTop"
+          size="small"
+          :custom-style="{
+            backgroundColor: 'var(--ui-BG-Main)',
+            borderColor: 'var(--ui-BG-Main)',
+            color: 'var(--ui-BG-Main-TC, #ffffff)',
+          }"
+        >
+          <uni-icons
+            :type="['wallet', 'shop', 'chat', 'refreshempty'][index]"
+            size="22"
+            color="var(--shop-accent-text)"
+          />
+        </uni-badge>
+        <text class="order-label">{{ copy.labels[index] }}</text>
+      </button>
     </view>
   </view>
 </template>
 
 <script setup>
-  import { t } from '@/sheep/i18n';
+  import { getLocale, t } from '@/sheep/i18n';
   /**
    * 装修组件 - 订单菜单组
    */
   import sheep from '@/sheep';
   import { computed } from 'vue';
 
+  const labels = {
+    'zh-CN': { heading: '我的订单', all: '全部订单', labels: ['待付款', '待收货', '待评价', '售后'] },
+    en: { heading: 'Orders', all: 'All orders', labels: ['To pay', 'To receive', 'To review', 'After-sales'] },
+    ja: { heading: '注文', all: 'すべての注文', labels: ['支払い待ち', '配送中', 'レビュー待ち', 'アフターサービス'] },
+    fr: { heading: 'Commandes', all: 'Tout voir', labels: ['À payer', 'En transit', 'À évaluer', 'SAV'] },
+  };
+  const copy = computed(() => labels[getLocale()] || labels['zh-CN']);
   const orderMap = [
-    {
-      get title() { return t('待付款'); },
-      value: '1',
-      icon: '/static/img/shop/order/no_pay.png',
-      path: '/pages/order/list',
-      type: 'unpaid',
-      count: 'unpaidCount',
-    },
-    {
-      get title() { return t('待收货'); },
-      value: '3',
-      icon: '/static/img/shop/order/no_take.png',
-      path: '/pages/order/list',
-      type: 'noget',
-      count: 'deliveredCount',
-    },
-    {
-      get title() { return t('待评价'); },
-      value: '4',
-      icon: '/static/img/shop/order/no_comment.png',
-      path: '/pages/order/list',
-      type: 'nocomment',
-      count: 'uncommentedCount',
-    },
-    {
-      get title() { return t('售后单'); },
-      value: '0',
-      icon: '/static/img/shop/order/change_order.png',
-      path: '/pages/order/aftersale/list',
-      type: 'aftersale',
-      count: 'afterSaleCount',
-    },
-    {
-      get title() { return t('全部订单'); },
-      value: '0',
-      icon: '/static/img/shop/order/all_order.png',
-      path: '/pages/order/list',
-    },
+    { value: '1', path: '/pages/order/list', count: 'unpaidCount' },
+    { value: '3', path: '/pages/order/list', count: 'deliveredCount' },
+    { value: '4', path: '/pages/order/list', count: 'uncommentedCount' },
+    { value: '0', path: '/pages/order/aftersale/list', count: 'afterSaleCount' },
   ];
   // 接收参数
   const props = defineProps({
@@ -108,19 +97,59 @@
 
 <style lang="scss" scoped>
   .ss-order-menu-wrap {
-    .menu-item {
-      height: 160rpx;
-      position: relative;
-      z-index: 10;
-      .menu-title {
-        font-size: 24rpx;
-        line-height: 24rpx;
-        color: var(--ui-TC, #303030);
-      }
-      .item-icon {
-        width: 44rpx;
-        height: 44rpx;
-      }
-    }
+    padding: 8rpx 16rpx 14rpx;
+    border-radius: var(--lux-radius, 24rpx);
+    box-sizing: border-box;
   }
+  .order-heading {
+    padding: 0 8rpx 0 12rpx;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12rpx;
+  }
+  .order-heading__title {
+    color: var(--ui-TC);
+    font-weight: 600;
+    font-size: clamp(14px, 30rpx, 18px);
+    line-height: 1.35;
+  }
+  .order-view-all {
+    display: flex;
+    gap: 6rpx;
+    align-items: center;
+    justify-content: flex-end;
+    min-height: 44px;
+    padding: 0 4rpx 0 10rpx;
+    font-size: clamp(12px, 24rpx, 14px);
+    line-height: 1.35;
+    color: var(--shop-accent-text);
+  }
+  .order-actions {
+    display: flex;
+    gap: 6rpx;
+  }
+  .order-action {
+    display: flex;
+    flex: 1 1 0%;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12rpx;
+    min-width: 0;
+    padding: 14rpx 4rpx 8rpx;
+    border-radius: 12rpx;
+  }
+  .order-label {
+    max-width: 100%;
+    min-height: 2.7em;
+    font-size: clamp(12px, 24rpx, 14px);
+    line-height: 1.35;
+    color: var(--ui-TC);
+    text-align: center;
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: break-word;
+  }
+  .order-pressed { background: var(--ui-BG-1); }
 </style>

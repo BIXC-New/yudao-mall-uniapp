@@ -8,8 +8,8 @@
         class="menu-grid-item"
         :style="gridItemStyle"
       >
-        <view
-          class="grid-item-box ss-flex ss-flex-col ss-row-center ss-col-center"
+        <button
+          class="ss-reset-button grid-item-box" hover-class="grid-pressed"
           @tap="sheep.$router.go(item.url)"
         >
           <view class="img-box">
@@ -29,7 +29,7 @@
             <image v-else class="menu-image" :src="sheep.$url.cdn(item.iconUrl)"></image>
           </view>
 
-          <view class="title-box ss-flex ss-flex-col ss-row-center ss-col-center">
+          <view class="title-box">
             <view class="grid-text" :style="[{ color: item.titleColor }]">
               {{ item.title }}
             </view>
@@ -37,7 +37,7 @@
               {{ item.subtitle }}
             </view>
           </view>
-        </view>
+        </button>
       </view>
     </view>
   </view>
@@ -117,18 +117,23 @@
   }
 
   .grid-item-box {
-    flex: 1;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: flex-start;
     height: 100%;
-    min-height: 88px;
-    padding: 16px 4px;
+    width: 100%;
+    min-height: 76px;
+    padding: 10px 4px;
+    border-radius: 12rpx;
     box-sizing: border-box;
 
     .img-box {
       position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 24px;
 
       .tag-box {
         position: absolute;
@@ -148,7 +153,7 @@
     .title-box {
       width: 100%;
       min-width: 0;
-      margin-top: 8px;
+      margin-top: 6px;
 
       .grid-text,
       .grid-tip {
@@ -156,17 +161,21 @@
         text-align: center;
         white-space: normal;
         word-break: normal;
-        overflow-wrap: anywhere;
+        overflow-wrap: break-word;
       }
 
       .grid-text {
-        font-size: clamp(12px, 26rpx, 15px);
-        line-height: 1.5;
+        color: var(--ui-TC);
+        font-size: clamp(12px, 24rpx, 14px);
+        line-height: 1.35;
       }
 
       .grid-tip {
-        font-size: 24rpx;
+        color: var(--ui-TC-2);
+        font-size: 22rpx;
+        line-height: 1.35;
       }
     }
   }
+  .grid-pressed { background: var(--ui-BG-1); }
 </style>
