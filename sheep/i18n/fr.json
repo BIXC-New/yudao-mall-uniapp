@@ -270,5 +270,12 @@
   "上传失败": "Échec du téléversement",
   "补充凭证": "Justificatifs",
   "查看图片": "Voir les images",
-  "图片暂时无法查看": "Images temporairement indisponibles"
+  "图片暂时无法查看": "Images temporairement indisponibles",
+  "安全验证": "Vérification",
+  "换一张": "Autre puzzle",
+  "验证码拼图背景": "Image du puzzle de vérification",
+  "拖动滑块对齐拼图，然后登录": "Alignez la pièce avec le curseur, puis connectez-vous",
+  "验证码加载失败，请换一张": "Puzzle indisponible. Essayez-en un autre.",
+  "请先完成安全验证": "Terminez d’abord la vérification.",
+  "验证码未通过，请重试": "La vérification a échoué. Réessayez."
 }

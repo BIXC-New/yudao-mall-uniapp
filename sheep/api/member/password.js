@@ -1,3 +1,4 @@
+import { CAPTCHA_ERROR } from './login-captcha-contract.mjs';
 import { ageError } from '@/sheep/helper/age-policy.mjs';
 import request from '@/sheep/request';
 import { allowPlainPasswordSubmission } from '@/sheep/config';
@@ -9,7 +10,7 @@ export default async function passwordRequest(config) {
     const response = await sendPassword(request, config, undefined, allowPlainPasswordSubmission);
     if (response?.code === 0) return response;
     if (response) {
-      const message = t(ageError(response.code) || (response.code === 401 ? '请重新登录' : '操作失败，请稍后再试'));
+      const message = t(ageError(response.code) || (response.code === CAPTCHA_ERROR ? '验证码未通过，请重试' : (response.code === 401 ? '请重新登录' : '操作失败，请稍后再试')));
       if (response.requestId) {
         uni.showModal({
           title: message,

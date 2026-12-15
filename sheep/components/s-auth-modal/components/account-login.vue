@@ -36,6 +36,7 @@
         {{ t('忘记密码') }}
       </button>
 
+      <login-captcha ref="captcha" :busy="pending" />
       <button class="ss-reset-button login-btn-start" :disabled="pending" @tap="accountLoginSubmit">{{ t('登录') }}</button>
     </uni-forms>
   </view>
@@ -47,9 +48,11 @@
   import sheep from '@/sheep';
   import { mobile, password } from '@/sheep/validate/form';
   import { showAuthModal, closeAuthModal } from '@/sheep/hooks/useModal';
+  import LoginCaptcha from './login-captcha.vue';
   import AuthUtil from '@/sheep/api/member/auth';
 
   const accountLoginRef = ref(null);
+  const captcha = ref(null);
 
   const emits = defineEmits(['onConfirm']);
 
@@ -97,16 +100,25 @@
     // 提交数据
     if (pending.value) return;
     pending.value = true;
-    const payload = { mobile: state.model.mobile, password: state.model.password };
-    state.model.password = '';
+    const mobile = state.model.mobile;
+    const password = state.model.password;
+    let submitted = false;
     let result;
     try {
-      result = await AuthUtil.login(payload);
+      const captchaVerification = await captcha.value?.verify();
+      if (!captchaVerification || !captcha.value) return;
+      // Discard the ticket if input/protocol changed during verification.
+      if (props.agreeStatus !== true || state.model.mobile !== mobile || state.model.password !== password) {
+        await captcha.value.reload();
+        return;
+      }
+      submitted = true;
+      state.model.password = '';
+      result = await AuthUtil.login({ mobile, password, captchaVerification });
+      if (result?.code === 0) closeAuthModal();
     } finally {
       pending.value = false;
-    }
-    if (result?.code === 0) {
-      closeAuthModal();
+      if (submitted && result?.code !== 0) captcha.value?.reload();
     }
   }
 </script>

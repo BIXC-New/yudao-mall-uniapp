@@ -868,5 +868,12 @@
   "上传图片": "Upload images",
   "补充凭证": "Evidence",
   "查看图片": "View images",
-  "图片暂时无法查看": "Images are temporarily unavailable"
+  "图片暂时无法查看": "Images are temporarily unavailable",
+  "安全验证": "Verification",
+  "换一张": "New puzzle",
+  "验证码拼图背景": "Verification puzzle image",
+  "拖动滑块对齐拼图，然后登录": "Slide to align the piece, then sign in",
+  "验证码加载失败，请换一张": "Could not load the puzzle. Try a new one.",
+  "请先完成安全验证": "Complete the verification first.",
+  "验证码未通过，请重试": "Verification failed. Try again."
 }

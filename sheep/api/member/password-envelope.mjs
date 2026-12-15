@@ -37,7 +37,7 @@ export async function sealPassword(challenge, body, cryptoProvider = globalThis.
 }
 
 const routes = {
-  '/member/auth/login': ['POST', 'mobile', 'password', 'socialType', 'socialCode', 'socialState'],
+  '/member/auth/login': ['POST', 'mobile', 'password', 'socialType', 'socialCode', 'socialState', 'captchaVerification'],
   '/member/auth/register': ['POST', 'mobile', 'password', 'code', 'nickname', 'birthday', 'sex'],
   '/member/user/update-password': ['PUT', 'password', 'code'],
   '/member/user/reset-password': ['PUT', 'mobile', 'password', 'code'],

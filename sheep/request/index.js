@@ -12,6 +12,7 @@ import $platform from '@/sheep/platform';
 import { showAuthModal } from '@/sheep/hooks/useModal';
 import AuthUtil from '@/sheep/api/member/auth';
 import { credentialFailure } from './credential-result.mjs';
+import { isLoginCaptchaRoute } from '@/sheep/api/member/login-captcha-contract.mjs';
 import { isApiRoute } from '@/sheep/config/transport.mjs';
 import { browserCookieFlow, isBrowserAuthRequest, browserSessionChanged, withBrowserAuthLock } from '@/sheep/helper/browser-auth.mjs';
 import { getTerminal } from '@/sheep/helper/const';
@@ -143,6 +144,11 @@ http.interceptors.request.use(
  */
 http.interceptors.response.use(
   (response) => {
+    // AJ CAPTCHA replies have their own one-shot envelope.
+    if (isLoginCaptchaRoute(response.config.url)) {
+      delete response.config.data;
+      return response.data;
+    }
     if (response.config.custom.credential) {
       delete response.config.data;
       // One-time credentials must never enter the refresh queue, including on 401.
