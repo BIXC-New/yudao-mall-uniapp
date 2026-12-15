@@ -44,7 +44,6 @@
       >
         <!-- 7.1 微信小程序的快捷登录 -->
         <view v-if="sheep.$platform.name === 'WechatMiniProgram'" class="ss-flex register-box">
-          <view class="register-title">{{ t('还没有账号?') }}</view>
           <button
             class="ss-reset-button login-btn"
             open-type="getPhoneNumber"
@@ -52,7 +51,6 @@
           >
             {{ t('快捷登录') }}
           </button>
-          <view class="circle" />
         </view>
 
         <!-- 7.2 微信的公众号、App、小程序的登录，基于 openid + code -->
@@ -343,12 +341,6 @@
       font-size: 30rpx;
       font-weight: 500;
     }
-    .register-title {
-      color: var(--ui-TC-2, #777777);
-      font-size: 30rpx;
-      font-weight: 400;
-      margin-right: 24rpx;
-    }
     .or-title {
       margin: 0 16rpx;
       color: var(--ui-TC-2, #777777);
@@ -359,15 +351,6 @@
       color: var(--ui-BG-Main);
       font-size: 30rpx;
       font-weight: 500;
-    }
-    .circle {
-      position: absolute;
-      right: 0rpx;
-      top: 18rpx;
-      width: 8rpx;
-      height: 8rpx;
-      border-radius: 8rpx;
-      background: var(--ui-BG-Main);
     }
   }
   .safe-box {

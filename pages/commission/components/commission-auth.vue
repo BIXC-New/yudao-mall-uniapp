@@ -17,7 +17,6 @@
         />
       </view>
       <view class="notice-title"> {{ t('抱歉！您没有分销权限') }} </view>
-      <view class="notice-detail"> {{ t('该功能暂不可用') }} </view>
       <button
         class="ss-reset-button notice-btn ui-Shadow-Main ui-BG-Main-Gradient"
         @tap="sheep.$router.back()"
@@ -73,13 +72,6 @@
       font-weight: bold;
       color: var(--ui-TC, #333);
       margin-bottom: 28rpx;
-    }
-    .notice-detail {
-      font-size: 28rpx;
-      font-weight: 400;
-      color: var(--ui-TC-2, #999999);
-      line-height: 36rpx;
-      margin-bottom: 50rpx;
     }
     .notice-btn {
       width: 492rpx;

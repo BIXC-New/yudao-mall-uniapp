@@ -4,7 +4,6 @@
     <!-- 标题栏 -->
     <view class="head-box ss-m-b-60">
       <view class="head-title ss-m-b-20">{{ t('修改密码') }}</view>
-      <view class="head-subtitle">{{ t('如密码丢失或未设置,请点击忘记密码重新设置') }}</view>
     </view>
 
     <!-- 表单项 -->

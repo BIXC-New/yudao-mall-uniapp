@@ -92,7 +92,6 @@
     >
       <view class="ss-p-x-20 ss-p-y-30">
         <view class="model-title ss-m-b-30 ss-m-l-20">{{ t('转余额') }}</view>
-        <view class="model-subtitle ss-m-b-100 ss-m-l-20">{{ t('将您的佣金转到余额中继续消费') }}</view>
         <view class="input-box ss-flex ss-col-center border-bottom ss-m-b-70 ss-m-x-20">
           <view class="unit">￥</view>
           <uni-easyinput
@@ -562,11 +561,6 @@
     font-size: 36rpx;
     font-weight: bold;
     color: var(--ui-TC, #333333);
-  }
-
-  .model-subtitle {
-    font-size: 26rpx;
-    color: #c2c7cf;
   }
 
   .model-btn {

@@ -6,7 +6,6 @@
       <view class="ss-flex ss-m-b-20">
         <view class="head-title">{{ t('授权信息') }}</view>
       </view>
-      <view class="head-subtitle">{{ t('完善您的头像、昵称、手机号') }}</view>
     </view>
 
     <!-- 表单项 -->

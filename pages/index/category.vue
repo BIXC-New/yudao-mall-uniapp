@@ -73,7 +73,6 @@
           <view class="catalog__content">
             <view class="catalog__hero">
               <view class="catalog__hero-content">
-                <text class="catalog__kicker">{{ t('按分类逛') }}</text>
                 <text class="catalog__title">{{ currentCategory.name }}</text>
                 <button
                   class="ss-reset-button catalog__all"
@@ -296,7 +295,6 @@
     background: linear-gradient(110deg, var(--ui-BG) 25%, var(--ui-BG-Main-light));
   }
   .catalog__hero-content { min-width: 0; position: relative; z-index: 1; }
-  .catalog__kicker { display: block; color: var(--shop-accent-text); font-size: 21rpx; letter-spacing: .06em; }
   .catalog__title {
     display: block; margin-top: 9rpx; max-width: 66%; font-size: 38rpx; font-weight: 700;
     color: var(--ui-TC); line-height: 1.17; overflow-wrap: anywhere; word-break: break-word;
