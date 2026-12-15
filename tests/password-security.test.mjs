@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { constants, createDecipheriv, generateKeyPairSync, privateDecrypt } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { credentialFailure } from '../sheep/request/credential-result.mjs';
-import { isApiRoute, transportPolicy } from '../sheep/config/transport.mjs';
+import { allowPlainPassword, isApiRoute, transportPolicy } from '../sheep/config/transport.mjs';
 import { sealPassword, sendPassword } from '../sheep/api/member/password-envelope.mjs';
 
 const local = { development: true, platform: 'app', devUrl: 'https://127.0.0.1:48080',
@@ -132,4 +132,39 @@ test('only a server UUID survives credential failures; sensitive error text is n
     assert.deepEqual(credentialFailure({ statusCode: 502, header: { 'X-Request-ID': bad } }), { code: 502 });
   }
   assert.deepEqual(credentialFailure({ errMsg: 'timeout' }), { code: -1 });
+});
+
+test('plain password Web development opt-in requires exact flag, loopback and same-origin /app-api', () => {
+  const options = { independentWeb: true, development: true, origin: 'http://localhost:5173',
+    baseUrl: '', apiPath: '/app-api', flag: 'true' };
+  assert.equal(allowPlainPassword(options), true);
+  assert.equal(allowPlainPassword({ ...options, origin: 'http://[::1]:5173', baseUrl: 'http://[::1]:5173' }), true);
+  for (const patch of [
+    { flag: undefined }, { flag: 'false' }, { flag: true }, { flag: 'TRUE' },
+    { origin: 'https://localhost.example.invalid' },
+    { origin: 'http://127.0.0.1@remote.invalid' },
+    { apiPath: '/example' }, { baseUrl: 'http://localhost:48080' }, { baseUrl: 'https://remote.invalid' },
+  ]) assert.equal(allowPlainPassword({ ...options, ...patch }), false);
+  // Release and non-storefront clients retain their existing, independently enforced HTTPS policy.
+  assert.equal(allowPlainPassword({ ...options, development: false }), true);
+  assert.equal(allowPlainPassword({ ...options, independentWeb: false }), true);
+  assert.equal(transportPolicy({ ...options, platform: 'h5', development: false, prodUrl: '' }).allowed, false);
+});
+
+test('dev opt-in only permits a plaintext request after an explicit successful challenge', async () => {
+  const config = { url: '/member/auth/login', data: { mobile: 'example', password: 'synthetic' } };
+  for (const [reply, allow, expected] of [
+    [{ code: 0, data: { required: false } }, false, null],
+    [{ code: 0, data: { required: false } }, true, config.data],
+    [{ code: 0, data: { required: true } }, true, { sealedPassword: 'synthetic-jwe' }],
+    [{ code: 404 }, true, null], [null, true, null], [{ code: 0, data: {} }, true, null],
+  ]) {
+    const calls = [];
+    const result = sendPassword(async (call) => { calls.push(call); return reply; }, config,
+      async () => ({ sealedPassword: 'synthetic-jwe' }), allow);
+    if (expected) await result; else await assert.rejects(result);
+    assert.equal(calls.length, expected ? 2 : 1);
+    assert.equal(calls[0].url, '/member/auth/password-challenge');
+    if (expected) assert.deepEqual(calls[1].data, expected);
+  }
 });

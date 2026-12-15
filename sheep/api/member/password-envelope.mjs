@@ -44,7 +44,7 @@ const routes = {
 };
 
 // Keep this function transport-injected so all builds exercise the same contract.
-export async function sendPassword(request, { url, data, custom }, seal = sealPassword) {
+export async function sendPassword(request, { url, data, custom }, seal = sealPassword, allowPlain = true) {
   const [method, ...fields] = routes[url];
   const authenticated = url === '/member/user/update-password';
   const body = {};
@@ -62,6 +62,9 @@ export async function sendPassword(request, { url, data, custom }, seal = sealPa
     throw new Error('Password challenge unavailable');
   }
   // Plain JSON over the verified transport is only for an explicit server migration window.
+  if (!response.data.required && !allowPlain) {
+    throw new Error('Plain password submission disabled');
+  }
   const payload = response.data.required ? await seal(response.data, body) : body;
   return request({ url, method, data: payload, custom: { ...custom, ...options } });
 }

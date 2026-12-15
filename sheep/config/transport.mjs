@@ -27,3 +27,10 @@ export const isApiPath = (path) => typeof path === 'string' && /^\/(?![\/\\])/.t
 // Older catalog modules use 'promotion/...' while other modules use '/promotion/...'.
 export const isApiRoute = (path) => typeof path === 'string' &&
   (isApiPath(path) || (/^[a-z0-9_-]+\//i.test(path) && !/[\r\n\\]/.test(path)));
+
+// The flag grants only the local Web serve workflow, never a release build.
+export function allowPlainPassword({ independentWeb, development, origin, baseUrl, apiPath, flag }) {
+  if (!independentWeb || development !== true) return true; // retain existing HTTPS migration policy
+  return flag === 'true' && loopback.test(origin) &&
+    (baseUrl === '' || baseUrl === origin) && apiPath === '/app-api';
+}

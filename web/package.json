@@ -5,7 +5,8 @@
   "description": "Independently build the mxcloud browser storefront",
   "scripts": {
     "build": "node build.mjs",
-    "test": "node --test ../tests/theme-switch.test.mjs ../tests/shop-selection.test.mjs ../tests/web-storefront.test.mjs ../tests/password-security.test.mjs ../tests/age-policy.test.mjs"
+    "dev": "node build.mjs serve",
+    "test": "node --test local-server.test.mjs ../tests/theme-switch.test.mjs ../tests/shop-selection.test.mjs ../tests/web-storefront.test.mjs ../tests/password-security.test.mjs ../tests/age-policy.test.mjs"
   },
   "engines": {
     "node": ">=22.12.0"

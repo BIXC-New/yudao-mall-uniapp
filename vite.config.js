@@ -20,6 +20,13 @@ export default (command, mode) => {
 			include: ['weixin-js-sdk'],
 		},
 		plugins: [
+			// SHOPRO_ is exposed by Vite. Only web's loopback serve plugin can opt back in.
+			{
+				name: 'shopro-secure-password-default',
+				configResolved(config) {
+					config.env.SHOPRO_WEB_DEV_PLAINTEXT_PASSWORD = 'false';
+				},
+			},
 			uni(),
 			// viteCompression({
 			// 	verbose: false

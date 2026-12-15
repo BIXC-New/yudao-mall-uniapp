@@ -2,6 +2,29 @@
 
 这不是新的商城后台。网页产物独立部署，复用原有商品、装修信息、会员、购物车、下单、付款查询及售后接口。小程序和 App 沿用各自入口。
 
+## 本机联调（Windows PowerShell）
+
+先启动开发后端 `127.0.0.1:48080`。在项目根目录执行：
+
+```powershell
+cd web
+npm ci --ignore-scripts
+npm run dev
+```
+
+打开 **http://127.0.0.1:3000/**。浏览器请求同源的 `/app-api/...`，开发服务器原样转发到 `http://127.0.0.1:48080/app-api/...`，无需改 `.env`。仅监听 IPv4 回环地址，不用局域网地址、端口转发或公网隧道。端口占用时会退出，不会切到其他端口。开发服务器使用启动时的 `web/.dev` 源码副本，修改项目源文件后请重启命令。
+
+默认不允许本地密码以普通 JSON 提交。**仅当本机开发后端明确返回 `required: false`，并且使用虚构测试账号时**，可先按 Ctrl+C 停止服务，再临时开启：
+
+```powershell
+$env:SHOPRO_WEB_DEV_PLAINTEXT_PASSWORD = 'true'
+try { npm run dev } finally { Remove-Item Env:SHOPRO_WEB_DEV_PLAINTEXT_PASSWORD -ErrorAction SilentlyContinue }
+```
+
+先请求密码挑战。服务端要求加密时仍发送 JWE；挑战失败不会退回普通 JSON。不要用真实密码。代理不跟随 API 跳转，也不会将重定向目标返回浏览器。停止后重新运行 `npm run dev` 使用默认设置。
+
+`npm run build` 始终按发布方式编译，忽略上述开关。把 `web/dist` 放在 4173 等端口静态预览并不等于启动本机开发模式，也不会自动代理接口；发布站点仍需 HTTPS。
+
 ## 构建和部署
 
 需要 Node.js ≥ 22.12、npm 和可访问项目所用依赖的构建环境。DCloud 编译器及其 Vue 运行时通过 `web/package-lock.json` 固定；打包只在 `web/.build` 创建临时源码副本，不修改根目录 `manifest.json` 等原项目配置。

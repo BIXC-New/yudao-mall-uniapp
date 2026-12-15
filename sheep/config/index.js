@@ -1,5 +1,5 @@
 import { getWxEnvVersion } from '@/sheep/helper/env';
-import { transportPolicy, isApiPath } from './transport.mjs';
+import { transportPolicy, isApiPath, allowPlainPassword } from './transport.mjs';
 
 let platform = 'other';
 let origin;
@@ -30,6 +30,11 @@ export const baseUrl = policy.baseUrl;
 export const sslVerify = policy.sslVerify;
 export const apiPath = import.meta.env.SHOPRO_API_PATH;
 export const apiAllowed = policy.allowed && isApiPath(apiPath);
+export const allowPlainPasswordSubmission = allowPlainPassword({
+  independentWeb: platform === 'h5' && import.meta.env.SHOPRO_WEB_STOREFRONT === '1',
+  development, origin, baseUrl, apiPath,
+  flag: import.meta.env.SHOPRO_WEB_DEV_PLAINTEXT_PASSWORD,
+});
 export const staticUrl = import.meta.env.SHOPRO_STATIC_URL;
 export const tenantId = import.meta.env.SHOPRO_TENANT_ID;
 export const websocketPath = import.meta.env.SHOPRO_WEBSOCKET_PATH;

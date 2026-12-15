@@ -5,7 +5,9 @@ import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const app = resolve(here, '..');
-const scratch = join(here, '.build');
+// A build, including npm run build -- serve, can never opt into the local proxy.
+const serve = process.env.npm_lifecycle_event === 'dev' && process.argv[2] === 'serve';
+const scratch = join(here, serve ? '.dev' : '.build');
 const src = join(scratch, 'app');
 const candidate = join(scratch, 'dist');
 const output = join(here, 'dist');
@@ -40,6 +42,7 @@ writeFileSync(join(src, 'package.json'), JSON.stringify({
 const mod = (from) => join(here, 'node_modules', ...from.split('/')).replaceAll('\\', '/');
 writeFileSync(join(src, 'vite.web.config.js'), `
   import base from './vite.config.js';
+  ${serve ? "import { configureLocalWeb } from '../../local-server.mjs';" : ''}
   export default (...args) => {
     const config = base(...args);
     config.resolve = {
@@ -53,19 +56,25 @@ writeFileSync(join(src, 'vite.web.config.js'), `
         ))},
       },
     };
+    ${serve ? "configureLocalWeb(config, args[0], process.env.SHOPRO_WEB_DEV_PLAINTEXT_PASSWORD);" : ''}
     return config;
   };
 `);
 const env = {
   ...process.env, CI: 'true', UNI_INPUT_DIR: src, UNI_OUTPUT_DIR: candidate,
+  NODE_ENV: serve ? 'development' : 'production',
   SHOPRO_WEB_STOREFRONT: '1',
+  SHOPRO_WEB_DEV_PLAINTEXT_PASSWORD: String(serve && process.env.SHOPRO_WEB_DEV_PLAINTEXT_PASSWORD === 'true'),
+  ...(serve ? { SHOPRO_DEV_BASE_URL: '', SHOPRO_API_PATH: '/app-api', SHOPRO_DEV_PORT: '3000' } : {}),
   // Same origin by default; no copying of local secrets or reliance on a CDN gateway.
-  SHOPRO_BASE_URL: process.env.SHOPRO_BASE_URL ?? '',
+  SHOPRO_BASE_URL: serve ? '' : process.env.SHOPRO_BASE_URL ?? '',
 };
-const result = spawnSync(process.execPath, [installed, 'build', '-p', 'h5', '--config', 'vite.web.config.js'], {
+const command = serve ? ['dev', '--host', '127.0.0.1', '--port', '3000', '--strictPort'] : ['build'];
+const result = spawnSync(process.execPath, [installed, ...command, '-p', 'h5', '--config', 'vite.web.config.js'], {
   cwd: src, env, stdio: 'inherit',
 });
 if (result.error) throw result.error;
+if (serve) process.exit(result.status ?? 1);
 if (result.status !== 0 || !existsSync(join(candidate, 'index.html'))) process.exit(result.status || 1);
 rmSync(output, { recursive: true, force: true });
 // Windows can deny directory renames even when individual files are writable.

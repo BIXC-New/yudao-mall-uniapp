@@ -1,11 +1,12 @@
 import { ageError } from '@/sheep/helper/age-policy.mjs';
 import request from '@/sheep/request';
+import { allowPlainPasswordSubmission } from '@/sheep/config';
 import { t } from '@/sheep/i18n';
 import { sendPassword } from './password-envelope.mjs';
 
 export default async function passwordRequest(config) {
   try {
-    const response = await sendPassword(request, config);
+    const response = await sendPassword(request, config, undefined, allowPlainPasswordSubmission);
     if (response?.code === 0) return response;
     if (response) {
       const message = t(ageError(response.code) || (response.code === 401 ? '请重新登录' : '操作失败，请稍后再试'));
