@@ -5,6 +5,7 @@
 </template>
 
 <script setup>
+  import { sameOriginReturnUrl } from '@/sheep/helper/safe-navigation.mjs';
   import sheep from '@/sheep';
   import { onLoad } from '@dcloudio/uni-app';
 
@@ -25,9 +26,9 @@
     }
 
     // 检测 H5 登录回调
-    let returnUrl = uni.getStorageSync('returnUrl');
+    const returnUrl = sameOriginReturnUrl(uni.getStorageSync('returnUrl'), location.origin);
+    uni.removeStorageSync('returnUrl');
     if (returnUrl) {
-      uni.removeStorage({key:'returnUrl'});
       location.replace(returnUrl);
     } else {
       uni.switchTab({

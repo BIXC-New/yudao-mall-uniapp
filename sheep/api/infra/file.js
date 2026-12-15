@@ -1,6 +1,6 @@
 import { t } from '@/sheep/i18n';
-import { apiAllowed, baseUrl, apiPath, tenantId } from '@/sheep/config';
-import request, { getAccessToken } from '@/sheep/request';
+import { apiAllowed, baseUrl, apiPath } from '@/sheep/config';
+import request, { getAccessToken, getTenantId } from '@/sheep/request';
 import { getLocaleHeaders, localizeServerMessage } from '@/sheep/i18n';
 
 const FileApi = {
@@ -13,7 +13,8 @@ const FileApi = {
     uni.showLoading({
       title: t('上传中'),
     });
-    return new Promise((resolve, reject) => {
+    const token = getAccessToken();
+    return new Promise((resolve) => {
       uni.uploadFile({
         url: baseUrl + apiPath + '/infra/file/upload',
         filePath: file,
@@ -21,27 +22,25 @@ const FileApi = {
         header: {
           Accept: '*/*',
           ...getLocaleHeaders(),
-          'tenant-id': tenantId,
-          Authorization: 'Bearer ' + getAccessToken(),
+          'tenant-id': getTenantId(),
+          ...(token && { Authorization: `Bearer ${token}` }),
         },
         formData: {
           directory,
         },
         success: (uploadFileRes) => {
-          let result = JSON.parse(uploadFileRes.data);
-          if (result.error === 1) {
+          let result;
+          try { result = JSON.parse(uploadFileRes.data); } catch { /* invalid upload response */ }
+          if (uploadFileRes.statusCode !== 200 || !result || result.error === 1 || result.code !== 0) {
             uni.showToast({
               icon: 'none',
-              title: localizeServerMessage(result.msg, t('上传失败')),
+              title: localizeServerMessage(result?.msg, t('上传失败')),
             });
-          } else {
-            return resolve(result);
+            return resolve(false);
           }
+          return resolve(result);
         },
-        fail: (error) => {
-          console.log('上传失败：', error);
-          return resolve(false);
-        },
+        fail: () => resolve(false),
         complete: () => {
           uni.hideLoading();
         },

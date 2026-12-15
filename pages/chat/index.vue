@@ -138,6 +138,7 @@
     switch (type) {
       case 'image':
         const res = await FileApi.uploadFile(data.tempFiles[0].path);
+        if (!res?.data) return;
         msg = {
           contentType: KeFuMessageContentTypeEnum.IMAGE,
           content: JSON.stringify({ picUrl: res.data }),

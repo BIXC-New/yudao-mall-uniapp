@@ -57,12 +57,12 @@ const AuthUtil = {
     return request({
       url: '/member/auth/refresh-token',
       method: 'POST',
-      params: {
-        refreshToken,
-      },
+      data: { refreshToken },
       custom: {
-        showLoading: false, // 不用加载中
-        showError: false, // 不展示错误提示
+        credential: true,
+        isToken: false,
+        showLoading: false,
+        showError: false,
       },
     });
   },

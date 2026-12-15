@@ -5,6 +5,7 @@ import { webAlipayChannel, isAlipayRedirect } from '@/sheep/helper/web-storefron
 // #ifdef H5
 import $wxsdk from '@/sheep/libs/sdk-h5-weixin';
 // #endif
+import { isHttpsDestination } from '@/sheep/helper/safe-navigation.mjs';
 import { getRootUrl } from '@/sheep/helper';
 import PayOrderApi from '@/sheep/api/pay/order';
 
@@ -108,17 +109,19 @@ export default class SheepPay {
     const returnUrl = this.getResultUrl();
     const { code, data } = await this.prepay('wx_wap', returnUrl);
     if (code !== 0) return;
-    const separator = data.displayContent.includes('?') ? '&' : '?';
-    location.href =
-      data.displayContent + separator + 'redirect_url=' + encodeURIComponent(returnUrl);
+    if (data?.displayMode !== 'url' || !isHttpsDestination(data.displayContent)) {
+      return this.payResult('fail');
+    }
+    const gateway = new URL(data.displayContent);
+    gateway.searchParams.set('redirect_url', returnUrl);
+    location.assign(gateway.href);
   }
 
   async redirectPay() {
     const web = isWebStorefront();
     const { code, data } = await this.prepay('alipay_wap', this.getResultUrl(), web ? 'url' : undefined);
     if (code !== 0) return;
-    if (web) this.redirectToValidatedAlipay(data);
-    else location.href = data.displayContent;
+    return this.redirectToValidatedAlipay(data);
   }
 
   async alipayPcPay() {

@@ -250,12 +250,18 @@ async function uploadFiles(choosePromise, { onChooseFile, onUploadProgress, dire
     return await Promise.all(uploadPromises); // 返回已上传的文件列表
   } else {
     // 后端上传
-    for (let file of files) {
-      const { data } = await FileApi.uploadFile(file.path, directory);
-      file.url = data;
+    const uploaded = [];
+    for (const file of files) {
+      const res = await FileApi.uploadFile(file.path, directory);
+      if (!res?.data) {
+        if (onChooseFile) uploaded.push({ ...file, url: file.path, errMsg: 'request:fail' });
+        continue;
+      }
+      file.url = res.data;
+      uploaded.push(file);
     }
 
-    return files;
+    return uploaded;
   }
 }
 

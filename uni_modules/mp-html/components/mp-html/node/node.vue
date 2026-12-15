@@ -343,7 +343,7 @@ export default {
           // 复制外部链接
           if (this.root.copyLink) {
             // #ifdef H5
-            window.open(href)
+            window.open(href, '_blank', 'noopener,noreferrer')
             // #endif
             // #ifdef MP
             uni.setClipboardData({

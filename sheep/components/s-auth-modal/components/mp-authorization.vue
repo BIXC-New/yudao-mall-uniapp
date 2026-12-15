@@ -92,8 +92,8 @@
     if (!tempUrl) {
       return;
     }
-    let { data } = await FileApi.uploadFile(tempUrl);
-    state.model.avatar = data;
+    const res = await FileApi.uploadFile(tempUrl);
+    if (res?.data) state.model.avatar = res.data;
   }
 
   // 确认授权

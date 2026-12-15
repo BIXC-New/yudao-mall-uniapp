@@ -9,6 +9,7 @@ import {
   isNil,
   clone,
 } from '@/sheep/helper/lodash';
+import { isHttpsDestination } from '@/sheep/helper/safe-navigation.mjs';
 import throttle from '@/sheep/helper/throttle';
 
 const _go = (
@@ -24,7 +25,7 @@ const _go = (
 
   if (isString(path)) {
     // 判断跳转类型是 path ｜ 还是http
-    if (startsWith(path, 'http')) {
+    if (isHttpsDestination(path)) {
       // #ifdef H5
       window.location = path;
       return;
@@ -61,7 +62,7 @@ const _go = (
   // 未找到指定跳转页面
   // mark: 跳转404页
   if (!nextRoute) {
-    console.log(`%c跳转路径参数错误<${page || 'EMPTY'}>`, 'color:red;background:yellow');
+    console.warn('Unknown storefront route');
     return;
   }
 

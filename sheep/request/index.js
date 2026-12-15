@@ -165,7 +165,7 @@ http.interceptors.response.use(
       }
       // 特殊：处理分销用户绑定失败的提示
       if ((response.data.code + '').includes('1011007')) {
-        console.error(`分销用户绑定失败，原因：${response.data.msg}`);
+        console.error('分销用户绑定失败');
       } else if (response.config.custom.showError) {
         // 错误提示
         uni.showToast({
@@ -280,6 +280,19 @@ const refreshToken = async (config) => {
     return Promise.reject('error');
   }
 
+  if (config.custom?.authRefreshAttempted) {
+    return handleAuthorized();
+  }
+
+  // A request may be retried only once, and only after a successful refresh.
+  function retryWithFreshToken() {
+    return request({
+      ...config,
+      header: { ...config.header, Authorization: 'Bearer ' + getAccessToken() },
+      custom: { ...config.custom, authRefreshAttempted: true },
+    });
+  }
+
   // 如果未认证，并且未进行刷新令牌，说明可能是访问令牌过期了
   if (!isRefreshToken) {
     // 1. 如果获取不到刷新令牌，则只能执行登出操作
@@ -293,24 +306,18 @@ const refreshToken = async (config) => {
     // 2. 进行刷新访问令牌
     try {
       const refreshTokenResult = await AuthUtil.refreshToken(refreshToken);
-      if (refreshTokenResult.code !== 0) {
+      if (refreshTokenResult?.code !== 0 || !refreshTokenResult?.data?.accessToken) {
         // 如果刷新不成功，直接抛出 e 触发 2.2 的逻辑
         // noinspection ExceptionCaughtLocallyJS
         throw new Error('刷新令牌失败');
       }
       // 2.1 刷新成功，则回放队列的请求 + 当前请求
-      config.header.Authorization = 'Bearer ' + getAccessToken();
-      requestList.forEach((cb) => {
-        cb();
-      });
-      requestList = [];
-      return request(config);
+      requestList.forEach((cb) => cb(true));
+      return retryWithFreshToken();
     } catch (e) {
       // 为什么需要 catch 异常呢？刷新失败时，请求因为 Promise.reject 触发异常。
-      // 2.2 刷新失败，只回放队列的请求
-      requestList.forEach((cb) => {
-        cb();
-      });
+      // Refresh failure must not replay queued requests using the expired token.
+      requestList.forEach((cb) => cb(false));
       // 提示是否要登出。即不回放当前请求！不然会形成递归
       return handleAuthorized();
     } finally {
@@ -319,10 +326,13 @@ const refreshToken = async (config) => {
     }
   } else {
     // 添加到队列，等待刷新获取到新的令牌
-    return new Promise((resolve) => {
-      requestList.push(() => {
-        config.header.Authorization = 'Bearer ' + getAccessToken(); // 让每个请求携带自定义token 请根据实际情况自行修改
-        resolve(request(config));
+    return new Promise((resolve, reject) => {
+      requestList.push((refreshed) => {
+        if (refreshed) {
+          resolve(retryWithFreshToken());
+        } else {
+          reject({ code: 401, msg: t('您的登陆已过期') });
+        }
       });
     });
   }

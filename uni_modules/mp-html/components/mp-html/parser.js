@@ -2,6 +2,8 @@
  * @fileoverview html 解析器
  */
 
+import { isRichTextLink } from '../../../../sheep/helper/safe-navigation.mjs'
+
 // 配置
 const config = {
   // 信任的标签（保持标签名不变）
@@ -87,12 +89,7 @@ const {
 const blankChar = makeMap(' ,\r,\n,\t,\f')
 let idIndex = 0
 
-// #ifdef H5 || APP-PLUS
-config.ignoreTags.iframe = undefined
-config.trustTags.iframe = true
-config.ignoreTags.embed = undefined
-config.trustTags.embed = true
-// #endif
+// Keep iframe and embed blocked on every storefront platform.
 // #ifdef APP-PLUS-NVUE
 config.ignoreTags.source = undefined
 config.ignoreTags.style = undefined
@@ -335,6 +332,11 @@ Parser.prototype.onTagName = function (name) {
  */
 Parser.prototype.onAttrName = function (name) {
   name = this.xml ? name : name.toLowerCase()
+  // Never retain active event attributes in storefront content.
+  if (/^on/i.test(name) || name.toLowerCase() === 'srcdoc') {
+    this.attrName = undefined
+    return
+  }
   // #ifdef (VUE3 && (H5 || APP-PLUS)) || APP-PLUS-NVUE
   if (name.includes('?') || name.includes(';')) {
     this.attrName = undefined
@@ -365,7 +367,11 @@ Parser.prototype.onAttrName = function (name) {
  */
 Parser.prototype.onAttrVal = function (val) {
   const name = this.attrName || ''
-  if (name === 'style' || name === 'href') {
+  if (name === 'href') {
+    const href = decodeEntity(val, true).trim()
+    if (isRichTextLink(href)) this.attrs[name] = href
+    else delete this.attrs[name]
+  } else if (name === 'style') {
     // 部分属性进行实体解码
     this.attrs[name] = decodeEntity(val, true)
   } else if (name.includes('src')) {
@@ -446,10 +452,8 @@ Parser.prototype.onOpenTag = function (selfClose) {
   // 处理自闭合标签
   if (close) {
     if (!this.hook(node) || config.ignoreTags[node.name]) {
-      // 通过 base 标签设置主域名
-      if (node.name === 'base' && !this.options.domain) {
-        this.options.domain = attrs.href
-      } /* #ifndef APP-PLUS-NVUE */ else if (node.name === 'source' && parent && (parent.name === 'video' || parent.name === 'audio') && attrs.src) {
+      /* #ifndef APP-PLUS-NVUE */
+      if (node.name === 'source' && parent && (parent.name === 'video' || parent.name === 'audio') && attrs.src) {
         // 设置 source 标签（仅父节点为 video 或 audio 时有效）
         parent.src.push(attrs.src)
       } /* #endif */
@@ -605,6 +609,11 @@ Parser.prototype.onOpenTag = function (selfClose) {
 Parser.prototype.onCloseTag = function (name) {
   // 依次出栈到匹配为止
   name = this.xml ? name : name.toLowerCase()
+  // Never retain active event attributes in storefront content.
+  if (/^on/i.test(name) || name.toLowerCase() === 'srcdoc') {
+    this.attrName = undefined
+    return
+  }
   let i
   for (i = this.stack.length; i--;) {
     if (this.stack[i].name === name) break
