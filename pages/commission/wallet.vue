@@ -3,7 +3,7 @@
   <s-layout class="wallet-wrap" :title="t('佣金')">
     <!-- 钱包卡片 -->
     <view class="header-box ss-flex ss-row-center ss-col-center">
-      <view class="card-box ui-BG-Main ui-Shadow-Main">
+      <view class="card-box">
         <view class="card-head ss-flex ss-col-center">
           <view class="card-title ss-m-r-10">{{ t('当前佣金（元）') }}</view>
           <view
@@ -12,7 +12,7 @@
             :class="state.showMoney ? 'cicon-eye' : 'cicon-eye-off'"
           />
         </view>
-        <view class="ss-flex ss-row-between ss-col-center ss-m-t-30">
+        <view class="ss-flex ss-row-between ss-col-center ss-m-t-20">
           <view class="money-num">{{
             state.showMoney ? fen2yuan(state.summary.withdrawPrice || 0) : '*****'
           }}</view>
@@ -197,7 +197,6 @@
   import { resetPagination } from '@/sheep/helper/utils';
   import PayTransferApi from '@/sheep/api/pay/transfer';
 
-  const headerBg = sheep.$url.css('/static/img/shop/user/wallet_card_bg.png');
 
   const state = reactive({
     showMoney: false,
@@ -386,97 +385,51 @@
 <style lang="scss" scoped>
   // 钱包
   .header-box {
-    background-color: $white;
-    padding: 30rpx;
+    padding: 20rpx 30rpx;
 
     .card-box {
       width: 100%;
-      min-height: 300rpx;
-      padding: 40rpx;
-      background-size: 100% 100%;
-      border-radius: 30rpx;
-      overflow: hidden;
-      position: relative;
-      z-index: 1;
+      padding: 24rpx 30rpx;
+      background: var(--ui-BG);
+      border: 1px solid var(--ui-Border);
+      border-radius: 20rpx;
       box-sizing: border-box;
+      color: var(--ui-TC);
 
-      &::after {
-        content: '';
-        display: block;
-        width: 100%;
-        height: 100%;
-        z-index: 2;
-        position: absolute;
-        top: 0;
-        left: 0;
-        background: v-bind(headerBg) no-repeat;
-        pointer-events: none;
-      }
-
-      .card-head {
-        color: $white;
-        font-size: 24rpx;
-      }
-
-      .ss-eye-icon {
-        font-size: 40rpx;
-        color: $white;
-      }
-
+      .ss-flex { flex-wrap: wrap; row-gap: 12rpx; }
+      .card-head { color: var(--ui-TC-1); font-size: 28rpx; }
+      .ss-eye-icon { font-size: 40rpx; color: var(--shop-accent-text); }
       .money-num {
-        font-size: 40rpx;
-        line-height: normal;
-        font-weight: 500;
-        color: $white;
-        font-family: OPPOSANS;
+        font-size: 44rpx;
+        font-variant-numeric: tabular-nums;
+        font-weight: 600;
       }
 
-      .reduce-num {
+      .withdraw-btn, .balance-btn {
+        min-height: 44px;
+        padding: 8rpx 24rpx;
+        line-height: 1.35;
+        white-space: normal;
+        border-radius: 30rpx;
         font-size: 26rpx;
-        font-weight: 400;
-        color: $white;
-      }
-
-      .withdraw-btn {
-        width: 120rpx;
-        height: 60rpx;
-        line-height: 60rpx;
-        border-radius: 30px;
-        font-size: 24rpx;
         font-weight: 500;
-        background-color: $white;
-        color: var(--ui-BG-Main);
-      }
-
-      .balance-btn {
-        width: 120rpx;
-        height: 60rpx;
-        line-height: 60rpx;
-        border-radius: 30px;
-        font-size: 24rpx;
-        font-weight: 500;
-        color: $white;
-        border: 1px solid $white;
+        color: var(--shop-accent-text);
+        border: 1px solid var(--ui-Border);
       }
     }
   }
 
   .loading-money {
-    margin-top: 56rpx;
-
+    margin-top: 24rpx;
     .loading-money-title {
-      font-size: 24rpx;
-      font-weight: 400;
-      color: #ffffff;
-      line-height: normal;
-      margin-bottom: 30rpx;
+      font-size: 26rpx;
+      color: var(--ui-TC-1);
+      margin-bottom: 8rpx;
     }
-
     .loading-money-num {
       font-size: 30rpx;
-      font-family: OPPOSANS;
       font-weight: 500;
-      color: #fefefe;
+      color: var(--ui-TC);
     }
   }
 

@@ -3,7 +3,6 @@
   <s-layout
     :title="t('拼团详情')"
     class="detail-wrap"
-    :navbar="state.data && !state.loading ? 'inner' : 'normal'"
     :onShareAppMessage="shareInfo"
   >
     <view v-if="state.loading"></view>
@@ -12,12 +11,6 @@
       <view
         class="recharge-box"
         v-if="state.data.headRecord"
-        :style="[
-          {
-            marginTop: '-' + Number(statusBarHeight + 88) + 'rpx',
-            paddingTop: Number(statusBarHeight + 108) + 'rpx',
-          },
-        ]"
       >
         <s-goods-item
           class="goods-box"
@@ -30,7 +23,6 @@
               id: state.data.headRecord.activityId,
             })
           "
-          :style="[{ top: Number(statusBarHeight + 108) + 'rpx' }]"
         >
           <template #groupon>
             <view class="ss-flex">
@@ -211,7 +203,6 @@
   import SpuApi from '@/sheep/api/product/spu';
   import { SharePageEnum } from '@/sheep/helper/const';
 
-  const statusBarHeight = sheep.$platform.device.statusBarHeight * 2;
   const state = reactive({
     data: {}, // 拼团详情
     goodsId: 0, // 商品ID
@@ -346,28 +337,20 @@
 
 <style lang="scss" scoped>
   .recharge-box {
-    position: relative;
-    margin-bottom: 120rpx;
-    background: var(--ui-BG-Main);
-    border-radius: 0 0 5% 5%;
-    height: 100rpx;
+    margin: 20rpx;
+    background: var(--ui-BG);
+    border: 1px solid var(--ui-Border);
+    border-radius: 20rpx;
+    overflow: hidden;
 
-    .goods-box {
-      width: 710rpx;
-      border-radius: 20rpx;
-      position: absolute;
-      left: 20rpx;
-      box-sizing: border-box;
-    }
+    .goods-box { width: 100%; box-sizing: border-box; }
 
     .sales-title {
-      height: 32rpx;
-      background: var(--ui-BG-Main-light, rgba(255, 255, 255, 0.16));
+      background: var(--ui-BG-1);
       border-radius: 16rpx;
       font-size: 24rpx;
-      font-weight: 400;
       padding: 6rpx 20rpx;
-      color: var(--ui-BG-Main-TC, #ffffff);
+      color: var(--shop-accent-text);
     }
 
     .num-title {

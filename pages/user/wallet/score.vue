@@ -1,24 +1,9 @@
 <!-- 我的积分 -->
 <template>
-  <s-layout class="wallet-wrap" :title="t('我的积分')" navbar="inner">
-    <view
-      class="header-box ss-flex ss-flex-col ss-row-center ss-col-center"
-      :style="[
-        {
-          marginTop: '-' + Number(statusBarHeight + 88) + 'rpx',
-          paddingTop: Number(statusBarHeight + 88) + 'rpx',
-        },
-      ]"
-    >
-      <view class="header-bg">
-        <view class="bg" />
-      </view>
-      <view class="score-box ss-flex-col ss-row-center ss-col-center">
-        <view class="ss-m-b-30">
-          <text class="all-title ss-m-r-8">{{ t('当前积分') }}</text>
-        </view>
-        <text class="all-num">{{ userInfo.point || 0 }}</text>
-      </view>
+  <s-layout class="wallet-wrap" :title="t('我的积分')">
+    <view class="header-box ss-flex ss-col-center ss-row-between">
+      <text class="all-title">{{ t('当前积分') }}</text>
+      <text class="all-num">{{ userInfo.point || 0 }}</text>
     </view>
     <!-- tab -->
     <su-sticky :customNavHeight="sys_navBar">
@@ -94,7 +79,6 @@
   import PointApi from '@/sheep/api/member/point';
   import { resetPagination } from '@/sheep/helper/utils';
 
-  const statusBarHeight = sheep.$platform.device.statusBarHeight * 2;
   const userInfo = computed(() => sheep.$store('user').userInfo);
   const sys_navBar = sheep.$platform.navbar;
 
@@ -185,34 +169,16 @@
 
 <style lang="scss" scoped>
   .header-box {
-    width: 100%;
-    background: linear-gradient(180deg, var(--ui-BG-Main) 0%, var(--ui-BG-Main-gradient) 100%)
-      no-repeat;
-    background-size: 750rpx 100%;
-    padding: 0 0 120rpx 0;
-    box-sizing: border-box;
-
-    .score-box {
-      height: 100%;
-
-      .all-num {
-        font-size: 50rpx;
-        font-weight: bold;
-        color: #fff;
-        font-family: OPPOSANS;
-      }
-
-      .all-title {
-        font-size: 26rpx;
-        font-weight: 500;
-        color: #fff;
-      }
-
-      .cicon-help-o {
-        color: #fff;
-        font-size: 28rpx;
-      }
-    }
+    background: var(--ui-BG);
+    border: 1px solid var(--ui-Border);
+    border-radius: 20rpx;
+    margin: 20rpx 30rpx;
+    padding: 28rpx 30rpx;
+    gap: 16rpx;
+    flex-wrap: wrap;
+    color: var(--ui-TC);
+    .all-title { font-size: 28rpx; }
+    .all-num { font-size: 44rpx; font-weight: 600; font-variant-numeric: tabular-nums; }
   }
 
   // 筛选

@@ -1,17 +1,9 @@
 <!-- 售后详情 -->
 <template>
-  <s-layout :title="t('售后详情')" :navbar="!isEmpty(state.info) && state.loading ? 'inner' : 'normal'">
+  <s-layout :title="t('售后详情')">
     <view class="content_box" v-if="!isEmpty(state.info) && state.loading">
       <!-- 步骤条 -->
-      <view
-        class="steps-box ss-flex"
-        :style="[
-          {
-            marginTop: '-' + Number(statusBarHeight + 88) + 'rpx',
-            paddingTop: Number(statusBarHeight + 88) + 'rpx',
-          },
-        ]"
-      >
+      <view class="steps-box ss-flex">
         <view class="ss-flex steps-track">
           <view class="steps-item" v-for="(item, index) in state.list" :key="index">
             <view class="ss-flex">
@@ -147,7 +139,6 @@
   } from '@/sheep/hooks/useGoods';
   import AfterSaleApi from '@/sheep/api/trade/afterSale';
 
-  const statusBarHeight = sheep.$platform.device.statusBarHeight * 2;
   const state = reactive({
     id: 0, // 售后编号
     info: {}, // 收货信息
@@ -223,12 +214,14 @@
   // 步骤条
   .steps-box {
     box-sizing: border-box;
-    width: 100%;
-    background: linear-gradient(90deg, var(--ui-BG-Main), var(--ui-BG-Main-gradient));
-    color: var(--ui-BG-Main-TC, #fff);
-    padding: 0 20rpx 56rpx;
+    margin: 20rpx;
+    padding: 28rpx 16rpx;
+    background: var(--ui-BG);
+    color: var(--ui-TC-1);
+    border: 1px solid var(--ui-Border);
+    border-radius: 20rpx;
   }
-  .steps-track { width: 100%; padding-top: 32rpx; align-items: flex-start; }
+  .steps-track { width: 100%; align-items: flex-start; }
   .steps-item {
     flex: 1;
     min-width: 0;
@@ -243,8 +236,9 @@
     word-break: normal;
     overflow-wrap: anywhere;
   }
-  .activity-color { font-weight: 600; }
-  .info-color, .info-bg { opacity: 0.7; }
+  .activity-color { color: var(--shop-accent-text); font-weight: 600; }
+  .info-bg { color: var(--ui-Border); }
+  .activity-bg { color: var(--shop-accent-text); }
   .line {
     position: absolute;
     top: 19rpx;
@@ -261,7 +255,6 @@
     background-color: var(--ui-BG, #fff);
     border-radius: 20rpx 20rpx 0px 0px;
     padding: 20rpx;
-    margin-top: -20rpx;
 
     .status-text {
       font-size: 28rpx;

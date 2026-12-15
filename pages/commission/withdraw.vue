@@ -1,16 +1,8 @@
 <!-- 分佣提现 -->
 <template>
-  <s-layout :title="t('申请提现')" class="withdraw-wrap" navbar="inner">
+  <s-layout :title="t('申请提现')" class="withdraw-wrap">
     <view class="page-bg"></view>
-    <view
-      class="wallet-num-box ss-flex ss-col-center ss-row-between"
-      :style="[
-        {
-          marginTop: '-' + Number(statusBarHeight + 88) + 'rpx',
-          paddingTop: Number(statusBarHeight + 108) + 'rpx',
-        },
-      ]"
-    >
+    <view class="wallet-num-box ss-flex ss-col-center ss-row-between">
       <view class="">
         <view class="num-title">{{ t('可提现金额（元）') }}</view>
         <view class="wallet-num">{{ fen2yuan(state.brokerageInfo.brokeragePrice) }}</view>
@@ -175,8 +167,6 @@
   import SLayout from '@/sheep/components/s-layout/s-layout.vue';
   import { getWeixinPayChannelCode, goBindWeixin } from '@/sheep/platform/pay';
 
-  const headerBg = sheep.$url.css('/static/img/shop/user/withdraw_bg.png');
-  const statusBarHeight = sheep.$platform.device.statusBarHeight * 2;
 
   const state = reactive({
     accountInfo: {
@@ -328,38 +318,39 @@
   }
 
   .wallet-num-box {
-    padding: 0 26rpx 80rpx;
+    padding: 24rpx 30rpx;
+    margin: 20rpx 30rpx;
     gap: 12rpx 20rpx;
     flex-wrap: wrap;
-    background: var(--ui-BG-Main) v-bind(headerBg) center/750rpx 100% no-repeat;
-    border-radius: 0 0 5% 5%;
+    background: var(--ui-BG);
+    border: 1px solid var(--ui-Border);
+    border-radius: 20rpx;
+    color: var(--ui-TC);
 
     .num-title {
-      font-size: 26rpx;
-      font-weight: 500;
-      color: var(--ui-BG-Main-TC, $white);
-      margin-bottom: 20rpx;
+      font-size: 28rpx;
+      color: var(--ui-TC-1);
+      margin-bottom: 8rpx;
     }
 
     .wallet-num {
-      font-size: 60rpx;
-      font-weight: 500;
-      color: var(--ui-BG-Main-TC, $white);
-      font-family: OPPOSANS;
+      font-size: 44rpx;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
     }
 
     .log-btn {
       min-height: 44px;
       max-width: 100%;
       line-height: 1.35;
-      border: 1rpx solid var(--ui-BG-Main-TC, $white);
+      border: 1px solid var(--ui-Border);
       border-radius: 30rpx;
       padding: 8rpx 20rpx;
       font-size: 26rpx;
       white-space: normal;
       overflow-wrap: anywhere;
       font-weight: 500;
-      color: var(--ui-BG-Main-TC, $white);
+      color: var(--shop-accent-text);
     }
   }
 
@@ -370,7 +361,7 @@
     border: 1rpx solid var(--ui-Line, var(--ui-Border));
     border-radius: 20rpx;
     min-height: 560rpx;
-    margin: -60rpx 30rpx 30rpx 30rpx;
+    margin: 0 30rpx 30rpx;
     padding: 30rpx;
     position: relative;
     z-index: 3;

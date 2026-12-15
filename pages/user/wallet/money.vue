@@ -3,7 +3,7 @@
   <s-layout class="wallet-wrap" :title="t('钱包')">
     <!-- 钱包卡片 -->
     <view class="header-box ss-flex ss-row-center ss-col-center">
-      <view class="card-box ui-BG-Main ui-Shadow-Main">
+      <view class="card-box">
         <view class="card-head ss-flex ss-col-center">
           <view class="card-title ss-m-r-10">{{ t('钱包余额（元）') }}</view>
           <view
@@ -12,7 +12,7 @@
             :class="state.showMoney ? 'cicon-eye' : 'cicon-eye-off'"
           />
         </view>
-        <view class="ss-flex ss-row-between ss-col-center ss-m-t-64">
+        <view class="ss-flex ss-row-between ss-col-center ss-m-t-20">
           <view class="money-num">{{
             state.showMoney ? fen2yuan(userWallet.balance) : '*****'
           }}</view>
@@ -95,7 +95,6 @@
   import { fen2yuan } from '@/sheep/hooks/useGoods';
   import { resetPagination } from '@/sheep/helper/utils';
 
-  const headerBg = sheep.$url.css('/static/img/shop/user/wallet_card_bg.png');
 
   // 数据
   const state = reactive({
@@ -211,66 +210,36 @@
 <style lang="scss" scoped>
   // 钱包
   .header-box {
-    background-color: var(--ui-BG, #fff);
-    padding: 30rpx;
+    padding: 20rpx 30rpx;
 
     .card-box {
       width: 100%;
-      min-height: 300rpx;
-      padding: 40rpx;
-      background-size: 100% 100%;
-      border-radius: 30rpx;
-      overflow: hidden;
-      position: relative;
-      z-index: 1;
+      padding: 24rpx 30rpx;
+      background: var(--ui-BG);
+      border: 1px solid var(--ui-Border);
+      border-radius: 20rpx;
       box-sizing: border-box;
+      color: var(--ui-TC);
 
-      &::after {
-        content: '';
-        display: block;
-        width: 100%;
-        height: 100%;
-        z-index: 2;
-        position: absolute;
-        top: 0;
-        left: 0;
-        background: v-bind(headerBg) no-repeat;
-        pointer-events: none;
-      }
-
-      .card-head {
-        color: $white;
-        font-size: 30rpx;
-      }
-
-      .ss-eye-icon {
-        font-size: 40rpx;
-        color: $white;
-      }
-
+      .ss-flex { flex-wrap: wrap; row-gap: 12rpx; }
+      .card-head { color: var(--ui-TC-1); font-size: 28rpx; }
+      .ss-eye-icon { font-size: 40rpx; color: var(--shop-accent-text); }
       .money-num {
-        font-size: 70rpx;
-        line-height: 70rpx;
-        font-weight: 500;
-        color: $white;
-        font-family: OPPOSANS;
-      }
-
-      .reduce-num {
-        font-size: 26rpx;
-        font-weight: 400;
-        color: $white;
+        font-size: 44rpx;
+        font-variant-numeric: tabular-nums;
+        font-weight: 600;
       }
 
       .topup-btn {
-        width: 120rpx;
-        height: 60rpx;
-        line-height: 60rpx;
-        border-radius: 30px;
+        min-height: 44px;
+        padding: 8rpx 24rpx;
+        line-height: 1.35;
+        white-space: normal;
+        border-radius: 30rpx;
         font-size: 26rpx;
         font-weight: 500;
-        background-color: var(--ui-BG, #fff);
-        color: var(--ui-BG-Main);
+        color: var(--shop-accent-text);
+        border: 1px solid var(--ui-Border);
       }
     }
   }

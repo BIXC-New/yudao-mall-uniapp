@@ -314,26 +314,25 @@
 
   .model-box {
     width: 520rpx;
-    // height: 590rpx;
-    background: linear-gradient(177deg, var(--ui-BG-Main), var(--ui-BG-Main-gradient));
+    background: var(--ui-BG);
     border-radius: 10rpx;
 
     .cicon-check-round {
       font-size: 70rpx;
-      color: #fff;
+      color: var(--shop-accent-text);
     }
 
     .score-title {
       font-size: 34rpx;
       font-family: OPPOSANS;
       font-weight: 500;
-      color: var(--ui-BG-Main-TC);
+      color: var(--ui-TC);
     }
 
     .model-title {
       font-size: 28rpx;
       font-weight: 500;
-      color: var(--ui-BG-Main-TC);
+      color: var(--ui-TC);
     }
 
     .model-bg {

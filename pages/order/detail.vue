@@ -1,292 +1,293 @@
 <!-- 订单详情 -->
 <template>
-  <s-layout :title="t('订单详情')" class="index-wrap" navbar="inner">
-    <view
-      class="state-box"
-      :style="[
-        {
-          marginTop: '-' + Number(statusBarHeight + 88) + 'rpx',
-          paddingTop: Number(statusBarHeight + 88) + 'rpx',
-        },
-      ]"
-    >
-      <view class="state-content">
-        <view class="state-heading">
-          <view class="state-mark" :class="{ 'is-closed': state.orderInfo.status === 40 }">
-            <text v-if="state.orderInfo.status === 30" class="state-mark-check">✓</text>
-            <text v-else-if="state.orderInfo.status === 40" class="state-mark-close">×</text>
-            <text v-else class="state-mark-dot"></text>
-          </view>
-          <text class="state-title">{{ orderStatusText }}</text>
-        </view>
-        <text class="state-description">
-          {{ orderStatusDescription }}
-        </text>
-        <button
-          v-if="orderId && (state.paymentCheckPending || state.detailUnavailable || paymentSyncPending)"
-          class="ss-reset-button ss-m-t-16"
-          :disabled="state.refreshing"
-          @tap="getOrderDetail(orderId)"
-        >
-          {{ t('刷新订单') }}
-        </button>
-
-        <view v-if="statusProgress.length" class="status-progress">
-          <view
-            v-for="(step, index) in statusProgress"
-            :key="step.label"
-            class="progress-step"
-            :class="{ 'is-done': step.done, 'is-current': step.current }"
-          >
-            <view class="progress-track" v-if="index < statusProgress.length - 1">
-              <view class="progress-track-fill" v-if="step.done"></view>
-            </view>
-            <view class="progress-node">
-              <text v-if="step.done">✓</text>
-              <view v-else class="progress-node-dot"></view>
-            </view>
-            <text class="progress-label">{{ step.label }}</text>
-          </view>
-        </view>
-      </view>
-    </view>
-
-    <!-- 收货地址 -->
-    <view class="order-address-box" v-if="state.orderInfo.receiverAreaId > 0">
-      <view class="ss-flex ss-col-center">
-        <text class="address-username">
-          {{ state.orderInfo.receiverName }}
-        </text>
-        <text class="address-phone">{{ state.orderInfo.receiverMobile }}</text>
-      </view>
-      <view class="address-detail">
-        {{ state.orderInfo.receiverAreaName }} {{ state.orderInfo.receiverDetailAddress }}
-      </view>
-    </view>
-
-    <view v-if="state.orderInfo.localDelivery" class="order-address-box local-delivery-card">
-      <view class="ss-flex ss-row-between ss-col-center">
-        <text class="address-username">{{ t('同城配送') }}</text>
-        <text>{{ localStatusText(state.orderInfo.localDelivery.status) }}</text>
-      </view>
-      <view v-if="state.orderInfo.localDelivery.platformOrderId">
-        {{ t('配送单号 {number}', { number: state.orderInfo.localDelivery.platformOrderId }) }}
-      </view>
-      <view v-if="state.orderInfo.localDelivery.estimatedArrival && activeLocalDelivery">
-        {{ t('预计 {time} 送达', { time: formatDate(state.orderInfo.localDelivery.estimatedArrival, 'MM-DD HH:mm') }) }}
-      </view>
-      <view v-if="state.orderInfo.localDelivery.riderName || state.orderInfo.localDelivery.riderContact">
-        {{ t('骑手 {name}', { name: state.orderInfo.localDelivery.riderName || '' }) }}
-        <text v-if="state.orderInfo.localDelivery.riderContact" class="ss-m-l-10" @tap="contactRider">
-          {{ state.orderInfo.localDelivery.riderContact }}
-        </text>
-      </view>
-      <view v-if="localTimeline.length" class="local-delivery-timeline">
-        <view v-for="(event, index) in localTimeline" :key="index" class="ss-flex ss-row-between">
-          <text>{{ localStatusText(event.status) }}</text>
-          <text>{{ formatDate(event.time, 'MM-DD HH:mm') }}</text>
-        </view>
-      </view>
-    </view>
-
-    <view
-      class="detail-goods"
-      :style="[{ marginTop: state.orderInfo.receiverAreaId > 0 ? '0' : '-40rpx' }]"
-    >
-      <!-- 订单信 -->
-      <view class="order-list" v-for="item in state.orderInfo.items" :key="item.goods_id">
-        <view class="order-card">
-          <s-goods-item
-            @tap="onGoodsDetail(item.spuId)"
-            :img="item.picUrl"
-            :title="item.spuName"
-            :skuText="item.properties.map((property) => property.valueName).join(' ')"
-            :price="item.price"
-            :num="item.count"
-          >
-            <template #tool>
-              <view class="ss-flex">
-                <button
-                  class="ss-reset-button apply-btn"
-                  v-if="[10, 20, 30].includes(state.orderInfo.status) && item.afterSaleStatus === 0"
-                  @tap.stop="
-                    sheep.$router.go('/pages/order/aftersale/apply', {
-                      orderId: state.orderInfo.id,
-                      itemId: item.id,
-                    })
-                  "
-                >
-                  {{ t('申请售后') }}
-                </button>
-                <button
-                  class="ss-reset-button apply-btn"
-                  v-if="item.afterSaleStatus === 10"
-                  @tap.stop="
-                    sheep.$router.go('/pages/order/aftersale/detail', {
-                      id: item.afterSaleId,
-                    })
-                  "
-                >
-                  {{ t('退款中') }}
-                </button>
-                <button
-                  class="ss-reset-button apply-btn"
-                  v-if="item.afterSaleStatus === 20"
-                  @tap.stop="
-                    sheep.$router.go('/pages/order/aftersale/detail', {
-                      id: item.afterSaleId,
-                    })
-                  "
-                >
-                  {{ t('退款成功') }}
-                </button>
+  <s-layout :title="t('订单详情')" class="index-wrap" navbar="normal">
+    <view class="order-detail">
+      <view class="state-box">
+        <view class="state-content">
+          <view class="state-summary">
+            <view class="state-heading">
+              <view class="state-mark" :class="{ 'is-closed': state.orderInfo.status === 40 }">
+                <text v-if="state.orderInfo.status === 30" class="state-mark-check">✓</text>
+                <text v-else-if="state.orderInfo.status === 40" class="state-mark-close">×</text>
+                <text v-else class="state-mark-dot"></text>
               </view>
-            </template>
-            <template #priceSuffix>
-              <text
-                v-if="item.deliveryExcluded || (state.orderInfo.status === 10 && item.afterSaleStatus === 20)"
-                class="tag-btn"
-              >
-                {{ t('已退款，不随包裹发货') }}
-              </text>
-              <button class="ss-reset-button tag-btn" v-else-if="item.status_text">
-                {{ item.status_text }}
-              </button>
-            </template>
-          </s-goods-item>
-        </view>
-      </view>
-    </view>
+              <text class="state-title">{{ orderStatusText }}</text>
+            </view>
+            <text v-if="orderStatusDescription" class="state-description">
+              {{ orderStatusDescription }}
+            </text>
+            <button
+              v-if="orderId && (state.paymentCheckPending || state.detailUnavailable || paymentSyncPending)"
+              class="ss-reset-button refresh-btn"
+              :disabled="state.refreshing"
+              @tap="getOrderDetail(orderId)"
+            >
+              {{ t('刷新订单') }}
+            </button>
 
-    <!--  自提核销  -->
-    <PickUpVerify
-      :order-info="state.orderInfo"
-      :systemStore="systemStore"
-      ref="pickUpVerifyRef"
-    ></PickUpVerify>
-
-    <!-- 订单信息 -->
-    <view class="notice-box">
-      <view class="notice-box__content">
-        <view class="notice-item--center">
-          <view class="ss-flex ss-flex-1">
-            <text class="title">{{ t('订单编号：') }}</text>
-            <text class="detail">{{ state.orderInfo.no }}</text>
           </view>
-          <button class="ss-reset-button copy-btn" @tap="onCopy">{{ t('复制') }}</button>
+          <view v-if="statusProgress.length" class="status-progress">
+            <view
+              v-for="(step, index) in statusProgress"
+              :key="step.label"
+              class="progress-step"
+              :class="{ 'is-done': step.done, 'is-current': step.current }"
+            >
+              <view class="progress-track" v-if="index < statusProgress.length - 1">
+                <view class="progress-track-fill" v-if="step.done"></view>
+              </view>
+              <view class="progress-node">
+                <text v-if="step.done">✓</text>
+                <view v-else class="progress-node-dot"></view>
+              </view>
+              <text class="progress-label">{{ step.label }}</text>
+            </view>
+          </view>
         </view>
-        <view class="notice-item">
-          <text class="title">{{ t('下单时间：') }}</text>
-          <text class="detail">
-            {{ sheep.$helper.timeFormat(state.orderInfo.createTime, 'yyyy-mm-dd hh:MM:ss') }}
-          </text>
+      </view>
+
+      <view class="order-columns" v-show="state.orderInfo.id">
+        <view class="order-main">
+          <!-- 收货地址 -->
+          <view class="order-address-box" v-if="state.orderInfo.receiverAreaId > 0">
+            <view class="section-title">{{ t('收货地址') }}</view>
+            <view class="ss-flex ss-col-center">
+              <text class="address-username">
+                {{ state.orderInfo.receiverName }}
+              </text>
+              <text class="address-phone">{{ state.orderInfo.receiverMobile }}</text>
+            </view>
+            <view class="address-detail">
+              {{ state.orderInfo.receiverAreaName }} {{ state.orderInfo.receiverDetailAddress }}
+            </view>
+          </view>
+
+          <view v-if="state.orderInfo.localDelivery" class="order-address-box local-delivery-card">
+            <view class="ss-flex ss-row-between ss-col-center">
+              <text class="address-username">{{ t('同城配送') }}</text>
+              <text>{{ localStatusText(state.orderInfo.localDelivery.status) }}</text>
+            </view>
+            <view v-if="state.orderInfo.localDelivery.platformOrderId">
+              {{ t('配送单号 {number}', { number: state.orderInfo.localDelivery.platformOrderId }) }}
+            </view>
+            <view v-if="state.orderInfo.localDelivery.estimatedArrival && activeLocalDelivery">
+              {{ t('预计 {time} 送达', { time: formatDate(state.orderInfo.localDelivery.estimatedArrival, 'MM-DD HH:mm') }) }}
+            </view>
+            <view v-if="state.orderInfo.localDelivery.riderName || state.orderInfo.localDelivery.riderContact">
+              {{ t('骑手 {name}', { name: state.orderInfo.localDelivery.riderName || '' }) }}
+              <text v-if="state.orderInfo.localDelivery.riderContact" class="ss-m-l-10" @tap="contactRider">
+                {{ state.orderInfo.localDelivery.riderContact }}
+              </text>
+            </view>
+            <view v-if="localTimeline.length" class="local-delivery-timeline">
+              <view v-for="(event, index) in localTimeline" :key="index" class="ss-flex ss-row-between">
+                <text>{{ localStatusText(event.status) }}</text>
+                <text>{{ formatDate(event.time, 'MM-DD HH:mm') }}</text>
+              </view>
+            </view>
+          </view>
+
+          <view class="detail-goods" v-if="state.orderInfo.items?.length">
+            <view class="section-title">{{ t('商品') }}</view>
+            <view class="order-list" v-for="item in state.orderInfo.items" :key="item.id || item.skuId">
+              <view class="order-card">
+                <s-goods-item
+                  @tap="onGoodsDetail(item.spuId)"
+                  :img="item.picUrl"
+                  :title="item.spuName"
+                  :skuText="item.properties.map((property) => property.valueName).join(' ')"
+                  :price="item.price"
+                  :num="item.count"
+                >
+                  <template #tool>
+                <view class="ss-flex">
+                  <button
+                    class="ss-reset-button apply-btn"
+                    v-if="[10, 20, 30].includes(state.orderInfo.status) && item.afterSaleStatus === 0"
+                    @tap.stop="
+                      sheep.$router.go('/pages/order/aftersale/apply', {
+                        orderId: state.orderInfo.id,
+                        itemId: item.id,
+                      })
+                    "
+                  >
+                    {{ t('申请售后') }}
+                  </button>
+                  <button
+                    class="ss-reset-button apply-btn"
+                    v-if="item.afterSaleStatus === 10"
+                    @tap.stop="
+                      sheep.$router.go('/pages/order/aftersale/detail', {
+                        id: item.afterSaleId,
+                      })
+                    "
+                  >
+                    {{ t('退款中') }}
+                  </button>
+                  <button
+                    class="ss-reset-button apply-btn"
+                    v-if="item.afterSaleStatus === 20"
+                    @tap.stop="
+                      sheep.$router.go('/pages/order/aftersale/detail', {
+                        id: item.afterSaleId,
+                      })
+                    "
+                  >
+                    {{ t('退款成功') }}
+                  </button>
+                </view>
+              </template>
+              <template #priceSuffix>
+                <text
+                  v-if="item.deliveryExcluded || (state.orderInfo.status === 10 && item.afterSaleStatus === 20)"
+                  class="tag-btn"
+                >
+                  {{ t('已退款，不随包裹发货') }}
+                </text>
+                <button class="ss-reset-button tag-btn" v-else-if="item.status_text">
+                  {{ item.status_text }}
+                </button>
+              </template>
+            </s-goods-item>
+              </view>
+            </view>
+          </view>
+
+          <!--  自提核销  -->
+          <PickUpVerify
+            :order-info="state.orderInfo"
+            :systemStore="systemStore"
+            ref="pickUpVerifyRef"
+          ></PickUpVerify>
+
         </view>
-        <view class="notice-item" v-if="state.orderInfo.payTime">
-          <text class="title">{{ t('支付时间：') }}</text>
-          <text class="detail">
-            {{ sheep.$helper.timeFormat(state.orderInfo.payTime, 'yyyy-mm-dd hh:MM:ss') }}
-          </text>
-        </view>
-        <view class="notice-item">
-          <text class="title">{{ t('支付方式：') }}</text>
-          <text class="detail">{{ state.orderInfo.payChannelName || '-' }}</text>
+        <view class="order-side">
+          <!-- 订单信息 -->
+          <view class="notice-box">
+            <view class="section-title">{{ t('订单概览') }}</view>
+            <view class="notice-box__content">
+              <view class="notice-item--center">
+                <view class="ss-flex ss-flex-1">
+                  <text class="title">{{ t('订单编号：') }}</text>
+                  <text class="detail">{{ state.orderInfo.no }}</text>
+                </view>
+                <button class="ss-reset-button copy-btn" @tap="onCopy">{{ t('复制') }}</button>
+              </view>
+              <view class="notice-item">
+                <text class="title">{{ t('下单时间：') }}</text>
+                <text class="detail">
+                  {{ sheep.$helper.timeFormat(state.orderInfo.createTime, 'yyyy-mm-dd hh:MM:ss') }}
+                </text>
+              </view>
+              <view class="notice-item" v-if="state.orderInfo.payTime">
+                <text class="title">{{ t('支付时间：') }}</text>
+                <text class="detail">
+                  {{ sheep.$helper.timeFormat(state.orderInfo.payTime, 'yyyy-mm-dd hh:MM:ss') }}
+                </text>
+              </view>
+              <view class="notice-item">
+                <text class="title">{{ t('支付方式：') }}</text>
+                <text class="detail">{{ state.orderInfo.payChannelName || '-' }}</text>
+              </view>
+            </view>
+          </view>
+
+          <!-- 价格信息 -->
+          <view class="order-price-box">
+            <view class="notice-item ss-flex ss-row-between">
+              <text class="title">{{ t('商品总额') }}</text>
+              <view class="ss-flex">
+                <text class="detail">￥{{ fen2yuan(state.orderInfo.totalPrice) }}</text>
+              </view>
+            </view>
+            <view class="notice-item ss-flex ss-row-between">
+              <text class="title">{{ t('运费') }}</text>
+              <text class="detail">￥{{ fen2yuan(state.orderInfo.deliveryPrice) }}</text>
+            </view>
+            <view class="notice-item ss-flex ss-row-between" v-if="state.orderInfo.couponPrice > 0">
+              <text class="title">{{ t('优惠劵金额') }}</text>
+              <text class="detail">-¥{{ fen2yuan(state.orderInfo.couponPrice) }}</text>
+            </view>
+            <view class="notice-item ss-flex ss-row-between" v-if="state.orderInfo.pointPrice > 0">
+              <text class="title">{{ t('积分抵扣') }}</text>
+              <text class="detail">-¥{{ fen2yuan(state.orderInfo.pointPrice) }}</text>
+            </view>
+            <view class="notice-item ss-flex ss-row-between" v-if="state.orderInfo.discountPrice > 0">
+              <text class="title">{{ t('活动优惠') }}</text>
+              <text class="detail">¥{{ fen2yuan(state.orderInfo.discountPrice) }}</text>
+            </view>
+            <view class="notice-item ss-flex ss-row-between" v-if="state.orderInfo.vipPrice > 0">
+              <text class="title">{{ t('会员优惠') }}</text>
+              <text class="detail">-¥{{ fen2yuan(state.orderInfo.vipPrice) }}</text>
+            </view>
+            <view class="notice-item all-rpice-item ss-flex ss-m-t-20">
+              <text class="title">{{ state.orderInfo.payStatus ? t('已付款') : t('需付款') }}</text>
+              <text class="detail all-price">￥{{ fen2yuan(state.orderInfo.payPrice) }}</text>
+            </view>
+            <view
+              class="notice-item all-rpice-item ss-flex ss-m-t-20"
+              v-if="state.orderInfo.refundPrice > 0"
+            >
+              <text class="title">{{ t('已退款') }}</text>
+              <text class="detail all-price">￥{{ fen2yuan(state.orderInfo.refundPrice) }}</text>
+            </view>
+          </view>
+
+          <!-- 底部按钮 -->
+          <!-- TODO: 查看物流、等待成团、评价完后返回页面没刷新页面 -->
+          <su-fixed bottom placeholder bg="bg-white" v-if="state.orderInfo.buttons?.length">
+            <view class="footer-box ss-flex ss-col-center ss-row-right">
+              <button
+                class="ss-reset-button cancel-btn"
+                v-if="state.orderInfo.buttons?.includes('cancel') && !state.paymentCheckPending && !state.detailUnavailable"
+                @tap="onCancel(state.orderInfo.id)"
+              >
+                {{ t('取消订单') }}
+              </button>
+              <button
+                class="ss-reset-button pay-btn ui-BG-Main-Gradient"
+                v-if="state.orderInfo.buttons?.includes('pay') && !state.paymentCheckPending && !state.detailUnavailable"
+                @tap="onPay(state.orderInfo.payOrderId)"
+              >
+                {{ t('继续支付') }}
+              </button>
+              <button
+                class="ss-reset-button cancel-btn"
+                v-if="state.orderInfo.buttons?.includes('combination')"
+                @tap="
+                  sheep.$router.go('/pages/activity/groupon/detail', {
+                    id: state.orderInfo.combinationRecordId,
+                  })
+                "
+              >
+                {{ t('拼团详情') }}
+              </button>
+              <button
+                class="ss-reset-button cancel-btn"
+                v-if="state.orderInfo.buttons?.includes('express')"
+                @tap="onExpress(state.orderInfo.id)"
+              >
+                {{ t('查看物流') }}
+              </button>
+              <button
+                class="ss-reset-button cancel-btn"
+                v-if="state.orderInfo.buttons?.includes('confirm')"
+                @tap="onConfirm(state.orderInfo.id)"
+              >
+                {{ t('确认收货') }}
+              </button>
+              <button
+                class="ss-reset-button cancel-btn"
+                v-if="state.orderInfo.buttons?.includes('comment')"
+                @tap="onComment(state.orderInfo.id)"
+              >
+                {{ t('评价') }}
+              </button>
+            </view>
+          </su-fixed>
         </view>
       </view>
     </view>
-
-    <!-- 价格信息 -->
-    <view class="order-price-box">
-      <view class="notice-item ss-flex ss-row-between">
-        <text class="title">{{ t('商品总额') }}</text>
-        <view class="ss-flex">
-          <text class="detail">￥{{ fen2yuan(state.orderInfo.totalPrice) }}</text>
-        </view>
-      </view>
-      <view class="notice-item ss-flex ss-row-between">
-        <text class="title">{{ t('运费') }}</text>
-        <text class="detail">￥{{ fen2yuan(state.orderInfo.deliveryPrice) }}</text>
-      </view>
-      <view class="notice-item ss-flex ss-row-between" v-if="state.orderInfo.couponPrice > 0">
-        <text class="title">{{ t('优惠劵金额') }}</text>
-        <text class="detail">-¥{{ fen2yuan(state.orderInfo.couponPrice) }}</text>
-      </view>
-      <view class="notice-item ss-flex ss-row-between" v-if="state.orderInfo.pointPrice > 0">
-        <text class="title">{{ t('积分抵扣') }}</text>
-        <text class="detail">-¥{{ fen2yuan(state.orderInfo.pointPrice) }}</text>
-      </view>
-      <view class="notice-item ss-flex ss-row-between" v-if="state.orderInfo.discountPrice > 0">
-        <text class="title">{{ t('活动优惠') }}</text>
-        <text class="detail">¥{{ fen2yuan(state.orderInfo.discountPrice) }}</text>
-      </view>
-      <view class="notice-item ss-flex ss-row-between" v-if="state.orderInfo.vipPrice > 0">
-        <text class="title">{{ t('会员优惠') }}</text>
-        <text class="detail">-¥{{ fen2yuan(state.orderInfo.vipPrice) }}</text>
-      </view>
-      <view class="notice-item all-rpice-item ss-flex ss-m-t-20">
-        <text class="title">{{ state.orderInfo.payStatus ? t('已付款') : t('需付款') }}</text>
-        <text class="detail all-price">￥{{ fen2yuan(state.orderInfo.payPrice) }}</text>
-      </view>
-      <view
-        class="notice-item all-rpice-item ss-flex ss-m-t-20"
-        v-if="state.orderInfo.refundPrice > 0"
-      >
-        <text class="title">{{ t('已退款') }}</text>
-        <text class="detail all-price">￥{{ fen2yuan(state.orderInfo.refundPrice) }}</text>
-      </view>
-    </view>
-
-    <!-- 底部按钮 -->
-    <!-- TODO: 查看物流、等待成团、评价完后返回页面没刷新页面 -->
-    <su-fixed bottom placeholder bg="bg-white" v-if="state.orderInfo.buttons?.length">
-      <view class="footer-box ss-flex ss-col-center ss-row-right">
-        <button
-          class="ss-reset-button cancel-btn"
-          v-if="state.orderInfo.buttons?.includes('cancel') && !state.paymentCheckPending && !state.detailUnavailable"
-          @tap="onCancel(state.orderInfo.id)"
-        >
-          {{ t('取消订单') }}
-        </button>
-        <button
-          class="ss-reset-button pay-btn ui-BG-Main-Gradient"
-          v-if="state.orderInfo.buttons?.includes('pay') && !state.paymentCheckPending && !state.detailUnavailable"
-          @tap="onPay(state.orderInfo.payOrderId)"
-        >
-          {{ t('继续支付') }}
-        </button>
-        <button
-          class="ss-reset-button cancel-btn"
-          v-if="state.orderInfo.buttons?.includes('combination')"
-          @tap="
-            sheep.$router.go('/pages/activity/groupon/detail', {
-              id: state.orderInfo.combinationRecordId,
-            })
-          "
-        >
-          {{ t('拼团详情') }}
-        </button>
-        <button
-          class="ss-reset-button cancel-btn"
-          v-if="state.orderInfo.buttons?.includes('express')"
-          @tap="onExpress(state.orderInfo.id)"
-        >
-          {{ t('查看物流') }}
-        </button>
-        <button
-          class="ss-reset-button cancel-btn"
-          v-if="state.orderInfo.buttons?.includes('confirm')"
-          @tap="onConfirm(state.orderInfo.id)"
-        >
-          {{ t('确认收货') }}
-        </button>
-        <button
-          class="ss-reset-button cancel-btn"
-          v-if="state.orderInfo.buttons?.includes('comment')"
-          @tap="onComment(state.orderInfo.id)"
-        >
-          {{ t('评价') }}
-        </button>
-      </view>
-    </su-fixed>
   </s-layout>
 </template>
 
@@ -309,8 +310,6 @@
   import { LocalDeliveryStatusText } from '@/sheep/helper/const';
   import { formatDate } from '@/sheep/helper/utils';
 
-  const statusBarHeight = sheep.$platform.device.statusBarHeight * 2;
-
   const state = reactive({
     orderInfo: {},
     paymentCheckPending: false,
@@ -332,6 +331,9 @@
     if (state.detailUnavailable) return t('请刷新后查看最新状态');
     if (!state.orderInfo.id) return '';
     if (paymentSyncPending.value || state.paymentCheckPending) return t('请刷新订单，避免重复支付');
+    const { status, deliveryType } = state.orderInfo;
+    const showDeliveryHint = deliveryType === 3 && (status === 10 || status === 20);
+    if (status !== 0 && !showDeliveryHint) return '';
     return formatOrderStatusDescription(state.orderInfo);
   });
 
@@ -588,382 +590,177 @@
 </script>
 
 <style lang="scss" scoped>
-
-  .local-delivery-card {
-    margin-bottom: 16rpx;
-    font-size: 26rpx;
-    line-height: 1.8;
+  .order-detail {
+    --card-padding: 16px;
+    --card-space: 12px;
+    --accent: var(--shop-accent-text, var(--ui-BG-Main));
+    padding: 12px;
+    color: var(--ui-TC);
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    min-width: 0;
   }
 
-  .local-delivery-timeline {
-    margin-top: 14rpx;
-    padding-top: 10rpx;
-    border-top: 1rpx solid var(--ui-Border);
+  .state-box, .order-address-box, .detail-goods, .order-side {
+    padding: var(--card-padding);
+    border-radius: 14px;
+    border: 1px solid var(--ui-Line);
+    background: var(--ui-BG);
+    min-width: 0;
+    box-sizing: border-box;
+  }
+  .state-box, .order-address-box, .detail-goods { margin-bottom: var(--card-space); }
+  .order-main { min-width: 0; }
+  .section-title { font-size: 17px; font-weight: 600; margin-bottom: 12px; }
+  .state-heading, .state-mark, .progress-node {
+    display: flex;
+    align-items: center;
+  }
+  .state-heading { gap: 10px; font-size: 19px; font-weight: 650; }
+  .state-mark, .progress-node {
+    justify-content: center;
+    flex: none;
+    border-radius: 50%;
+    background: var(--ui-BG);
+    box-sizing: border-box;
+    border: 1px solid currentColor;
+    line-height: 1;
+  }
+  .state-mark { color: var(--accent); width: 24px; height: 24px; font-size: 16px; }
+  .state-mark.is-closed { color: var(--ui-TC-2); }
+  .state-mark-dot, .progress-node-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .state-description { display: block; margin-top: 6px; color: var(--ui-TC-2); }
+  .status-progress {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-top: 18px;
+  }
+  .progress-step {
+    position: relative;
+    min-width: 0;
+    text-align: center;
     color: var(--ui-TC-2);
   }
-  .score-img {
-    width: 36rpx;
-    height: 36rpx;
-    margin: 0 4rpx;
+  .progress-track {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    width: 100%;
+    height: 1px;
+    background: var(--ui-Border, var(--ui-Line));
   }
-
-  .apply-btn {
-    min-width: 140rpx;
-    max-width: 100%;
-    min-height: 36px;
-    padding: 8rpx 16rpx;
-    white-space: normal;
+  .progress-track-fill { height: 100%; background: currentColor; }
+  .progress-node {
+    position: relative;
+    z-index: 1;
+    width: 20px;
+    height: 20px;
+    margin: 0 auto 6px;
+  }
+  .progress-label {
+    display: block;
+    padding: 0 1px;
+    font-size: 12px;
+    line-height: 1.4;
     word-break: normal;
-    border-radius: 25rpx;
-    font-size: 24rpx;
-    border: 2rpx solid var(--shop-accent-text, var(--ui-BG-Main));
-    background: var(--ui-BG-Main-opacity-1, transparent);
-    color: var(--shop-accent-text, var(--ui-BG-Main));
-    line-height: normal;
-    margin-left: 16rpx;
+    overflow-wrap: normal;
   }
-
-  .state-box {
-    color: var(--ui-BG-Main-TC, #ffffff);
-    width: 100%;
-    background: linear-gradient(90deg, var(--ui-BG-Main), var(--ui-BG-Main-gradient));
-    background-size: 750rpx 100%;
-    box-sizing: border-box;
-
-    .state-content {
-      padding: 28rpx 32rpx 70rpx;
-      text-align: center;
-    }
-
-    .state-heading {
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 56rpx;
-    }
-
-    .state-mark {
-      margin-right: 12rpx;
-      width: 42rpx;
-      height: 42rpx;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex: none;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.16);
-      font-size: 32rpx;
-      font-weight: 600;
-      line-height: 1;
-    }
-
-    .state-mark.is-closed {
-      background: rgba(255, 255, 255, 0.12);
-    }
-
-    .state-mark-check {
-      font-size: 28rpx;
-    }
-
-    .state-mark-close {
-      font-size: 36rpx;
-      font-weight: 400;
-    }
-
-    .state-mark-dot,
-    .progress-node-dot {
-      width: 12rpx;
-      height: 12rpx;
-      border-radius: 50%;
-      background: currentColor;
-    }
-
-    .state-title {
-      font-size: 34rpx;
-      font-weight: 600;
-      line-height: 1.4;
-    }
-
-    .state-description {
-      display: block;
-      max-width: 620rpx;
-      margin: 8rpx auto 0;
-      font-size: 24rpx;
-      line-height: 1.5;
-      opacity: 0.86;
-      overflow-wrap: anywhere;
-    }
-
-    .status-progress {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      margin: 30rpx auto 0;
-      max-width: 650rpx;
-    }
-
-    .progress-step {
-      position: relative;
-      display: flex;
-      min-width: 0;
-      flex-direction: column;
-      align-items: center;
-      color: inherit;
-      opacity: 0.55;
-    }
-
-    .progress-step.is-done,
-    .progress-step.is-current {
-      opacity: 1;
-    }
-
-    .progress-track {
-      position: absolute;
-      z-index: 0;
-      top: 11rpx;
-      left: 50%;
-      width: 100%;
-      height: 2rpx;
-      background: currentColor;
-      opacity: 0.3;
-    }
-
-    .progress-track-fill {
-      width: 100%;
-      height: 100%;
-      background: currentColor;
-      opacity: 1;
-    }
-
-    .progress-node {
-      position: relative;
-      z-index: 1;
-      display: flex;
-      width: 24rpx;
-      height: 24rpx;
-      align-items: center;
-      justify-content: center;
-      border: 2rpx solid currentColor;
-      border-radius: 50%;
-      box-sizing: border-box;
-      background: var(--ui-BG-Main, #27231e);
-      font-size: 16rpx;
-      font-weight: 700;
-      line-height: 1;
-    }
-
-    .is-done .progress-node {
-      color: var(--ui-BG-Main, #27231e);
-      border-color: currentColor;
-      background: var(--ui-BG-Main-TC, #ffffff);
-    }
-
-    .progress-label {
-      margin-top: 10rpx;
-      font-size: 23rpx;
-      line-height: 1.35;
-      word-break: normal;
-      overflow-wrap: anywhere;
-      max-width: 100%;
-    }
+  @media (max-width: 360px) {
+    .progress-label { font-size: 11px; }
   }
-
-  .order-address-box {
-    background-color: var(--ui-BG, #fff);
-    border-radius: 10rpx;
-    margin: -50rpx 20rpx 16rpx 20rpx;
-    padding: 44rpx 34rpx 42rpx 20rpx;
-    font-size: 30rpx;
-    box-sizing: border-box;
-    font-weight: 500;
-    color: var(--ui-TC);
-
-    > .ss-flex { flex-wrap: wrap; }
-    .address-username {
-      margin-right: 20rpx;
-    }
-
-    .address-detail {
-      font-size: 26rpx;
-      font-weight: 500;
-      color: var(--ui-TC-2);
-      margin-top: 20rpx;
-    }
+  .is-current { color: var(--accent); font-weight: 600; }
+  .is-done { color: var(--ui-TC); }
+  .is-done .progress-node { background: var(--ui-BG-2); }
+  .progress-step:not(.is-current) .progress-node-dot { display: none; }
+  .order-address-box > .ss-flex, .local-delivery-timeline .ss-flex { flex-wrap: wrap; gap: 4px 12px; }
+  .address-username { font-weight: 600; }
+  .address-detail, .local-delivery-timeline { margin-top: 6px; color: var(--ui-TC-2); }
+  .local-delivery-card { line-height: 1.8; }
+  .local-delivery-timeline, .order-list + .order-list, .order-price-box, .all-rpice-item {
+    border-top: 1px solid var(--ui-Line);
+    margin-top: 14px;
+    padding-top: 14px;
   }
-
-  .detail-goods {
-    border-radius: 10rpx;
-    margin: 0 20rpx 20rpx 20rpx;
-
-    .order-list {
-      margin-bottom: 20rpx;
-      background-color: var(--ui-BG, #fff);
-
-      .order-card {
-        padding: 20rpx 0;
-
-        .order-sku {
-          font-size: 24rpx;
-
-          font-weight: 400;
-          color: var(--ui-TC-2);
-          width: 450rpx;
-          margin-bottom: 20rpx;
-
-          .order-num {
-            margin-right: 10rpx;
-          }
-        }
-
-        .tag-btn {
-          margin-left: 16rpx;
-          font-size: 24rpx;
-          height: 36rpx;
-          color: var(--shop-accent-text, var(--ui-BG-Main));
-          border: 2rpx solid var(--shop-accent-text, var(--ui-BG-Main));
-          border-radius: 14rpx;
-          padding: 0 4rpx;
-        }
-      }
-    }
+  .order-card { margin: 0 -10px; }
+  .tag-btn { color: var(--ui-TC-2); font-size: 14px; line-height: 1.5; padding: 0 6px; }
+  .notice-item, .notice-item--center, .notice-item--center > .ss-flex {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
   }
-
-  // 订单信息。
-  .notice-box {
-    background: var(--ui-BG, #fff);
-    border-radius: 10rpx;
-    margin: 0 20rpx 20rpx 20rpx;
-
-    .notice-box__head {
-      font-size: 30rpx;
-
-      font-weight: 500;
-      color: var(--ui-TC);
-      line-height: 80rpx;
-      border-bottom: 1rpx solid var(--ui-Border, #dfdfdf);
-      padding: 0 25rpx;
-    }
-
-    .notice-box__content {
-      padding: 20rpx;
-
-      .self-pickup-box {
-        width: 100%;
-
-        .self-pickup--img {
-          width: 200rpx;
-          height: 200rpx;
-          margin: 40rpx 0;
-        }
-      }
-    }
-
-    .notice-item,
-    .notice-item--center {
-      display: flex;
-      align-items: center;
-      line-height: normal;
-      margin-bottom: 24rpx;
-
-      .title {
-        font-size: 28rpx;
-        color: var(--ui-TC-2, #777777);
-      }
-
-      .detail {
-        font-size: 28rpx;
-        color: var(--ui-TC, #303030);
-        flex: 1;
-      }
-    }
-  }
-
-  .copy-btn {
-    width: 100rpx;
-    line-height: 50rpx;
-    border-radius: 25rpx;
-    padding: 0;
-    background: var(--ui-BG-2, #eeeeee);
-    font-size: 22rpx;
-    font-weight: 400;
-    color: var(--ui-TC);
-  }
-
-  // 订单价格信息
-  .order-price-box {
-    background-color: var(--ui-BG, #fff);
-    border-radius: 10rpx;
-    padding: 20rpx;
-    margin: 0 20rpx 20rpx 20rpx;
-
-    .notice-item {
-      line-height: 70rpx;
-
-      .title {
-        font-size: 28rpx;
-        color: var(--ui-TC-2, #777777);
-      }
-
-      .detail {
-        font-size: 28rpx;
-        color: var(--shop-price, var(--shop-accent-text, var(--ui-TC, #303030)));
-        font-family: OPPOSANS;
-      }
-    }
-
-    .all-rpice-item {
-      justify-content: flex-end;
-      align-items: center;
-
-      .title {
-        font-size: 26rpx;
-        font-weight: 500;
-        color: var(--ui-TC, #303030);
-        line-height: normal;
-      }
-
-      .all-price {
-        font-size: 26rpx;
-        font-family: OPPOSANS;
-        line-height: normal;
-        color: var(--shop-price, var(--shop-accent-text, var(--ui-BG-Main)));
-      }
-    }
-  }
-
-  // 底部
+  .notice-item--center { align-items: center; }
+  .notice-item + .notice-item, .notice-item--center + .notice-item { margin-top: 10px; }
+  .title { color: var(--ui-TC-2); max-width: 48%; flex-shrink: 0; }
+  .detail { text-align: right; min-width: 0; font-variant-numeric: tabular-nums; }
+  .all-rpice-item .title { color: var(--ui-TC); font-weight: 600; }
+  .all-price { color: var(--shop-price, var(--accent)); font-size: 20px; font-weight: 650; }
   .footer-box {
-    min-height: 56px;
-    padding-block: 6px;
+    padding: 10px 12px;
+    gap: 8px;
     flex-wrap: wrap;
-    row-gap: 8rpx;
-    width: 100%;
     box-sizing: border-box;
-    border-radius: 10rpx;
-    padding-right: 20rpx;
+    background: var(--ui-BG);
+    border-top: 1px solid var(--ui-Line);
+  }
+  .order-detail .ss-reset-button:not(.tag-btn) {
+    min-height: 40px;
+    max-width: 100%;
+    padding: 8px 14px;
+    border-radius: 9px;
+    white-space: normal;
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--ui-TC);
+    background: var(--ui-BG-2);
+    &.copy-btn { min-height: 34px; padding: 6px 10px; flex: none; }
+    &.refresh-btn { margin-top: 10px; }
+    &.pay-btn { color: var(--shop-action-text, var(--ui-BG-Main-TC)); background: var(--ui-BG-Main); }
+  }
 
-    .ss-reset-button {
-      min-width: 144rpx;
-      min-height: 40px;
-      padding: 10rpx 20rpx;
-      line-height: 1.35;
-      white-space: normal;
-      word-break: normal;
-    }
-    .cancel-btn {
-      background: var(--ui-BG-2, #eeeeee);
-      border-radius: 30rpx;
-      margin-right: 20rpx;
-      font-size: 26rpx;
-      font-weight: 400;
-      color: var(--ui-TC, #303030);
-    }
-
-    .pay-btn {
-      font-size: 26rpx;
-      border-radius: 30rpx;
-      font-weight: 500;
-      color: var(--ui-BG-Main-TC, #ffffff);
+  /* #ifdef H5 */
+  @media (min-width: 920px) {
+    .web-storefront .order-detail {
+      --card-padding: clamp(18px, 2vw, 26px);
+      --card-space: 20px;
+      padding: 0;
+      font-size: 15px;
+      .state-content { display: flex; align-items: center; gap: 24px; }
+      .state-summary { flex: 1; min-width: 0; }
+      .state-heading { font-size: 22px; }
+      .status-progress { flex: 0 0 58%; margin: 0; }
+      .progress-label { font-size: 14px; }
+      .order-columns {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) clamp(340px, 32vw, 408px);
+        align-items: start;
+        gap: var(--card-space);
+      }
+      .order-side { position: sticky; top: 16px; }
+      .order-side :deep(.ui-fixed-box.fixed) { position: static; }
+      .order-side :deep(.skeleton), .order-side :deep(.ui-fixed-bg),
+      .order-side :deep(.inset-bottom) { display: none; }
+      .order-side :deep(.ui-fixed-content) { z-index: auto !important; }
+      .footer-box { margin-top: 18px; padding: 16px 0 0; }
+      .footer-box .ss-reset-button { flex: 1 1 auto; min-height: 44px; }
+      .order-card { margin: 0; cursor: pointer; }
+      .order-card :deep(.ss-order-card-warp) {
+        align-items: center;
+        padding: 0;
+        .img-box, .order-img { width: 90px; height: 90px; border-radius: 10px; }
+        .img-box { margin-right: 16px; }
+        .title-text, .price-text { font-size: 16px; line-height: 1.5; }
+        .spec-text, .total-text { font-size: 14px; line-height: 1.4; }
+        .line-meta { margin-top: 6px; gap: 10px; }
+      }
     }
   }
+  /* #endif */
 </style>
