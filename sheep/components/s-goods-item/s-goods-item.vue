@@ -1,5 +1,5 @@
 <template>
-  <view class="line-product">
+  <view class="line-product" :class="{ 'line-product-clickable': clickable }">
     <view>
       <slot name="top"></slot>
     </view>
@@ -7,20 +7,20 @@
       class="ss-order-card-warp ss-flex ss-col-stretch ss-row-between bg-white"
       :style="[{ borderRadius: radius + 'rpx', marginBottom: marginBottom + 'rpx' }]"
     >
-      <view class="img-box ss-m-r-24">
+      <view class="img-box ss-m-r-24" @tap="onProductTap">
         <image class="order-img" :src="sheep.$url.cdn(img)" mode="aspectFill"></image>
       </view>
       <view
         class="box-right ss-flex-col ss-row-between"
         :style="[{ width: titleWidth ? titleWidth + 'rpx' : '' }]"
       >
-        <view class="title-text ss-line-2" v-if="title">{{ title }}</view>
-        <view v-if="skuString" class="spec-text ss-m-t-8 ss-m-b-12">{{ skuString }}</view>
+        <view class="title-text ss-line-2" v-if="title" @tap="onProductTap">{{ title }}</view>
+        <view v-if="skuString" class="spec-text ss-m-t-8 ss-m-b-12" @tap="onProductTap">{{ skuString }}</view>
         <view class="groupon-box">
           <slot name="groupon"></slot>
         </view>
         <view class="line-meta ss-flex ss-col-center">
-          <view class="line-price ss-flex ss-col-center">
+          <view class="line-price ss-flex ss-col-center" @tap="onProductTap">
             <view
               class="price-text ss-flex ss-col-center"
               :style="[{ color: priceColor }]"
@@ -58,6 +58,7 @@
   /**
    * 订单卡片
    *
+   * @property {Boolean} clickable - 是否允许点击商品信息
    * @property {String} img 											- 图片
    * @property {String} title 										- 标题
    * @property {Number} titleWidth = 0								- 标题宽度，默认0，单位rpx
@@ -67,7 +68,12 @@
    * @property {Number | String} num									- 数量
    *
    */
+  const emit = defineEmits(['product-tap']);
   const props = defineProps({
+    clickable: {
+      type: Boolean,
+      default: false,
+    },
     img: {
       type: String,
       default: 'https://img1.baidu.com/it/u=1601695551,235775011&fm=26&fmt=auto',
@@ -109,6 +115,11 @@
       default: '',
     },
   });
+  // 仅商品信息触发事件，tool 插槽（数量调整等）和勾选操作不受影响。
+  function onProductTap() {
+    if (props.clickable) emit('product-tap');
+  }
+
   const skuString = computed(() => {
     if (!props.skuText) {
       return '';
@@ -128,6 +139,11 @@
     min-width: 0;
     flex: 1;
   }
+  /* #ifdef H5 */
+  .line-product-clickable {
+    .img-box, .title-text, .spec-text, .line-price { cursor: pointer; }
+  }
+  /* #endif */
   .line-meta,
   .line-price {
     flex-wrap: wrap;

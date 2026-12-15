@@ -59,7 +59,8 @@
             <view v-if="item.spu?.status !== 1 && !state.editMode" class="down-box">
               {{ t('该商品已下架') }}
             </view>
-            <view v-else-if="item.spu?.stock <= 0 && !state.editMode" class="down-box">
+            <view v-else-if="item.spu?.stock <= 0 && !state.editMode" class="down-box"
+              :class="{ 'down-box-link': item.spu?.id }" @tap="onGoodsDetail(item)">
               {{ t('该商品无库存') }}
             </view>
             <s-goods-item
@@ -68,6 +69,8 @@
               :skuText="item.sku?.properties?.map(({ valueName }) => valueName).join(' ')"
               :title="item.spu?.name || t('该商品已下架')"
               :titleWidth="400"
+              :clickable="!!item.spu?.id && item.spu?.status === 1"
+              @product-tap="onGoodsDetail(item)"
               priceColor="var(--shop-price, var(--shop-accent-text))"
             >
               <template v-if="!state.editMode && item.sku" v-slot:tool>
@@ -159,6 +162,12 @@
     isAllSelected: computed(() => cart.isAllSelected),
     totalPriceSelected: computed(() => cart.totalPriceSelected),
   });
+
+  // 使用商品 SPU ID，而不是购物车记录 ID 或 SKU ID。
+  function onGoodsDetail(item) {
+    if (!item.spu?.id || item.spu.status !== 1) return;
+    sheep.$router.go('/pages/goods/index', { id: item.spu.id });
+  }
 
   // 单选选中
   function onSelectSingle(id) {
@@ -344,6 +353,8 @@
         border: 1px solid var(--ui-Line);
         overflow: hidden;
       }
+      // 在售但无库存的商品仍可查看详情。
+      .down-box-link { cursor: pointer; }
       // 下架商品
       .down-box {
         position: absolute;
