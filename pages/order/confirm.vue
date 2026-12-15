@@ -39,7 +39,14 @@
     </view>
 
     <!-- 商品信息 -->
-    <view class="order-card-box ss-m-b-14">
+    <view class="order-card-box ss-m-b-14 web-checkout-table">
+      <!-- #ifdef H5 -->
+      <view v-if="storefront" class="web-checkout-table__head">
+        <text>{{ t('商品') }}</text>
+        <text>{{ t('单价') }}</text>
+        <text>{{ t('购买数量') }}</text>
+      </view>
+      <!-- #endif -->
       <s-goods-item
         v-for="item in state.orderInfo.items"
         :key="item.skuId"
@@ -763,6 +770,90 @@
     }
     .web-storefront .web-submit[disabled] {
       background: var(--ui-BG-2) !important; color: var(--ui-Disabled-TC) !important;
+    }
+  }
+
+  .web-checkout-table__head { display: none; }
+  @media (min-width: 920px) {
+    .web-storefront .page-body .web-checkout-table {
+      --quantity-width: 104px;
+      --price-width: clamp(90px, 10vw, 144px);
+      --row-inset: clamp(14px, 1.6vw, 24px);
+      min-width: 0;
+      color: var(--ui-TC);
+      background: var(--ui-BG);
+      border: 1px solid var(--ui-Line);
+      border-radius: 14px;
+      overflow: hidden;
+
+      .web-checkout-table__head, :deep(.ss-order-card-warp) {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) var(--price-width) var(--quantity-width);
+        align-items: center;
+        gap: 8px;
+        padding: 16px var(--row-inset) !important;
+        margin: 0 !important;
+        background: transparent !important;
+      }
+      .web-checkout-table__head {
+        font-size: 14px;
+        font-weight: 600;
+        background: var(--ui-BG-2) !important;
+        text-align: center;
+        > :first-child { text-align: left; }
+      }
+      :deep(.ss-order-card-warp) {
+        grid-template-columns: clamp(72px, 7vw, 96px) minmax(0, 1fr) var(--price-width) var(--quantity-width);
+        grid-template-rows: auto auto;
+        .box-right, .line-meta, .line-price { display: contents !important; }
+        .groupon-box, .box-right > :last-child { display: none; }
+        .img-box {
+          grid-area: 1 / 1 / 3 / 2;
+          margin: 0;
+          &, .order-img { width: 100% !important; height: auto !important; aspect-ratio: 1; }
+        }
+        .title-text, .spec-text { grid-column: 2; margin: 0 0 0 6px; overflow-wrap: anywhere; }
+        .title-text { grid-row: 1; align-self: end; font-size: 16px; line-height: 1.4; }
+        .title-text:not(:has(+ .spec-text)) { grid-row: 1 / 3; align-self: center; }
+        .spec-text { grid-row: 2; align-self: start; font-size: 14px; }
+        .price-text, .total-text {
+          grid-row: 1 / 3;
+          justify-self: center;
+          font-size: 16px;
+          font-variant-numeric: tabular-nums;
+          margin: 0;
+        }
+        .price-text { grid-column: 3; }
+        .total-text { grid-column: 4; }
+      }
+    }
+
+    .web-storefront .page-body .web-checkout-grid {
+      grid-template-columns: minmax(0, 1fr) clamp(280px, 28vw, 360px);
+      .web-checkout-heading { padding: 20px 20px 12px; font-size: 19px; }
+      .web-address-card { margin-bottom: 24px; }
+      .order-item {
+        min-height: 44px;
+        gap: 12px;
+        .item-title, .item-value, .item-placeholder { font-size: 15px; }
+      }
+      .web-checkout-table {
+        :deep(.tool-box) { display: none; }
+        .line-product, .order-item { border-top: 1px solid var(--ui-Line); }
+        .order-item { padding: 18px var(--row-inset); gap: 20px; }
+        .order-item > .ss-flex { flex: 1; }
+        .web-checkout-remark { width: 100%; }
+        .web-checkout-remark:focus-within { border-color: var(--shop-accent-text); }
+      }
+      .web-checkout-summary {
+        padding: 0 20px 20px !important;
+        .web-checkout-heading { padding-inline: 0; }
+        .total-card-box { margin: 0; padding: 0; }
+        .item-value { margin-right: 0; }
+        .total-box-footer { margin: 0; padding-block: 14px; gap: 6px; font-size: 15px; min-height: 42px; }
+        .total-num:first-child { margin-right: auto; }
+        .total-num:last-child { font-size: 21px; font-weight: 700; }
+      }
     }
   }
   /* #endif */

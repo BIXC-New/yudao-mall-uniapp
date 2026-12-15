@@ -36,6 +36,16 @@
             :disabled="!state.selectedIds?.length" @tap="onDelete">{{ t('删除') }}</button>
         </aside>
         <!-- #endif -->
+        <!-- #ifdef H5 -->
+        <view class="web-cart-table">
+        <!-- #endif -->
+      <!-- #ifdef H5 -->
+      <view v-if="storefront" class="web-cart-table__head">
+        <text>{{ t('商品') }}</text>
+        <text>{{ t('单价') }}</text>
+        <text>{{ t('购买数量') }}</text>
+      </view>
+      <!-- #endif -->
         <view v-for="item in state.list" :key="item.id" class="goods-box ss-r-10 ss-m-b-14">
           <view class="cart-line ss-flex ss-col-center">
             <label class="check-box ss-flex ss-col-center ss-p-l-10" @tap="onSelectSingle(item.id)">
@@ -69,9 +79,17 @@
                   @change="onNumberChange($event, item)"
                 />
               </template>
+              <!-- #ifdef H5 -->
+              <template v-else-if="storefront" v-slot:tool>
+                <text class="web-cart-qty">{{ item.count }}</text>
+              </template>
+              <!-- #endif -->
             </s-goods-item>
           </view>
         </view>
+        <!-- #ifdef H5 -->
+        </view>
+        <!-- #endif -->
       </view>
       <!-- 底部 -->
       <su-fixed v-if="state.list.length > 0" class="web-cart-mobile-footer" :isInset="false" :val="48" bottom placeholder>
@@ -364,7 +382,7 @@
       border-radius: 14px; background: var(--ui-BG); padding: 8px;
     }
     .web-storefront .web-cart-summary {
-      display: block; position: sticky; top: 15px; grid-column: 2; grid-row: 1 / span 20;
+      display: block; position: sticky; top: 15px; grid-column: 2; grid-row: 1;
       border: 1px solid var(--ui-Line); background: var(--ui-BG); padding: 20px; border-radius: 16px;
     }
     .web-storefront .web-cart-summary h2 { margin: 0 0 19px; font-size: 19px; }
@@ -380,6 +398,90 @@
     }
     .web-storefront .web-cart-summary__action[disabled] {
       background: var(--ui-BG-2) !important; color: var(--ui-Disabled-TC) !important;
+    }
+  }
+
+  .web-cart-table__head, .web-cart-qty { display: none; }
+  @media (min-width: 920px) {
+    .web-storefront .page-body .web-cart-table {
+      --quantity-width: 140px;
+      --price-width: clamp(90px, 10vw, 144px);
+      --row-inset: clamp(14px, 1.6vw, 24px);
+      min-width: 0;
+      color: var(--ui-TC);
+      background: var(--ui-BG);
+      border: 1px solid var(--ui-Line);
+      border-radius: 14px;
+      overflow: hidden;
+
+      .web-cart-table__head, :deep(.ss-order-card-warp) {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) var(--price-width) var(--quantity-width);
+        align-items: center;
+        gap: 8px;
+        padding: 16px var(--row-inset) !important;
+        margin: 0 !important;
+        background: transparent !important;
+      }
+      .web-cart-table__head {
+        font-size: 14px;
+        font-weight: 600;
+        background: var(--ui-BG-2) !important;
+        text-align: center;
+        > :first-child { text-align: left; }
+      }
+      :deep(.ss-order-card-warp) {
+        grid-template-columns: clamp(72px, 7vw, 96px) minmax(0, 1fr) var(--price-width) var(--quantity-width);
+        grid-template-rows: auto auto;
+        .box-right, .line-meta, .line-price { display: contents !important; }
+        .groupon-box, .box-right > :last-child { display: none; }
+        .img-box {
+          grid-area: 1 / 1 / 3 / 2;
+          margin: 0;
+          &, .order-img { width: 100% !important; height: auto !important; aspect-ratio: 1; }
+        }
+        .title-text, .spec-text { grid-column: 2; margin: 0 0 0 6px; overflow-wrap: anywhere; }
+        .title-text { grid-row: 1; align-self: end; font-size: 16px; line-height: 1.4; }
+        .title-text:not(:has(+ .spec-text)) { grid-row: 1 / 3; align-self: center; }
+        .spec-text { grid-row: 2; align-self: start; font-size: 14px; }
+        .price-text, .tool-box {
+          grid-row: 1 / 3;
+          justify-self: center;
+          font-size: 16px;
+          font-variant-numeric: tabular-nums;
+          margin: 0;
+        }
+        .price-text { grid-column: 3; }
+        .tool-box { grid-column: 4; }
+      }
+    }
+
+    .web-storefront .page-main .page-body .cart-box {
+      --rail: clamp(268px, 28vw, 360px);
+      .cart-header { min-height: 44px; background: transparent !important; }
+      .cart-item-count, .cart-edit, .web-cart-summary__select {
+        font-size: 15px;
+        line-height: 1.4;
+      }
+      .cart-edit, .web-cart-summary__select { min-width: 72px; padding: 8px 16px; }
+      .cart-content { padding-top: 16px; }
+      .cart-line :deep(.uni-numbox__value) { width: 46px; font-size: 16px; }
+      .cart-heading { width: calc(100% - var(--rail) - 24px) !important; }
+      .cart-content { grid-template-columns: minmax(0, 1fr) var(--rail) !important; }
+      .web-cart-table { grid-column: 1; grid-row: 1; }
+      .web-cart-table .goods-box {
+        border: 0;
+        border-top: 1px solid var(--ui-Line);
+        border-radius: 0;
+        padding: 0;
+        margin: 0;
+        &:hover { background: var(--ui-BG-1); }
+      }
+      .cart-line .check-box { padding: 0 0 0 var(--row-inset); cursor: pointer; }
+      .cart-line :deep(.ss-order-card-warp) { padding-left: 8px !important; }
+      .web-cart-qty { display: inline; }
+      .cart-line :deep(.img-box) { margin-right: 0 !important; }
+      .web-cart-summary__row { border-top: 1px solid var(--ui-Line); padding-top: 20px; font-size: 16px; }
     }
   }
   /* #endif */

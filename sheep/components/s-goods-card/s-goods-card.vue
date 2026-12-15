@@ -4,6 +4,12 @@
   <view>
     <view v-if="!hideEmpty && loaded && !state.goodsList.length" class="ss-p-30 ui-TC-2"
       style="text-align: center">{{ t('好物正在准备中，试试搜索或浏览分类') }}</view>
+    <s-desktop-products v-if="desktop" :items="state.goodsList" :config="data">
+      <template #cart>
+        <view v-if="btnBuy.type" class="pc-buy" :class="{ 'pc-buy--image': btnBuy.type === 'img' }" :style="[buyStyle]">{{ btnBuy.type === 'text' ? btnBuy.text : '' }}</view>
+      </template>
+    </s-desktop-products>
+    <template v-else>
     <!-- 布局1. 单列大图（上图，下内容）-->
     <view
       v-if="layoutType === LayoutTypeEnum.ONE_COL_BIG_IMG && state.goodsList.length"
@@ -134,10 +140,13 @@
         </s-goods-column>
       </view>
     </view>
+    </template>
   </view>
 </template>
 
 <script setup>
+  import { useWebDesktop } from '@/sheep/helper/use-web-storefront';
+  const desktop = useWebDesktop();
   import { getLocale, t } from '@/sheep/i18n';
   /**
    * 商品卡片
@@ -239,6 +248,11 @@
 </script>
 
 <style lang="scss" scoped>
+  .pc-buy {
+    margin: 0 16px 16px; padding: 10px; border-radius: 7px; font-size: 15px; text-align: center;
+    color: var(--shop-action-text); background: var(--ui-BG-Main); overflow-wrap: anywhere;
+    &--image { padding: 0; margin-left: auto; }
+  }
   .goods-md-wrap {
     width: 100%;
   }

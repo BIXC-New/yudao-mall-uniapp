@@ -14,7 +14,8 @@
     </view>
     <view v-else-if="!blocks.length" class="discover">
       <view class="discover__hero">
-        <view class="discover__orbit" aria-hidden="true"><view /><view /><view /></view>
+        <view v-if="desktop" class="pc-landscape" aria-hidden="true"><view /><view /><view /></view>
+        <view v-else class="discover__orbit" aria-hidden="true"><view /><view /><view /></view>
         <text class="discover__title">{{ t('慢慢逛，认真选') }}</text>
         <view class="discover__actions">
           <button class="ss-reset-button discover__primary" hover-class="discover__press" @tap="goCategory">
@@ -28,7 +29,7 @@
     </view>
     <view v-else class="discover__decorated">
       <template v-for="(item, index) in blocks" :key="catalogRevision + ':' + index">
-        <view v-if="showQuickLinks && index === quickLinkPosition" class="discover__quick">
+        <view v-if="!desktop && showQuickLinks && index === quickLinkPosition" class="discover__quick">
           <button
             v-if="!hasSearch"
             class="ss-reset-button discover__quick-link"
@@ -43,10 +44,18 @@
           >{{ t('按分类逛') }}<text class="cicon-forward" aria-hidden="true" /></button>
         </view>
         <view v-if="themedLead === index" class="discover__lead">
-          <view class="discover__orbit" aria-hidden="true"><view /><view /><view /></view>
+          <view v-if="desktop" class="pc-landscape" aria-hidden="true"><view /><view /><view /></view>
+          <view v-else class="discover__orbit" aria-hidden="true"><view /><view /><view /></view>
           <s-block :styles="leadBlockStyle(item)">
             <s-block-item :type="item.id" :data="leadBlockData(item)" :styles="leadBlockStyle(item)" />
           </s-block>
+          <button v-if="desktop" class="ss-reset-button discover__primary" @tap="goGoods">
+            {{ t('逛逛商品') }} <text class="cicon-forward" aria-hidden="true" />
+          </button>
+        </view>
+        <view v-else-if="desktop && item.id === 'SearchBar'" class="pc-keywords">
+          <button v-for="(keyword, k) in item.property?.hotKeywords" :key="k"
+            class="ss-reset-button" @tap="sheep.$router.go('/pages/goods/list', { keyword })">{{ keyword }}</button>
         </view>
         <s-block v-else :styles="item.property?.style">
           <s-block-item
@@ -101,12 +110,14 @@
 </template>
 
 <script setup>
+  import { useWebDesktop } from '@/sheep/helper/use-web-storefront';
   import { computed, ref, watch } from 'vue';
   import { getLocale, t } from '@/sheep/i18n';
   import SpuApi from '@/sheep/api/product/spu';
   import { fen2yuan } from '@/sheep/hooks/useGoods';
   import { onLoad, onShow, onPageScroll, onPullDownRefresh } from '@dcloudio/uni-app';
   import sheep from '@/sheep';
+  const desktop = useWebDesktop();
   import { themePage } from '@/sheep/theme';
   import $share from '@/sheep/platform/share';
   // 隐藏原生tabBar
@@ -162,7 +173,7 @@
   });
   const leadBlockData = ({ property }) => ({
     ...property, height: Math.max(74, Number(property.height) || 0),
-    titleSize: Math.max(24, Number(property.titleSize) || 0), marginLeft: 0,
+    titleSize: desktop.value ? 44 : Math.max(24, Number(property.titleSize) || 0), marginLeft: 0,
   });
 
   const fallbackProducts = ref([]);
@@ -343,21 +354,65 @@
 
 <style lang="scss">
   /* #ifdef H5 */
-
   @media (min-width: 920px) {
-    .web-storefront .discover { padding: 0; }
-    .web-storefront .discover__hero { min-height: 265px; padding: 40px 48px; border-radius: 24px; }
-    .web-storefront .discover__title { font-size: clamp(46px, 5.5vw, 78px); }
-    .web-storefront .discover__orbit { top: -38px; right: -70px; transform: scale(1.62); }
-    .web-storefront .discover__actions { display: none; }
-    .web-storefront .discover__section { margin-top: 31px; }
-    .web-storefront .discover__grid { gap: 19px; }
-    .web-storefront .discover__product { width: calc((100% - 57px) / 4); border-radius: 15px; }
-    .web-storefront .discover__product-content { gap: 15px; padding: 17px 15px; }
-    .web-storefront .discover__product-name { font-size: 16px; }
-    .web-storefront .discover__product-price { font-size: 16px; }
-    .web-storefront .discover__heading-title { font-size: 26px; }
-    .web-storefront .discover__lead { margin: 0 0 24px; padding: 27px 35px; border-radius: 22px; }
+    .web-storefront {
+      .discover { padding: 0; }
+      .discover__hero, .discover__lead {
+        display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+        min-height: clamp(280px, 24vw, 336px); padding: 40px 44% 40px 5%;
+        margin: 0 0 24px; border-radius: 16px; box-sizing: border-box;
+        background: linear-gradient(112deg, var(--ui-BG) 8%, var(--ui-BG-Main-light));
+      }
+      .discover__lead .ss-title-wrap { min-height: auto !important; }
+      .discover__title, .discover__lead .title-text {
+        font-size: clamp(36px, 3.6vw, 54px) !important; line-height: 1.2; letter-spacing: -.03em;
+        margin: 0; overflow-wrap: anywhere; text-wrap: balance;
+      }
+      .discover__lead .sub-title-text { line-height: 1.5; margin-top: 12px; font-size: 17px !important; }
+      .discover__actions { margin-top: 0; }
+      .discover__primary {
+        margin: 26px 0 0; flex: none; width: fit-content; max-width: 100%; padding: 12px 22px;
+        font-size: 16px; border-radius: 7px; cursor: pointer;
+      }
+      .discover__secondary { display: none; }
+      .pc-landscape {
+        position: absolute; inset: 0 0 0 36%; overflow: hidden; pointer-events: none;
+        color: var(--shop-accent-text); z-index: -1;
+        mask-image: linear-gradient(90deg, transparent, black 38%);
+        view { position: absolute; background: currentColor; }
+        view:first-child {
+          width: 24%; aspect-ratio: 1; top: 12%; right: 21%; border-radius: 50%;
+          background: linear-gradient(currentColor, transparent); opacity: .62;
+        }
+        view:nth-child(2) {
+          inset: 19% 0 0; opacity: .25;
+          clip-path: polygon(0 89%,16% 68%,22% 70%,42% 20%,47% 29%,50% 25%,67% 59%,78% 44%,87% 51%,100% 11%,100% 100%,0 100%);
+        }
+        view:last-child {
+          inset: 28% 0 0; opacity: .7;
+          background: linear-gradient(155deg, currentColor 14%, transparent 56%, currentColor);
+          clip-path: polygon(0 100%,20% 83%,42% 10%,38% 43%,45% 31%,56% 67%,71% 52%,79% 34%,87% 43%,100% 8%,100% 100%);
+        }
+      }
+      .pc-keywords {
+        display: flex; flex-wrap: wrap; gap: 16px;
+        button { padding: 8px 0; color: var(--shop-accent-text); font-size: 16px; }
+      }
+      .discover__section { margin-top: 32px; }
+      .discover__grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 24px 16px; }
+      .discover__product {
+        width: 100%; border-radius: 12px; cursor: pointer;
+        &:hover { border-color: var(--shop-accent-text); }
+      }
+      .discover__product-content { gap: 12px; padding: 16px; }
+      .discover__product-name { font-size: 16px; line-height: 1.45; }
+      .discover__product-price { font-size: 20px; }
+      .discover__heading-title { font-size: 26px; }
+      .discover__link { font-size: 15px; }
+    }
+  }
+  @media (min-width: 920px) and (max-width: 1199px) {
+    .web-storefront .discover__grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
   }
   /* #endif */
 </style>

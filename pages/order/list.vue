@@ -1,6 +1,9 @@
 <!-- 订单列表 -->
 <template>
   <s-layout :title="t('我的订单')">
+    <!-- #ifdef H5 -->
+    <s-web-account current="/pages/order/list">
+    <!-- #endif -->
     <su-sticky bgColor="var(--ui-BG)">
       <su-tabs
         :list="tabMaps"
@@ -118,6 +121,9 @@
       }"
       @tap="loadMore"
     />
+    <!-- #ifdef H5 -->
+    </s-web-account>
+    <!-- #endif -->
   </s-layout>
 </template>
 
@@ -554,4 +560,21 @@
   .info-color {
     color: var(--ui-TC-2, #777777);
   }
+  /* #ifdef H5 */
+  @media (min-width: 920px) {
+    .web-storefront {
+      .order-list-card-box {
+        margin: 18px 0 0 !important;
+        border-radius: 16px;
+        padding: 4px 16px;
+        cursor: pointer;
+        border: 1px solid var(--ui-Border);
+      }
+      .order-card-header, .order-card-footer > view { flex-wrap: wrap; gap: 8px; }
+      .order-no { overflow-wrap: anywhere; }
+      .order-card-footer { height: auto; padding-block: 16px; }
+      .tool-btn { cursor: pointer; }
+    }
+  }
+  /* #endif */
 </style>

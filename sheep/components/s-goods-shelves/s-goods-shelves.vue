@@ -1,6 +1,8 @@
 <!-- 装修商品组件：商品栏 -->
 <template>
   <view>
+    <s-desktop-products v-if="desktop" :items="goodsList" :config="data" />
+    <template v-else>
     <!-- 布局1. 两列商品，图片左文案右 -->
     <view
       v-if="layoutType === 'twoCol'"
@@ -85,10 +87,13 @@
         </view>
       </scroll-view>
     </view>
+    </template>
   </view>
 </template>
 
 <script setup>
+  import { useWebDesktop } from '@/sheep/helper/use-web-storefront';
+  const desktop = useWebDesktop();
   /**
    * 商品栏
    */

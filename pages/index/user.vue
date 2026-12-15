@@ -8,6 +8,9 @@
     :navbarStyle="template.navigationBar"
     onShareAppMessage
   >
+    <!-- #ifdef H5 -->
+    <s-web-account current="/pages/index/user">
+    <!-- #endif -->
     <view v-if="!template.components?.length" class="account-menu">
       <button
         v-for="entry in shortcuts"
@@ -22,6 +25,7 @@
       </button>
     </view>
     <s-block
+      class="account-block"
       v-for="(item, index) in template.components"
       :key="index"
       :styles="item.property.style"
@@ -39,6 +43,9 @@
         <text class="cicon-forward" aria-hidden="true" />
       </button>
     </view>
+    <!-- #ifdef H5 -->
+    </s-web-account>
+    <!-- #endif -->
   </s-layout>
 </template>
 
@@ -118,4 +125,18 @@
   .account-label { flex: 1; min-width: 0; overflow-wrap: anywhere; word-break: normal; }
   .cicon-forward { color: var(--ui-TC-2); font-size: 24rpx; }
   .account-pressed { opacity: 0.7; }
+  /* #ifdef H5 */
+  @media (min-width: 920px) {
+    .web-storefront {
+      .account-menu { margin: 0; }
+      .account-menu:last-child { display: none; }
+      .account-block {
+        margin: 0 0 18px !important;
+        border-radius: 16px !important;
+      }
+      .account-block:deep(.menu-item), .account-block:deep(.order-action),
+      .account-block:deep(.grid-item) { cursor: pointer; }
+    }
+  }
+  /* #endif */
 </style>

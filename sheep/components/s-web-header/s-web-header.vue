@@ -6,12 +6,6 @@
         <span class="web-brand__mark" aria-hidden="true"><span /></span>
         <span class="web-brand__name" :title="brand">{{ brand }}</span>
       </a>
-      <nav class="web-catalog" :aria-label="t('商城导航')">
-        <a v-for="entry in links.slice(0, 2)" :key="entry.href" :href="entry.href"
-          :aria-current="current === entry.href ? 'page' : undefined"
-          @click="follow($event, entry.href)"
-        >{{ t(entry.label) }}</a>
-      </nav>
       <div class="web-search" role="search">
         <label class="web-visually-hidden" :for="fieldId">{{ t('搜索商品') }}</label>
         <input
@@ -49,6 +43,14 @@
         <button v-else class="web-login" type="button" @click="showAuthModal('accountLogin')">{{ t('登录') }}</button>
       </div>
     </div>
+    <nav class="web-catalog" :aria-label="t('商城导航')">
+      <div class="web-catalog__inner">
+        <a v-for="entry in desktopNavigation" :key="entry.href" :href="entry.href"
+          :aria-current="entry.active ? 'page' : undefined"
+          @click="follow($event, entry.href)"
+        >{{ t(entry.label) }}</a>
+      </div>
+    </nav>
   </header>
 </template>
 
@@ -66,10 +68,15 @@
   const labels = ['首页', '分类', '购物车', '我的'];
   const links = WEB_ROOTS.map((href, i) => ({ href, label: labels[i] }));
   const current = computed(() => webCurrentSection(props.active));
+  const desktopNavigation = computed(() => [
+    { ...links[0], active: current.value === links[0].href },
+    { ...links[1], active: props.active === links[1].href },
+    { href: '/pages/goods/list', label: '浏览商品',
+      active: current.value === links[1].href && props.active !== links[1].href },
+  ]);
   const appStore = sheep.$store('app');
-  const readingPage = computed(() => /^\/pages\/(user|commission|coupon|public|pay|app)\//.test(props.active || '')
-    || props.active === '/pages/index/user'
-    || (props.active?.startsWith('/pages/order/') && props.active !== '/pages/order/confirm'));
+  const readingPage = computed(() => /^\/pages\/(commission|coupon|public|pay|app)\//.test(props.active || ''));
+
   const signedIn = computed(() => sheep.$store('user').isLogin);
   const cartUnits = computed(() => signedIn.value
     ? sheep.$store('cart').newList.reduce((sum, item) => sum + (Number(item.count) || 0), 0)
@@ -89,6 +96,11 @@
     if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
     event.preventDefault();
     if ((props.active || '').split(/[?#]/, 1)[0] !== href) sheep.$router.go(href);
+    else if (href === '/pages/goods/list' &&
+        (query.value || (typeof window !== 'undefined' && /(?:keyword|categoryId)=/.test(window.location.search)))) {
+      query.value = '';
+      sheep.$router.redirect(href);
+    }
   }
   function search() {
     const value = normalizeSearch(query.value);
@@ -133,7 +145,7 @@
     grid-template-columns: minmax(0, auto) minmax(128px, 1fr) auto;
     align-items: center;
     gap: 8px 16px;
-    max-width: 1320px;
+    max-width: var(--web-max, 1328px);
     margin-inline: auto;
     padding: 8px var(--web-edge);
     box-sizing: border-box;
@@ -322,13 +334,36 @@
   }
   @media (min-width: 920px) {
     .web-header__inner {
-      grid-template-columns: minmax(0,auto) auto minmax(184px, 1fr) auto;
+      grid-template-columns: minmax(144px, auto) minmax(200px, 1fr) auto;
       gap: 24px;
-      padding-block: 16px;
+      min-height: 80px;
+      padding-block: 14px;
     }
-    .web-catalog { display: flex; gap: 24px; }
-    .web-account { gap: 24px; }
-    .web-brand { font-size: 22px; }
+    .web-brand { font-size: 23px; letter-spacing: -.02em; }
+    .web-brand__mark { width: 38px; height: 38px; border-radius: 10px; }
+    .web-search { max-width: 640px; border-radius: 10px; }
+    .web-account { gap: 16px; }
+    .web-login { border-radius: 9px; }
+    .web-language__select { max-width: 148px; }
+    .web-catalog {
+      display: block;
+      border-top: 1px solid var(--ui-Line);
+    }
+    .web-catalog__inner {
+      display: flex;
+      align-items: stretch;
+      gap: 32px;
+      max-width: var(--web-max, 1328px);
+      margin-inline: auto;
+      padding-inline: var(--web-edge);
+      box-sizing: border-box;
+    }
+    .web-catalog a {
+      min-height: 47px;
+      border-bottom: 2px solid transparent;
+      text-decoration: none;
+    }
+    .web-catalog a[aria-current='page'] { border-color: var(--shop-accent-text); }
   }
   @media (max-width: 919px) {
     .web-account { gap: 8px; }

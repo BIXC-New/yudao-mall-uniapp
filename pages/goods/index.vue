@@ -21,7 +21,28 @@
       />
       <block v-else>
         <view class="detail-swiper-selector">
-          <view class="product-gallery">
+          <!-- #ifdef H5 -->
+          <view v-if="desktopPhotos" class="web-photos">
+            <view v-if="gallery.length > 1" class="web-photos__rail">
+              <button
+                v-for="(photo, index) in gallery" :key="index"
+                class="ss-reset-button web-photos__thumb"
+                :class="{ 'is-current': index === photoIndex }"
+                :aria-label="state.goodsInfo.name + ' ' + (index + 1)"
+                :aria-pressed="index === photoIndex" @tap="photoIndex = index"
+              >
+                <image mode="aspectFit" :src="photo.src" />
+              </button>
+            </view>
+            <button
+              class="ss-reset-button web-photos__main" :aria-label="state.goodsInfo.name"
+              @tap="previewPhoto"
+            >
+              <image mode="aspectFit" :src="gallery[photoIndex]?.src" />
+            </button>
+          </view>
+          <!-- #endif -->
+          <view v-if="!desktopPhotos" class="product-gallery">
             <su-swiper
               v-if="gallery.length" isPreview :list="gallery" otStyle="tag"
               imageMode="aspectFit" dotCur="bg-mask-40" :seizeHeight="680"
@@ -191,7 +212,7 @@
 
 <script setup>
   import { localizeServerMessage, t } from '@/sheep/i18n';
-  import { reactive, computed } from 'vue';
+  import { reactive, computed, ref, onUnmounted, watch } from 'vue';
   import { onLoad, onPageScroll } from '@dcloudio/uni-app';
   import sheep from '@/sheep';
   import { previewLocalDelivery } from '@/sheep/api/trade/delivery';
@@ -268,6 +289,26 @@
     rewardActivity: {}, // 【满减送】活动
     activityList: [], // 【秒杀/拼团/砍价】可参与的 Activity 营销活动的列表
   });
+
+  const desktopPhotos = ref(false);
+  // #ifdef H5
+  const photoIndex = ref(0);
+  if (storefront) {
+    const screen = window.matchMedia('(min-width: 920px)');
+    // Keep the existing player for mixed image/video galleries.
+    const syncGallery = () => {
+      desktopPhotos.value = screen.matches && gallery.value.length > 0 &&
+        gallery.value.every((item) => item.type === 'image');
+      if (photoIndex.value >= gallery.value.length) photoIndex.value = 0;
+    };
+    watch(gallery, syncGallery, { immediate: true });
+    screen.addEventListener('change', syncGallery);
+    onUnmounted(() => screen.removeEventListener('change', syncGallery));
+  }
+  function previewPhoto() {
+    uni.previewImage({ current: photoIndex.value, urls: gallery.value.map((item) => item.src) });
+  }
+  // #endif
 
   function checkLocalDelivery() {
     uni.getLocation({
@@ -538,19 +579,70 @@
   .web-buy-actions { display: none; }
   @media (min-width: 920px) {
     .web-storefront .detail-swiper-selector {
-      display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 25px; align-items: start;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: clamp(24px, 3vw, 48px);
+      align-items: start;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--ui-Line);
+      .web-photos { display: flex; min-width: 0; gap: 16px; }
+      .web-photos__rail {
+        display: flex; flex-direction: column; gap: 12px;
+        width: 68px; align-self: stretch; contain: size; overflow-y: auto; scrollbar-width: thin;
+      }
+      .web-photos__main, .web-photos__thumb, .product-gallery {
+        margin: 0; padding: 0; border: 1px solid var(--ui-Line); border-radius: 12px;
+        box-sizing: border-box; background: var(--ui-BG-2); overflow: hidden;
+      }
+      .web-photos__main { min-width: 0; flex: 1; aspect-ratio: 1; cursor: zoom-in; position: relative; }
+      .web-photos__thumb { width: 100%; aspect-ratio: 1; flex-shrink: 0; cursor: pointer; position: relative; }
+      .web-photos__thumb:is(.is-current, :hover) {
+        outline: 2px solid var(--shop-accent-text); outline-offset: -3px;
+      }
+      .web-photos uni-image { position: absolute; inset: 0; width: 100%; height: 100%; }
+      .product-gallery uni-swiper { height: min(42vw, 560px) !important; }
+      .web-product-info { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+      .web-product-info .detail-card, .product-offer { margin: 0; width: 100%; border-radius: 10px; }
+      .product-offer { order: 1; padding: 16px; }
+      .product-offer__price { font-size: 28px; }
+      .product-offer__old, .product-offer__label, .product-offer__time { font-size: 15px; }
+      .web-product-info .title-card.detail-card {
+        background: transparent !important; border: none; border-radius: 0; padding: 0 !important;
+      }
+      .title-text { font-size: clamp(26px, 2.2vw, 34px); line-height: 1.3; text-wrap: balance; }
+      .subtitle-text { margin-top: 12px; font-size: 16px; line-height: 1.6; }
+      .price-row { margin-top: 24px; padding-block: 16px; border-block: 1px solid var(--ui-Line); }
+      .price-text { font-size: 32px; }
+      .price-text::before, .origin-price-text::before, .origin-price-text { font-size: 18px; }
+      .sales-text, .local-delivery, .local-delivery__action, .discounts-title, .discounts-box .tag { font-size: 15px; }
+      .discounts-box .tag, .get-coupon-box, button:not([disabled], .web-photos__main) { cursor: pointer; }
+      .product-option { order: 2; padding: 16px; background: var(--ui-BG); }
+      .product-option__text { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+      .product-option__label, .product-option .cicon-forward { font-size: 16px; }
+      .product-option__hint { margin: 0; font-size: 15px; }
+      .web-buy-actions { order: 3; display: flex; margin: 0; gap: 16px; flex: none; }
+      .web-buy-actions button { min-height: 50px; font-size: 16px; border-radius: 10px; padding: 12px; }
+      .web-buy-actions button:not([disabled]):hover, .product-option:hover {
+        box-shadow: 0 0 0 2px var(--shop-accent-text);
+      }
     }
-    .web-storefront .product-gallery { margin: 0; }
-    .web-storefront .product-gallery uni-swiper { height: min(42vw, 560px) !important; }
-    .web-storefront .web-product-info { display: flex; flex-direction: column; gap: 15px; }
-    .web-storefront .web-product-info .detail-card,
-    .web-storefront .web-product-info .product-offer { margin: 0; width: 100%; }
-    .web-storefront .title-card { padding: 22px; }
-    .web-storefront .title-text { font-size: 29px; }
-    .web-storefront .subtitle-text { font-size: 16px; }
-    .web-storefront .web-buy-actions { display: flex; margin: 0; gap: 12px; }
-    .web-storefront .web-buy-actions button { min-height: 48px; font-size: 16px; }
-    .web-storefront .web-compact-actions { display: none; }
+    .web-storefront .page-body {
+      .web-compact-actions { display: none; }
+      .detail-comment-selector .card-content .empty-box {
+        align-items: flex-start;
+        .empty-icon { display: none; }
+        .empty-text { margin: 0; font-size: 15px; color: var(--ui-TC-2); }
+      }
+      .detail-comment-card.detail-comment-selector, .detail-content-card.detail-content-selector {
+        margin: 24px 0 !important; padding: 24px !important; border-radius: 12px;
+        color: var(--ui-TC); background: var(--ui-BG) !important;
+        .card-header { margin: 0 0 16px; padding: 0; }
+        .card-header .line { display: none; }
+        .card-header .title { margin-left: 0; font-size: 20px; font-weight: 650; }
+        .card-content { max-width: 920px; margin-inline: auto; overflow-wrap: anywhere; }
+        .card-content img { max-width: 100%; height: auto; }
+      }
+    }
   }
   /* #endif */
 </style>

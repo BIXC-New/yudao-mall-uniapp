@@ -1,6 +1,9 @@
 <!-- 用户信息 -->
 <template>
   <s-layout :title="t('用户信息')" class="set-userinfo-wrap">
+    <!-- #ifdef H5 -->
+    <s-web-account current="/pages/user/info">
+    <!-- #endif -->
     <view v-if="state.ready" class="profile">
       <view class="profile-card profile-hero">
         <view class="profile-avatar">
@@ -90,6 +93,9 @@
     <s-shop-state v-else :loading="!state.loadFailed" :error="state.loadFailed"
       :title="t(state.loadFailed ? '个人资料暂时加载不出来' : '加载中')"
       :action="state.loadFailed ? t('重试') : ''" @action="getUserInfo" />
+    <!-- #ifdef H5 -->
+    </s-web-account>
+    <!-- #endif -->
   </s-layout>
 </template>
 
@@ -398,4 +404,23 @@
     font-weight: 650;
   }
   .profile-save[disabled] { opacity: .6; }
+  /* #ifdef H5 */
+  @media (min-width: 920px) {
+    .web-storefront {
+      .profile {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(410px, 100%), 1fr));
+        gap: 20px;
+        max-width: none;
+        padding: 0;
+      }
+      .profile-card { margin: 0; padding: 20px; }
+      .profile-hero, .profile-footer { grid-column: 1 / -1; }
+      .profile-title { margin-bottom: 12px; font-size: 18px; }
+      .profile-save { width: 168px; margin-left: auto; cursor: pointer; }
+      .profile-nav, .profile-action, .profile-picker { cursor: pointer; }
+      .profile-label, .profile-value, .profile-option, .age-status { word-break: normal; }
+    }
+  }
+  /* #endif */
 </style>

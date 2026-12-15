@@ -9,7 +9,21 @@
     @search="onSearch"
   >
     <!-- 筛选 -->
-    <su-sticky :bgColor="storefront ? 'var(--ui-BG)' : '#fff'">
+    <view v-if="desktop" class="pc-toolbar">
+      <text v-if="state.keyword" class="pc-keyword">{{ state.keyword }}</text>
+      <view class="pc-sort">
+        <button v-for="(option, i) in state.tabList[0].list" :key="i"
+          class="ss-reset-button pc-sort-option"
+          :class="{ chosen: !state.currentTab && state.curFilter === i }"
+          :aria-pressed="!state.currentTab && state.curFilter === i"
+          @tap="selectSort(i)">{{ option.label }}</button>
+        <button v-for="(option, i) in state.tabList.slice(1)" :key="option.sort"
+          class="ss-reset-button pc-sort-option" :class="{ chosen: state.currentTab === i + 1 }"
+          :aria-pressed="state.currentTab === i + 1"
+          @tap="onTabsChange({ ...option, index: i + 1 })">{{ option.name }}</button>
+      </view>
+    </view>
+    <su-sticky v-else :bgColor="storefront ? 'var(--ui-BG)' : '#fff'">
       <view class="ss-flex">
         <view class="ss-flex-1">
           <su-tabs
@@ -28,7 +42,7 @@
 
     <!-- 弹窗 -->
     <su-popup
-      :show="state.showFilter"
+      :show="!desktop && state.showFilter"
       type="top"
       round="10"
       :space="sys_navBar + 38"
@@ -50,7 +64,8 @@
     </su-popup>
 
     <!-- #ifdef H5 -->
-    <view v-if="storefront && state.pagination.list.length" class="web-result-grid">
+    <s-desktop-products v-if="desktop && state.pagination.list.length" :items="state.pagination.list" />
+    <view v-else-if="storefront && state.pagination.list.length" class="web-result-grid">
       <view v-for="item in state.pagination.list" :key="item.id" class="web-result-tile">
         <s-goods-column
           size="md" :data="item" :topRadius="14" :bottomRadius="14"
@@ -116,8 +131,11 @@
         </view>
       </view>
     </view>
+    <button v-if="desktop && state.loadStatus === 'more'" class="ss-reset-button pc-sort-option pc-more"
+      @tap="loadMore">{{ t('点击查看更多') }}</button>
+    <s-shop-state v-if="desktop && state.loadStatus === 'loading'" loading :title="t('正在加载商品')" />
     <uni-load-more
-      v-if="state.pagination.total > 0"
+      v-if="!desktop && state.pagination.total > 0"
       :status="state.loadStatus"
       :content-text="{
         contentdown: t('上拉加载更多'),
@@ -133,10 +151,12 @@
 </template>
 
 <script setup>
+  import { useWebDesktop } from '@/sheep/helper/use-web-storefront';
   import { t } from '@/sheep/i18n';
   import { reactive, ref } from 'vue';
   import { onLoad, onReachBottom } from '@dcloudio/uni-app';
   import sheep from '@/sheep';
+  const desktop = useWebDesktop();
   import { isWebStorefront, onWebLocaleRefresh } from '@/sheep/helper/use-web-storefront';
   import { concat } from '@/sheep/helper/lodash';
   import { resetPagination } from '@/sheep/helper/utils';
@@ -153,7 +173,7 @@
       list: [],
       total: 0,
       pageNo: 1,
-      pageSize: 6,
+      pageSize: desktop.value ? 12 : 6,
     },
     currentSort: undefined,
     currentOrder: undefined,
@@ -262,6 +282,11 @@
     state.currentOrder = e.order;
     emptyList();
     getList(e.sort, e.order);
+  }
+
+  function selectSort(index) {
+    state.currentTab = 0;
+    onFilterItem(index);
   }
 
   // 点击 tab 的 list 筛选项
@@ -427,6 +452,17 @@
     }
   }
   /* #ifdef H5 */
+  .pc-toolbar, .pc-sort { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .pc-toolbar { justify-content: space-between; margin-bottom: 24px; gap: 16px; }
+  .pc-keyword { color: var(--ui-TC); font-size: 28px; font-weight: 650; overflow-wrap: anywhere; }
+  .pc-sort-option {
+    color: var(--ui-TC); font-size: 15px; line-height: 1.4; min-height: 42px; padding: 8px 14px;
+    border-radius: 7px; cursor: pointer; max-width: 100%; white-space: normal; overflow-wrap: anywhere;
+    &:hover, &.chosen { background: var(--ui-BG-Main-light); color: var(--shop-accent-text); }
+    &.chosen { font-weight: 650; }
+    &:focus-visible { outline: 2px solid var(--shop-accent-text); }
+  }
+  .pc-more { width: fit-content; margin: 24px auto; border: 1px solid var(--ui-Line); }
   .web-result-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; margin: 16px 0; }
   .web-result-tile { min-width: 0; border: 1px solid var(--ui-Line); overflow: hidden; border-radius: 14px; }
   @media (min-width: 920px) { .web-result-grid { grid-template-columns: repeat(4,minmax(0,1fr)); } }

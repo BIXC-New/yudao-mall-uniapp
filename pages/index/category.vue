@@ -2,7 +2,7 @@
 <template>
   <s-layout navbar="tab" tabbar="/pages/index/category" :title="t('分类')">
     <view class="catalog">
-      <view class="catalog__top">
+      <view v-if="!desktop" class="catalog__top">
         <button
           class="ss-reset-button catalog__search"
           hover-class="catalog__press"
@@ -13,7 +13,42 @@
           <text class="cicon-forward catalog__search-end" aria-hidden="true" />
         </button>
       </view>
-      <view v-if="currentCategory" class="catalog__body" :style="scrollStyle">
+      <view v-if="desktop && currentCategory" class="pc-catalog">
+        <view class="pc-rail">
+          <button
+            v-for="item in state.categoryList" :key="item.id" class="ss-reset-button pc-choice"
+            :class="{ chosen: item.id === state.activeId }" :aria-pressed="item.id === state.activeId"
+            @tap="chooseCategory(item.id)"
+          >{{ item.name }}<text class="cicon-forward" aria-hidden="true" /></button>
+        </view>
+        <view class="pc-main">
+          <view class="pc-head">
+            <text class="pc-heading">{{ currentCategory.name }}</text>
+            <button class="ss-reset-button pc-choice" @tap="openCategory(currentCategory.id)">
+              {{ t('查看全部') }} <text class="cicon-forward" aria-hidden="true" />
+            </button>
+          </view>
+          <view v-if="currentCategory.children?.length" class="pc-sub">
+            <button v-for="item in currentCategory.children" :key="item.id"
+              class="ss-reset-button pc-choice" @tap="openCategory(item.id)">
+              <image v-if="item.picUrl" mode="aspectFill" :src="sheep.$url.cdn(item.picUrl)" />
+              {{ item.name }}
+            </button>
+          </view>
+          <s-desktop-products v-if="state.pagination.list.length" :items="state.pagination.list" />
+          <s-shop-state
+            v-if="state.loadStatus === 'error' || !state.pagination.list.length"
+            :loading="state.loadStatus === 'loading'" :error="state.loadStatus === 'error'"
+            :title="t(state.loadStatus === 'loading' ? '正在加载商品' : state.loadStatus === 'error' ? '商品暂时加载不出来' : '暂时没有可展示的商品')"
+            :action="state.loadStatus === 'error' ? t('重试') : ''" @action="loadGoods()"
+          />
+          <button v-else-if="state.loadStatus !== 'noMore'" class="ss-reset-button pc-choice pc-more"
+            :disabled="state.loadStatus === 'loading'" @tap="loadMore">
+            {{ t(state.loadStatus === 'loading' ? '正在加载商品' : '点击查看更多') }}
+          </button>
+        </view>
+      </view>
+      <view v-else-if="currentCategory" class="catalog__body" :style="scrollStyle">
         <scroll-view
           scroll-y
           class="catalog__rail"
@@ -94,7 +129,8 @@
 </template>
 
 <script setup>
-  import { computed, reactive, ref } from 'vue';
+  import { useWebDesktop } from '@/sheep/helper/use-web-storefront';
+  import { computed, reactive, ref, watch } from 'vue';
   import { onShow } from '@dcloudio/uni-app';
   import { getLocale, t } from '@/sheep/i18n';
   import { onWebLocaleRefresh } from '@/sheep/helper/use-web-storefront';
@@ -102,6 +138,7 @@
   import SpuApi from '@/sheep/api/product/spu';
   import { handleTree } from '@/sheep/helper/utils';
   import sheep from '@/sheep';
+  const desktop = useWebDesktop();
   import firstOne from './components/first-one.vue';
   import firstTwo from './components/first-two.vue';
   import secondOne from './components/second-one.vue';
@@ -111,10 +148,10 @@
     categoryList: [],
     activeId: null,
     status: 'loading',
-    pagination: { list: [], total: 0, pageNo: 0, pageSize: 6 },
+    pagination: { list: [], total: 0, pageNo: 0, pageSize: desktop.value ? 12 : 6 },
     loadStatus: 'noMore',
   });
-  const listMode = computed(() => ['first_one', 'first_two'].includes(state.style));
+  const listMode = computed(() => desktop.value || ['first_one', 'first_two'].includes(state.style));
   const currentCategory = computed(() => state.categoryList.find((item) => item.id === state.activeId));
   const activeRail = computed(() => state.activeId == null ? undefined : 'catalog-' + state.activeId);
   const bannerError = ref(false);
@@ -203,6 +240,10 @@
     if (listMode.value && state.loadStatus === 'more') void loadGoods();
   }
 
+  watch(desktop, (wide) => {
+    state.pagination.pageSize = wide ? 12 : 6;
+    if (currentCategory.value && state.status === 'ready') chooseCategory(state.activeId, true);
+  });
   onWebLocaleRefresh(loadCategories);
 
   onShow(() => {
@@ -276,19 +317,27 @@
 
 </style>
 
-<style lang="scss">
+<style lang="scss" scoped>
   /* #ifdef H5 */
-
   @media (min-width: 920px) {
-    .web-storefront .catalog__top { display: none; }
-    .web-storefront .catalog__body { gap: 24px; min-height: 470px; }
-    .web-storefront .catalog__rail { flex-basis: 220px; width: 220px; }
-    .web-storefront .catalog__menu { font-size: 15px; padding-inline: 15px; margin-left: 0; }
-    .web-storefront .catalog__content { padding: 0 0 25px; }
-    .web-storefront .catalog__hero { min-height: 178px; padding: 22px 25px 8px; }
-    .web-storefront .catalog__image { height: 136px; width: 160px; }
-    .web-storefront .catalog__title { font-size: 29px; }
-    .web-storefront .catalog__kicker, .web-storefront .catalog__all { font-size: 14px; }
+    .catalog:has(.pc-catalog) { background: transparent; }
+    .pc-catalog { display: grid; grid-template-columns: clamp(180px,17vw,228px) minmax(0,1fr); gap: 24px; }
+    .pc-rail { align-self: start; background: var(--ui-BG); border-radius: 12px; padding: 16px; }
+    .pc-heading { display: block; font-size: 28px; font-weight: 650; line-height: 1.35; color: var(--ui-TC); }
+    .pc-choice {
+      min-height: 42px; padding: 8px 12px; display: flex; gap: 10px; align-items: center;
+      font-size: 15px; line-height: 1.4; color: var(--ui-TC); border-radius: 7px;
+      white-space: normal; text-align: left; cursor: pointer; max-width: 100%;
+      &:hover, &.chosen { color: var(--shop-accent-text); background: var(--ui-BG-Main-light); }
+      &:focus-visible { outline: 2px solid var(--shop-accent-text); }
+    }
+    .pc-rail .pc-choice { width: 100%; justify-content: space-between; margin-top: 4px; }
+    .pc-rail .chosen { font-weight: 650; }
+    .pc-head, .pc-sub { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+    .pc-head { justify-content: space-between; }
+    .pc-sub .pc-choice, .pc-more { background: var(--ui-BG); border: 1px solid var(--ui-Line); }
+    .pc-sub image { width: 32px; height: 32px; flex-shrink: 0; border-radius: 4px; }
+    .pc-more { margin: 24px auto; width: fit-content; }
   }
   /* #endif */
 </style>

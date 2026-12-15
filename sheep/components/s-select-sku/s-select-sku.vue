@@ -1,6 +1,6 @@
 <template>
-  <su-popup :show="show" round="16" @close="emits('close')">
-    <view class="sku-sheet">
+  <su-popup :show="show" :type="desktop ? 'center' : 'bottom'" :safe-area="!desktop" background-color="var(--ui-BG)" round="16" @close="emits('close')">
+    <view class="sku-sheet" :class="{ 'sku-sheet--desktop': desktop }">
       <view class="sku-sheet__header">
         <image v-if="imageUrl" class="sku-sheet__image" :src="imageUrl" mode="aspectFit" />
         <view class="sku-sheet__heading">
@@ -65,6 +65,9 @@
 </template>
 
 <script setup>
+  import { useWebDesktop } from '@/sheep/helper/use-web-storefront';
+  const desktop = useWebDesktop();
+
   import { computed, ref, watch } from 'vue';
   import { t } from '@/sheep/i18n';
   import { formatStock, convertProductPropertyList, fen2yuan } from '@/sheep/hooks/useGoods';
@@ -169,4 +172,26 @@
   .sku-sheet__button--primary { border-color: transparent; background: var(--ui-BG-Main); color: var(--shop-action-text); }
   .sku-sheet__button[disabled] { border-color: var(--ui-Line); }
   .sku-sheet__press { opacity: .72; }
+  .sku-sheet--desktop {
+    width: min(528px, calc(100vw - 48px));
+    border-radius: 16px;
+    .sku-sheet__header { padding: 22px 24px; gap: 16px; }
+    .sku-sheet__image { flex-basis: 76px; width: 76px; height: 76px; border-radius: 10px; }
+    .sku-sheet__name { font-size: 18px; }
+    .sku-sheet__price { font-size: 22px; margin-top: 5px; gap: 8px; }
+    .sku-sheet__stock, .sku-sheet__old-price { font-size: 13px; }
+    .sku-sheet__close { font-size: 24px; }
+    .sku-sheet__options { max-height: min(42vh, 360px); }
+    .sku-sheet__group, .sku-sheet__quantity, .sku-sheet__hint { padding: 0 24px 16px; }
+    .sku-sheet__label, .sku-sheet__hint, .sku-sheet__chip, .sku-sheet__step-value { font-size: 14px; }
+    .sku-sheet__chips { gap: 8px; margin-top: 8px; }
+    .sku-sheet__chip { min-width: 50px; padding: 6px 12px; border-radius: 8px; }
+    .sku-sheet__stepper { border-radius: 8px; }
+    .sku-sheet__step { font-size: 21px; }
+    .sku-sheet__footer { padding: 14px 24px 20px; }
+    .sku-sheet__button { font-size: 15px; border-radius: 8px; padding: 8px 12px; }
+    :is(.sku-sheet__button,.sku-sheet__chip,.sku-sheet__step,.sku-sheet__close):not([disabled]) {
+      cursor: pointer;
+    }
+  }
 </style>

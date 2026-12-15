@@ -33,7 +33,7 @@
         :pageTitle="navbar === 'tab' ? title : ''"
         :showLeftButton="showLeftButton"
       />
-      <view class="page-body" :style="[bgBody]">
+      <view class="page-body" :style="[bgBody]" :role="storefront ? 'main' : undefined">
         <!-- 顶部导航栏-情况3：沉浸式头部 -->
         <su-inner-navbar v-if="!storefront && navbar === 'inner'" :title="title" />
         <view
@@ -49,6 +49,14 @@
         />
 
         <!-- #ifdef H5 -->
+
+        <nav v-if="storefront && desktopTrail.length" class="web-breadcrumb" :aria-label="t('当前位置')">
+          <a href="/pages/index/index" @click="followWebLink($event, '/pages/index/index')">{{ t('首页') }}</a>
+          <template v-for="entry in desktopTrail" :key="entry.path">
+            <span class="web-breadcrumb__separator" aria-hidden="true">/</span>
+            <a :href="entry.path" @click="followWebLink($event, entry.path)">{{ t(entry.label) }}</a>
+          </template>
+        </nav>
         <h1 v-if="storefront && title && webRoute !== '/pages/index/index'" class="web-page-title">{{ title }}</h1>
         <!-- #endif -->
         <!-- 页面内容插槽 -->
@@ -57,6 +65,19 @@
         <!-- 底部导航 -->
         <s-tabbar v-if="tabbar !== ''" class="web-compact-tabbar" :path="tabbar" />
       </view>
+      <!-- #ifdef H5 -->
+      <footer v-if="storefront" class="web-footer">
+        <div class="web-footer__inner">
+          <a class="web-footer__brand" href="/pages/index/index" @click="followWebLink($event, '/pages/index/index')">
+            {{ storefrontBrand }}
+          </a>
+          <nav :aria-label="t('商城导航')">
+            <a v-for="entry in footerLinks" :key="entry.path" :href="entry.path"
+              @click="followWebLink($event, entry.path)">{{ t(entry.label) }}</a>
+          </nav>
+        </div>
+      </footer>
+      <!-- #endif -->
     </view>
 
     <view class="page-modal">
@@ -76,6 +97,7 @@
    */
   import { computed, onMounted } from 'vue';
   import sheep from '@/sheep';
+  import { getLocale, t } from '@/sheep/i18n';
   import { getThemeStyles } from '@/sheep/theme';
   import { isWebStorefront } from '@/sheep/helper/use-web-storefront';
   import { isEmpty } from '@/sheep/helper/lodash';
@@ -166,6 +188,25 @@
   const userStore = sheep.$store('user');
   const appStore = sheep.$store('app');
   const modalStore = sheep.$store('modal');
+  const storefrontBrand = computed(() => appStore.localizedTemplate.home?.page?.name
+    || (getLocale() === 'zh-CN' ? '暮雪商城' : 'Muxue Store'));
+  const footerLinks = [
+    { path: '/pages/goods/list', label: '浏览商品' },
+    { path: '/pages/index/category', label: '分类' },
+    { path: '/pages/index/cart', label: '购物车' },
+    { path: '/pages/index/user', label: '我的' },
+  ];
+  function followWebLink(event, path) {
+    if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+    event.preventDefault();
+    if (webRoute !== path) sheep.$router.go(path);
+  }
+  const desktopTrail = computed(() => {
+    if (/^\/pages\/goods\/(index|seckill|groupon|point)$/.test(webRoute)) return [footerLinks[0]];
+    if (webRoute === '/pages/order/confirm') return [footerLinks[2]];
+    if (/^\/pages\/(user|order)\//.test(webRoute)) return [footerLinks[3]];
+    return [];
+  });
   const sys = computed(() => sysStore);
   const followTheme = computed(
     () => appStore.template.basic?.tabbar?.themeConfig?.followTheme !== false,
@@ -301,13 +342,15 @@
   /* #ifdef H5 */
   .web-storefront {
     --web-edge: clamp(16px, 3vw, 40px);
+    --web-max: 1328px;
     height: auto;
     min-height: 100vh;
     .page-main { position: relative; }
     .page-body {
-      max-width: 1320px; margin-inline: auto; padding: 14px var(--web-edge) 18px;
+      max-width: var(--web-max); margin-inline: auto; padding: 14px var(--web-edge) 18px;
       box-sizing: border-box;
     }
+    .web-breadcrumb, .web-footer { display: none; }
     .web-page-title {
       margin: 0 0 17px; color: var(--ui-TC); font-weight: 700;
       font-size: clamp(23px, 2.2vw, 33px); letter-spacing: -.02em; line-height: 1.2;
@@ -315,8 +358,45 @@
   }
   @media (min-width: 920px) {
     .web-storefront .web-compact-tabbar { display: none; }
-    .web-storefront .page-body { padding-top: 26px; padding-bottom: 44px; }
-    .web-storefront .web-page-title { margin-bottom: 26px; }
+    .web-storefront .page-body { padding-block: 28px 52px; }
+    .web-storefront .web-page-title {
+      font-size: 34px;
+      margin-bottom: 22px;
+      font-weight: 650;
+    }
+    .web-storefront .web-breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-height: 24px;
+      margin-bottom: 14px;
+      color: var(--ui-TC-2);
+      font-size: 14px;
+    }
+    .web-storefront .web-footer {
+      display: block;
+      background: var(--nav-surface);
+      border-top: 1px solid var(--ui-Line);
+    }
+    .web-footer__inner {
+      display: flex;
+      gap: 20px 32px;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      max-width: var(--web-max);
+      margin: auto;
+      padding: 20px var(--web-edge);
+      box-sizing: border-box;
+    }
+    .web-footer__brand { font-size: 17px; font-weight: 650; }
+    .web-footer nav { display: flex; flex-wrap: wrap; gap: 12px 26px; }
+    .web-footer a, .web-breadcrumb a { color: inherit; text-decoration: none; }
+    .web-footer nav a, .web-breadcrumb a { color: var(--ui-TC-1); font-size: 14px; }
+    .web-footer a:hover, .web-breadcrumb a:hover { color: var(--shop-accent-text); }
+    .web-footer a:focus-visible, .web-breadcrumb a:focus-visible {
+      outline: 2px solid var(--shop-accent-text); outline-offset: 3px;
+    }
   }
   /* #endif */
 </style>

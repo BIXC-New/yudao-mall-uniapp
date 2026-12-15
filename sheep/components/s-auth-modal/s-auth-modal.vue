@@ -1,7 +1,7 @@
 <template>
   <!-- 登录与账户验证 -->
-  <su-popup backgroundColor="var(--ui-BG)" :show="authType !== ''" round="10" :showClose="false" @close="closeAuthModal">
-    <view class="login-wrap" style="max-height: 85vh; overflow-y: auto; box-sizing: border-box">
+  <su-popup :type="desktop ? 'center' : 'bottom'" :safe-area="!desktop" backgroundColor="var(--ui-BG)" :show="authType !== ''" round="10" :showClose="false" @close="closeAuthModal">
+    <view class="login-wrap" :class="{ 'login-wrap--desktop': desktop }" style="max-height: 85vh; overflow-y: auto; box-sizing: border-box">
       <button class="ss-reset-button auth-close" :aria-label="t('关闭')" @tap="closeAuthModal">×</button>
       <age-profile v-if="authType === 'register'" :key="authType"
         :agreed="state.protocol === true" />
@@ -143,6 +143,9 @@
 </template>
 
 <script setup>
+  import { useWebDesktop } from '@/sheep/helper/use-web-storefront';
+  const desktop = useWebDesktop();
+
   import { t } from '@/sheep/i18n';
   import { computed, reactive, ref } from 'vue';
   import sheep from '@/sheep';
@@ -350,4 +353,9 @@
   .tcp-text { margin: 0 3px; color: var(--shop-accent-text, var(--ui-TC)); text-decoration: underline; }
   .auto-login-btn { margin-top: 12px; padding: 6px; }
   .auto-login-img { width: 36px; height: 36px; }
+  .login-wrap--desktop {
+    width: min(480px, calc(100vw - 48px));
+    padding: 24px 28px;
+    border-radius: 16px;
+  }
 </style>
