@@ -155,13 +155,25 @@
         </view>
       </su-fixed>
     </view>
+    <su-popup :show="removeItemId !== null" type="center" round="16"
+      backgroundColor="var(--ui-BG)" @close="cancelRemoveItem">
+      <view class="cart-remove-dialog" role="dialog" aria-modal="true"
+        aria-labelledby="cart-remove-title" aria-describedby="cart-remove-description">
+        <view id="cart-remove-title" class="cart-remove-dialog__title">{{ t('删除') }}</view>
+        <view id="cart-remove-description">{{ t('从购物车移除此商品？') }}</view>
+        <view class="cart-remove-dialog__actions">
+          <button class="ss-reset-button cart-remove-dialog__cancel" @tap="cancelRemoveItem">{{ t('取消') }}</button>
+          <button class="ss-reset-button cart-remove-dialog__confirm" @tap="removeItem">{{ t('删除') }}</button>
+        </view>
+      </view>
+    </su-popup>
   </s-layout>
 </template>
 
 <script setup>
   import { t } from '@/sheep/i18n';
   import sheep from '@/sheep';
-  import { onShow } from '@dcloudio/uni-app';
+  import { onHide, onShow } from '@dcloudio/uni-app';
   import SpuApi from '@/sheep/api/product/spu';
   import { computed, reactive, ref } from 'vue';
   import { isWebStorefront, onWebLocaleRefresh } from '@/sheep/helper/use-web-storefront';
@@ -175,7 +187,9 @@
 
   const storefront = isWebStorefront();
   const checking = ref(false);
-  const removalPending = ref(false);
+  const removeItemId = ref(null);
+  const removingItem = ref(false);
+  const removalPending = computed(() => removeItemId.value !== null || removingItem.value);
   const cart = sheep.$store('cart');
 
   function productUrl(item) {
@@ -285,25 +299,50 @@
     return !(first || []).some((type) => rest.every((types) => types?.includes(type)));
   }
 
-  async function confirmRemoveItem(item) {
+  function confirmRemoveItem(item) {
     if (state.editMode || removalPending.value) return;
-    removalPending.value = true;
+    removeItemId.value = item.id;
+    // #ifdef H5
+    requestAnimationFrame(() => {
+      if (removeItemId.value === item.id) document.querySelector('.cart-remove-dialog__cancel')?.focus();
+    });
+    // #endif
+  }
+
+  function cancelRemoveItem() {
+    removeItemId.value = null;
+  }
+
+  async function removeItem() {
+    const id = removeItemId.value;
+    if (id === null || removingItem.value) return;
+    removingItem.value = true;
+    cancelRemoveItem();
     try {
-      const confirmed = await new Promise((resolve) => uni.showModal({
-        title: t('删除'),
-        content: t('从购物车移除此商品？'),
-        confirmText: t('删除'),
-        cancelText: t('取消'),
-        success: (result) => resolve(result.confirm === true),
-        fail: () => resolve(false),
-      }));
-      if (confirmed) await cart.delete(item.id);
+      await cart.delete(id);
     } catch {
       // Keep the cart unchanged on a failed deletion.
     } finally {
-      removalPending.value = false;
+      removingItem.value = false;
     }
   }
+
+  // #ifdef H5
+  function handleRemoveDialogKey(event) {
+    if (removeItemId.value === null || event.key !== 'Escape') return;
+    event.preventDefault();
+    event.stopPropagation();
+    cancelRemoveItem();
+  }
+
+  onShow(() => window.addEventListener('keydown', handleRemoveDialogKey, true));
+  // #endif
+  onHide(() => {
+    cancelRemoveItem();
+    // #ifdef H5
+    window.removeEventListener('keydown', handleRemoveDialogKey, true);
+    // #endif
+  });
 
   function onNumberChange(e, cartItem) {
     if (removalPending.value || !Number.isInteger(e) || e < 1) return;
@@ -330,6 +369,39 @@
 </script>
 
 <style lang="scss" scoped>
+  .cart-remove-dialog {
+    width: 330px;
+    max-width: calc(100vw - 32px);
+    box-sizing: border-box;
+    padding: 20px;
+    border: 1px solid var(--ui-Line);
+    border-radius: 16px;
+    background: var(--ui-BG);
+    color: var(--ui-TC);
+    font-size: 15px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    &__title { font-size: 19px; font-weight: 650; margin-bottom: 8px; }
+    &__actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+      .ss-reset-button {
+        flex: 1 1 0;
+        min-width: 0;
+        min-height: 44px;
+        padding: 8px 10px;
+        border-radius: 9px;
+        font-size: 15px;
+        line-height: 1.35;
+        white-space: normal;
+        &:focus-visible { outline: 2px solid var(--shop-accent-text, var(--ui-BG-Main)); outline-offset: 2px; }
+      }
+    }
+    &__cancel { background: var(--ui-BG-2); color: var(--ui-TC); }
+    &__confirm { background: var(--ui-BG-Main); color: var(--shop-action-text, var(--ui-BG-Main-TC)); }
+  }
+
   .cart-product-link {
     display: block;
     color: inherit;
