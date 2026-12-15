@@ -875,5 +875,16 @@
   "拖动滑块对齐拼图，然后登录": "Slide to align the piece, then sign in",
   "验证码加载失败，请换一张": "Could not load the puzzle. Try a new one.",
   "请先完成安全验证": "Complete the verification first.",
-  "验证码未通过，请重试": "Verification failed. Try again."
+  "验证码未通过，请重试": "Verification failed. Try again.",
+  "消息中心": "Message center",
+  "未读": "Unread",
+  "全部标为已读": "Mark all as read",
+  "标为已读": "Mark as read",
+  "暂无消息": "No messages",
+  "加载更多": "Load more",
+  "订单已提交": "Order placed",
+  "付款成功": "Payment successful",
+  "订单已发货": "Order shipped",
+  "售后申请已提交": "After-sales request submitted",
+  "退款待处理": "Refund pending"
 }

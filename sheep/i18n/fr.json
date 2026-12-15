@@ -277,5 +277,17 @@
   "拖动滑块对齐拼图，然后登录": "Alignez la pièce avec le curseur, puis connectez-vous",
   "验证码加载失败，请换一张": "Puzzle indisponible. Essayez-en un autre.",
   "请先完成安全验证": "Terminez d’abord la vérification.",
-  "验证码未通过，请重试": "La vérification a échoué. Réessayez."
+  "验证码未通过，请重试": "La vérification a échoué. Réessayez.",
+  "消息中心": "Messages",
+  "未读": "Non lus",
+  "全部标为已读": "Tout marquer comme lu",
+  "标为已读": "Marquer comme lu",
+  "暂无消息": "Aucun message",
+  "加载更多": "Afficher plus",
+  "查看详情": "Voir les détails",
+  "订单已提交": "Commande passée",
+  "付款成功": "Paiement réussi",
+  "订单已发货": "Commande expédiée",
+  "售后申请已提交": "Demande de service après-vente envoyée",
+  "退款待处理": "Remboursement en attente"
 }

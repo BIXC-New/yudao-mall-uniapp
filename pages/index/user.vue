@@ -33,6 +33,12 @@
       <s-block-item :type="item.id" :data="item.property" :styles="item.property.style" />
     </s-block>
     <view class="account-menu">
+      <button class="ss-reset-button account-link" hover-class="account-pressed"
+        @tap="sheep.$router.go('/pages/user/notifications')">
+        <text class="account-symbol cicon-order-o" aria-hidden="true" />
+        <text class="account-label">{{ t('消息中心') }}</text>
+        <text class="cicon-forward" aria-hidden="true" />
+      </button>
       <button
         class="ss-reset-button account-link"
         hover-class="account-pressed"

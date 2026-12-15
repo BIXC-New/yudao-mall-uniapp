@@ -261,7 +261,12 @@
 		{
 			"root": "pages/user",
 			"pages": [{
-					"path": "info",
+					"path": "notifications",
+                    "style": { "navigationBarTitleText": "%mall.page.notifications%" },
+                    "meta": { "auth": true, "title": "消息中心", "group": "用户中心" }
+                },
+                {
+                    "path": "info",
 					"style": {
 						"navigationBarTitleText": "%mall.page.profile%"
 					},

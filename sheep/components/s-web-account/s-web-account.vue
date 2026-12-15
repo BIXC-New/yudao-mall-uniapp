@@ -23,6 +23,7 @@
   const storefront = isWebStorefront();
   const links = [
     { label: '我的账户', icon: 'cicon-home-o', path: '/pages/index/user' },
+    { label: '消息中心', icon: 'cicon-order-o', path: '/pages/user/notifications' },
     { label: '我的订单', icon: 'cicon-order-o', path: '/pages/order/list' },
     { label: '售后列表', icon: 'cicon-repair-o', path: '/pages/order/aftersale/list' },
     { label: '收货地址', icon: 'cicon-location-on-o', path: '/pages/user/address/list' },
