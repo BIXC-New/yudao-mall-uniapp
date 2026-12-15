@@ -6,13 +6,14 @@
 import { gateAction, isCatalogRead } from '@/sheep/helper/age-policy.mjs';
 import Request from 'luch-request';
 import { getLocaleHeaders, localizeServerMessage, t, waitForMallLocale } from '@/sheep/i18n';
-import { apiAllowed, apiPath, baseUrl, sslVerify, tenantId } from '@/sheep/config';
+import { apiAllowed, apiPath, baseUrl, browserCookieAuth, sslVerify, tenantId } from '@/sheep/config';
 import $store from '@/sheep/store';
 import $platform from '@/sheep/platform';
 import { showAuthModal } from '@/sheep/hooks/useModal';
 import AuthUtil from '@/sheep/api/member/auth';
 import { credentialFailure } from './credential-result.mjs';
 import { isApiRoute } from '@/sheep/config/transport.mjs';
+import { browserCookieFlow, isBrowserAuthRequest, browserSessionChanged, withBrowserAuthLock } from '@/sheep/helper/browser-auth.mjs';
 import { getTerminal } from '@/sheep/helper/const';
 
 function handleGate(config, code) {
@@ -120,6 +121,13 @@ http.interceptors.request.use(
     }
     config.header['terminal'] = getTerminal();
 
+    if (browserCookieAuth && isBrowserAuthRequest(config.method, config.url)) {
+      config.header['X-Browser-Auth'] = '1';
+      // #ifdef H5
+      config.withCredentials = true;
+      // #endif
+    }
+
     config.header['Accept'] = '*/*';
     Object.assign(config.header, getLocaleHeaders());
     config.header['tenant-id'] = getTenantId();
@@ -146,7 +154,12 @@ http.interceptors.response.use(
     // 约定：如果是 /auth/ 下的 URL 地址，并且返回了 accessToken 说明是登录相关的接口，则自动设置登陆令牌
     if (response.config.url !== '/member/auth/password-challenge' &&
         response.config.url.indexOf('/member/auth/') >= 0 && response.data?.data?.accessToken) {
-      $store('user').setToken(response.data.data.accessToken, response.data.data.refreshToken);
+      if (browserCookieAuth) {
+        delete response.data.data.refreshToken;
+        if (!browserCookieFlow.loggingOut) $store('user').setToken(response.data.data.accessToken);
+      } else {
+        $store('user').setToken(response.data.data.accessToken, response.data.data.refreshToken);
+      }
     }
 
     // 自定处理【loading 加载中】：如果需要显示 loading，则关闭 loading
@@ -280,6 +293,7 @@ const refreshToken = async (config) => {
     return Promise.reject('error');
   }
 
+  if (browserCookieAuth && browserCookieFlow.loggingOut) return { code: 401 };
   if (config.custom?.authRefreshAttempted) {
     return handleAuthorized();
   }
@@ -297,7 +311,7 @@ const refreshToken = async (config) => {
   if (!isRefreshToken) {
     // 1. 如果获取不到刷新令牌，则只能执行登出操作
     const refreshToken = getRefreshToken();
-    if (!refreshToken) {
+    if (!browserCookieAuth && !refreshToken) {
       return handleAuthorized();
     }
     // 只有真正发起刷新时才标记刷新中，避免无刷新令牌时状态一直卡住，后续 401 不再弹登录框
@@ -305,7 +319,21 @@ const refreshToken = async (config) => {
     isRefreshToken = true;
     // 2. 进行刷新访问令牌
     try {
-      const refreshTokenResult = await AuthUtil.refreshToken(refreshToken);
+      const refresh = async () => {
+        if (browserCookieAuth && browserCookieFlow.loggingOut) return { code: 401 };
+        // The changed token could belong to a different user. Never replay the old batch.
+        if (browserCookieAuth && browserSessionChanged(config.header?.Authorization, getAccessToken())) {
+          return { sessionChanged: true };
+        }
+        return AuthUtil.refreshToken(refreshToken);
+      };
+      const refreshTokenResult = browserCookieAuth
+        ? await withBrowserAuthLock(globalThis.navigator?.locks, refresh)
+        : await refresh();
+      if (browserCookieAuth && (browserCookieFlow.loggingOut || refreshTokenResult?.sessionChanged)) {
+        requestList.forEach((cb) => cb(false));
+        return { code: 401 };
+      }
       if (refreshTokenResult?.code !== 0 || !refreshTokenResult?.data?.accessToken) {
         // 如果刷新不成功，直接抛出 e 触发 2.2 的逻辑
         // noinspection ExceptionCaughtLocallyJS
@@ -359,7 +387,7 @@ export const getAccessToken = () => {
 
 /** 获得刷新令牌 */
 export const getRefreshToken = () => {
-  return uni.getStorageSync('refresh-token');
+  return browserCookieAuth ? undefined : uni.getStorageSync('refresh-token');
 };
 
 /** 获得租户编号 */
@@ -368,7 +396,20 @@ export const getTenantId = () => {
 };
 
 const request = (config) => {
-  return http.middleware(config);
+  if (!browserCookieAuth || !isBrowserAuthRequest(config.method, config.url)) {
+    return http.middleware(config);
+  }
+  if (config.url === '/member/auth/logout') {
+    return browserCookieFlow.logout(() =>
+      withBrowserAuthLock(globalThis.navigator?.locks, async () => {
+        const result = await http.middleware(config);
+        if (result?.code === 0) await $store('user').logout();
+        else if (result?.code) uni.showToast({ title: t('操作失败，请稍后再试'), icon: 'none' });
+        return result;
+      }),
+    );
+  }
+  return browserCookieFlow.issue(() => http.middleware(config));
 };
 
 export default request;

@@ -32,7 +32,7 @@ test('refresh token uses JSON request body and disables the stale access header'
   const file = readFileSync(new URL('../sheep/api/member/auth.js', import.meta.url), 'utf8');
   const route = file.slice(file.indexOf('  refreshToken: ('), file.indexOf('  // 社交授权'));
   assert.match(route, /method: 'POST'/);
-  assert.match(route, /data: \{ refreshToken \}/);
+  assert.match(route, /data: browserCookieAuth \? \{\} : \{ refreshToken \}/);
   assert.match(route, /credential: true/);
   assert.match(route, /isToken: false/);
   assert.doesNotMatch(route, /params:/);

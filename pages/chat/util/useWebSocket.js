@@ -1,5 +1,5 @@
 import { onBeforeUnmount, reactive, ref } from 'vue';
-import { baseUrl, websocketPath } from '@/sheep/config';
+import { baseUrl, browserCookieAuth, websocketPath } from '@/sheep/config';
 import { copyValueToTarget } from '@/sheep/helper/utils';
 import { getRefreshToken } from '@/sheep/request';
 
@@ -10,7 +10,7 @@ import { getRefreshToken } from '@/sheep/request';
  */
 export function useWebSocket(opt) {
   const options = reactive({
-    url: (baseUrl + websocketPath).replace('http', 'ws') + '?token=' + getRefreshToken(), // ws 地址
+    url: browserCookieAuth ? '' : (baseUrl + websocketPath).replace('http', 'ws') + '?token=' + getRefreshToken(),
     isReconnecting: false, // 正在重新连接
     reconnectInterval: 3000, // 重连间隔，单位毫秒
     heartBeatInterval: 5000, // 心跳间隔，单位毫秒
@@ -131,6 +131,8 @@ export function useWebSocket(opt) {
   };
 
   const initSocket = () => {
+    // Cookie-auth storefronts must not put refresh or access credentials in WebSocket URLs.
+    if (browserCookieAuth) return;
     options.destroy = false;
     copyValueToTarget(options, opt);
     SocketTask.value = uni.connectSocket({

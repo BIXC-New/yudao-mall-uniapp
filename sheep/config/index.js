@@ -1,3 +1,4 @@
+import { browserCookieMode } from '@/sheep/helper/browser-auth.mjs';
 import { getWxEnvVersion } from '@/sheep/helper/env';
 import { transportPolicy, isApiPath, allowPlainPassword } from './transport.mjs';
 
@@ -35,6 +36,15 @@ export const allowPlainPasswordSubmission = allowPlainPassword({
   development, origin, baseUrl, apiPath,
   flag: import.meta.env.SHOPRO_WEB_DEV_PLAINTEXT_PASSWORD,
 });
+let browserCookieAuth = false;
+// #ifdef H5
+browserCookieAuth = browserCookieMode({
+  flag: import.meta.env.SHOPRO_WEB_BROWSER_AUTH,
+  storefront: import.meta.env.SHOPRO_WEB_STOREFRONT,
+  origin, baseUrl, apiPath,
+});
+// #endif
+export { browserCookieAuth };
 export const staticUrl = import.meta.env.SHOPRO_STATIC_URL;
 export const tenantId = import.meta.env.SHOPRO_TENANT_ID;
 export const websocketPath = import.meta.env.SHOPRO_WEBSOCKET_PATH;

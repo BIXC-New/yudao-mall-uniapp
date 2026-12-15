@@ -1,3 +1,4 @@
+import { browserCookieAuth } from '@/sheep/config';
 import { defineStore } from 'pinia';
 import $share from '@/sheep/platform/share';
 import { clone, cloneDeep } from '@/sheep/helper/lodash';
@@ -38,13 +39,16 @@ const defaultNumData = {
 };
 
 const user = defineStore('user', {
-  state: () => ({
-    userInfo: clone(defaultUserInfo), // 用户信息
-    userWallet: clone(defaultUserWallet), // 用户钱包信息
-    isLogin: !!uni.getStorageSync('token'), // 登录状态
-    numData: cloneDeep(defaultNumData), // 用户其他数据
-    lastUpdateTime: 0, // 上次更新时间
-  }),
+  state: () => {
+    if (browserCookieAuth) uni.removeStorageSync('refresh-token');
+    return {
+      userInfo: clone(defaultUserInfo), // 用户信息
+      userWallet: clone(defaultUserWallet), // 用户钱包信息
+      isLogin: !!uni.getStorageSync('token'), // 登录状态
+      numData: cloneDeep(defaultNumData), // 用户其他数据
+      lastUpdateTime: 0, // 上次更新时间
+    };
+  },
 
   actions: {
     // 获取用户信息
@@ -91,7 +95,8 @@ const user = defineStore('user', {
       } else {
         this.isLogin = true;
         uni.setStorageSync('token', token);
-        uni.setStorageSync('refresh-token', refreshToken);
+        if (browserCookieAuth) uni.removeStorageSync('refresh-token');
+        else uni.setStorageSync('refresh-token', refreshToken);
         this.loginAfter();
       }
       return this.isLogin;

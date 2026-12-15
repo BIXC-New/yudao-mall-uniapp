@@ -243,7 +243,7 @@
     <!-- #ifdef H5 -->
     <view v-if="storefront" class="web-checkout-actions">
       <button class="ss-reset-button web-submit" @tap="onConfirm"
-        :disabled="state.loading || state.submitting || !state.quoteReady || webNeedsAddress">{{ t('提交订单') }}</button>
+        :disabled="state.loading || state.submitting || state.submitted || !state.quoteReady || webNeedsAddress">{{ t('提交订单') }}</button>
       <view v-if="webNeedsAddress" class="web-checkout-hint">{{ t('请选择收货地址') }}</view>
     </view>
     <!-- #endif -->
@@ -276,7 +276,7 @@
         <button
           class="ss-reset-button ui-BG-Main-Gradient ss-r-40 submit-btn ui-Shadow-Main"
           @tap="onConfirm"
-          :disabled="state.loading || state.submitting || !state.quoteReady || (storefront && webNeedsAddress)"
+          :disabled="state.loading || state.submitting || state.submitted || !state.quoteReady || (storefront && webNeedsAddress)"
         >
           {{ t('提交订单') }}
         </button>
@@ -290,6 +290,8 @@
   import { localizeServerMessage, t } from '@/sheep/i18n';
   import { computed, reactive, ref, watch } from 'vue';
   import User from '@/sheep/api/member/user';
+  import { checkoutRequests } from '@/sheep/helper/checkout-request.mjs';
+  import { getTenantId } from '@/sheep/request';
   import { ageResult } from '@/sheep/helper/age-policy.mjs';
   import { onLoad, onUnload } from '@dcloudio/uni-app';
   import { isWebStorefront, onWebLocaleRefresh } from '@/sheep/helper/use-web-storefront';
@@ -304,6 +306,7 @@
     orderPayload: {},
     loading: true,
     submitting: false,
+    submitted: false,
     quoteReady: false,
     orderInfo: {
       items: [], // 商品项列表
@@ -391,7 +394,7 @@
 
   // 提交订单
   function onConfirm() {
-    if (decision.value.status !== 'VERIFIED' || !state.quoteReady || state.loading || state.submitting) return;
+    if (decision.value.status !== 'VERIFIED' || !state.quoteReady || state.loading || state.submitting || state.submitted) return;
     if (addressState.value.deliveryType !== 2 && !addressState.value.addressInfo.id) {
       sheep.$helper.toast(t('请选择收货地址'));
       return;
@@ -428,7 +431,7 @@
   }
 
   async function createOrder() {
-    const { code, data } = await OrderApi.createOrder({
+    const payload = {
       items: state.orderPayload.items,
       couponId: state.orderPayload.couponId,
       remark: state.orderPayload.remark,
@@ -446,12 +449,25 @@
       seckillActivityId: state.orderPayload.seckillActivityId,
       bargainRecordId: state.orderPayload.bargainRecordId,
       pointActivityId: state.orderPayload.pointActivityId,
-    });
+    };
+    const shopper = sheep.$store('user');
+    // Resolve an absent profile before submitting; retry keys must not change when an access token rotates.
+    const memberId = shopper.userInfo?.id || (await shopper.getInfo().catch(() => null))?.id;
+    if (!memberId) {
+      sheep.$helper.toast(t('请重新登录'));
+      return;
+    }
+    const request = checkoutRequests.claim(`${getTenantId()}:${memberId}`, payload, memberId);
+    const response = await OrderApi.createOrder({ ...payload, clientRequestId: request.id });
+    const { code, data } = response || {};
     if (expired(code)) return;
     if (code !== 0) {
       if (addressState.value.deliveryType === DeliveryTypeEnum.LOCAL.type) await getOrderInfo();
       return;
     }
+    if (!data?.id) return;
+    state.submitted = true;
+    request.complete();
     // 更新购物车列表，如果来自购物车
     if (state.orderPayload.items[0].cartId > 0) {
       sheep.$store('cart').getList();

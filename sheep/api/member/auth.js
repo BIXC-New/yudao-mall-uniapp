@@ -1,3 +1,4 @@
+import { browserCookieAuth } from '@/sheep/config';
 import { t } from '@/sheep/i18n';
 import request from '@/sheep/request';
 import passwordRequest from './password';
@@ -50,6 +51,7 @@ const AuthUtil = {
     return request({
       url: '/member/auth/logout',
       method: 'POST',
+      ...(browserCookieAuth && { custom: { credential: true } }),
     });
   },
   // 刷新令牌
@@ -57,7 +59,7 @@ const AuthUtil = {
     return request({
       url: '/member/auth/refresh-token',
       method: 'POST',
-      data: { refreshToken },
+      data: browserCookieAuth ? {} : { refreshToken },
       custom: {
         credential: true,
         isToken: false,
