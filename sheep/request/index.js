@@ -15,6 +15,8 @@ import { credentialFailure } from './credential-result.mjs';
 import { isLoginCaptchaRoute } from '@/sheep/api/member/login-captcha-contract.mjs';
 import { isApiRoute } from '@/sheep/config/transport.mjs';
 import { browserCookieFlow, isBrowserAuthRequest, browserSessionChanged, withBrowserAuthLock } from '@/sheep/helper/browser-auth.mjs';
+import { currentStorefrontLocator, ensureStorefront, storefront, storefrontFailed, storefrontHeaders } from '@/sheep/helper/storefront';
+import { BOOTSTRAP, registeredRequestAllowed } from '@/sheep/helper/storefront-contract.mjs';
 import { getTerminal } from '@/sheep/helper/const';
 
 function handleGate(config, code) {
@@ -90,6 +92,12 @@ http.interceptors.request.use(
       uni.showToast({ title: t('请使用安全连接'), icon: 'none' });
       return Promise.reject();
     }
+    if (config.url !== BOOTSTRAP) {
+      await prepareStorefront();
+      if (storefrontFailed.value || (storefront.value && !registeredRequestAllowed(config.url, config.data))) {
+        return Promise.reject({ code: 403 });
+      }
+    }
     // #ifdef APP-PLUS
     config.sslVerify = sslVerify;
     // #endif
@@ -131,7 +139,10 @@ http.interceptors.request.use(
 
     config.header['Accept'] = '*/*';
     Object.assign(config.header, getLocaleHeaders());
-    config.header['tenant-id'] = getTenantId();
+    if (config.url !== BOOTSTRAP) {
+      config.header['tenant-id'] = getTenantId();
+      Object.assign(config.header, storefrontHeaders());
+    }
     return config;
   },
   (error) => {
@@ -144,6 +155,7 @@ http.interceptors.request.use(
  */
 http.interceptors.response.use(
   (response) => {
+    if (response.config.url === BOOTSTRAP) return response.data;
     // AJ CAPTCHA replies have their own one-shot envelope.
     if (isLoginCaptchaRoute(response.config.url)) {
       delete response.config.data;
@@ -398,7 +410,22 @@ export const getRefreshToken = () => {
 
 /** 获得租户编号 */
 export const getTenantId = () => {
-  return uni.getStorageSync('tenant-id') || tenantId;
+  return storefront.value?.tenantId ?? (uni.getStorageSync('tenant-id') || tenantId);
+};
+
+export const prepareStorefront = () => ensureStorefront(request, binding => {
+  if (String(getTenantId()) !== String(binding.tenantId)) $store('user').setToken();
+  uni.setStorageSync('tenant-id', binding.tenantId);
+});
+
+export const refreshStorefrontDecoration = () => {
+  const { mini, miniAppId } = currentStorefrontLocator();
+  return request({
+    url: BOOTSTRAP,
+    method: 'GET',
+    params: mini ? { miniAppId } : { appKey: storefront.value.appKey },
+    custom: { skipMallLocale: true, isToken: false, showLoading: false, showError: false },
+  });
 };
 
 const request = (config) => {

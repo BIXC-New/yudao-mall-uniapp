@@ -75,7 +75,7 @@
         </button>
       </view>
 
-      <view v-if="sheep.$platform.name !== 'H5'" class="profile-card">
+      <view v-if="!storefront && sheep.$platform.name !== 'H5'" class="profile-card">
         <text class="profile-title">{{ t('第三方账号绑定') }}</text>
         <view class="profile-row profile-nav">
           <text class="profile-label">{{ t('微信') }}</text>
@@ -103,6 +103,7 @@
   import { showThemedModal } from '@/sheep/helper/themed-modal.mjs';
   import dayjs from 'dayjs';
   import { ageError, ageResult, validBirthday } from '@/sheep/helper/age-policy.mjs';
+  import { storefront } from '@/sheep/helper/storefront';
   import { t } from '@/sheep/i18n';
   import { computed, reactive, ref, watch, onBeforeMount } from 'vue';
   import { onShow } from '@dcloudio/uni-app';
@@ -274,7 +275,7 @@
       state.loadFailed = true;
       return;
     }
-    if (sheep.$platform.name !== 'H5') {
+    if (!storefront.value && sheep.$platform.name !== 'H5') {
       try {
         state.thirdInfo = await sheep.$platform.useProvider('wechat').getInfo() || {};
       } catch {

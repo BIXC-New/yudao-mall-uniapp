@@ -9,7 +9,10 @@
     tools="title"
     onShareAppMessage
   >
-    <view v-if="!templateReady" class="discover">
+    <view v-if="storefrontFailed" class="discover">
+      <s-shop-state error :title="t('暂时无法刷新商城内容')" />
+    </view>
+    <view v-else-if="!templateReady" class="discover">
       <s-shop-state loading :title="t('正在加载商品')" />
     </view>
     <view v-else-if="!blocks.length" class="discover">
@@ -110,6 +113,8 @@
 </template>
 
 <script setup>
+  import { prepareStorefront } from '@/sheep/request';
+  import { storefrontFailed } from '@/sheep/helper/storefront';
   import { useWebDesktop } from '@/sheep/helper/use-web-storefront';
   import { computed, ref, watch } from 'vue';
   import { getLocale, t } from '@/sheep/i18n';
@@ -213,7 +218,7 @@
   const goGoods = () => sheep.$router.go('/pages/goods/list');
   const goDetail = (id) => sheep.$router.go('/pages/goods/index', { id });
 
-  onLoad((options) => {
+  onLoad(async (options) => {
     // #ifdef MP
     // 小程序识别二维码
     if (options.scene) {
@@ -230,6 +235,12 @@
     }
     // #endif
 
+    const binding = await prepareStorefront();
+    if (storefrontFailed.value || (binding && options.appKey != null && options.appKey !== binding.appKey)) {
+      storefrontFailed.value = true;
+      return;
+    }
+
     // 解析分享信息
     if (options.spm) {
       $share.decryptSpm(options.spm);
@@ -237,7 +248,10 @@
 
     // 进入指定页面(完整页面路径)
     if (options.page) {
-      sheep.$router.go(decodeURIComponent(options.page));
+      try {
+        const target = decodeURIComponent(options.page);
+        if (!binding || /^\/pages\/[a-z0-9/_-]+(?:\?|$)/i.test(target)) sheep.$router.go(target);
+      } catch { /* invalid share options */ }
     }
   });
 

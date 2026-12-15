@@ -1,4 +1,5 @@
 import { showThemedModal } from '@/sheep/helper/themed-modal.mjs';
+import { storefront } from '@/sheep/helper/storefront';
 import { t } from '@/sheep/i18n';
 import sheep from '@/sheep';
 import { isWebStorefront } from '@/sheep/helper/use-web-storefront';
@@ -27,6 +28,7 @@ export default class SheepPay {
   }
 
   async payAction() {
+    if (storefront.value && this.payment !== 'wallet') return this.payResult('fail');
     const payAction = {
       WechatOfficialAccount: {
         wechat: () => this.wechatOfficialAccountPay(),
@@ -301,6 +303,7 @@ export function getPayMethods(channels) {
       disabled: true,
     },
   ];
+  if (storefront.value) return channels.includes('wallet') ? [{ ...payMethods[2], disabled: false }] : [];
   const platform = sheep.$platform.name;
 
   // 1. 处理【微信支付】
@@ -367,6 +370,7 @@ export function goBindWeixin() {
 
 // 获取微信支付渠道码
 export function getWeixinPayChannelCode() {
+  if (storefront.value) return channels.includes('wallet') ? [{ ...payMethods[2], disabled: false }] : [];
   const platform = sheep.$platform.name;
   switch (platform) {
     case 'WechatOfficialAccount':

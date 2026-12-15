@@ -3,6 +3,8 @@ import $platform from '@/sheep/platform';
 import $router from '@/sheep/router';
 import $url from '@/sheep/url';
 import BrokerageApi from '@/sheep/api/trade/brokerage';
+import { storefront } from '@/sheep/helper/storefront';
+import { storefrontShareUrl } from '@/sheep/helper/storefront-contract.mjs';
 import { SharePageEnum } from '@/sheep/helper/const';
 
 // #ifdef H5
@@ -98,11 +100,13 @@ const buildSpmPath = (query) => {
   // 默认是主页，页面 page，例如 pages/index/index，根路径前不要填加 /，
   // 不能携带参数（参数请放在scene字段里），如果不填写这个字段，默认跳主页面。scancode_time为系统保留参数，不允许配置
   // 页面分享时参数使用 ? 拼接
+  if (storefront.value) return storefrontShareUrl('pages/index/index', query, storefront.value.appKey);
   return typeof query === 'undefined' ? `pages/index/index` : `pages/index/index?${query}`;
 };
 
 // 构造分享链接
 const buildSpmLink = (query, linkAddress = '') => {
+  if (storefront.value) return storefrontShareUrl(linkAddress, query, storefront.value.appKey);
   return `${linkAddress}?${query}`;
 };
 

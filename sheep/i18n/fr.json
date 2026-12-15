@@ -292,5 +292,6 @@
   "退款待处理": "Remboursement en attente",
   "确认密码": "Confirmer le mot de passe",
   "请再次输入密码": "Saisissez à nouveau votre mot de passe",
-  "两次输入的密码不一致": "Les mots de passe ne correspondent pas"
+  "两次输入的密码不一致": "Les mots de passe ne correspondent pas",
+  "暂无可用支付方式，订单已保留": "Aucun moyen de paiement n’est disponible. Votre commande est enregistrée."
 }

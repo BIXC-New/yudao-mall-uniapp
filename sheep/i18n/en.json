@@ -889,5 +889,6 @@
   "退款待处理": "Refund pending",
   "确认密码": "Confirm password",
   "请再次输入密码": "Enter your password again",
-  "两次输入的密码不一致": "The passwords do not match"
+  "两次输入的密码不一致": "The passwords do not match",
+  "暂无可用支付方式，订单已保留": "No payment method is available. Your order is saved."
 }

@@ -1,12 +1,14 @@
 import { t } from '@/sheep/i18n';
 import { apiAllowed, baseUrl, apiPath } from '@/sheep/config';
-import request, { getAccessToken, getTenantId } from '@/sheep/request';
+import request, { getAccessToken, getTenantId, prepareStorefront } from '@/sheep/request';
+import { storefrontFailed, storefrontHeaders } from '@/sheep/helper/storefront';
 import { getLocaleHeaders, localizeServerMessage } from '@/sheep/i18n';
 
 const FileApi = {
   // 上传文件
-  uploadFile: (file, directory = '') => {
-    if (!apiAllowed) {
+  uploadFile: async (file, directory = '') => {
+    await prepareStorefront();
+    if (!apiAllowed || storefrontFailed.value) {
       uni.showToast({ title: t('请使用安全连接'), icon: 'none' });
       return Promise.resolve(false);
     }
@@ -23,6 +25,7 @@ const FileApi = {
           Accept: '*/*',
           ...getLocaleHeaders(),
           'tenant-id': getTenantId(),
+          ...storefrontHeaders(),
           ...(token && { Authorization: `Bearer ${token}` }),
         },
         formData: {

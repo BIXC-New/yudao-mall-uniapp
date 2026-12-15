@@ -15,7 +15,7 @@
       <!-- 支付方式 -->
       <view class="modal-content ss-flex-1">
         <view class="pay-title ss-p-l-30 ss-m-y-30">{{ t('选择支付方式') }}</view>
-        <view v-if="storefront && state.payStatus === 1 && !state.payMethods.length" class="ss-p-30">{{ t('网页暂无可用支付方式，订单已保留') }}</view>
+        <view v-if="(storefront || registeredStorefront) && state.payStatus === 1 && !state.payMethods.length" class="ss-p-30">{{ t(registeredStorefront ? '暂无可用支付方式，订单已保留' : '网页暂无可用支付方式，订单已保留') }}</view>
         <radio-group @change="onTapPay">
           <label class="pay-type-item" v-for="item in state.payMethods" :key="item.title">
             <view
@@ -66,7 +66,7 @@
           v-else
           class="ss-reset-button save-btn"
           @tap="onPay"
-           :disabled="state.payStatus !== 1 || state.paying || (storefront && !state.payMethods.length)"
+           :disabled="state.payStatus !== 1 || state.paying || ((storefront || registeredStorefront) && !state.payMethods.length)"
           :class="{ 'disabled-btn': state.payStatus !== 1 || state.paying }"
         >
           {{ t('立即支付') }}
@@ -77,6 +77,7 @@
 </template>
 <script setup>
   import { showThemedModal } from '@/sheep/helper/themed-modal.mjs';
+  import { storefront as registeredStorefront } from '@/sheep/helper/storefront';
   import { t } from '@/sheep/i18n';
   import { computed, reactive } from 'vue';
   import { onLoad } from '@dcloudio/uni-app';
@@ -101,7 +102,7 @@
   });
 
   async function onPay() {
-    if (state.payStatus !== 1 || state.paying || (storefront && !state.payMethods.length)) return;
+    if (state.payStatus !== 1 || state.paying || ((storefront || registeredStorefront) && !state.payMethods.length)) return;
     if (!state.payment) {
       sheep.$helper.toast(t('请选择支付方式'));
       return;

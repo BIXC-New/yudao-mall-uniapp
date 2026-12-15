@@ -45,7 +45,7 @@
 
       <!-- 7. 第三方登录 -->
       <view
-        v-if="!challengeStage && ['accountLogin', 'smsLogin'].includes(authType)"
+        v-if="!storefront && !challengeStage && ['accountLogin', 'smsLogin'].includes(authType)"
         class="auto-login-box ss-flex ss-flex-col ss-row-center ss-col-center"
       >
         <!-- 7.1 微信小程序的快捷登录 -->
@@ -154,6 +154,7 @@
   import { useWebDesktop } from '@/sheep/helper/use-web-storefront';
   const desktop = useWebDesktop();
 
+  import { storefront } from '@/sheep/helper/storefront';
   import { t } from '@/sheep/i18n';
   import { computed, reactive, ref, watch } from 'vue';
   import sheep from '@/sheep';
