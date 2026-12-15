@@ -1,199 +1,104 @@
 <!-- 用户信息 -->
 <template>
   <s-layout :title="t('用户信息')" class="set-userinfo-wrap">
-    <uni-forms
-      v-if="state.ready"
-      :model="state.model"
-      :rules="state.rules"
-      labelPosition="left"
-      border
-      class="form-box"
-    >
-      <!-- 头像 -->
-      <view class="ss-flex ss-row-center ss-col-center ss-p-t-60 ss-p-b-0 bg-white">
-        <view class="header-box-content">
-          <su-image
-            class="content-img"
-            isPreview
-            :current="0"
-            :src="state.model?.avatar || sheep.$url.static('/static/img/shop/default_avatar.png')"
-            :height="160"
-            :width="160"
-            :radius="80"
-            mode="scaleToFill"
-          />
-          <view class="avatar-action">
-            <!-- #ifdef MP -->
-            <button
-              class="ss-reset-button avatar-action-btn"
-              open-type="chooseAvatar"
-              @chooseavatar="onChooseAvatar"
-            >
-              {{ t('修改') }}
-            </button>
-            <!-- #endif -->
-            <!-- #ifndef MP -->
-            <button class="ss-reset-button avatar-action-btn" @tap="onChangeAvatar">{{ t('修改') }}</button>
-            <!-- #endif -->
-          </view>
+    <view v-if="state.ready" class="profile">
+      <view class="profile-card profile-hero">
+        <view class="profile-avatar">
+          <image v-if="state.model.avatar && !avatarError" :src="sheep.$url.cdn(state.model.avatar)"
+            mode="aspectFill" @error="avatarError = true" />
+          <uni-icons v-else type="person" size="34" color="var(--shop-accent-text)" aria-hidden="true" />
+        </view>
+        <view class="profile-identity">
+          <text class="profile-name">{{ state.model.nickname || t('我的账户') }}</text>
+          <!-- #ifdef MP -->
+          <button class="ss-reset-button profile-action" open-type="chooseAvatar"
+            @chooseavatar="onChooseAvatar">{{ t('修改头像') }}</button>
+          <!-- #endif -->
+          <!-- #ifndef MP -->
+          <button class="ss-reset-button profile-action" @tap="onChangeAvatar">{{ t('修改头像') }}</button>
+          <!-- #endif -->
         </view>
       </view>
 
-      <view class="bg-white ss-p-x-30">
-        <!-- 昵称 + 性别 -->
-        <uni-forms-item name="nickname" :label="t('昵称')">
-          <uni-easyinput
-            v-model="state.model.nickname"
-            type="nickname"
-            :placeholder="t('设置昵称')"
-            :inputBorder="false"
-            :placeholderStyle="placeholderStyle"
-          />
-        </uni-forms-item>
-        <uni-forms-item name="sex" :label="t('性别')">
-          <view class="ss-flex ss-col-center ss-h-100">
-            <radio-group @change="onChangeGender" class="ss-flex ss-col-center">
-              <label class="radio" v-for="item in sexRadioMap" :key="item.value">
-                <view class="ss-flex ss-col-center ss-m-r-32">
-                  <radio
-                    :value="item.value"
-                    color="var(--ui-BG-Main)"
-                    style="transform: scale(0.8)"
-                    :checked="parseInt(item.value) === state.model?.sex"
-                  />
-                  <view class="gender-name">{{ item.name }}</view>
-                </view>
-              </label>
-            </radio-group>
-          </view>
-        </uni-forms-item>
-
-        <uni-forms-item :label="t('出生日期')">
-          <view v-if="state.model.birthdayRegistered">{{ t('已登记') }}</view>
-          <picker v-else mode="date" start="1900-01-01" :end="today" :value="today"
+      <view class="profile-card">
+        <text class="profile-title">{{ t('基本资料') }}</text>
+        <view class="profile-row">
+          <text class="profile-label">{{ t('昵称') }}</text>
+          <input v-model="state.model.nickname" type="nickname" class="profile-input"
+            :aria-label="t('昵称')" :placeholder="t('设置昵称')" placeholder-class="profile-placeholder" />
+        </view>
+        <view class="profile-row">
+          <text class="profile-label">{{ t('性别') }}</text>
+          <radio-group @change="onChangeGender" class="profile-choice" :aria-label="t('性别')">
+            <label v-for="item in sexRadioMap" :key="item.value" class="profile-option">
+              <radio :value="item.value" color="var(--ui-BG-Main)"
+                :checked="Number(item.value) === Number(state.model.sex || 0)" />
+              <text>{{ item.name }}</text>
+            </label>
+          </radio-group>
+        </view>
+        <view class="profile-row" id="profile-age">
+          <text class="profile-label">{{ t('出生日期') }}</text>
+          <picker v-if="state.age.status === 'REQUIRED'"
+            mode="date" start="1900-01-01" :end="today" :value="today"
             :disabled="state.savingBirthday" @change="registerBirthday">
-            <view class="birthday-action">{{ t('补充生日') }} ›</view>
+            <view class="profile-picker">{{ t('补充生日') }} <text aria-hidden="true">›</text></view>
           </picker>
-        </uni-forms-item>
-
-        <uni-forms-item name="mobile" :label="t('手机号')" @tap="onChangeMobile">
-          <uni-easyinput
-            v-model="userInfo.mobile"
-            :placeholder="t('请绑定手机号')"
-            :inputBorder="false"
-            disabled
-            :styles="{ disableColor: 'var(--ui-BG)', color: 'var(--ui-TC)' }"
-            :placeholderStyle="placeholderStyle"
-            :clearable="false"
-          >
-            <template v-slot:right>
-              <view class="ss-flex ss-col-center">
-                <su-radio v-if="userInfo.verification?.mobile" :modelValue="true" />
-                <button v-else class="ss-reset-button ss-flex ss-col-center ss-row-center">
-                  <text class="_icon-forward" style="color: #bbbbbb; font-size: 26rpx"></text>
-                </button>
-              </view>
-            </template>
-          </uni-easyinput>
-        </uni-forms-item>
-
-        <uni-forms-item name="password" :label="t('登录密码')" @tap="onSetPassword">
-          <uni-easyinput
-            modelValue=""
-            :placeholder="t('点击修改登录密码')"
-            :inputBorder="false"
-            :styles="{ disableColor: 'var(--ui-BG)', color: 'var(--ui-TC)' }"
-            disabled
-            placeholderStyle="color:#BBBBBB;font-size:28rpx;line-height:normal"
-            :clearable="false"
-          >
-            <template v-slot:right>
-              <view class="ss-flex ss-col-center">
-                <su-radio
-                  class="ss-flex"
-                  v-if="userInfo.verification?.password"
-                  :modelValue="true"
-                />
-                <button v-else class="ss-reset-button ss-flex ss-col-center ss-row-center">
-                  <text class="_icon-forward" style="color: #bbbbbb; font-size: 26rpx" />
-                </button>
-              </view>
-            </template>
-          </uni-easyinput>
-        </uni-forms-item>
+          <button v-else-if="state.age.status === 'ERROR'" class="ss-reset-button profile-retry"
+            @tap="refreshAge">{{ t('年龄状态暂不可用') }} · {{ t('重试') }}</button>
+          <text v-else class="age-status" :class="'age-status--' + state.age.status.toLowerCase()">
+            {{ ageStatusText }}
+          </text>
+        </view>
       </view>
 
-      <view class="bg-white ss-m-t-14">
-        <uni-list>
-          <uni-list-item
-            clickable
-            @tap="sheep.$router.go('/pages/user/address/list')"
-            :title="t('地址管理')"
-            showArrow
-            :border="false"
-            class="list-border"
-          />
-        </uni-list>
+      <view class="profile-card">
+        <text class="profile-title">{{ t('账号安全') }}</text>
+        <button class="ss-reset-button profile-row profile-nav" @tap="onChangeMobile">
+          <text class="profile-label">{{ t('手机号') }}</text>
+          <text class="profile-value">{{ userInfo.mobile || t('请绑定手机号') }}</text>
+          <text class="profile-chevron" aria-hidden="true">›</text>
+        </button>
+        <button class="ss-reset-button profile-row profile-nav" @tap="onSetPassword">
+          <text class="profile-label">{{ t('登录密码') }}</text>
+          <text class="profile-value">{{ t('修改') }}</text>
+          <text class="profile-chevron" aria-hidden="true">›</text>
+        </button>
+        <button class="ss-reset-button profile-row profile-nav"
+          @tap="sheep.$router.go('/pages/user/address/list')">
+          <text class="profile-label">{{ t('地址管理') }}</text>
+          <text class="profile-value" />
+          <text class="profile-chevron" aria-hidden="true">›</text>
+        </button>
       </view>
-    </uni-forms>
 
-    <!-- 当前社交平台的绑定关系，只处理 wechat 微信场景 -->
-    <view v-if="sheep.$platform.name !== 'H5'">
-      <view class="title-box ss-p-l-30">{{ t('第三方账号绑定') }}</view>
-      <view class="account-list ss-flex ss-row-between">
-        <view v-if="'WechatOfficialAccount' === sheep.$platform.name" class="ss-flex ss-col-center">
-          <image
-            class="list-img"
-            :src="sheep.$url.static('/static/img/shop/platform/WechatOfficialAccount.png')"
-          />
-          <text class="list-name">{{ t('微信公众号') }}</text>
+      <view v-if="sheep.$platform.name !== 'H5'" class="profile-card">
+        <text class="profile-title">{{ t('第三方账号绑定') }}</text>
+        <view class="profile-row profile-nav">
+          <text class="profile-label">{{ t('微信') }}</text>
+          <text class="profile-value">{{ state.thirdInfo.nickname || '' }}</text>
+          <button v-if="state.thirdInfo.openid" class="ss-reset-button profile-action"
+            @tap="unBindThirdOauth">{{ t('解绑') }}</button>
+          <button v-else class="ss-reset-button profile-action" @tap="bindThirdOauth">{{ t('绑定') }}</button>
         </view>
-        <view v-if="'WechatMiniProgram' === sheep.$platform.name" class="ss-flex ss-col-center">
-          <image
-            class="list-img"
-            :src="sheep.$url.static('/static/img/shop/platform/WechatMiniProgram.png')"
-          />
-          <text class="list-name">{{ t('微信小程序') }}</text>
-        </view>
-        <view v-if="'App' === sheep.$platform.name" class="ss-flex ss-col-center">
-          <image
-            class="list-img"
-            :src="sheep.$url.static('/static/img/shop/platform/wechat.png')"
-          />
-          <text class="list-name">{{ t('微信开放平台') }}</text>
-        </view>
-        <view class="ss-flex ss-col-center">
-          <view class="info ss-flex ss-col-center" v-if="state.thirdInfo">
-            <image class="avatar ss-m-r-20" :src="sheep.$url.cdn(state.thirdInfo.avatar)" />
-            <text class="name">{{ state.thirdInfo.nickname }}</text>
-          </view>
-          <view class="bind-box ss-m-l-20">
-            <button
-              v-if="state.thirdInfo.openid"
-              class="ss-reset-button relieve-btn"
-              @tap="unBindThirdOauth"
-            >
-              {{ t('解绑') }}
-            </button>
-            <button v-else class="ss-reset-button bind-btn" @tap="bindThirdOauth">{{ t('绑定') }}</button>
-          </view>
-        </view>
+      </view>
+      <view class="profile-footer">
+        <button class="ss-reset-button profile-save" :disabled="state.saving"
+          @tap="onSubmit">{{ t('保存') }}</button>
       </view>
     </view>
-
-    <su-fixed bottom placeholder bg="none">
-      <view class="footer-box ss-p-20">
-        <button class="ss-rest-button logout-btn ui-Shadow-Main" @tap="onSubmit">{{ t('保存') }}</button>
-      </view>
-    </su-fixed>
+    <s-shop-state v-else :loading="!state.loadFailed" :error="state.loadFailed"
+      :title="t(state.loadFailed ? '个人资料暂时加载不出来' : '加载中')"
+      :action="state.loadFailed ? t('重试') : ''" @action="getUserInfo" />
   </s-layout>
 </template>
 
 <script setup>
   import dayjs from 'dayjs';
-  import { ageError, validBirthday } from '@/sheep/helper/age-policy.mjs';
+  import { ageError, ageResult, validBirthday } from '@/sheep/helper/age-policy.mjs';
   import { t } from '@/sheep/i18n';
-  import { computed, reactive, onBeforeMount } from 'vue';
+  import { computed, reactive, ref, watch, onBeforeMount } from 'vue';
+  import { onShow } from '@dcloudio/uni-app';
   import sheep from '@/sheep';
   import { clone } from '@/sheep/helper/lodash';
   import { showAuthModal } from '@/sheep/hooks/useModal';
@@ -207,11 +112,19 @@
     model: {}, // 个人信息
     ready: false,
     savingBirthday: false,
-    rules: {},
+    age: { status: 'CHECKING' },
+    loadFailed: false,
+    saving: false,
     thirdInfo: {}, // 社交用户的信息
   });
 
-  const placeholderStyle = 'color:#BBBBBB;font-size:28rpx;line-height:normal';
+  const avatarError = ref(false);
+  watch(() => state.model.avatar, () => { avatarError.value = false; });
+  const ageStatusText = computed(() => ({
+    VERIFIED: t('已达到购买年龄'),
+    UNDERAGE: t('已登记，未达到购买年龄'),
+    CHECKING: t('加载中'),
+  })[state.age.status]);
 
   const sexRadioMap = [
     { get name() { return t('不愿透露'); }, value: '0' },
@@ -229,7 +142,7 @@
 
   // 选择性别
   function onChangeGender(e) {
-    state.model.sex = e.detail.value;
+    state.model.sex = Number(e.detail.value);
   }
 
   // 修改手机号
@@ -239,11 +152,10 @@
 
   // 选择微信的头像，进行上传
   async function onChooseAvatar(e) {
-    debugger;
     const tempUrl = e.detail.avatarUrl || '';
     if (!tempUrl) return;
     const files = await uploadFilesFromPath(tempUrl);
-    if (files.length > 0) {
+    if (files?.length > 0) {
       state.model.avatar = files[0].url;
     }
   }
@@ -251,7 +163,7 @@
   // 手动选择头像，进行上传
   async function onChangeAvatar() {
     const files = await chooseAndUploadFile({ type: 'image' });
-    if (files.length > 0) {
+    if (files?.length > 0) {
       state.model.avatar = files[0].url;
     }
   }
@@ -302,7 +214,12 @@
         state.savingBirthday = true;
         try {
           const result = await UserApi.completeAge({ birthday, sex: Number(state.model.sex || 0) });
-          if (result?.code === 0 || result?.code === 1004001007) state.model.birthdayRegistered = true;
+          if (result?.code === 0) {
+            state.age = ageResult(result);
+          } else if (result?.code === 1004001007) {
+            state.savingBirthday = false;
+            await refreshAge();
+          }
           if (result?.code !== 0) sheep.$helper.toast(t(ageError(result?.code) || '操作失败，请稍后再试'));
         } catch {
           sheep.$helper.toast(t('操作失败，请稍后再试'));
@@ -313,196 +230,172 @@
     });
   }
 
-  // 保存信息
   async function onSubmit() {
-    const { code } = await UserApi.updateUser({
-      avatar: state.model.avatar,
-      nickname: state.model.nickname,
-      sex: state.model.sex,
-    });
-    if (code === 0) {
-      await getUserInfo();
+    if (state.saving) return;
+    state.saving = true;
+    try {
+      const result = await UserApi.updateUser({ avatar: state.model.avatar, nickname: state.model.nickname, sex: state.model.sex });
+      if (result?.code === 0) await getUserInfo();
+    } catch {
+      sheep.$helper.toast(t('操作失败，请稍后再试'));
+    } finally {
+      state.saving = false;
     }
   }
 
-  // 获得用户信息
-  const getUserInfo = async () => {
-    // 个人信息
-    const profile = await sheep.$store('user').getInfo(true);
-    if (!profile) return;
-    state.model = clone(profile);
-    state.ready = true;
+  let ageRequest = 0;
+  async function refreshAge() {
+    if (state.savingBirthday) return;
+    const request = ++ageRequest;
+    try {
+      const decision = ageResult(await UserApi.ageStatus());
+      if (request === ageRequest && !state.savingBirthday) state.age = decision;
+    } catch {
+      if (request === ageRequest && !state.savingBirthday) state.age = { status: 'ERROR' };
+    }
+  }
 
-    // 获得社交用户的信息
+  const getUserInfo = async () => {
+    state.loadFailed = false;
+    try {
+      const profile = await sheep.$store('user').getInfo(true);
+      if (!profile) throw new Error('profile');
+      state.model = clone(profile);
+      state.ready = true;
+      void refreshAge();
+    } catch {
+      state.loadFailed = true;
+      return;
+    }
     if (sheep.$platform.name !== 'H5') {
-      const result = await sheep.$platform.useProvider('wechat').getInfo();
-      state.thirdInfo = result || {};
+      try {
+        state.thirdInfo = await sheep.$platform.useProvider('wechat').getInfo() || {};
+      } catch {
+        state.thirdInfo = {};
+      }
     }
   };
 
-  onBeforeMount(() => { getUserInfo(); });
+  onBeforeMount(getUserInfo);
+  onShow(() => { if (state.ready) void refreshAge(); });
 </script>
 
 <style lang="scss" scoped>
-  .birthday-action { color: var(--shop-accent-text); line-height: 44px; }
-  :deep() {
-    .uni-file-picker {
-      border-radius: 50%;
-    }
-
-    .uni-file-picker__container {
-      margin: -14rpx -12rpx;
-    }
-
-    .file-picker__progress {
-      height: 0 !important;
-    }
-
-    .uni-list-item__content-title {
-      font-size: 28rpx !important;
-      color: var(--ui-TC, #333333) !important;
-      line-height: normal !important;
-    }
-
-    .uni-icons {
-      font-size: 40rpx !important;
-    }
-
-    .is-disabled {
-      color: var(--ui-TC, #303030);
-    }
+  .profile {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 16px 16px 28px;
+    box-sizing: border-box;
+    color: var(--ui-TC);
   }
-
-  :deep(.disabled) {
-    opacity: 1;
+  .profile-card {
+    margin-bottom: 12px;
+    padding: 14px 16px 6px;
+    background: var(--ui-BG);
+    border: 1px solid var(--ui-Border);
+    border-radius: 16px;
   }
-
-  .gender-name {
-    font-size: 28rpx;
-    font-weight: 500;
-    line-height: normal;
-    color: var(--ui-TC, #303030);
+  .profile-hero {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px;
   }
-
-  .title-box {
-    font-size: 28rpx;
-    font-weight: 500;
-    color: var(--ui-TC-1, #525252);
-    line-height: 100rpx;
-  }
-
-  .logout-btn {
-    width: 710rpx;
-    height: 80rpx;
-    background: linear-gradient(90deg, var(--ui-BG-Main), var(--ui-BG-Main-gradient));
-    border-radius: 40rpx;
-    font-size: 30rpx;
-    font-weight: 500;
-    color: var(--ui-BG-Main-TC, $white);
-  }
-
-  .radio-dark {
-    filter: grayscale(100%);
-    filter: gray;
-    opacity: 0.4;
-  }
-
-  .content-img {
+  .profile-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 60px;
+    width: 60px;
+    height: 60px;
     border-radius: 50%;
-  }
-  .header-box-content {
-    position: relative;
-    width: 160rpx;
-    height: 160rpx;
     overflow: hidden;
-    border-radius: 50%;
+    background: var(--ui-BG-1);
+    border: 1px solid var(--ui-Border);
   }
-  .avatar-action {
-    position: absolute;
-    left: 50%;
-    transform: translateX(-50%);
-    bottom: 0;
-    z-index: 1;
-    width: 160rpx;
-    height: 46rpx;
-    background: rgba(#000000, 0.3);
-
-    .avatar-action-btn {
-      width: 160rpx;
-      height: 46rpx;
-      font-weight: 500;
-      font-size: 24rpx;
-      color: #ffffff;
-    }
+  .profile-avatar image { width: 100%; height: 100%; }
+  .profile-identity { min-width: 0; }
+  .profile-name, .profile-title {
+    display: block;
+    font-size: 16px;
+    font-weight: 650;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
   }
-
-  // 绑定项
-  .account-list {
-    background-color: var(--ui-BG, #fff);
-    height: 100rpx;
-    padding: 0 20rpx;
-
-    .list-img {
-      width: 40rpx;
-      height: 40rpx;
-      margin-right: 10rpx;
-    }
-
-    .list-name {
-      font-size: 28rpx;
-      color: var(--ui-TC, #303030);
-    }
-
-    .info {
-      .avatar {
-        width: 38rpx;
-        height: 38rpx;
-        border-radius: 50%;
-        overflow: hidden;
-      }
-
-      .name {
-        font-size: 28rpx;
-        font-weight: 400;
-        color: var(--ui-TC-2, #777777);
-      }
-    }
-
-    .bind-box {
-      width: 100rpx;
-      height: 50rpx;
-      line-height: normal;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      font-size: 24rpx;
-
-      .bind-btn {
-        width: 100%;
-        height: 100%;
-        border-radius: 25rpx;
-        background: var(--ui-BG-2, #f4f4f4);
-        color: var(--ui-TC-2, #777777);
-      }
-      .relieve-btn {
-        width: 100%;
-        height: 100%;
-        border-radius: 25rpx;
-        background: var(--ui-BG-Main-opacity-1);
-        color: var(--ui-BG-Main);
-      }
-    }
+  .profile-title { margin-bottom: 4px; }
+  .profile-action, .profile-picker, .profile-retry {
+    color: var(--shop-accent-text);
+    font-size: 14px;
+    min-height: 44px;
   }
-
-  .list-border {
-    font-size: 28rpx;
-    font-weight: 400;
-    color: var(--ui-TC, #303030);
-    border-bottom: 2rpx solid var(--ui-Border, #eeeeee);
-  }
-
-  image {
+  .profile-row {
+    display: grid;
+    grid-template-columns: minmax(0, 33%) minmax(0, 1fr);
+    gap: 10px;
+    align-items: center;
+    padding: 6px 0;
+    min-height: 52px;
     width: 100%;
-    height: 100%;
+    box-sizing: border-box;
+    border-top: 1px solid var(--ui-Border);
   }
+  .profile-title + .profile-row { border-top: 0; }
+  .profile-label, .profile-value {
+    min-width: 0;
+    text-align: left;
+    font-size: 14px;
+    line-height: 1.35;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .profile-value { text-align: right; color: var(--ui-TC-1); }
+  .profile-input {
+    min-width: 0;
+    height: 42px;
+    padding: 0 10px;
+    color: var(--ui-TC);
+    font-size: 14px;
+    background: var(--ui-Input-BG);
+    border: 1px solid var(--ui-Input-Border);
+    border-radius: 9px;
+  }
+  .profile-placeholder { color: var(--ui-TC-2); }
+  .profile-choice { display: flex; flex-wrap: wrap; gap: 4px 9px; }
+  .profile-option {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    min-height: 40px;
+    color: var(--ui-TC);
+    font-size: 14px;
+  }
+  .profile-option radio { transform: scale(.75); }
+  .profile-picker { display: flex; align-items: center; justify-content: space-between; }
+  .profile-retry { justify-content: flex-start; text-align: left; white-space: normal; line-height: 1.35; }
+  .age-status {
+    padding: 6px 9px;
+    border-radius: 8px;
+    background: var(--ui-BG-1);
+    color: var(--ui-TC-1);
+    font-size: 14px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+  .age-status--verified {
+    color: var(--shop-accent-text);
+  }
+  .profile-nav { grid-template-columns: minmax(0, 33%) minmax(0, 1fr) auto; }
+  .profile-chevron { color: var(--shop-accent-text); font-size: 21px; }
+  .profile-footer { padding-top: 4px; }
+  .profile-save {
+    width: 100%;
+    min-height: 46px;
+    border-radius: 11px;
+    padding: 10px 16px;
+    color: var(--ui-BG-Main-TC);
+    background: var(--ui-BG-Main);
+    font-size: 15px;
+    font-weight: 650;
+  }
+  .profile-save[disabled] { opacity: .6; }
 </style>

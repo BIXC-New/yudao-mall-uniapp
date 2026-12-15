@@ -1,4 +1,11 @@
 {
+  "修改头像": "Change photo",
+  "基本资料": "Profile",
+  "账号安全": "Account security",
+  "已达到购买年龄": "Age requirement met",
+  "已登记，未达到购买年龄": "Recorded; age requirement not met",
+  "年龄状态暂不可用": "Age status unavailable",
+  "个人资料暂时加载不出来": "Could not load your profile",
   "暮雪商城": "Muxue Store",
   "注册新账号": "Create account",
   "年龄确认": "Age confirmation",
