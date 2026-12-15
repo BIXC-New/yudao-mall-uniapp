@@ -26,6 +26,13 @@ export function registeredRequestAllowed(url, data) {
   return true;
 }
 
+// Only channels whose complete client + server flow is supported may be displayed.
+export function storefrontPaymentChannels(response, orderType) {
+  if (orderType === 'recharge' || response?.code !== 0) return [];
+  const channels = response.data?.channelCodes;
+  return Array.isArray(channels) && channels.includes('wallet') ? ['wallet'] : [];
+}
+
 export function storefrontShareUrl(link, query, appKey) {
   if (!link || !pageKeyValid(appKey)) return '';
   const [withoutHash, hash] = link.split('#', 2);

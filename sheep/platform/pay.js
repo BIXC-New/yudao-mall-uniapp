@@ -28,7 +28,7 @@ export default class SheepPay {
   }
 
   async payAction() {
-    if (storefront.value && this.payment !== 'wallet') return this.payResult('fail');
+    if (storefront.value && (this.payment !== 'wallet' || this.orderType === 'recharge')) return this.payResult('fail');
     const payAction = {
       WechatOfficialAccount: {
         wechat: () => this.wechatOfficialAccountPay(),
@@ -61,10 +61,14 @@ export default class SheepPay {
 
   // 预支付
   async prepay(channel, returnUrl, displayMode) {
+    if (storefront.value && (channel !== 'wallet' || this.orderType === 'recharge')) {
+      this.payResult('fail');
+      return {};
+    }
     const data = {
       id: this.id,
       channelCode: channel,
-      channelExtras: {},
+      ...(!storefront.value && { channelExtras: {} }),
       ...(returnUrl && { returnUrl }),
       ...(displayMode && { displayMode }),
     };
@@ -370,7 +374,7 @@ export function goBindWeixin() {
 
 // 获取微信支付渠道码
 export function getWeixinPayChannelCode() {
-  if (storefront.value) return channels.includes('wallet') ? [{ ...payMethods[2], disabled: false }] : [];
+  if (storefront.value) return '';
   const platform = sheep.$platform.name;
   switch (platform) {
     case 'WechatOfficialAccount':

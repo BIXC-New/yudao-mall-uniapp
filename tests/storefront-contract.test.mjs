@@ -44,3 +44,14 @@ test('public share URLs retain the current app key and do not reuse stale target
     'spm=fixture','shop-b'),'https://example.invalid/shop?campaign=winter&appKey=shop-b&spm=fixture');
   assert.equal(storefrontShareUrl('', 'spm=fixture','shop-b'),'');
 });
+
+test('registered checkout only offers supported channels from the current order response', async () => {
+  const { storefrontPaymentChannels } = await import('../sheep/helper/storefront-contract.mjs');
+  assert.deepEqual(storefrontPaymentChannels({ code: 0, data: { channelCodes: ['wx_lite','wallet','wallet','mock'] } }, 'goods'), ['wallet']);
+  for (const response of [null, { code: 403, data: { channelCodes: ['wallet'] } },
+    { code: 0, data: { channelCodes: ['wx_lite'] } }, { code: 0, data: ['wallet'] },
+    { code: 0, data: { channelCodes: 'wallet' } }, { code: 0, data: { channelCodes: [] } }]) {
+    assert.deepEqual(storefrontPaymentChannels(response, 'goods'), []);
+  }
+  assert.deepEqual(storefrontPaymentChannels({ code: 0, data: { channelCodes: ['wallet'] } }, 'recharge'), []);
+});

@@ -15,7 +15,7 @@
       <!-- 支付方式 -->
       <view class="modal-content ss-flex-1">
         <view class="pay-title ss-p-l-30 ss-m-y-30">{{ t('选择支付方式') }}</view>
-        <view v-if="(storefront || registeredStorefront) && state.payStatus === 1 && !state.payMethods.length" class="ss-p-30">{{ t(registeredStorefront ? '暂无可用支付方式，订单已保留' : '网页暂无可用支付方式，订单已保留') }}</view>
+        <view v-if="(storefront || registeredStorefront) && state.payStatus === 1 && !state.loadingMethods && !state.payMethods.length" class="ss-p-30">{{ t(registeredStorefront ? '暂无可用支付方式，订单已保留' : '网页暂无可用支付方式，订单已保留') }}</view>
         <radio-group @change="onTapPay">
           <label class="pay-type-item" v-for="item in state.payMethods" :key="item.title">
             <view
@@ -80,9 +80,12 @@
   import { storefront as registeredStorefront } from '@/sheep/helper/storefront';
   import { t } from '@/sheep/i18n';
   import { computed, reactive } from 'vue';
-  import { onLoad } from '@dcloudio/uni-app';
+  import { onLoad, onUnload } from '@dcloudio/uni-app';
   import sheep from '@/sheep';
   import { fen2yuan, useDurationTime } from '@/sheep/hooks/useGoods';
+  import { prepareStorefront } from '@/sheep/request';
+  import { storefrontPaymentChannels } from '@/sheep/helper/storefront-contract.mjs';
+  import OrderApi from '@/sheep/api/trade/order';
   import PayOrderApi from '@/sheep/api/pay/order';
   import PayChannelApi from '@/sheep/api/pay/channel';
   import { getPayMethods, goPayResult } from '@/sheep/platform/pay';
@@ -99,7 +102,10 @@
     payMethods: [], // 可选的支付方式
     payment: '', // 选中的支付方式
     paying: false,
+    loadingMethods: false,
   });
+
+  let methodsRequest = 0;
 
   async function onPay() {
     if (state.payStatus !== 1 || state.paying || ((storefront || registeredStorefront) && !state.payMethods.length)) return;
@@ -112,9 +118,11 @@
       return;
     }
 
+    const payment = state.payment;
+    const methodRevision = methodsRequest;
     state.paying = true;
     try {
-      if (state.payment === 'wallet') {
+      if (payment === 'wallet') {
         const confirmed = await new Promise((resolve) => {
           showThemedModal({
             title: t('提示'),
@@ -125,7 +133,11 @@
         });
         if (!confirmed) return;
       }
-      await sheep.$platform.pay(state.payment, state.orderType, state.orderInfo.id).completion;
+      if (registeredStorefront.value &&
+          (methodRevision !== methodsRequest || state.payStatus !== 1 ||
+           useDurationTime(state.orderInfo.expireTime).ms <= 0 ||
+           !state.payMethods.some((item) => !item.disabled && item.value === payment))) return;
+      await sheep.$platform.pay(payment, state.orderType, state.orderInfo.id).completion;
     } finally {
       state.paying = false;
     }
@@ -162,7 +174,8 @@
 
   // 切换支付方式
   function onTapPay(e) {
-    state.payment = e.detail.value;
+    const value = e.detail.value;
+    if (state.payMethods.some((item) => !item.disabled && item.value === value)) state.payment = value;
   }
 
   // 设置支付订单信息
@@ -182,17 +195,38 @@
 
   // 获得支付方式
   async function setPayMethods() {
-    const { data, code } = await PayChannelApi.getEnableChannelCodeList(state.orderInfo.appId);
-    if (code !== 0) {
-      return;
+    const revision = ++methodsRequest;
+    state.loadingMethods = true;
+    const id = state.orderInfo.id;
+    // Resolve the app before choosing an endpoint, including direct cashier links.
+    await prepareStorefront();
+    if (revision !== methodsRequest) return;
+    const scoped = !!registeredStorefront.value;
+    if (scoped) {
+      state.payMethods = [];
+      state.payment = '';
     }
-    state.payMethods = getPayMethods(Array.isArray(data) ? data : []);
+    const response = await (
+      scoped
+        ? OrderApi.getStorefrontPaymentChannels(id)
+        : PayChannelApi.getEnableChannelCodeList(state.orderInfo.appId)
+    ).catch(() => null);
+    if (revision !== methodsRequest) return;
+    state.loadingMethods = false;
+    if (state.payStatus !== 1 || state.orderInfo.id !== id) return;
+    if (!scoped && response?.code !== 0) return;
+    const channels = scoped
+      ? storefrontPaymentChannels(response, state.orderType)
+      : (Array.isArray(response.data) ? response.data : []);
+    state.payMethods = getPayMethods(channels);
     state.payment = state.payMethods.some((item) => !item.disabled && item.value === state.payment)
       ? state.payment
       : (state.payMethods.find((item) => item.value && !item.disabled)?.value || '');
   }
 
   onWebLocaleRefresh(() => state.payStatus === 1 && setPayMethods());
+
+  onUnload(() => { methodsRequest++; });
 
   onLoad((options) => {
     if (
