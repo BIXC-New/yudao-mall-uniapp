@@ -2,12 +2,8 @@
 <template>
   <!-- 商品卡片 -->
   <view>
-    <view
-      v-if="state.loaded && !state.goodsList.length"
-      class="ss-p-30 ui-TC-2"
-      style="text-align: center"
-      >{{ t('好物正在准备中，试试搜索或浏览分类') }}</view
-    >
+    <view v-if="!hideEmpty && loaded && !state.goodsList.length" class="ss-p-30 ui-TC-2"
+      style="text-align: center">{{ t('好物正在准备中，试试搜索或浏览分类') }}</view>
     <!-- 布局1. 单列大图（上图，下内容）-->
     <view
       v-if="layoutType === LayoutTypeEnum.ONE_COL_BIG_IMG && state.goodsList.length"
@@ -25,8 +21,8 @@
           :goodsFields="data.fields"
           :tagStyle="data.badge"
           :data="item"
-          :titleColor="data.fields.name?.color"
-          :subTitleColor="data.fields.introduction.color"
+          :titleColor="data.fields?.name?.color"
+          :subTitleColor="data.fields?.introduction?.color"
           :topRadius="data.borderRadiusTop"
           :bottomRadius="data.borderRadiusBottom"
           @click="sheep.$router.go('/pages/goods/index', { id: item.id })"
@@ -50,7 +46,7 @@
         <view
           class="left-list"
           :style="[{ paddingRight: data.space + 'rpx', marginBottom: data.space + 'px' }]"
-          v-for="item in state.leftGoodsList"
+          v-for="item in leftGoodsList"
           :key="item.id"
         >
           <s-goods-column
@@ -59,13 +55,12 @@
             :goodsFields="data.fields"
             :tagStyle="data.badge"
             :data="item"
-            :titleColor="data.fields.name?.color"
-            :subTitleColor="data.fields.introduction.color"
+            :titleColor="data.fields?.name?.color"
+            :subTitleColor="data.fields?.introduction?.color"
             :topRadius="data.borderRadiusTop"
             :bottomRadius="data.borderRadiusBottom"
             :titleWidth="330 - marginLeft - marginRight"
             @click="sheep.$router.go('/pages/goods/index', { id: item.id })"
-            @getHeight="calculateGoodsColumn($event, 'left')"
           >
             <!-- 购买按钮 -->
             <template v-slot:cart>
@@ -80,7 +75,7 @@
         <view
           class="right-list"
           :style="[{ paddingLeft: data.space + 'rpx', marginBottom: data.space + 'px' }]"
-          v-for="item in state.rightGoodsList"
+          v-for="item in rightGoodsList"
           :key="item.id"
         >
           <s-goods-column
@@ -89,13 +84,12 @@
             :goodsFields="data.fields"
             :tagStyle="data.badge"
             :data="item"
-            :titleColor="data.fields.name?.color"
-            :subTitleColor="data.fields.introduction.color"
+            :titleColor="data.fields?.name?.color"
+            :subTitleColor="data.fields?.introduction?.color"
             :topRadius="data.borderRadiusTop"
             :bottomRadius="data.borderRadiusBottom"
             :titleWidth="330 - marginLeft - marginRight"
             @click="sheep.$router.go('/pages/goods/index', { id: item.id })"
-            @getHeight="calculateGoodsColumn($event, 'right')"
           >
             <!-- 购买按钮 -->
             <template v-slot:cart>
@@ -125,8 +119,8 @@
           :goodsFields="data.fields"
           :data="item"
           :tagStyle="data.badge"
-          :titleColor="data.fields.name?.color"
-          :subTitleColor="data.fields.introduction.color"
+          :titleColor="data.fields?.name?.color"
+          :subTitleColor="data.fields?.introduction?.color"
           :topRadius="data.borderRadiusTop"
           :bottomRadius="data.borderRadiusBottom"
           @tap="sheep.$router.go('/pages/goods/index', { id: item.id })"
@@ -144,11 +138,11 @@
 </template>
 
 <script setup>
-  import { t } from '@/sheep/i18n';
+  import { getLocale, t } from '@/sheep/i18n';
   /**
    * 商品卡片
    */
-  import { computed, reactive, onMounted } from 'vue';
+  import { computed, reactive, ref, watch, onBeforeUnmount } from 'vue';
   import sheep from '@/sheep';
   import SpuApi from '@/sheep/api/product/spu';
   import OrderApi from '@/sheep/api/trade/order';
@@ -165,12 +159,12 @@
   };
 
   const state = reactive({
-    loaded: false,
     goodsList: [],
-    leftGoodsList: [],
-    rightGoodsList: [],
   });
+  const emit = defineEmits(['catalog-status']);
+  const loaded = ref(false);
   const props = defineProps({
+    hideEmpty: Boolean,
     data: {
       type: Object,
       default: () => ({}),
@@ -181,89 +175,67 @@
     },
   });
 
-  const { layoutType, btnBuy, spuIds } = props.data || {};
-  const { marginLeft, marginRight } = props.styles || {};
+  const layoutType = computed(() => Object.values(LayoutTypeEnum).includes(props.data?.layoutType)
+    ? props.data.layoutType : LayoutTypeEnum.TWO_COL);
+  const btnBuy = computed(() => props.data?.btnBuy || {});
+  const marginLeft = computed(() => Number(props.styles?.marginLeft) || 0);
+  const marginRight = computed(() => Number(props.styles?.marginRight) || 0);
+  const leftGoodsList = computed(() => state.goodsList.filter((_, index) => index % 2 === 0));
+  const rightGoodsList = computed(() => state.goodsList.filter((_, index) => index % 2 === 1));
 
   // 购买按钮样式
   const buyStyle = computed(() => {
-    if (btnBuy.type === 'text') {
+    if (btnBuy.value.type === 'text') {
       // 文字按钮：线性渐变背景颜色
       return {
-        background: `linear-gradient(to right, ${btnBuy.bgBeginColor}, ${btnBuy.bgEndColor})`,
+        background: `linear-gradient(to right, ${btnBuy.value.bgBeginColor}, ${btnBuy.value.bgEndColor})`,
       };
     }
-    if (btnBuy.type === 'img') {
+    if (btnBuy.value.type === 'img') {
       // 图片按钮
       return {
         width: '54rpx',
         height: '54rpx',
-        background: `url(${sheep.$url.cdn(btnBuy.imgUrl)}) no-repeat`,
+        background: `url(${sheep.$url.cdn(btnBuy.value.imgUrl)}) no-repeat`,
         backgroundSize: '100% 100%',
       };
     }
   });
 
-  //region 商品瀑布流布局
-  // 下一个要处理的商品索引
-  let count = 0;
-  // 左列的高度
-  let leftHeight = 0;
-  // 右列的高度
-  let rightHeight = 0;
-
-  /**
-   * 计算商品在左列还是右列
-   * @param height 商品的高度
-   * @param where 添加到哪一列
-   */
-  function calculateGoodsColumn(height = 0, where = 'left') {
-    // 处理完
-    if (!state.goodsList[count]) return;
-    // 增加列的高度
-    if (where === 'left') leftHeight += height;
-    if (where === 'right') rightHeight += height;
-    // 添加到矮的一列
-    if (leftHeight <= rightHeight) {
-      state.leftGoodsList.push(state.goodsList[count]);
-    } else {
-      state.rightGoodsList.push(state.goodsList[count]);
+  const ids = computed(() => Array.isArray(props.data?.spuIds) ? props.data.spuIds.join(',') : '');
+  let requestId = 0;
+  onBeforeUnmount(() => { requestId++; });
+  watch([ids, getLocale], async ([spuIds]) => {
+    const request = ++requestId;
+    state.goodsList = [];
+    loaded.value = false;
+    if (!spuIds) {
+      loaded.value = true;
+      emit('catalog-status', 'empty');
+      return;
     }
-    // 计数
-    count++;
-  }
-
-  //endregion
-
-  /**
-   * 根据商品编号列表，获取商品列表
-   * @param ids 商品编号列表
-   * @return {Promise<undefined>} 商品列表
-   */
-  async function getGoodsListByIds(ids) {
-    const { data } = await SpuApi.getSpuListByIds(ids);
-    return data;
-  }
-
-  // 初始化
-  onMounted(async () => {
-    // 加载商品列表
-    state.goodsList = (spuIds?.length ? await getGoodsListByIds(spuIds.join(',')) : []) || [];
-    state.loaded = true;
-    // 拼接结算信息（营销）
-    await OrderApi.getSettlementProduct(state.goodsList.map((item) => item.id).join(',')).then(
-      (res) => {
-        if (res.code !== 0) {
-          return;
+    emit('catalog-status', 'loading');
+    try {
+      const result = await SpuApi.getSpuListByIds(spuIds);
+      if (request !== requestId) return;
+      if (result?.code !== 0 || !Array.isArray(result.data)) throw new Error('catalog');
+      state.goodsList = result.data;
+      loaded.value = true;
+      emit('catalog-status', state.goodsList.length ? 'ready' : 'empty');
+      if (state.goodsList.length) {
+        // 优惠价是附加信息，不阻塞基础商品展示。
+        const offers = await OrderApi.getSettlementProduct(state.goodsList.map((item) => item.id).join(','));
+        if (request === requestId && offers?.code === 0 && Array.isArray(offers.data)) {
+          appendSettlementProduct(state.goodsList, offers.data);
         }
-        appendSettlementProduct(state.goodsList, res.data);
-      },
-    );
-    // 只有双列布局时需要
-    if (layoutType === LayoutTypeEnum.TWO_COL) {
-      // 分列
-      calculateGoodsColumn();
+      }
+    } catch {
+      if (request === requestId && !state.goodsList.length) {
+        loaded.value = true;
+        emit('catalog-status', 'error');
+      }
     }
-  });
+  }, { immediate: true });
 </script>
 
 <style lang="scss" scoped>

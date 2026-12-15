@@ -8,6 +8,7 @@ const SpuApi = {
       method: 'GET',
       params: { ids },
       custom: {
+        isToken: false,
         showLoading: false,
         showError: false,
       },
@@ -32,6 +33,7 @@ const SpuApi = {
       method: 'GET',
       params,
       custom: {
+        isToken: false,
         showLoading: false,
         showError: false,
       },
@@ -44,6 +46,7 @@ const SpuApi = {
       method: 'GET',
       params: { id },
       custom: {
+        isToken: false,
         showLoading: false,
         showError: false,
       },

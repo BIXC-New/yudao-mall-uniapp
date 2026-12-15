@@ -3,7 +3,7 @@
  * @description api模块管理，loading配置，请求拦截，错误处理
  */
 
-import { gateAction } from '@/sheep/helper/age-policy.mjs';
+import { gateAction, isCatalogRead } from '@/sheep/helper/age-policy.mjs';
 import Request from 'luch-request';
 import { getLocaleHeaders, localizeServerMessage, t, waitForMallLocale } from '@/sheep/i18n';
 import { apiAllowed, apiPath, baseUrl, sslVerify, tenantId } from '@/sheep/config';
@@ -17,10 +17,9 @@ import { getTerminal } from '@/sheep/helper/const';
 
 function handleGate(config, code) {
   const user = $store('user');
-  const action = gateAction(config?.url, code, user.isLogin);
+  const action = gateAction(config?.url, code, user.isLogin, config?.method);
   if (!action) return false;
   const modal = $store('modal');
-  if (config.method === 'GET' && /^\/(product|promotion|trade)\//.test(config.url)) modal.catalogBlocked = true;
   if (action === 'LOGIN' && !modal.auth) modal.auth = 'smsLogin';
   return true;
 }
@@ -155,6 +154,9 @@ http.interceptors.response.use(
 
     // 自定义处理【error 错误提示】：如果需要显示错误提示，则显示错误提示
     if (response.data.code !== 0) {
+      if (response.data.code === 401 && isCatalogRead(response.config.url, response.config.method)) {
+        return { code: 401 };
+      }
       if (handleGate(response.config, response.data.code)) return { code: response.data.code };
       if (response.data.code === 401 && !getAccessToken()) return { code: 401 };
       // 特殊：如果 401 错误码，则跳转到登录页 or 刷新令牌
@@ -246,7 +248,12 @@ http.interceptors.response.use(
         error.config.custom.showLoading && closeLoading();
         return credentialFailure(error);
       }
-      if (handleGate(error.config, error.data?.code ?? error.statusCode)) {
+      const code = error.data?.code ?? error.statusCode;
+      if (code === 401 && isCatalogRead(error.config.url, error.config.method)) {
+        error.config.custom.showLoading && closeLoading();
+        return { code: 401 };
+      }
+      if (handleGate(error.config, code)) {
         error.config.custom.showLoading && closeLoading();
         return { code: error.data?.code ?? error.statusCode };
       }

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ageError, ageResult, gateAction, validBirthday } from '../sheep/helper/age-policy.mjs';
+import { ageError, ageResult, gateAction, isCatalogRead, validBirthday } from '../sheep/helper/age-policy.mjs';
 import { sendPassword } from '../sheep/api/member/password-envelope.mjs';
 
 test('date shape rejects future and invalid calendar dates, not a local age decision', () => {
@@ -21,8 +21,18 @@ test('the server alone can verify age; missing or malformed decisions are blocke
     assert.equal(ageResult(result).status, 'ERROR');
   }
 });
-test('anonymous catalog prompts once; auth, legal, setup and age calls never recursively gate', () => {
-  assert.equal(gateAction('/product/spu/page', 401, false), 'LOGIN');
+test('public catalog, auth and setup do not trigger login; private actions still do', () => {
+  for (const path of ['/product/spu/page', '/product/spu/get-detail?id=7', '/product/category/list',
+    '/trade/order/settlement-product', '/promotion/activity/list-by-spu-id']) {
+    assert.equal(isCatalogRead(path), true);
+    assert.equal(gateAction(path, 401, false), '');
+  }
+  for (const path of ['/trade/cart/add', '/trade/order/settlement', '/trade/order/create',
+    '/member/user/get', '/product/favorite/page']) {
+    assert.equal(isCatalogRead(path), false);
+    assert.equal(gateAction(path, 401, false), 'LOGIN');
+  }
+  assert.equal(isCatalogRead('/product/spu/page', 'POST'), false);
   assert.equal(gateAction('/trade/cart/add', 1004001005, true), '');
   assert.equal(gateAction('/trade/order/create', 1004001006, true), '');
   for (const path of ['/member/auth/login', '/member/auth/age-policy', '/member/user/age-status',

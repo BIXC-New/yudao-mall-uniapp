@@ -422,7 +422,7 @@
     try {
       const res = await SpuApi.getSpuDetail(state.goodsId);
       if (request !== productRequest) return;
-      if (!res) throw new Error('catalog');
+      if (!res || res.code === 401 || res.code === 403) throw new Error('catalog');
       if (res.code !== 0 || !res.data) {
         if (!quiet) state.goodsInfo = null;
         return;

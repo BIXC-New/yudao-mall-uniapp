@@ -15,9 +15,7 @@
     <view v-else-if="!blocks.length" class="discover">
       <view class="discover__hero">
         <view class="discover__orbit" aria-hidden="true"><view /><view /><view /></view>
-        <view class="discover__edition"><view />{{ t('探索商城') }}</view>
         <text class="discover__title">{{ t('慢慢逛，认真选') }}</text>
-        <text class="discover__subtitle">{{ t('从分类开始，或直接搜你想找的商品。') }}</text>
         <view class="discover__actions">
           <button class="ss-reset-button discover__primary" hover-class="discover__press" @tap="goCategory">
             {{ t('按分类逛') }} <text class="cicon-forward discover__arrow" aria-hidden="true" />
@@ -27,52 +25,9 @@
           </button>
         </view>
       </view>
-
-      <view class="discover__section">
-        <view class="discover__heading">
-          <view class="discover__heading-text">
-            <text class="discover__marker" aria-hidden="true">01</text>
-            <text class="discover__heading-title">{{ t('逛逛商品') }}</text>
-          </view>
-          <button class="ss-reset-button discover__link" hover-class="discover__press" @tap="goGoods">
-            {{ t('查看全部') }} <text class="cicon-forward" aria-hidden="true" />
-          </button>
-        </view>
-        <view v-if="fallbackStatus === 'ready'" class="discover__grid">
-          <button
-            v-for="product in fallbackProducts" :key="product.id"
-            class="ss-reset-button discover__product"
-            hover-class="discover__press" @tap="goDetail(product.id)"
-          >
-            <view class="discover__product-media">
-              <image
-                v-if="product.picUrl && badPictures[product.id] !== product.picUrl"
-                class="discover__product-photo" :src="sheep.$url.cdn(product.picUrl)"
-                mode="aspectFill" lazy-load @error="badPictures[product.id] = product.picUrl"
-              />
-              <text v-else class="discover__product-placeholder" aria-hidden="true">·</text>
-            </view>
-            <view class="discover__product-content">
-              <text class="discover__product-name">{{ product.name }}</text>
-              <view class="discover__product-bottom">
-                <text v-if="product.price != null" class="discover__product-price">￥{{ fen2yuan(product.price) }}</text>
-                <text class="cicon-forward" aria-hidden="true" />
-              </view>
-            </view>
-          </button>
-        </view>
-        <s-shop-state
-          v-else
-          :loading="fallbackStatus === 'loading'"
-          :error="fallbackStatus === 'error'"
-          :title="t(fallbackStatus === 'loading' ? '正在加载商品' : fallbackStatus === 'error' ? '商品暂时加载不出来' : '暂时没有可展示的商品')"
-          :action="fallbackStatus === 'error' ? t('重试') : ''"
-          @action="loadFallbackProducts(fallbackLocale)"
-        />
-      </view>
     </view>
     <view v-else class="discover__decorated">
-      <template v-for="(item, index) in blocks" :key="index">
+      <template v-for="(item, index) in blocks" :key="catalogRevision + ':' + index">
         <view v-if="showQuickLinks && index === quickLinkPosition" class="discover__quick">
           <button
             v-if="!hasSearch"
@@ -93,10 +48,54 @@
             <s-block-item :type="item.id" :data="leadBlockData(item)" :styles="leadBlockStyle(item)" />
           </s-block>
         </view>
-        <s-block v-else :styles="item.property.style">
-          <s-block-item :type="item.id" :data="item.property" :styles="item.property.style" />
+        <s-block v-else :styles="item.property?.style">
+          <s-block-item
+            :type="item.id" :data="item.property || {}" :styles="item.property?.style || {}"
+            catalog-fallback @catalog-status="setCatalogStatus(index, $event)"
+          />
         </s-block>
       </template>
+    </view>
+    <view v-if="fallbackLocale" class="discover discover__section">
+      <view class="discover__heading">
+        <view class="discover__heading-text">
+          <text class="discover__heading-title">{{ t('逛逛商品') }}</text>
+        </view>
+        <button class="ss-reset-button discover__link" hover-class="discover__press" @tap="goGoods">
+          {{ t('查看全部') }} <text class="cicon-forward" aria-hidden="true" />
+        </button>
+      </view>
+      <view v-if="fallbackStatus === 'ready'" class="discover__grid">
+        <button
+          v-for="product in fallbackProducts" :key="product.id"
+          class="ss-reset-button discover__product"
+          hover-class="discover__press" @tap="goDetail(product.id)"
+        >
+          <view class="discover__product-media">
+            <image
+              v-if="product.picUrl && badPictures[product.id] !== product.picUrl"
+              class="discover__product-photo" :src="sheep.$url.cdn(product.picUrl)"
+              mode="aspectFill" lazy-load @error="badPictures[product.id] = product.picUrl"
+            />
+            <text v-else class="discover__product-placeholder" aria-hidden="true">·</text>
+          </view>
+          <view class="discover__product-content">
+            <text class="discover__product-name">{{ product.name }}</text>
+            <view class="discover__product-bottom">
+              <text v-if="product.price != null" class="discover__product-price">￥{{ fen2yuan(product.price) }}</text>
+              <text class="cicon-forward" aria-hidden="true" />
+            </view>
+          </view>
+        </button>
+      </view>
+      <s-shop-state
+        v-else
+        :loading="fallbackStatus === 'loading'"
+        :error="fallbackStatus === 'error'"
+        :title="t(fallbackStatus === 'loading' ? '正在加载商品' : fallbackStatus === 'error' ? '商品暂时加载不出来' : '暂时没有可展示的商品')"
+        :action="fallbackStatus === 'error' ? t('重试') : ''"
+        @action="loadFallbackProducts(fallbackLocale)"
+      />
     </view>
   </s-layout>
 </template>
@@ -121,7 +120,25 @@
   );
   const templateReady = computed(() => appStore.templateLocale === getLocale());
   const template = computed(() => themePage(appStore.localizedTemplate.home || {}, followTheme.value));
-  const blocks = computed(() => template.value.components || []);
+  const blocks = computed(() => {
+    const components = template.value.components;
+    return Array.isArray(components) ? components.filter((item) => item?.id) : [];
+  });
+  const catalogRevision = ref(0);
+  const catalogStatus = ref({});
+  const productBlocks = computed(() => blocks.value.flatMap(({ id }, index) =>
+    id === 'ProductCard' || id === 'ProductList' ? [index] : [],
+  ));
+  watch(blocks, () => {
+    catalogRevision.value++;
+    catalogStatus.value = {};
+  }, { flush: 'sync' });
+  function setCatalogStatus(index, status) {
+    if (productBlocks.value.includes(index)) catalogStatus.value[index] = status;
+  }
+  const needsCatalog = computed(() => productBlocks.value.every((index) =>
+    ['empty', 'error'].includes(catalogStatus.value[index]),
+  ));
   const hasSearch = computed(() => blocks.value.some(({ id }) => id === 'SearchBar')
     || (Array.isArray(template.value.navigationBar?.list)
       && template.value.navigationBar.list.some(({ type }) => type === 'search')));
@@ -153,7 +170,7 @@
   const fallbackStatus = ref('loading');
   const fallbackLocale = computed(() => {
     const locale = getLocale();
-    return appStore.templateLocale === locale && !blocks.value.length ? locale : '';
+    return appStore.templateLocale === locale && needsCatalog.value ? locale : '';
   });
   let requestId = 0;
 
@@ -164,8 +181,8 @@
     try {
       const result = await SpuApi.getSpuPage({ pageNo: 1, pageSize: 8 });
       if (id !== requestId || fallbackLocale.value !== locale) return;
-      if (result?.code !== 0) throw new Error('catalog');
-      fallbackProducts.value = result?.data?.list || [];
+      if (result?.code !== 0 || !Array.isArray(result.data?.list)) throw new Error('catalog');
+      fallbackProducts.value = result.data.list;
       fallbackStatus.value = fallbackProducts.value.length ? 'ready' : 'empty';
     } catch {
       if (id === requestId && fallbackLocale.value === locale) fallbackStatus.value = 'error';
@@ -260,17 +277,9 @@
   }
   .discover__orbit view:nth-child(2) { top: 18rpx; right: 18rpx; width: 264rpx; height: 264rpx; opacity: .58; }
   .discover__orbit view:nth-child(3) { top: 35rpx; right: 35rpx; width: 228rpx; height: 228rpx; opacity: .36; }
-  .discover__edition {
-    display: flex; align-items: center; gap: 12rpx;
-    color: var(--shop-accent-text); font-size: 23rpx; font-weight: 650; letter-spacing: .07em;
-  }
-  .discover__edition view { width: 11rpx; height: 11rpx; border-radius: 50%; background: currentColor; }
   .discover__title {
     display: block; position: relative; margin: 23rpx 0 14rpx; max-width: 100%;
     font-size: 52rpx; font-weight: 700; line-height: 1.15; overflow-wrap: break-word;
-  }
-  .discover__subtitle {
-    display: block; max-width: 95%; color: var(--ui-TC-1); font-size: 27rpx; line-height: 1.5;
   }
   .discover__actions { display: flex; align-items: stretch; flex-wrap: wrap; gap: 14rpx; margin-top: 28rpx; }
   .discover__primary, .discover__secondary, .discover__quick-link, .discover__link {
@@ -286,7 +295,6 @@
   .discover__section { margin-top: 28rpx; }
   .discover__heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16rpx; margin-bottom: 12rpx; }
   .discover__heading-text { display: flex; align-items: center; gap: 12rpx; min-width: 0; }
-  .discover__marker { font-size: 23rpx; color: var(--shop-accent-text); font-variant-numeric: tabular-nums; }
   .discover__heading-title { color: var(--ui-TC); font-size: 34rpx; font-weight: 700; }
   .discover__link { padding: 0 8rpx; margin-left: auto; color: var(--shop-accent-text); min-width: 72px; }
   .discover__grid { display: flex; flex-wrap: wrap; align-items: stretch; column-gap: 20rpx; row-gap: 20rpx; }
@@ -340,8 +348,6 @@
     .web-storefront .discover { padding: 0; }
     .web-storefront .discover__hero { min-height: 265px; padding: 40px 48px; border-radius: 24px; }
     .web-storefront .discover__title { font-size: clamp(46px, 5.5vw, 78px); }
-    .web-storefront .discover__subtitle { font-size: 17px; max-width: 600px; }
-    .web-storefront .discover__edition { font-size: 14px; }
     .web-storefront .discover__orbit { top: -38px; right: -70px; transform: scale(1.62); }
     .web-storefront .discover__actions { display: none; }
     .web-storefront .discover__section { margin-top: 31px; }

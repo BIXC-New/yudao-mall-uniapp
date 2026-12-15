@@ -3,7 +3,6 @@ import { defineStore } from 'pinia';
 const modal = defineStore('modal', {
   state: () => ({
     auth: '', // 授权弹框 accountLogin|smsLogin|resetPassword|changeMobile|changePassword|changeUsername
-    catalogBlocked: false,
     wechatProfilePending: false, // Session-only; show after successful login.
     share: false, // 分享弹框
     menu: false, // 快捷菜单弹框

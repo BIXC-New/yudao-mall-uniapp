@@ -18,7 +18,22 @@ export function ageError(code) {
     1004001008: '请选择有效的出生日期',
   })[code];
 }
-export function gateAction(path, code, loggedIn) {
+const catalogReads = new Set([
+  '/product/category/list', '/product/category/list-by-ids',
+  '/product/spu/page', '/product/spu/list-by-ids', '/product/spu/get-detail',
+  '/product/comment/page', '/trade/order/settlement-product',
+  '/promotion/activity/list-by-spu-id', '/promotion/reward-activity/get',
+  '/promotion/coupon-template/list', '/promotion/coupon-template/list-by-ids',
+  '/promotion/coupon-template/page', '/promotion/coupon-template/get',
+]);
+
+export function isCatalogRead(path, method = 'GET') {
+  return method.toUpperCase() === 'GET' && typeof path === 'string' &&
+    catalogReads.has(path.split('?')[0]);
+}
+
+export function gateAction(path, code, loggedIn, method) {
+  if (isCatalogRead(path, method)) return '';
   if (!path || /^\/(member\/auth\/|member\/user\/(age-status|complete-age-profile)|system\/tenant\/|promotion\/(diy-|article\/)|trade\/config\/mall-language)/.test(path)) return '';
   if (!loggedIn && code === 401) return 'LOGIN';
   return '';

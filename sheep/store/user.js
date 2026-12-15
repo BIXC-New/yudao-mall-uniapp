@@ -84,7 +84,6 @@ const user = defineStore('user', {
     // 设置 token
     setToken(token = '', refreshToken = '') {
       if (token === '') {
-        modal().catalogBlocked = false;
         modal().wechatProfilePending = false;
         this.isLogin = false;
         uni.removeStorageSync('token');
@@ -135,17 +134,6 @@ const user = defineStore('user', {
       const token = uni.getStorageSync('token');
       if (!token || !this.isLogin) return;
       const gate = modal();
-      if (gate.catalogBlocked) {
-        gate.catalogBlocked = false;
-        const pages = getCurrentPages();
-        const page = pages[pages.length - 1];
-        // Never replay a POST, return URL, checkout payload or payment callback.
-        if (page?.route === 'pages/goods/index' && /^\d+$/.test(page.options?.id || '')) {
-          uni.reLaunch({ url: '/pages/goods/index?id=' + page.options.id });
-        } else if (['pages/index/index', 'pages/index/category', 'pages/goods/list'].includes(page?.route)) {
-          uni.reLaunch({ url: '/pages/index/index' });
-        }
-      }
       this.lastUpdateTime = 0;
       const profile = await this.updateUserData();
       if (token !== uni.getStorageSync('token')) return;
