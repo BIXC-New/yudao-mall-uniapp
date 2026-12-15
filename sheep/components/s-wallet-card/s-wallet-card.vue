@@ -54,6 +54,7 @@
    */
   import { computed } from 'vue';
   import sheep from '@/sheep';
+  import { t } from '@/sheep/i18n';
   import { fen2yuan } from '../../hooks/useGoods';
 
   // 接收参数

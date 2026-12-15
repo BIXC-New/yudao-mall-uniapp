@@ -21,27 +21,18 @@
         v-for="(item, index) in orderMap"
         :key="item.count"
         class="ss-reset-button order-action"
-        :aria-label="copy.labels[index]"
+        :aria-label="badges[item.count] ? copy.labels[index] + ' (' + badges[item.count] + ')' : copy.labels[index]"
         hover-class="order-pressed"
         @tap="sheep.$router.go(item.path, { type: item.value })"
       >
-        <uni-badge
-          class="uni-badge-left-margin"
-          :text="numData.orderCount[item.count]"
-          absolute="rightTop"
-          size="small"
-          :custom-style="{
-            backgroundColor: 'var(--ui-BG-Main)',
-            borderColor: 'var(--ui-BG-Main)',
-            color: 'var(--ui-BG-Main-TC, #ffffff)',
-          }"
-        >
+        <view class="order-icon" aria-hidden="true">
           <uni-icons
             :type="['wallet', 'shop', 'chat', 'refreshempty'][index]"
             size="22"
             color="var(--shop-accent-text)"
           />
-        </uni-badge>
+          <text v-if="badges[item.count]" class="order-badge">{{ badges[item.count] }}</text>
+        </view>
         <text class="order-label">{{ copy.labels[index] }}</text>
       </button>
     </view>
@@ -83,7 +74,14 @@
     },
   });
   // 设置角标
-  const numData = computed(() => sheep.$store('user').numData);
+  const badges = computed(() => {
+    const counts = sheep.$store('user').numData.orderCount;
+    return Object.fromEntries(orderMap.map(({ count }) => {
+      const value = counts?.[count];
+      const total = Number(value);
+      return [count, Number.isFinite(total) && total >= 1 ? (total > 99 ? '99+' : String(Math.floor(total))) : ''];
+    }));
+  });
   // 设置背景样式
   const style = computed(() => {
     // 直接从 props.styles 解构
@@ -139,6 +137,34 @@
     min-width: 0;
     padding: 14rpx 4rpx 8rpx;
     border-radius: 12rpx;
+  }
+  .order-icon {
+    position: relative;
+    display: flex;
+    flex: 0 0 24px;
+    width: 24px;
+    height: 24px;
+    align-items: center;
+    justify-content: center;
+  }
+  .order-badge {
+    position: absolute;
+    top: -2px;
+    left: 15px;
+    box-sizing: border-box;
+    min-width: 15px;
+    height: 15px;
+    padding: 0 3px;
+    border-radius: 10px;
+    background: var(--ui-BG-Main);
+    color: var(--ui-BG-Main-TC, #fff);
+    box-shadow: 0 0 0 1px var(--ui-BG);
+    font-size: 10px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 15px;
+    text-align: center;
+    white-space: nowrap;
   }
   .order-label {
     max-width: 100%;
