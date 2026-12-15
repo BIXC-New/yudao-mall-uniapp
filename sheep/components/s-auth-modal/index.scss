@@ -16,16 +16,16 @@
     text-align: center;
     font-size: 16px;
     font-weight: 600;
-    color: var(--ui-TC);
+    color: var(--shop-accent-text, var(--ui-TC));
     border-bottom: 2px solid var(--ui-BG-Main);
   }
   .head-title-active {
     color: var(--ui-TC-2);
-    font-weight: 400;
+    font-weight: 500;
     border-color: var(--ui-Border);
   }
   .head-subtitle {
-    font-size: 14px;
+    font-size: var(--auth-support-size, 14px);
     color: var(--ui-TC-2);
   }
 }
@@ -38,7 +38,7 @@
   line-height: 1.4;
   white-space: normal;
   overflow-wrap: anywhere;
-  font-size: 14px;
+  font-size: var(--auth-support-size, 14px);
   color: var(--shop-accent-text, var(--ui-TC));
   border-radius: 12px;
   &[disabled] { opacity: .6; }
@@ -74,5 +74,5 @@
   font-size: 16px;
   font-weight: 600;
   background: var(--ui-BG-Main);
-  color: var(--ui-BG-Main-TC);
+  color: var(--shop-action-text, var(--ui-BG-Main-TC));
 }
