@@ -1,5 +1,5 @@
 <template>
-  <view class="captcha">
+  <view class="captcha" :class="{ 'captcha--compact': compact }">
     <view class="captcha__head">
       <text>{{ t('安全验证') }}</text>
       <button class="ss-reset-button captcha__reload" :disabled="busy || loading"
@@ -14,7 +14,7 @@
           :style="{ left: (point / SLIDER_WIDTH * 100) + '%', width: (SLIDER_PIECE_WIDTH / SLIDER_WIDTH * 100) + '%' }" />
       </view>
       <text class="captcha__hint">{{ t('拖动滑块对齐拼图，然后登录') }}</text>
-      <slider :value="point" :max="SLIDER_MAX" :disabled="busy"
+      <slider class="captcha__slider" :value="point" :max="SLIDER_MAX" :disabled="busy"
         :aria-label="t('拖动滑块对齐拼图，然后登录')" :block-size="24"
         :activeColor="sliderColors.active" :backgroundColor="sliderColors.track"
         :block-color="sliderColors.active"
@@ -34,7 +34,7 @@
   import { SLIDER_WIDTH, SLIDER_PIECE_WIDTH, SLIDER_MAX, ticketFromCaptcha } from '@/sheep/api/member/login-captcha-contract.mjs';
   import { encodeLoginCaptchaPoint } from '@/sheep/api/member/login-captcha-point';
 
-  defineProps({ busy: Boolean });
+  defineProps({ busy: Boolean, compact: Boolean });
   const challenge = shallowRef(null);
   const point = ref(0);
   const moved = ref(false);
@@ -136,4 +136,20 @@
   .captcha__piece { position: absolute; top: 0; pointer-events: none; }
   .captcha__hint { display: block; margin-top: 6px; font-size: 13px; color: var(--ui-TC-2); }
   .captcha__error { color: var(--ui-Error); }
+  .captcha--compact {
+    width: 100%;
+    max-width: 256px;
+    margin: 0 auto;
+    .captcha__puzzle {
+      height: 0;
+      padding-top: 50%;
+      border: 0;
+      outline: 1px solid var(--ui-Input-Border, var(--ui-Border));
+      outline-offset: -1px;
+    }
+    .captcha__background, .captcha__piece { position: absolute; top: 0; }
+    .captcha__background { left: 0; }
+    .captcha__slider { width: 100%; margin: 0; min-height: 44px; }
+    .captcha__hint { line-height: 1.5; }
+  }
 </style>

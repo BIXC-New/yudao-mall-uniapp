@@ -19,7 +19,7 @@
       />
       <uni-transition
         key="2"
-        :mode-class="ani"
+        :mode-class="fadeOnly ? 'fade' : ani"
         name="content"
         :styles="{ ...transClass, ...borderRadius }"
         :duration="duration"
@@ -115,6 +115,7 @@
         default: false,
       },
       // 开启动画
+      fadeOnly: Boolean,
       animation: {
         type: Boolean,
         default: true,

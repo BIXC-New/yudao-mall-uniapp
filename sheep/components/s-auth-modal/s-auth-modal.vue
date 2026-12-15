@@ -1,15 +1,19 @@
 <template>
   <!-- 登录与账户验证 -->
-  <su-popup :type="desktop ? 'center' : 'bottom'" :safe-area="!desktop" backgroundColor="var(--ui-BG)" :show="authType !== ''" round="10" :showClose="false" @close="closeAuthModal">
-    <view class="login-wrap" :class="{ 'login-wrap--desktop': desktop }" style="max-height: 85vh; overflow-y: auto; box-sizing: border-box">
-      <button class="ss-reset-button auth-close" :aria-label="t('关闭')" @tap="closeAuthModal">×</button>
+  <su-popup :type="desktop || challengeStage ? 'center' : 'bottom'" :safe-area="!desktop && !challengeStage"
+    :fade-only="!desktop" :isMaskClick="challengeStage ? false : null" @maskClick="cancelChallenge" backgroundColor="var(--ui-BG)" :show="authType !== ''" round="10" :showClose="false" @close="closeAuthModal">
+    <view class="login-wrap" :class="{ 'login-wrap--desktop': desktop, 'login-wrap--challenge': challengeStage }" style="max-height: 85vh; overflow-y: auto; box-sizing: border-box">
+      <button class="ss-reset-button auth-close" :aria-label="t('关闭')" @tap="challengeStage ? cancelChallenge() : closeAuthModal()">×</button>
       <age-profile v-if="authType === 'register'" :key="authType"
         :agreed="state.protocol === true" />
-      <button v-if="['accountLogin','smsLogin'].includes(authType)" class="ss-reset-button register-link"
+      <button v-if="!challengeStage && ['accountLogin','smsLogin'].includes(authType)" class="ss-reset-button register-link"
         @tap="showAuthModal('register')">{{ t('注册新账号') }}</button>
       <!-- 1. 账号密码登录 accountLogin -->
       <account-login
         v-if="authType === 'accountLogin'"
+        ref="accountLoginForm"
+        :compact="!desktop"
+        @challenge-stage="challengeOpen = $event"
         :agreeStatus="state.protocol"
         @onConfirm="onConfirm"
       />
@@ -35,7 +39,7 @@
 
       <!-- 7. 第三方登录 -->
       <view
-        v-if="['accountLogin', 'smsLogin'].includes(authType)"
+        v-if="!challengeStage && ['accountLogin', 'smsLogin'].includes(authType)"
         class="auto-login-box ss-flex ss-flex-col ss-row-center ss-col-center"
       >
         <!-- 7.1 微信小程序的快捷登录 -->
@@ -93,7 +97,7 @@
 
       <!-- 用户协议的勾选 -->
       <view
-        v-if="['accountLogin', 'smsLogin', 'register'].includes(authType)"
+        v-if="!challengeStage && ['accountLogin', 'smsLogin', 'register'].includes(authType)"
         class="agreement-box ss-flex ss-flex-col ss-col-center"
         :class="{ shake: currentProtocol }"
       >
@@ -147,7 +151,7 @@
   const desktop = useWebDesktop();
 
   import { t } from '@/sheep/i18n';
-  import { computed, reactive, ref } from 'vue';
+  import { computed, reactive, ref, watch } from 'vue';
   import sheep from '@/sheep';
   import AgeProfile from './components/age-profile.vue';
   import accountLogin from './components/account-login.vue';
@@ -161,6 +165,14 @@
   const modalStore = sheep.$store('modal');
   // 授权弹窗类型
   const authType = computed(() => modalStore.auth);
+  const accountLoginForm = ref(null);
+  const challengeOpen = ref(false);
+  const challengeStage = computed(() => !desktop.value && authType.value === 'accountLogin' && challengeOpen.value);
+  function cancelChallenge() {
+    if (challengeStage.value) accountLoginForm.value?.cancelChallenge();
+  }
+  watch(authType, () => { challengeOpen.value = false; });
+
 
   const state = reactive({
     protocol: null, // null表示未选择，true表示同意，false表示拒绝
@@ -254,6 +266,8 @@
   .login-wrap {
     --auth-font-size: 15px;
     --auth-support-size: 14px;
+    // Field validation guides correction; service/CAPTCHA failures keep their own error styles.
+    --auth-field-feedback: var(--shop-accent-text, var(--ui-TC));
     font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans',
       'PingFang SC', 'Microsoft YaHei', sans-serif;
     font-size: var(--auth-font-size);
@@ -288,23 +302,23 @@
       border: 1px solid var(--ui-Input-Border, var(--ui-Border));
       border-radius: 10px;
     }
-    :deep(.uni-easyinput__content:focus-within) { outline: 2px solid var(--shop-accent-text, var(--ui-TC)); }
+    :deep(.uni-easyinput__content:focus-within) { outline: 2px solid var(--auth-field-feedback); }
     // Keep multi-line validation in the document flow; the accent also marks the field.
     :deep(.uni-forms-item__inner) { padding-bottom: 16px; }
     :deep(.uni-forms-item-error .uni-forms-item__inner) { padding-bottom: 0; }
     :deep(.uni-forms-item-error .uni-easyinput__content) {
-      border-color: var(--ui-Error, var(--ui-TC)) !important;
+      border-color: var(--auth-field-feedback) !important;
     }
     :deep(.uni-error-message) {
       position: static;
       margin: 8px 0 16px;
-      border-left: 3px solid var(--ui-Error, var(--ui-TC));
+      border-left: 3px solid var(--auth-field-feedback);
       padding-left: 8px !important;
       line-height: 20px;
       word-break: normal;
     }
     :deep(.uni-error-message-text) {
-      color: var(--ui-Error, var(--ui-TC));
+      color: var(--auth-field-feedback);
       font-size: var(--auth-support-size);
       line-height: 20px;
     }
@@ -375,6 +389,20 @@
   .tcp-text { margin: 0 3px; color: var(--shop-accent-text, var(--ui-TC)); text-decoration: underline; }
   .auto-login-btn { margin-top: 12px; padding: 6px; }
   .auto-login-img { width: 36px; height: 36px; }
+  .login-wrap--challenge {
+    position: relative;
+    width: 296px;
+    max-width: calc(100vw - 32px);
+    padding: 16px;
+    border-radius: 16px;
+    .auth-close {
+      float: none;
+      position: absolute;
+      right: 8px;
+      top: 7px;
+    }
+    :deep(.captcha__head) { padding-right: 34px; }
+  }
   .login-wrap--desktop {
     width: min(480px, calc(100vw - 48px));
     padding: 24px 28px;
