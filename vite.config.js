@@ -17,7 +17,8 @@ export default (command, mode) => {
 		},
 		optimizeDeps: {
 			noDiscovery: true,
-			include: ['weixin-js-sdk'],
+			// Pre-bundle the CommonJS entry even when automatic discovery is disabled.
+			include: ['weixin-js-sdk', 'crypto-js'],
 		},
 		plugins: [
 			// SHOPRO_ is exposed by Vite. Only web's loopback serve plugin can opt back in.

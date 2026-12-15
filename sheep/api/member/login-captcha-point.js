@@ -1,7 +1,4 @@
-import CryptoJS from 'crypto-js/core.js';
-import 'crypto-js/aes.js';
-import 'crypto-js/mode-ecb.js';
-import 'crypto-js/enc-base64.js';
+import CryptoJS from 'crypto-js';
 import { sliderPoint } from './login-captcha-contract.mjs';
 
 // Legacy AJ protocol for puzzle coordinates only, never used for passwords or other credentials.

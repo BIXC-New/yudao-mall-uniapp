@@ -100,7 +100,6 @@ const env = {
 const command = serve ? ['dev', '--host', '127.0.0.1', '--port', '3000', '--strictPort'] : ['build'];
 const args = [installed, ...command, '-p', 'h5', '--config', 'vite.web.config.js'];
 if (serve) {
-  args.unshift('--import', new URL('./vite-proxy-compat.mjs', import.meta.url).href);
   const child = spawn(process.execPath, args, { cwd: src, env, stdio: 'inherit' });
   const status = await new Promise((resolve, reject) => {
     child.once('error', reject);
