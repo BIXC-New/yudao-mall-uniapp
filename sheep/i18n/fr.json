@@ -264,5 +264,11 @@
   "预计 {time} 送达": "Livraison prévue : {time}",
   "骑手 {name}": "Livreur : {name}",
   "等待同城配送": "En attente de livraison locale",
-  "从购物车移除此商品？": "Retirer cet article du panier ?"
+  "从购物车移除此商品？": "Retirer cet article du panier ?",
+  "上传图片": "Ajouter des images",
+  "上传中": "Téléversement en cours",
+  "上传失败": "Échec du téléversement",
+  "补充凭证": "Justificatifs",
+  "查看图片": "Voir les images",
+  "图片暂时无法查看": "Images temporairement indisponibles"
 }

@@ -65,13 +65,14 @@
             :placeholder="t('客官~请描述您遇到的问题，建议上传照片')"
           />
           <view class="upload-img">
-            <s-uploader
-              v-model:url="formData.applyPicUrls"
-              fileMediatype="image"
-              limit="9"
-              mode="grid"
-              :imageStyles="{ width: '168rpx', height: '168rpx' }"
-            />
+            <view v-for="(photo, index) in evidence" :key="photo.ref" class="evidence-photo">
+              <image class="evidence-image" :src="photo.localPath" mode="aspectFill" @tap="previewEvidence(index)" />
+              <button class="ss-reset-button evidence-remove" :aria-label="t('删除')"
+                :disabled="pickingEvidence || submitting" @tap="evidence.splice(index, 1)">×</button>
+            </view>
+            <button v-if="evidence.length < EVIDENCE_LIMIT" class="ss-reset-button evidence-add"
+              :aria-label="t('上传图片')" :disabled="pickingEvidence || submitting || !state.item.id"
+              @tap="chooseEvidence">+</button>
           </view>
         </view>
       </view>
@@ -84,7 +85,7 @@
           <button class="ss-reset-button contcat-btn" @tap="sheep.$router.go('/pages/chat/index')">
             {{ t('联系客服') }}
           </button>
-          <button class="ss-reset-button ui-BG-Main-Gradient sub-btn" @tap="submit">{{ t('提交') }}</button>
+          <button class="ss-reset-button ui-BG-Main-Gradient sub-btn" :disabled="pickingEvidence || submitting || !state.item.id" @tap="submit">{{ t('提交') }}</button>
         </view>
       </view>
     </su-fixed>
@@ -122,6 +123,7 @@
   import sheep from '@/sheep';
   import { onLoad } from '@dcloudio/uni-app';
   import { reactive, ref } from 'vue';
+  import { EVIDENCE_LIMIT } from '@/sheep/helper/after-sale-evidence.mjs';
   import OrderApi from '@/sheep/api/trade/order';
   import TradeConfigApi from '@/sheep/api/trade/config';
   import { fen2yuan } from '@/sheep/hooks/useGoods';
@@ -154,12 +156,49 @@
     way: '',
     applyReason: '',
     applyDescription: '',
-    applyPicUrls: [],
   });
   const rules = reactive({});
 
+  const evidence = ref([]);
+  const pickingEvidence = ref(false);
+  const submitting = ref(false);
+
+  function previewEvidence(index) {
+    const urls = evidence.value.map(({ localPath }) => localPath);
+    if (urls[index]) uni.previewImage({ current: urls[index], urls });
+  }
+
+  async function chooseEvidence() {
+    const remaining = EVIDENCE_LIMIT - evidence.value.length;
+    if (!remaining || pickingEvidence.value || submitting.value || !state.item.id) return;
+    pickingEvidence.value = true;
+    try {
+      const paths = await new Promise((resolve) => uni.chooseImage({
+        count: remaining,
+        success: (result) => resolve(result.tempFilePaths),
+        fail: () => resolve([]),
+      }));
+      if (!paths?.length) return;
+      uni.showLoading({ title: t('上传中'), mask: true });
+      let failed = false;
+      try {
+        for (const localPath of paths.slice(0, remaining)) {
+          const ref = await AfterSaleApi.uploadEvidence(localPath, state.itemId).catch(() => null);
+          if (!ref) failed = true;
+          else evidence.value.push({ localPath, ref });
+        }
+      } finally {
+        uni.hideLoading();
+      }
+      if (failed) sheep.$helper.toast(t('上传失败'));
+    } finally {
+      pickingEvidence.value = false;
+    }
+  }
+
   // 提交表单
   async function submit() {
+    if (pickingEvidence.value || submitting.value || !state.item.id) return;
     if (!formData.way) {
       sheep.$helper.toast(t('请选择售后类型'));
       return;
@@ -168,13 +207,17 @@
       orderItemId: state.itemId,
       refundPrice: state.item.payPrice,
       ...formData,
+      applyPicUrls: evidence.value.map(({ ref }) => ref),
     };
-    const { code } = await AfterSaleApi.createAfterSale(data);
-    if (code === 0) {
-      uni.showToast({
-        title: t('申请成功'),
-      });
-      sheep.$router.redirect('/pages/order/aftersale/list');
+    submitting.value = true;
+    try {
+      const { code } = (await AfterSaleApi.createAfterSale(data)) || {};
+      if (code === 0) {
+        uni.showToast({ title: t('申请成功') });
+        sheep.$router.redirect('/pages/order/aftersale/list');
+      }
+    } finally {
+      submitting.value = false;
     }
   }
 
@@ -229,6 +272,19 @@
 </script>
 
 <style lang="scss" scoped>
+  .upload-img { display: flex; flex-wrap: wrap; gap: 12px; }
+  .evidence-photo, .evidence-add { width: 78px; height: 78px; border-radius: 9px; }
+  .evidence-photo {
+    position: relative;
+    .evidence-image { width: 100%; height: 100%; border-radius: inherit; }
+  }
+  .evidence-add { background: var(--ui-BG-2); color: var(--ui-TC); font-size: 25px; }
+  .evidence-remove {
+    position: absolute; right: 0; top: 0; width: 30px; height: 30px;
+    border-radius: 9px; color: var(--ui-TC); background: var(--ui-BG);
+    font-size: 22px; line-height: 30px;
+  }
+
   .item-title {
     font-size: 30rpx;
     font-weight: bold;

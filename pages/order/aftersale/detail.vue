@@ -90,6 +90,11 @@
           <view class="item-title">{{ t('相关描述：') }}</view>
           <view class="item-content">{{ state.info.applyDescription }}</view>
         </view>
+        <view v-if="evidenceRefs.length" class="aftersale-item ss-flex ss-col-center">
+          <view class="item-title">{{ t('补充凭证') }}</view>
+          <button class="ss-reset-button copy-btn evidence-preview" :disabled="readingEvidence"
+            @tap="previewEvidence">{{ t('查看图片') }}</button>
+        </view>
       </view>
     </view>
 
@@ -129,8 +134,9 @@
 <script setup>
   import { t } from '@/sheep/i18n';
   import sheep from '@/sheep';
-  import { onLoad } from '@dcloudio/uni-app';
-  import { reactive } from 'vue';
+  import { onLoad, onUnload } from '@dcloudio/uni-app';
+  import { computed, ref, reactive } from 'vue';
+  import { EVIDENCE_LIMIT, isEvidenceRef } from '@/sheep/helper/after-sale-evidence.mjs';
   import { isEmpty } from '@/sheep/helper/lodash';
   import {
     fen2yuan,
@@ -156,6 +162,34 @@
       },
     ], // 时间轴
   });
+
+  const evidenceRefs = computed(() => (state.info?.applyPicUrls || []).filter(isEvidenceRef).slice(0, EVIDENCE_LIMIT));
+  const readingEvidence = ref(false);
+  let active = true;
+  let previewUrls = [];
+  function releasePreview() {
+    // #ifdef H5
+    previewUrls.forEach((url) => URL.revokeObjectURL(url));
+    // #endif
+    previewUrls = [];
+  }
+  onUnload(() => {
+    active = false;
+    releasePreview();
+  });
+  async function previewEvidence() {
+    if (readingEvidence.value || !state.info.id) return;
+    readingEvidence.value = true;
+    try {
+      const urls = (await Promise.all(evidenceRefs.value.map((ref) =>
+        AfterSaleApi.downloadEvidence(state.info.id, ref)))).filter(Boolean);
+      releasePreview();
+      previewUrls = urls;
+      if (!active) { releasePreview(); return; }
+      if (urls.length) uni.previewImage({ urls, current: urls[0] });
+      else sheep.$helper.toast(t('图片暂时无法查看'));
+    } finally { readingEvidence.value = false; }
+  }
 
   function onApply(id) {
     uni.showModal({
@@ -211,6 +245,7 @@
 </script>
 
 <style lang="scss" scoped>
+  .evidence-preview { margin-left: 8px; width: auto; max-width: 100%; padding-inline: 12px; }
   // 步骤条
   .steps-box {
     box-sizing: border-box;
