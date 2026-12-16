@@ -10,7 +10,8 @@
     onShareAppMessage
   >
     <view v-if="storefrontFailed" class="discover">
-      <s-shop-state error :title="t('暂时无法刷新商城内容')" />
+      <s-shop-state error :title="t('暂时无法刷新商城内容')"
+        :action="canRetryStorefront ? t('重试') : ''" @action="refreshHome" />
     </view>
     <view v-else-if="!templateReady" class="discover">
       <s-shop-state loading :title="t('正在加载商品')" />
@@ -114,7 +115,7 @@
 
 <script setup>
   import { prepareStorefront } from '@/sheep/request';
-  import { storefrontFailed } from '@/sheep/helper/storefront';
+  import { storefrontFailed, canRetryStorefront, retryStorefront, failStorefront } from '@/sheep/helper/storefront';
   import { useWebDesktop } from '@/sheep/helper/use-web-storefront';
   import { computed, ref, watch } from 'vue';
   import { getLocale, t } from '@/sheep/i18n';
@@ -186,7 +187,7 @@
   const fallbackStatus = ref('loading');
   const fallbackLocale = computed(() => {
     const locale = getLocale();
-    return appStore.templateLocale === locale && needsCatalog.value ? locale : '';
+    return !storefrontFailed.value && appStore.templateLocale === locale && needsCatalog.value ? locale : '';
   });
   let requestId = 0;
 
@@ -236,8 +237,9 @@
     // #endif
 
     const binding = await prepareStorefront();
-    if (storefrontFailed.value || (binding && options.appKey != null && options.appKey !== binding.appKey)) {
-      storefrontFailed.value = true;
+    if (storefrontFailed.value) return;
+    if (binding && options.appKey != null && options.appKey !== binding.appKey) {
+      failStorefront(403);
       return;
     }
 
@@ -269,11 +271,18 @@
     // #endif
   });
 
+  async function refreshHome() {
+    if (storefrontFailed.value && !canRetryStorefront.value) return;
+    const previous = fallbackLocale.value;
+    retryStorefront();
+    await appStore.init();
+    if (previous && previous === fallbackLocale.value) await loadFallbackProducts(fallbackLocale.value);
+  }
+
   // 下拉刷新
   onPullDownRefresh(async () => {
     try {
-      await appStore.init();
-      if (fallbackLocale.value) await loadFallbackProducts(fallbackLocale.value);
+      await refreshHome();
     } finally {
       uni.stopPullDownRefresh();
     }

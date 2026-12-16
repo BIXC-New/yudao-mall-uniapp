@@ -15,7 +15,7 @@
       <!-- 支付方式 -->
       <view class="modal-content ss-flex-1">
         <view class="pay-title ss-p-l-30 ss-m-y-30">{{ t('选择支付方式') }}</view>
-        <view v-if="(storefront || registeredStorefront) && state.payStatus === 1 && !state.loadingMethods && !state.payMethods.length" class="ss-p-30">{{ t(registeredStorefront ? '暂无可用支付方式，订单已保留' : '网页暂无可用支付方式，订单已保留') }}</view>
+        <view v-if="(storefront || registeredStorefront) && state.payStatus === 1 && !state.loadingMethods && !state.payMethods.length" class="ss-p-30">{{ t(state.insufficientBalance ? '余额不足，订单已保留' : registeredStorefront ? '暂无可用支付方式，订单已保留' : '网页暂无可用支付方式，订单已保留') }}</view>
         <radio-group @change="onTapPay">
           <label class="pay-type-item" v-for="item in state.payMethods" :key="item.title">
             <view
@@ -66,8 +66,8 @@
           v-else
           class="ss-reset-button save-btn"
           @tap="onPay"
-           :disabled="state.payStatus !== 1 || state.paying || ((storefront || registeredStorefront) && !state.payMethods.length)"
-          :class="{ 'disabled-btn': state.payStatus !== 1 || state.paying }"
+          :disabled="!canPay"
+          :class="{ 'disabled-btn': !canPay }"
         >
           {{ t('立即支付') }}
         </button>
@@ -77,7 +77,7 @@
 </template>
 <script setup>
   import { showThemedModal } from '@/sheep/helper/themed-modal.mjs';
-  import { storefront as registeredStorefront } from '@/sheep/helper/storefront';
+  import { storefront as registeredStorefront, storefrontFailed } from '@/sheep/helper/storefront';
   import { t } from '@/sheep/i18n';
   import { computed, reactive } from 'vue';
   import { onLoad, onUnload } from '@dcloudio/uni-app';
@@ -87,12 +87,13 @@
   import { storefrontPaymentChannels } from '@/sheep/helper/storefront-contract.mjs';
   import OrderApi from '@/sheep/api/trade/order';
   import PayOrderApi from '@/sheep/api/pay/order';
+  import PayWalletApi from '@/sheep/api/pay/wallet';
   import PayChannelApi from '@/sheep/api/pay/channel';
   import { getPayMethods, goPayResult } from '@/sheep/platform/pay';
   import { isWebStorefront, onWebLocaleRefresh } from '@/sheep/helper/use-web-storefront';
   const storefront = isWebStorefront();
 
-  const userWallet = computed(() => sheep.$store('user').userWallet);
+  const userWallet = computed(() => registeredStorefront.value ? state.wallet : sheep.$store('user').userWallet);
 
   // 检测支付环境
   const state = reactive({
@@ -103,16 +104,16 @@
     payment: '', // 选中的支付方式
     paying: false,
     loadingMethods: false,
+    insufficientBalance: false,
+    wallet: null,
   });
 
+  const canPay = computed(() => state.payStatus === 1 && !state.paying && !state.loadingMethods &&
+    !storefrontFailed.value && state.payMethods.some((item) => !item.disabled && item.value === state.payment));
   let methodsRequest = 0;
 
   async function onPay() {
-    if (state.payStatus !== 1 || state.paying || ((storefront || registeredStorefront) && !state.payMethods.length)) return;
-    if (!state.payment) {
-      sheep.$helper.toast(t('请选择支付方式'));
-      return;
-    }
+    if (!canPay.value) return;
     if (useDurationTime(state.orderInfo.expireTime).ms <= 0) {
       state.payStatus = -1;
       return;
@@ -201,8 +202,17 @@
     // Resolve the app before choosing an endpoint, including direct cashier links.
     await prepareStorefront();
     if (revision !== methodsRequest) return;
+    if (storefrontFailed.value) {
+      state.payMethods = [];
+      state.payment = '';
+      state.loadingMethods = false;
+      state.payStatus = -2;
+      return;
+    }
     const scoped = !!registeredStorefront.value;
     if (scoped) {
+      state.insufficientBalance = false;
+      state.wallet = null;
       state.payMethods = [];
       state.payment = '';
     }
@@ -212,12 +222,24 @@
         : PayChannelApi.getEnableChannelCodeList(state.orderInfo.appId)
     ).catch(() => null);
     if (revision !== methodsRequest) return;
+    let channels = scoped
+      ? storefrontPaymentChannels(response, state.orderType, sheep.$platform.name)
+      : (Array.isArray(response?.data) ? response.data : []);
+    if (scoped && channels.includes('wallet')) {
+      // Use a fresh balance for this order, never the previous session's or an initial zero.
+      const wallet = await PayWalletApi.getPayWallet().catch(() => null);
+      if (revision !== methodsRequest) return;
+      const balance = wallet?.data?.balance;
+      const price = state.orderInfo.price;
+      const known = wallet?.code === 0 && Number.isSafeInteger(balance) && Number.isSafeInteger(price);
+      state.insufficientBalance = known && balance < price;
+      if (known && !state.insufficientBalance) state.wallet = wallet.data;
+      else channels = channels.filter((channel) => channel !== 'wallet');
+    }
     state.loadingMethods = false;
-    if (state.payStatus !== 1 || state.orderInfo.id !== id) return;
+    if (state.payStatus !== 1 || state.orderInfo.id !== id || storefrontFailed.value) return;
     if (!scoped && response?.code !== 0) return;
-    const channels = scoped
-      ? storefrontPaymentChannels(response, state.orderType)
-      : (Array.isArray(response.data) ? response.data : []);
+    if (!scoped) sheep.$store('user').getWallet();
     state.payMethods = getPayMethods(channels);
     state.payment = state.payMethods.some((item) => !item.disabled && item.value === state.payment)
       ? state.payment
@@ -243,8 +265,6 @@
       state.orderType = options.orderType;
     }
     setOrder(id);
-    // 刷新钱包的缓存
-    sheep.$store('user').getWallet();
   });
 </script>
 
@@ -263,7 +283,7 @@
       padding: 60rpx 20rpx 40rpx;
 
       .money-text {
-        color: $red;
+        color: var(--shop-accent-text, var(--ui-TC));
         font-size: 46rpx;
         font-weight: bold;
         font-family: OPPOSANS;
@@ -303,7 +323,11 @@
       }
 
       .pay-item {
-        height: 86rpx;
+        min-height: 86rpx;
+        gap: 12rpx;
+        flex-wrap: wrap;
+        padding-block: 12rpx;
+        overflow-wrap: anywhere;
       }
       .disabled-pay-item {
         .pay-title {

@@ -1,3 +1,4 @@
+import { privateSession } from '@/sheep/helper/private-session.mjs';
 import { browserCookieAuth } from '@/sheep/config';
 import { defineStore } from 'pinia';
 import $share from '@/sheep/platform/share';
@@ -40,11 +41,13 @@ const defaultNumData = {
 
 const user = defineStore('user', {
   state: () => {
+    uni.removeStorageSync('user-store');
+    uni.removeStorageSync('cart-store');
     if (browserCookieAuth) uni.removeStorageSync('refresh-token');
     return {
       userInfo: clone(defaultUserInfo), // 用户信息
       userWallet: clone(defaultUserWallet), // 用户钱包信息
-      isLogin: !!uni.getStorageSync('token'), // 登录状态
+      isLogin: !!privateSession().token(), // 登录状态
       numData: cloneDeep(defaultNumData), // 用户其他数据
       lastUpdateTime: 0, // 上次更新时间
     };
@@ -53,8 +56,9 @@ const user = defineStore('user', {
   actions: {
     // 获取用户信息
     async getInfo(includeBirthdayStatus = false) {
+      const stamp = privateSession().epoch();
       const { code, data } = await UserApi.getUserInfo();
-      if (code !== 0 || !data) {
+      if (!privateSession().valid(stamp) || code !== 0 || !data) {
         return;
       }
       const { birthday, ...profile } = data;
@@ -64,8 +68,9 @@ const user = defineStore('user', {
 
     // 获得用户钱包
     async getWallet() {
+      const stamp = privateSession().epoch();
       const { code, data } = await PayWalletApi.getPayWallet();
-      if (code !== 0) {
+      if (!privateSession().valid(stamp) || code !== 0) {
         return;
       }
       this.userWallet = data;
@@ -73,33 +78,34 @@ const user = defineStore('user', {
 
     // 获取订单、优惠券等其他资产信息
     getNumData() {
+      const stamp = privateSession().epoch();
       OrderApi.getOrderCount().then((res) => {
-        if (res.code === 0) {
+        if (privateSession().valid(stamp) && res.code === 0) {
           this.numData.orderCount = res.data;
         }
       });
       CouponApi.getUnusedCouponCount().then((res) => {
-        if (res.code === 0) {
+        if (privateSession().valid(stamp) && res.code === 0) {
           this.numData.unusedCouponCount = res.data;
         }
       });
     },
 
     // 设置 token
-    setToken(token = '', refreshToken = '') {
-      if (token === '') {
-        modal().wechatProfilePending = false;
-        this.isLogin = false;
-        uni.removeStorageSync('token');
-        uni.removeStorageSync('refresh-token');
-      } else {
-        this.isLogin = true;
-        uni.setStorageSync('token', token);
-        if (browserCookieAuth) uni.removeStorageSync('refresh-token');
-        else uni.setStorageSync('refresh-token', refreshToken);
-        this.loginAfter();
-      }
+    setToken(token = '', refreshToken = '', rotation = false) {
+      if (!rotation) this.clearPrivateData();
+      privateSession().replace(token, browserCookieAuth ? '' : refreshToken, rotation);
+      this.isLogin = !!token;
+      if (!token) modal().wechatProfilePending = false;
+      else if (!rotation) this.loginAfter();
       return this.isLogin;
+    },
+
+    detachIfChanged() {
+      if (!privateSession().detach()) return;
+      this.isLogin = false;
+      modal().wechatProfilePending = false;
+      this.clearPrivateData();
     },
 
     // 更新用户相关信息 (手动限流，5 秒之内不刷新)
@@ -116,7 +122,9 @@ const user = defineStore('user', {
       this.lastUpdateTime = nowTime;
 
       // 获取最新信息
+      const stamp = privateSession().epoch();
       const profile = await this.getInfo();
+      if (!privateSession().valid(stamp)) return;
       this.getWallet();
       this.getNumData();
       return profile;
@@ -126,6 +134,11 @@ const user = defineStore('user', {
     resetUserData() {
       // 清空 token
       this.setToken();
+    },
+
+    clearPrivateData() {
+      this.lastUpdateTime = 0;
+      app().shareInfo = {};
       // 清空用户相关的缓存
       this.userInfo = clone(defaultUserInfo);
       this.userWallet = clone(defaultUserWallet);
@@ -136,12 +149,12 @@ const user = defineStore('user', {
 
     // 登录后，加载各种信息
     async loginAfter() {
-      const token = uni.getStorageSync('token');
+      const token = privateSession().token();
       if (!token || !this.isLogin) return;
       const gate = modal();
       this.lastUpdateTime = 0;
       const profile = await this.updateUserData();
-      if (token !== uni.getStorageSync('token')) return;
+      if (token !== privateSession().token()) return;
 
       // 加载购物车
       cart().getList();
@@ -169,14 +182,8 @@ const user = defineStore('user', {
       return !this.isLogin;
     },
   },
-  persist: {
-    enabled: true,
-    strategies: [
-      {
-        key: 'user-store',
-      },
-    ],
-  },
+  // Reload private data from the authenticated server, never a shared storage key.
+  persist: { enabled: false },
 });
 
 export default user;

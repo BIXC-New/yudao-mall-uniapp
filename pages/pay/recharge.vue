@@ -1,6 +1,6 @@
 <!-- 充值界面 -->
 <template>
-  <s-layout :title="t('充值')" class="withdraw-wrap">
+  <s-layout v-if="state.ready && !storefront && !storefrontFailed" :title="t('充值')" class="withdraw-wrap">
     <view class="wallet-num-box ss-flex ss-col-center ss-row-between">
       <view class="">
         <view class="num-title">{{ t('当前余额（元）') }}</view>
@@ -48,6 +48,8 @@
 </template>
 
 <script setup>
+  import { prepareStorefront } from '@/sheep/request';
+  import { storefront, storefrontFailed } from '@/sheep/helper/storefront';
   import { t } from '@/sheep/i18n';
   import { computed, reactive } from 'vue';
   import sheep from '@/sheep';
@@ -59,6 +61,7 @@
   const userWallet = computed(() => sheep.$store('user').userWallet);
 
   const state = reactive({
+    ready: false,
     recharge_money: '', // 输入的充值金额
     packageList: [],
   });
@@ -79,6 +82,7 @@
 
   // 发起支付
   async function onConfirm() {
+    if (!state.ready || storefront.value || storefrontFailed.value) return;
     const { code, data } = await PayWalletApi.createWalletRecharge({
       packageId: state.packageList.find((item) => fen2yuan(item.payPrice) === state.recharge_money)
         ?.id,
@@ -98,7 +102,13 @@
     });
   }
 
-  onLoad(() => {
+  onLoad(async () => {
+    await prepareStorefront();
+    if (storefront.value || storefrontFailed.value) {
+      sheep.$router.redirect('/pages/user/wallet/money');
+      return;
+    }
+    state.ready = true;
     getRechargeTabs();
   });
 </script>

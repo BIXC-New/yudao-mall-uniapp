@@ -19,6 +19,8 @@ const PayOrderApi = {
     return request({
       url: '/pay/order/submit',
       method: 'POST',
+      // Scoped payment codes are single-use; never queue them for automatic token refresh.
+      ...(data?.weixinCode && { custom: { credential: true, auth: true } }),
       data,
     });
   },

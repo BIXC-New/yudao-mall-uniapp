@@ -1,3 +1,4 @@
+import { privateSession } from '@/sheep/helper/private-session.mjs';
 import { decoratePage, mergeLocaleTemplate } from '@/sheep/i18n/decoration';
 import { getLocale, loadMallLocale, t } from '@/sheep/i18n';
 import TradeConfigApi from '@/sheep/api/trade/config';
@@ -9,7 +10,7 @@ import $platform from '@/sheep/platform';
 import $router from '@/sheep/router';
 import user from './user';
 import sys from './sys';
-import { storefront, storefrontFailed, storefrontEnvironment, storefrontShareBase } from '@/sheep/helper/storefront';
+import { failStorefront, storefront, storefrontFailed, storefrontEnvironment, storefrontShareBase } from '@/sheep/helper/storefront';
 import { normalizeDecoration, storefrontScope, storefrontValid } from '@/sheep/helper/storefront-contract.mjs';
 import { baseUrl, h5Url } from '@/sheep/config';
 
@@ -148,7 +149,7 @@ const app = defineStore('app', {
 
         // 模拟用户登录
         const userStore = user();
-        if (userStore.isLogin) {
+        if (!storefrontFailed.value && userStore.isLogin) {
           userStore.loginAfter();
         }
         return Promise.resolve(true);
@@ -208,7 +209,7 @@ const adaptTenant = async () => {
       userStore.setToken();
 
       // 设置新的 tenantId 到本地存储
-      uni.setStorageSync('tenant-id', newTenantId);
+      privateSession().activate(newTenantId);
       console.log('租户 ID 已更新:', `${oldTenantId} -> ${newTenantId}`);
     }
   } catch (error) {
@@ -217,19 +218,24 @@ const adaptTenant = async () => {
 };
 
 /** 初始化装修模版 */
+let consumedSnapshot;
 const adaptTemplate = async (templateId) => {
   if (storefrontFailed.value) return null;
   const selected = storefront.value;
-  const result = selected ? await refreshStorefrontDecoration().catch(() => null) : templateId
+  // Bootstrap already returns the complete multilingual published snapshot.
+  const first = selected && selected !== consumedSnapshot;
+  consumedSnapshot = selected;
+  const result = first ? { code: 0, data: selected } : selected
+    ? await refreshStorefrontDecoration().catch(() => null) : templateId
     ? await DiyApi.getDiyTemplate(templateId)
     : await DiyApi.getUsedDiyTemplate();
   if (selected && result?.code !== 0) {
-    storefrontFailed.value = true;
+    failStorefront(result?.code);
     return null;
   }
   if (selected && (!storefrontValid(result.data) || String(selected.tenantId) !== String(result.data.tenantId)
       || selected.appKey !== result.data.appKey)) {
-    storefrontFailed.value = true;
+    failStorefront(403);
     return null;
   }
   let diyTemplate = selected ? result.data.decoration : result?.data;

@@ -22,15 +22,22 @@ export function storefrontScope(tenant, appKey, environment, locale, template) {
 export function registeredRequestAllowed(url, data) {
   if (/^\/promotion\/(?:diy-template|diy-page)\//.test(url)) return false;
   if (/^\/member\/social-user\//.test(url) || /^\/member\/auth\/(?:weixin|create-weixin|wx-|social)/.test(url)) return false;
-  if (/^\/pay\/order\/submit(?:\?|$)/.test(url)) return data?.channelCode === 'wallet';
+  if (/^\/pay\/wallet-recharge\/create(?:\?|$)/.test(url)) return false;
+  if (/^\/pay\/order\/submit(?:\?|$)/.test(url)) {
+    if (data?.channelCode === 'wallet') return Object.keys(data).every((key) => ['id', 'channelCode'].includes(key));
+    return data?.channelCode === 'wx_lite' && !!data.id && typeof data.weixinCode === 'string' &&
+      !!data.weixinCode.trim() && Object.keys(data).every((key) => ['id', 'channelCode', 'weixinCode'].includes(key));
+  }
   return true;
 }
 
 // Only channels whose complete client + server flow is supported may be displayed.
-export function storefrontPaymentChannels(response, orderType) {
+export function storefrontPaymentChannels(response, orderType, platform) {
   if (orderType === 'recharge' || response?.code !== 0) return [];
   const channels = response.data?.channelCodes;
-  return Array.isArray(channels) && channels.includes('wallet') ? ['wallet'] : [];
+  if (!Array.isArray(channels)) return [];
+  const supported = platform === 'WechatMiniProgram' ? ['wx_lite', 'wallet'] : ['wallet'];
+  return supported.filter((channel) => channels.includes(channel));
 }
 
 export function storefrontShareUrl(link, query, appKey) {

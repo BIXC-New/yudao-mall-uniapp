@@ -1,5 +1,7 @@
 import { showThemedModal } from '@/sheep/helper/themed-modal.mjs';
-import { storefront } from '@/sheep/helper/storefront';
+import { currentStorefrontLocator, storefront, storefrontFailed } from '@/sheep/helper/storefront';
+import { getAccessToken, prepareStorefront } from '@/sheep/request';
+import { payStorefrontWeixin } from '@/sheep/helper/storefront-wx-pay.mjs';
 import { t } from '@/sheep/i18n';
 import sheep from '@/sheep';
 import { isWebStorefront } from '@/sheep/helper/use-web-storefront';
@@ -28,7 +30,18 @@ export default class SheepPay {
   }
 
   async payAction() {
-    if (storefront.value && (this.payment !== 'wallet' || this.orderType === 'recharge')) return this.payResult('fail');
+    await prepareStorefront();
+    if (storefrontFailed.value) return this.payResult('fail');
+    if (storefront.value) {
+      if (this.orderType === 'recharge') return this.payResult('fail');
+      if (this.payment === 'wallet') return this.walletPay();
+      // #ifdef MP-WEIXIN
+      if (this.payment === 'wechat' && sheep.$platform.name === 'WechatMiniProgram') {
+        return this.storefrontWeixinPay();
+      }
+      // #endif
+      return this.payResult('fail');
+    }
     const payAction = {
       WechatOfficialAccount: {
         wechat: () => this.wechatOfficialAccountPay(),
@@ -152,6 +165,22 @@ export default class SheepPay {
     )}&orderType=${encodeURIComponent(this.orderType)}`;
   }
 
+  // #endif
+
+  // #ifdef MP-WEIXIN
+  async storefrontWeixinPay() {
+    const app = storefront.value;
+    const token = getAccessToken();
+    const result = await payStorefrontWeixin({
+      id: this.id,
+      appId: currentStorefrontLocator().miniAppId,
+      isCurrent: () => !!token && token === getAccessToken() && app === storefront.value && !storefrontFailed.value,
+      login: () => uni.login({ provider: 'weixin' }),
+      submit: PayOrderApi.submitOrder,
+      invoke: (config) => uni.requestPayment(config),
+    });
+    return this.payResult(result);
+  }
   // #endif
 
   // 微信小程序支付
@@ -307,8 +336,13 @@ export function getPayMethods(channels) {
       disabled: true,
     },
   ];
-  if (storefront.value) return channels.includes('wallet') ? [{ ...payMethods[2], disabled: false }] : [];
   const platform = sheep.$platform.name;
+  if (storefront.value) {
+    const methods = [];
+    if (platform === 'WechatMiniProgram' && channels.includes('wx_lite')) methods.push(payMethods[0]);
+    if (channels.includes('wallet')) methods.push(payMethods[2]);
+    return methods.map((item) => ({ ...item, disabled: false }));
+  }
 
   // 1. 处理【微信支付】
   const wechatMethod = payMethods[0];

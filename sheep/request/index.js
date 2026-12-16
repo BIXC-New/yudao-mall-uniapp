@@ -1,3 +1,4 @@
+import { privateSession } from '@/sheep/helper/private-session.mjs';
 /**
  * Shopro-request
  * @description api模块管理，loading配置，请求拦截，错误处理
@@ -104,6 +105,17 @@ http.interceptors.request.use(
     if (!config.custom.skipMallLocale) {
       await waitForMallLocale();
     }
+    if (config.url !== BOOTSTRAP) {
+      $store('user').detachIfChanged();
+      if (privateSession().detached() && ['/member/auth/refresh-token', '/member/auth/logout'].includes(config.url)) {
+        return Promise.reject({ code: 401 });
+      }
+      if (config.custom.sessionEpoch != null && !privateSession().valid(config.custom.sessionEpoch)) {
+        return Promise.reject({ code: 401 });
+      }
+      config.custom.sessionEpoch = privateSession().epoch();
+      if (!privateSession().valid(config.custom.sessionEpoch)) return Promise.reject({ code: 401 });
+    }
     // 自定义处理【auth 授权】：必须登录的接口，则跳出 AuthModal 登录弹窗
     if (config.custom.auth && !$store('user').isLogin) {
       showAuthModal();
@@ -157,6 +169,11 @@ http.interceptors.response.use(
   (response) => {
     if (response.config.url === BOOTSTRAP) return response.data;
     // AJ CAPTCHA replies have their own one-shot envelope.
+    if (!privateSession().valid(response.config.custom.sessionEpoch)) {
+      if (response.config.custom.credential) delete response.config.data;
+      response.config.custom.showLoading && closeLoading();
+      return { code: 409, sessionChanged: true };
+    }
     if (isLoginCaptchaRoute(response.config.url)) {
       delete response.config.data;
       return response.data;
@@ -172,11 +189,12 @@ http.interceptors.response.use(
     // 约定：如果是 /auth/ 下的 URL 地址，并且返回了 accessToken 说明是登录相关的接口，则自动设置登陆令牌
     if (response.config.url !== '/member/auth/password-challenge' &&
         response.config.url.indexOf('/member/auth/') >= 0 && response.data?.data?.accessToken) {
+      const rotation = response.config.url === '/member/auth/refresh-token';
       if (browserCookieAuth) {
         delete response.data.data.refreshToken;
-        if (!browserCookieFlow.loggingOut) $store('user').setToken(response.data.data.accessToken);
+        if (!browserCookieFlow.loggingOut) $store('user').setToken(response.data.data.accessToken, '', rotation);
       } else {
-        $store('user').setToken(response.data.data.accessToken, response.data.data.refreshToken);
+        $store('user').setToken(response.data.data.accessToken, response.data.data.refreshToken, rotation);
       }
     }
 
@@ -273,6 +291,14 @@ http.interceptors.response.use(
       // #endif
     }
 
+    if (error?.config?.url === BOOTSTRAP) {
+      return { code: error.statusCode || 503 };
+    }
+    if (error?.config && !privateSession().valid(error.config.custom.sessionEpoch)) {
+      if (error.config.custom.credential) delete error.config.data;
+      error.config.custom.showLoading && closeLoading();
+      return { code: 409, sessionChanged: true };
+    }
     if (error && error.config) {
       if (error.config.custom.credential) {
         delete error.config.data;
@@ -348,7 +374,7 @@ const refreshToken = async (config) => {
       const refreshTokenResult = browserCookieAuth
         ? await withBrowserAuthLock(globalThis.navigator?.locks, refresh)
         : await refresh();
-      if (browserCookieAuth && (browserCookieFlow.loggingOut || refreshTokenResult?.sessionChanged)) {
+      if (refreshTokenResult?.sessionChanged || (browserCookieAuth && browserCookieFlow.loggingOut)) {
         requestList.forEach((cb) => cb(false));
         return { code: 401 };
       }
@@ -400,22 +426,23 @@ const handleAuthorized = () => {
 
 /** 获得访问令牌 */
 export const getAccessToken = () => {
-  return uni.getStorageSync('token');
+  return privateSession().token();
 };
 
 /** 获得刷新令牌 */
 export const getRefreshToken = () => {
-  return browserCookieAuth ? undefined : uni.getStorageSync('refresh-token');
+  return browserCookieAuth || !privateSession().token() ? undefined : uni.getStorageSync('refresh-token');
 };
 
 /** 获得租户编号 */
 export const getTenantId = () => {
-  return storefront.value?.tenantId ?? (uni.getStorageSync('tenant-id') || tenantId);
+  return storefront.value?.tenantId ?? (privateSession().tenant() || tenantId);
 };
 
 export const prepareStorefront = () => ensureStorefront(request, binding => {
+  $store('user').detachIfChanged();
   if (String(getTenantId()) !== String(binding.tenantId)) $store('user').setToken();
-  uni.setStorageSync('tenant-id', binding.tenantId);
+  privateSession().activate(binding.tenantId);
 });
 
 export const refreshStorefrontDecoration = () => {
@@ -428,7 +455,19 @@ export const refreshStorefrontDecoration = () => {
   });
 };
 
+// Invalidate without clearing the new tab's storage. Reload to join the new session.
+// #ifdef H5
+if (typeof window !== 'undefined') {
+  const syncSession = () => $store('user').detachIfChanged();
+  window.addEventListener('storage', syncSession);
+  window.addEventListener('pageshow', syncSession);
+}
+// #endif
+
 const request = (config) => {
+  if (config.url !== BOOTSTRAP && config.method && config.method.toUpperCase() !== 'GET') {
+    config = { ...config, custom: { sessionEpoch: privateSession().epoch(), ...config.custom } };
+  }
   if (!browserCookieAuth || !isBrowserAuthRequest(config.method, config.url)) {
     return http.middleware(config);
   }

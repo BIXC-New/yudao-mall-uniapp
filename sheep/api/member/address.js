@@ -2,6 +2,17 @@ import { t } from '@/sheep/i18n';
 import request from '@/sheep/request';
 
 const AddressApi = {
+  suggestionsEnabled: () => request({
+    url: '/member/address/suggestions-enabled',
+    method: 'GET',
+    custom: { showError: false, showLoading: false },
+  }),
+  getSuggestions: (data) => request({
+    url: '/member/address/suggestions',
+    method: 'POST',
+    data,
+    custom: { showError: false, showLoading: false },
+  }),
   // 获得用户收件地址列表
   getAddressList: () => {
     return request({

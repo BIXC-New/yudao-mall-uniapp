@@ -11,6 +11,20 @@ export const storefrontEnvironment = () => import.meta.env.MODE + ':' + getWxEnv
 let selection;
 let running;
 let settled;
+export const canRetryStorefront = shallowRef(false);
+export function failStorefront(code) {
+  storefrontFailed.value = true;
+  canRetryStorefront.value = !code || code === 408 || (code >= 500 && code < 600);
+}
+
+// Only a deliberate retry releases a transient failure. Never switch to the
+// default storefront or accept a changed binding while recovering.
+export function retryStorefront() {
+  if (!running && canRetryStorefront.value) {
+    canRetryStorefront.value = false;
+    settled = false;
+  }
+}
 export const currentStorefrontLocator = () => locator();
 function locator() {
   if (selection) return selection;
@@ -55,19 +69,25 @@ export function ensureStorefront(send, activate) {
     });
     if (reply?.code === 0 && storefrontValid(reply.data) &&
         (!source.appKey || source.appKey === reply.data.appKey)) {
+      if (storefront.value && (storefront.value.appKey !== reply.data.appKey ||
+          String(storefront.value.tenantId) !== String(reply.data.tenantId))) {
+        failStorefront(403);
+        return null;
+      }
       activate(reply.data);
+      storefrontFailed.value = false;
       storefront.value = reply.data;
       // #ifdef H5
       try { sessionStorage.setItem('mx-storefront-key', reply.data.appKey); } catch { /* optional */ }
       // #endif
       return reply.data;
     }
-    if (source.mini && !source.appKey && import.meta.env.SHOPRO_MALL_STOREFRONT_ALLOW_LEGACY_MINI === 'true'
+    if (!storefront.value && source.mini && !source.appKey && import.meta.env.SHOPRO_MALL_STOREFRONT_ALLOW_LEGACY_MINI === 'true'
         && reply?.code === 1003018991) return null;
-    storefrontFailed.value = true;
+    failStorefront(reply?.code === 0 ? 403 : reply?.code);
     return null;
   }).catch(() => {
-    storefrontFailed.value = true;
+    failStorefront(503);
     return null;
   }).finally(() => { settled = true; running = undefined; });
   return running;

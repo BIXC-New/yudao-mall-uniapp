@@ -59,6 +59,7 @@
 </template>
 
 <script setup>
+  import { storefront } from '@/sheep/helper/storefront';
   import { t } from '@/sheep/i18n';
   import { onHide, onLoad, onShow, onUnload } from '@dcloudio/uni-app';
   import { computed, reactive, ref } from 'vue';
@@ -199,7 +200,8 @@
   }
 
   function offerSubscription() {
-    if (subscriptionOffered || !state.tradeOrder?.payStatus) return;
+    // Legacy subscription templates are not bound to a registered mini-program.
+    if (storefront.value || subscriptionOffered || !state.tradeOrder?.payStatus) return;
     subscriptionOffered = true;
     if (!uni.getStorageSync(SUBSCRIBE_BTN_STATUS_STORAGE_KEY)) {
       showSubscribeBtn.value = true;

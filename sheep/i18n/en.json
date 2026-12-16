@@ -890,5 +890,13 @@
   "确认密码": "Confirm password",
   "请再次输入密码": "Enter your password again",
   "两次输入的密码不一致": "The passwords do not match",
-  "暂无可用支付方式，订单已保留": "No payment method is available. Your order is saved."
+  "余额不足，订单已保留": "Insufficient balance. Your order is saved.",
+  "暂无可用支付方式，订单已保留": "No payment method is available. Your order is saved.",
+  "地图选址": "Choose on map",
+  "请手动确认省市区": "Confirm your province, city and district manually",
+  "无法打开地图，请手动填写地址": "Could not open the map. Enter your address manually.",
+  "关闭搜索": "Close search",
+  "搜索小区或楼宇": "Search communities or buildings",
+  "输入小区或楼宇名称": "Enter a community or building name",
+  "没有候选地址，可手动填写": "No matches. Enter the address manually."
 }

@@ -1,6 +1,13 @@
 <!-- 收货地址的新增/编辑 -->
 <template>
   <s-layout :title="state.model.id ? t('编辑地址') : t('新增地址')">
+    <!-- #ifdef MP-WEIXIN -->
+    <view class="map-actions ss-p-x-30">
+      <button class="ss-reset-button map-action" :disabled="state.pickingMap || state.loadingAddress" @tap="onChooseMap">
+        {{ t('地图选址') }}
+      </button>
+    </view>
+    <!-- #endif -->
     <uni-forms
       ref="addressFormRef"
       v-model="state.model"
@@ -34,7 +41,7 @@
         <uni-forms-item
           name="areaName"
           :label="t('省市区')"
-          @tap="state.showRegion = true"
+          @tap="onOpenRegion"
           class="form-item"
         >
           <uni-easyinput
@@ -50,6 +57,27 @@
             </template>
           </uni-easyinput>
         </uni-forms-item>
+        <view v-if="poi.enabled && state.model.areaId" class="poi-search">
+          <button class="ss-reset-button map-action" @tap="togglePoi">
+            {{ t(poi.open ? '关闭搜索' : '搜索小区或楼宇') }}
+          </button>
+          <view v-if="poi.open" class="poi-dropdown">
+            <uni-easyinput
+              v-model="poi.keyword"
+              :maxlength="24"
+              :placeholder="t('输入小区或楼宇名称')"
+            />
+            <button
+              v-for="(item, index) in poi.items"
+              :key="index"
+              class="ss-reset-button poi-candidate"
+              @tap="selectPoi(item)"
+            >
+              {{ item.name }} · {{ item.address }}
+            </button>
+            <view v-if="poi.empty" class="poi-empty">{{ t('没有候选地址，可手动填写') }}</view>
+          </view>
+        </view>
         <uni-forms-item
           name="detailAddress"
           :label="t('详细地址')"
@@ -85,6 +113,7 @@
 
     <!-- 省市区弹窗 -->
     <su-region-picker
+      v-if="state.showRegion"
       :show="state.showRegion"
       @cancel="state.showRegion = false"
       @confirm="onRegionConfirm"
@@ -95,10 +124,11 @@
 <script setup>
   import { showThemedModal } from '@/sheep/helper/themed-modal.mjs';
   import { t } from '@/sheep/i18n';
-  import { ref, reactive, unref } from 'vue';
+  import { ref, reactive, unref, watch } from 'vue';
+  import { ADDRESS_SUGGESTION_DELAY, suggestionQuery, visibleSuggestions } from '@/sheep/helper/address-suggestions.mjs';
   import sheep from '@/sheep';
-  import { onLoad } from '@dcloudio/uni-app';
-  import { isEmpty } from '@/sheep/helper/lodash';
+  import { onLoad, onUnload } from '@dcloudio/uni-app';
+  import { mapAddressPatch } from '@/sheep/helper/address-map.mjs';
   import { mobile } from '@/sheep/validate/form';
   import AreaApi from '@/sheep/api/system/area';
   import AddressApi from '@/sheep/api/member/address';
@@ -106,6 +136,8 @@
   const addressFormRef = ref(null);
   const state = reactive({
     showRegion: false,
+    pickingMap: false,
+    loadingAddress: false,
     model: {
       name: '',
       mobile: '',
@@ -151,19 +183,105 @@
     state.showRegion = false;
   };
 
-  // 获得地区数据
+  let areaRequest;
+  let disposed = false;
+  const poi = reactive({ enabled: false, open: false, keyword: '', items: [], empty: false });
+  let searchVersion = 0;
+  let searchTimer;
+  const resetPoi = () => {
+    ++searchVersion;
+    clearTimeout(searchTimer);
+    poi.open = false;
+    poi.keyword = '';
+    poi.items = [];
+    poi.empty = false;
+  };
+  onUnload(() => { disposed = true; resetPoi(); });
+  const togglePoi = () => {
+    if (poi.open) resetPoi();
+    else poi.open = true;
+  };
+  const selectPoi = ({ name, address }) => {
+    if (!poi.open) return;
+    state.model.detailAddress = address.includes(name) ? address : `${address} ${name}`;
+    resetPoi();
+  };
+  watch(() => state.model.areaId, resetPoi, { flush: 'sync' });
+  watch(() => poi.keyword, (value) => {
+    const version = ++searchVersion;
+    clearTimeout(searchTimer);
+    poi.items = [];
+    poi.empty = false;
+    const query = poi.enabled && poi.open && suggestionQuery(state.model.areaId, value);
+    if (!query) return;
+    searchTimer = setTimeout(async () => {
+      try {
+        const res = await AddressApi.getSuggestions(query);
+        if (disposed || version !== searchVersion) return;
+        poi.items = res?.code === 0 ? visibleSuggestions(res.data) : [];
+        poi.empty = !poi.items.length;
+      } catch {
+        if (!disposed && version === searchVersion) poi.empty = true;
+      }
+    }, ADDRESS_SUGGESTION_DELAY);
+  }, { flush: 'sync' });
+
   const getAreaData = () => {
-    if (isEmpty(uni.getStorageSync('areaData'))) {
-      AreaApi.getAreaTree().then((res) => {
-        if (res.code === 0) {
+    const cached = uni.getStorageSync('areaData');
+    if (Array.isArray(cached) && cached.length) return Promise.resolve(cached);
+    if (!areaRequest) {
+      areaRequest = AreaApi.getAreaTree().then((res) => {
+        if (res?.code === 0 && Array.isArray(res.data)) {
           uni.setStorageSync('areaData', res.data);
+          return res.data;
         }
-      });
+        return [];
+      }).catch(() => []).finally(() => { areaRequest = undefined; });
+    }
+    return areaRequest;
+  };
+
+  const onOpenRegion = async () => {
+    if (state.pickingMap || state.loadingAddress) return;
+    if ((await getAreaData()).length && !disposed) {
+      state.showRegion = true;
+    } else if (!disposed) {
+      sheep.$helper.toast(t('加载失败，请稍后重试'));
     }
   };
 
+  // #ifdef MP-WEIXIN
+  const onChooseMap = async () => {
+    if (state.pickingMap || state.loadingAddress) return;
+    state.pickingMap = true;
+    const before = [state.model.areaId, state.model.detailAddress];
+    try {
+      const place = await new Promise((resolve, reject) => {
+        uni.chooseLocation({
+          success: ({ name, address }) => resolve({ name, address }),
+          fail: reject,
+        });
+      });
+      const patch = mapAddressPatch(place, await getAreaData());
+      if (disposed || !patch || before[0] !== state.model.areaId ||
+          before[1] !== state.model.detailAddress) return;
+      Object.assign(state.model, patch);
+      if (!patch.areaId) {
+        sheep.$helper.toast(t('请手动确认省市区'));
+      }
+    } catch (error) {
+      if (!disposed && !/cancel/i.test(error?.errMsg || '')) {
+        sheep.$helper.toast(t('无法打开地图，请手动填写地址'));
+      }
+    } finally {
+      state.pickingMap = false;
+    }
+  };
+  // #endif
+
   // 保存收货地址
   const onSave = async () => {
+    if (state.pickingMap || state.loadingAddress) return;
     // 参数校验
     const validate = await unref(addressFormRef)
       .validate()
@@ -207,29 +325,34 @@
   onLoad(async (options) => {
     // 获得地区数据
     getAreaData();
+    AddressApi.suggestionsEnabled().then((res) => {
+      if (!disposed) poi.enabled = res?.code === 0 && res.data === true;
+    }).catch(() => {});
     // 情况一：基于 id 获得收件地址
     if (options.id) {
-      let { code, data } = await AddressApi.getAddress(options.id);
-      if (code !== 0) {
-        return;
+      state.loadingAddress = true;
+      try {
+        const { code, data } = await AddressApi.getAddress(options.id);
+        if (code === 0) state.model = data;
+      } finally {
+        state.loadingAddress = false;
       }
-      state.model = data;
     }
     // 情况二：微信导入
     if (options.data) {
       let data = JSON.parse(options.data);
-      const areaData = uni.getStorageSync('areaData');
-      const findAreaByName = (areas, name) => areas.find((item) => item.name === name);
+      const areaData = await getAreaData();
+      const findAreaByName = (areas, name) => areas?.find((item) => item.name === name);
 
       let provinceObj = findAreaByName(areaData, data.province_name);
       let cityObj = provinceObj ? findAreaByName(provinceObj.children, data.city_name) : undefined;
       let districtObj = cityObj ? findAreaByName(cityObj.children, data.district_name) : undefined;
-      let areaId = (districtObj || cityObj || provinceObj).id;
+      let areaId = districtObj?.id;
 
       state.model = {
         ...state.model,
         areaId,
-        areaName: [data.province_name, data.city_name, data.district_name]
+        areaName: !areaId ? '' : [data.province_name, data.city_name, data.district_name]
           .filter(Boolean)
           .join(' '),
         defaultStatus: false,
@@ -274,6 +397,44 @@
     .is-disabled {
       color: var(--ui-TC, #303030);
     }
+  }
+
+  .map-actions {
+    padding-top: 16rpx;
+    padding-bottom: 12rpx;
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .map-action {
+    padding: 0 24rpx;
+    min-height: 76rpx;
+    border-radius: 24rpx;
+    border: 1px solid var(--ui-Line, #ddd);
+    background: var(--ui-BG, #fff);
+    color: var(--ui-TC, #333);
+    font-size: 28rpx;
+  }
+
+  .poi-search {
+    padding: 12rpx 0;
+  }
+
+  .poi-dropdown {
+    margin-top: 12rpx;
+    border-radius: 16rpx;
+    background: var(--ui-BG, #fff);
+  }
+
+  .poi-candidate, .poi-empty {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 16rpx 12rpx;
+    border-bottom: 1px solid var(--ui-Line, #ddd);
+    text-align: left;
+    line-height: 1.45;
+    color: var(--ui-TC, #333);
+    font-size: 28rpx;
   }
 
   .default-box {

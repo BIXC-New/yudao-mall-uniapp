@@ -16,7 +16,7 @@
           <view class="money-num">{{
             state.showMoney ? fen2yuan(userWallet.balance) : '*****'
           }}</view>
-          <button class="ss-reset-button topup-btn" @tap="sheep.$router.go('/pages/pay/recharge')">
+          <button v-if="state.ready && !storefront && !storefrontFailed" class="ss-reset-button topup-btn" @tap="sheep.$router.go('/pages/pay/recharge')">
             {{ t('充值') }}
           </button>
         </view>
@@ -85,6 +85,8 @@
 </template>
 
 <script setup>
+  import { prepareStorefront } from '@/sheep/request';
+  import { storefront, storefrontFailed } from '@/sheep/helper/storefront';
   import { t } from '@/sheep/i18n';
   import { computed, reactive } from 'vue';
   import { onLoad, onReachBottom } from '@dcloudio/uni-app';
@@ -98,6 +100,7 @@
 
   // 数据
   const state = reactive({
+    ready: false,
     showMoney: false,
     date: [], // 筛选的时间段
     currentTab: 0,
@@ -170,7 +173,10 @@
     state.summary = data;
   }
 
-  onLoad(() => {
+  onLoad(async () => {
+    await prepareStorefront();
+    if (storefrontFailed.value) return;
+    state.ready = true;
     state.today = dayjs().format('YYYY-MM-DD');
     state.date = [state.today, state.today];
     getLogList();

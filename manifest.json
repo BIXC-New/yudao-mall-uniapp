@@ -183,10 +183,10 @@
     "usingComponents": {},
     "permission": {
       "scope.userLocation": {
-        "desc": "用于预判当前位置是否在商品的同城配送范围内"
+        "desc": "用于选择收货地址、查询附近自提点及检查同城配送范围"
       }
     },
-    "requiredPrivateInfos": ["chooseAddress", "getLocation"]
+    "requiredPrivateInfos": ["chooseAddress", "getLocation", "chooseLocation"]
   },
   "mp-alipay": {
     "usingComponents": true,
