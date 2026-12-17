@@ -6,7 +6,8 @@ function submit(type, data = {}) {
     url: '/member/auth/login-captcha/' + type,
     method: 'POST',
     data: { ...data, captchaType: SLIDER_TYPE },
-    custom: { credential: true, isToken: false, showError: false, showLoading: false },
+    // 携带已有会话供服务端判断，不要求游客登录，也不重放一次性验证。
+    custom: { credential: true, isToken: true, showError: false, showLoading: false },
   });
 }
 

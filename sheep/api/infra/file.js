@@ -1,6 +1,6 @@
 import { t } from '@/sheep/i18n';
 import { apiAllowed, baseUrl, apiPath } from '@/sheep/config';
-import request, { getAccessToken, getTenantId, prepareStorefront } from '@/sheep/request';
+import { getAccessToken, getTenantId, prepareStorefront } from '@/sheep/request';
 import { storefrontFailed, storefrontHeaders } from '@/sheep/helper/storefront';
 import { getLocaleHeaders, localizeServerMessage } from '@/sheep/i18n';
 
@@ -48,27 +48,6 @@ const FileApi = {
           uni.hideLoading();
         },
       });
-    });
-  },
-
-  // 获取文件预签名地址
-  getFilePresignedUrl: (name, directory) => {
-    return request({
-      url: '/infra/file/presigned-url',
-      method: 'GET',
-      params: {
-        name,
-        directory,
-      },
-    });
-  },
-
-  // 创建文件
-  createFile: (data) => {
-    return request({
-      url: '/infra/file/create', // 请求的 URL
-      method: 'POST', // 请求方法
-      data: data, // 要发送的数据
     });
   },
 };

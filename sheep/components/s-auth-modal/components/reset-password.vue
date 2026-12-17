@@ -144,8 +144,9 @@
     if (result?.code !== 0) {
       return;
     }
-    // 成功后，用户重新登录
-    showAuthModal('accountLogin')
+    // 已有会话时关闭重置弹框，不再打开登录验证码。
+    if (isLogin.value) closeAuthModal();
+    else showAuthModal('accountLogin');
   };
 </script>
 

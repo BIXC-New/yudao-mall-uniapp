@@ -170,6 +170,10 @@
   const modalStore = sheep.$store('modal');
   // 授权弹窗类型
   const authType = computed(() => modalStore.auth);
+  // 弹框打开后，其他登录方式也可能已经建立会话。关闭过期登录入口和滑块。
+  watch([authType, () => sheep.$store('user').isLogin], ([type, signedIn]) => {
+    if (signedIn && (type === 'accountLogin' || type === 'smsLogin')) closeAuthModal();
+  }, { immediate: true });
   const accountLoginForm = ref(null);
   const challengeOpen = ref(false);
   const challengeStage = computed(() => !desktop.value && authType.value === 'accountLogin' && challengeOpen.value);

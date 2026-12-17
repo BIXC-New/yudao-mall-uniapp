@@ -6,12 +6,22 @@ import { ref } from 'vue';
 import test from '@/sheep/helper/test.js';
 import AuthUtil from '@/sheep/api/member/auth';
 
+// 只限制登录，不影响重置密码、换绑及授权。H5 延迟打开时需重新确认当前会话。
+function blockLogin(type) {
+  if (type !== 'accountLogin' && type !== 'smsLogin') return false;
+  const user = $store('user');
+  user.detachIfChanged();
+  return user.isLogin;
+}
+
 // 打开授权弹框
 export function showAuthModal(type = 'smsLogin') {
+  if (blockLogin(type)) return;
   const modal = $store('modal');
   // #ifdef H5
   closeAuthModal();
   setTimeout(() => {
+    if (blockLogin(type)) return;
     modal.$patch((state) => {
       state.auth = type;
     });
@@ -62,6 +72,7 @@ export function closeMenuTools() {
 
 // 发送短信验证码  60秒
 export function getSmsCode(event, mobile) {
+  if (event === 'smsLogin' && blockLogin(event)) return;
   const modalStore = $store('modal');
   const lastSendTimer = modalStore.lastTimer[event] ?? (event === 'register' ? 0 : undefined);
   if (typeof lastSendTimer === 'undefined') {
