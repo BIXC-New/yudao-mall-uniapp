@@ -195,7 +195,7 @@
   function productUrl(item) {
     const id = String(item.spu?.id ?? '');
     // Stock affects checkout, not whether the active product page is viewable.
-    if (item.spu?.status !== 1 || !/^[1-9]\d*$/.test(id)) return '';
+    if (state.editMode || item.spu?.status !== 1 || !/^[1-9]\d*$/.test(id)) return '';
     return `/pages/goods/index?id=${id}`;
   }
 
@@ -206,6 +206,10 @@
 
   // #ifdef H5
   function followProductLink(event, item) {
+    if (!productUrl(item)) {
+      event.preventDefault();
+      return;
+    }
     if (event.defaultPrevented || event.button !== 0 ||
         event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
