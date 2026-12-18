@@ -1,9 +1,11 @@
 <!-- 装修图文组件：图片轮播 -->
 <template>
   <su-swiper
+    v-if="!productShowcase || imgList.length"
     :list="imgList"
     :dotStyle="data.indicator === 'dot' ? 'long' : 'tag'"
-    imageMode="scaleToFill"
+    :imageMode="productShowcase ? 'aspectFill' : 'scaleToFill'"
+    :productShowcase="productShowcase"
     dotCur="bg-mask-40"
     :seizeHeight="300"
     :autoplay="data.autoplay"
@@ -16,6 +18,7 @@
 <script setup>
   import { computed } from 'vue';
   import sheep from '@/sheep';
+  import { productShowcaseSlides } from '@/sheep/helper/product-showcase.mjs';
 
   // 轮播图
   const props = defineProps({
@@ -35,17 +38,19 @@
     return px/scale
   }
 
-  const imgList = computed(() =>
-      props.data.items.map((item) => {
-        const src = item.type === 'img' ? item.imgUrl : item.videoUrl;
-        return {
-          ...item,
-          type: item.type === 'img' ? 'image' : 'video',
-          src: sheep.$url.cdn(src),
-          poster: sheep.$url.cdn(item.imgUrl),
-        };
-      }),
-  );
+  const productShowcase = computed(() => props.data.productShowcase === true);
+  const imgList = computed(() => {
+    const items = productShowcase.value ? productShowcaseSlides(props.data.items) : props.data.items;
+    return (items ?? []).map((item) => {
+      const src = item.type === 'img' ? item.imgUrl : item.videoUrl;
+      return {
+        ...item,
+        type: item.type === 'img' ? 'image' : 'video',
+        src: sheep.$url.cdn(src),
+        poster: sheep.$url.cdn(item.imgUrl),
+      };
+    });
+  });
 </script>
 
 <style></style>

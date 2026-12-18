@@ -313,6 +313,8 @@
       border-radius: 10px;
     }
     :deep(.uni-easyinput__content:focus-within) { outline: 2px solid var(--auth-field-feedback); }
+    // The login field already has a visible outer focus ring; suppress the theme's inner ring here only.
+    :deep(.uni-easyinput__content-input:focus-within) { box-shadow: none; }
     // Keep multi-line validation in the document flow; the accent also marks the field.
     :deep(.uni-forms-item__inner) { padding-bottom: 16px; }
     :deep(.uni-forms-item-error .uni-forms-item__inner) { padding-bottom: 0; }

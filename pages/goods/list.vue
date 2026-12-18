@@ -23,7 +23,7 @@
           @tap="onTabsChange({ ...option, index: i + 1 })">{{ option.name }}</button>
       </view>
     </view>
-    <su-sticky v-else :bgColor="storefront ? 'var(--ui-BG)' : '#fff'">
+    <su-sticky v-else bgColor="var(--ui-BG, #fff)">
       <view class="ss-flex">
         <view class="ss-flex-1">
           <su-tabs
@@ -33,10 +33,12 @@
             :current="state.currentTab"
           />
         </view>
-        <view v-if="!storefront" class="list-icon" @tap="state.iconStatus = !state.iconStatus">
-          <text v-if="state.iconStatus" class="sicon-goods-list" />
-          <text v-else class="sicon-goods-card" />
-        </view>
+        <button v-if="!storefront" class="ss-reset-button list-icon" type="default"
+          :aria-label="state.iconStatus ? t('切换为双列') : t('切换为单列')"
+          @tap="state.iconStatus = !state.iconStatus">
+          <text v-if="state.iconStatus" class="sicon-goods-list" aria-hidden="true" />
+          <text v-else class="sicon-goods-card" aria-hidden="true" />
+        </button>
       </view>
     </su-sticky>
 
@@ -387,13 +389,23 @@
   }
 
   .list-icon {
-    width: 80rpx;
+    flex: 0 0 auto;
+    min-width: 44px;
+    padding-inline: 8rpx;
+    min-height: 44px;
+    align-self: stretch;
+    border-inline-start: 1px solid var(--ui-Line);
+    border-radius: 0;
+    color: var(--shop-accent-text, var(--ui-TC));
+    background: var(--ui-BG, #fff);
 
-    .sicon-goods-card {
-      font-size: 40rpx;
+    &.button-hover {
+      color: var(--shop-accent-text, var(--ui-TC));
+      background: var(--ui-BG-Main-light, var(--ui-BG));
+      transform: none;
     }
 
-    .sicon-goods-list {
+    .sicon-goods-card, .sicon-goods-list {
       font-size: 40rpx;
     }
   }

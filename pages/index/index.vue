@@ -57,10 +57,12 @@
             {{ t('逛逛商品') }} <text class="cicon-forward" aria-hidden="true" />
           </button>
         </view>
-        <view v-else-if="desktop && item.id === 'SearchBar'" class="pc-keywords">
-          <button v-for="(keyword, k) in item.property?.hotKeywords" :key="k"
-            class="ss-reset-button" @tap="sheep.$router.go('/pages/goods/list', { keyword })">{{ keyword }}</button>
-        </view>
+        <template v-else-if="item.id === 'SearchBar' && (desktop || (webStorefront && item.property?.useWebHeader === true))">
+          <view v-if="item.property?.hotKeywords?.length" class="pc-keywords">
+            <button v-for="(keyword, k) in item.property.hotKeywords" :key="k"
+              class="ss-reset-button" @tap="sheep.$router.go('/pages/goods/list', { keyword })">{{ keyword }}</button>
+          </view>
+        </template>
         <s-block v-else :styles="item.property?.style">
           <s-block-item
             :type="item.id" :data="item.property || {}" :styles="item.property?.style || {}"
@@ -116,7 +118,7 @@
 <script setup>
   import { prepareStorefront } from '@/sheep/request';
   import { storefrontFailed, canRetryStorefront, retryStorefront, failStorefront } from '@/sheep/helper/storefront';
-  import { useWebDesktop } from '@/sheep/helper/use-web-storefront';
+  import { isWebStorefront, useWebDesktop } from '@/sheep/helper/use-web-storefront';
   import { computed, ref, watch } from 'vue';
   import { getLocale, t } from '@/sheep/i18n';
   import SpuApi from '@/sheep/api/product/spu';
@@ -124,6 +126,7 @@
   import { onLoad, onShow, onPageScroll, onPullDownRefresh } from '@dcloudio/uni-app';
   import sheep from '@/sheep';
   const desktop = useWebDesktop();
+  const webStorefront = isWebStorefront();
   import { themePage } from '@/sheep/theme';
   import $share from '@/sheep/platform/share';
   // 隐藏原生tabBar

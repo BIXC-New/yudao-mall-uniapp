@@ -1,4 +1,4 @@
-<!-- 分销：商菜单栏 -->
+<!-- 分销中心：功能菜单 -->
 <template>
   <view class="menu-box ss-flex-col">
     <view class="header-box">
@@ -9,17 +9,15 @@
     </view>
     <view class="menu-list ss-flex ss-flex-wrap">
       <view
-        v-for="(item, index) in state.menuList"
-        :key="index"
+        v-for="item in menu"
+        :key="item.path"
         class="item-box ss-flex-col ss-col-center"
         @tap="sheep.$router.go(item.path)"
       >
-        <image
-          class="menu-icon ss-m-b-10"
-          :src="sheep.$url.static(item.img)"
-          mode="aspectFill"
-        ></image>
-        <view>{{ item.title }}</view>
+        <view class="menu-icon ss-m-b-10" aria-hidden="true">
+          <uni-icons :type="item.icon" :size="22" color="var(--shop-accent-text)" />
+        </view>
+        <view class="menu-title">{{ t(item.label) }}</view>
       </view>
     </view>
   </view>
@@ -28,53 +26,16 @@
 <script setup>
   import { t } from '@/sheep/i18n';
   import sheep from '@/sheep';
-  import { reactive } from 'vue';
-
-  const state = reactive({
-    menuList: [
-      {
-        img: '/static/img/shop/commission/commission_icon1.png',
-        get title() { return t('我的团队'); },
-        path: '/pages/commission/team',
-      },
-      {
-        img: '/static/img/shop/commission/commission_icon2.png',
-        get title() { return t('佣金明细'); },
-        path: '/pages/commission/wallet',
-      },
-      {
-        img: '/static/img/shop/commission/commission_icon3.png',
-        get title() { return t('分销订单'); },
-        path: '/pages/commission/order',
-      },
-      {
-        img: '/static/img/shop/commission/commission_icon4.png',
-        get title() { return t('推广商品'); },
-        path: '/pages/commission/goods',
-      },
-      // {
-      //   img: '/static/img/shop/commission/commission_icon5.png',
-      //   title: '我的资料',
-      //   path: '/pages/commission/apply',
-      //   isAgentFrom: true,
-      // },
-      {
-        img: '/static/img/shop/commission/commission_icon7.png',
-        get title() { return t('邀请海报'); },
-        path: 'action:showShareModal',
-      },
-      {
-        img: '/static/img/shop/commission/commission_icon8.png',
-        get title() { return t('推广排行'); },
-        path: '/pages/commission/promoter',
-      },
-      {
-        img: '/static/img/shop/commission/commission_icon9.png',
-        get title() { return t('佣金排行'); },
-        path: '/pages/commission/commission-ranking',
-      },
-    ],
-  });
+  // Built into the client: no CDN or separate image set per decoration theme.
+  const menu = [
+    { icon: 'staff', label: '我的团队', path: '/pages/commission/team' },
+    { icon: 'wallet', label: '佣金明细', path: '/pages/commission/wallet' },
+    { icon: 'list', label: '分销订单', path: '/pages/commission/order' },
+    { icon: 'shop', label: '推广商品', path: '/pages/commission/goods' },
+    { icon: 'image', label: '邀请海报', path: 'action:showShareModal' },
+    { icon: 'flag', label: '推广排行', path: '/pages/commission/promoter' },
+    { icon: 'medal', label: '佣金排行', path: '/pages/commission/commission-ranking' },
+  ];
 </script>
 
 <style lang="scss" scoped>
@@ -117,7 +78,8 @@
   }
 
   .menu-list {
-    padding: 50rpx 0 10rpx 0;
+    align-items: flex-start;
+    padding: 30rpx 0 4rpx;
     background: var(--ui-BG);
     color: var(--ui-TC);
     border-radius: 0 0 12rpx 12rpx;
@@ -125,19 +87,28 @@
 
   .item-box {
     width: 25%;
-    margin-bottom: 40rpx;
+    box-sizing: border-box;
+    padding: 0 6rpx;
+    margin-bottom: 26rpx;
   }
 
   .menu-icon {
     width: 68rpx;
     height: 68rpx;
-    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--ui-BG-Main-light);
     border-radius: 50%;
   }
 
   .menu-title {
     font-size: 26rpx;
     font-weight: 500;
-    color: #ffffff;
+    color: var(--ui-TC);
+    line-height: 1.35;
+    text-align: center;
+    max-width: 100%;
+    overflow-wrap: anywhere;
   }
 </style>

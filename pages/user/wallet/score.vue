@@ -6,7 +6,7 @@
       <text class="all-num">{{ userInfo.point || 0 }}</text>
     </view>
     <!-- tab -->
-    <su-sticky :customNavHeight="sys_navBar">
+    <su-sticky :customNavHeight="sys_navBar" bgColor="var(--ui-BG)">
       <!-- 统计 -->
       <view class="filter-box ss-p-x-30 ss-flex ss-col-center ss-row-between">
         <uni-datetime-picker
@@ -21,11 +21,6 @@
           </button>
         </uni-datetime-picker>
 
-        <!-- TODO 芋艿：【钱包-可优化】展示一下 -->
-        <!--				<view class="total-box">-->
-        <!--					<view class="ss-m-b-10">总收入￥{{ state.pagination.income }}</view>-->
-        <!--					<view>总支出￥{{ -state.pagination.expense }}</view>-->
-        <!--				</view>-->
       </view>
       <su-tabs
         :list="tabMaps"
@@ -181,32 +176,7 @@
     .all-num { font-size: 44rpx; font-weight: 600; font-variant-numeric: tabular-nums; }
   }
 
-  // 筛选
-  .filter-box {
-    height: 114rpx;
-    background-color: $bg-page;
-
-    .total-box {
-      font-size: 24rpx;
-      font-weight: 500;
-      color: var(--ui-TC-2, #777777);
-    }
-
-    .date-btn {
-      background-color: var(--ui-BG, #fff);
-      line-height: 54rpx;
-      border-radius: 27rpx;
-      padding: 0 20rpx;
-      font-size: 24rpx;
-      font-weight: 500;
-      color: var(--ui-TC-1, #525252);
-
-      .ss-seldate-icon {
-        font-size: 50rpx;
-        color: var(--ui-TC-2, #777777);
-      }
-    }
-  }
+  @import './wallet-filter.scss';
 
   .list-box {
     .list-item {

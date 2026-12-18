@@ -19,7 +19,15 @@
           :class="{ cur: state.cur == index }"
           @tap="onSwiperItem(item)"
         >
-          <view class="ui-swiper-main">
+          <view
+            class="ui-swiper-main"
+            :class="{ 'su-product-slide': props.productShowcase && item.url }"
+            :role="props.productShowcase && item.url ? 'link' : undefined"
+            :aria-hidden="props.productShowcase && state.cur !== index ? true : undefined"
+            :aria-label="props.productShowcase && item.url ? t('查看商品详情') + ' ' + (index + 1) : undefined"
+            :tabindex="props.productShowcase && item.url ? (state.cur === index ? 0 : -1) : undefined"
+            @keydown="onSlideKey($event, item)"
+          >
             <image
               v-if="item.type === 'image'"
               class="swiper-image"
@@ -43,7 +51,24 @@
           </view>
         </swiper-item>
       </swiper>
-      <template v-if="!state.videoPlaySataus">
+      <view v-if="props.productShowcase && props.list.length > 1" class="su-product-pager">
+        <button
+          v-for="(_, index) in props.list"
+          :key="index"
+          type="button"
+          role="button"
+          tabindex="0"
+          class="ss-reset-button su-product-dot"
+          :class="{ 'is-active': state.cur === index }"
+          :aria-label="t('切换轮播图') + ' ' + (index + 1)"
+          :aria-current="state.cur === index ? 'true' : undefined"
+          @click.stop="selectSlide(index)"
+          @keydown="onPagerKey($event, index)"
+        >
+          <view aria-hidden="true" />
+        </button>
+      </view>
+      <template v-else-if="!props.productShowcase && !state.videoPlaySataus">
         <view class="ui-swiper-dot" :class="props.dotStyle" v-if="props.dotStyle != 'tag'">
           <view
             class="line-box"
@@ -88,6 +113,7 @@
 
   import { reactive, computed } from 'vue';
   import sheep from '@/sheep';
+  import { t } from '@/sheep/i18n';
   import { clone } from '@/sheep/helper/lodash';
 
   // 数据
@@ -106,6 +132,7 @@
   // 接收参数
 
   const props = defineProps({
+    productShowcase: Boolean,
     circular: {
       type: Boolean,
       default: true,
@@ -179,16 +206,29 @@
     if (e.detail.source !== 'touch' && e.detail.source !== 'autoplay') return;
     state.cur = e.detail.current;
     state.videoPlaySataus = false;
-    if (props.list[state.cur].type === 'video') {
-      refs.videoRef[`video_${state.cur}`].pausePlay();
+    if (props.list[state.cur]?.type === 'video') {
+      refs.videoRef[`video_${state.cur}`]?.pausePlay();
     }
   };
+  function selectSlide(index) {
+    if (index >= 0 && index < props.list.length) state.cur = index;
+  }
+  function onPagerKey(event, index) {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    event.preventDefault();
+    selectSlide(index);
+  }
+  function onSlideKey(event, item) {
+    if (!props.productShowcase || !item.url || event.key !== 'Enter') return;
+    event.preventDefault();
+    onSwiperItem(item);
+  }
   // 点击轮播组件
   const onSwiperItem = (item) => {
     if (item.type === 'video') {
       state.videoPlaySataus = true;
     } else {
-      sheep.$router.go(item.url);
+      if (!props.productShowcase || item.url) sheep.$router.go(item.url);
       onPreview();
     }
   };
@@ -286,6 +326,50 @@
     .ui-swiper-main .swiper-image {
       width: 100%;
       height: 100%;
+    }
+
+    .su-product-slide {
+      cursor: pointer;
+
+      &:focus-visible {
+        outline: 2px solid var(--shop-accent-text);
+        outline-offset: -4px;
+      }
+    }
+
+    .su-product-pager {
+      position: absolute;
+      display: flex;
+      bottom: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .su-product-dot {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 44px;
+      height: 44px;
+      cursor: pointer;
+
+      view {
+        width: 7px;
+        height: 7px;
+        border-radius: 999px;
+        border: 1px solid var(--ui-TC-2);
+        background: var(--ui-BG);
+      }
+
+      &.is-active view {
+        width: 18px;
+        background: var(--ui-BG-Main);
+        border-color: var(--ui-BG-Main);
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--shop-accent-text);
+      }
     }
 
     .ui-swiper-dot {

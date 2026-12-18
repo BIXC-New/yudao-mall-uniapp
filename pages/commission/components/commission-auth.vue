@@ -9,12 +9,8 @@
     maskBackgroundColor="rgba(0, 0, 0, 0.7)"
   >
     <view class="notice-box">
-      <view class="img-wrap">
-        <image
-          class="notice-img"
-          :src="sheep.$url.static('/static/img/shop/commission/forbidden.png')"
-          mode="aspectFill"
-        />
+      <view class="img-wrap" aria-hidden="true">
+        <uni-icons type="locked" :size="36" color="var(--shop-accent-text)" />
       </view>
       <view class="notice-title"> {{ t('抱歉！您没有分销权限') }} </view>
       <button
@@ -61,11 +57,14 @@
     padding: 30rpx;
     border-radius: 20rpx;
     .img-wrap {
-      margin-bottom: 50rpx;
-      .notice-img {
-        width: 180rpx;
-        height: 170rpx;
-      }
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 124rpx;
+      height: 124rpx;
+      margin-bottom: 32rpx;
+      border-radius: 50%;
+      background: var(--ui-BG-Main-light);
     }
     .notice-title {
       font-size: 35rpx;

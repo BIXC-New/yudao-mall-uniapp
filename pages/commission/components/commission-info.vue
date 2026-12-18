@@ -5,7 +5,9 @@
 		<view class="card-top ss-flex ss-row-between">
 			<view class="ss-flex">
 				<view class="head-img-box">
-					<image class="head-img" :src="sheep.$url.cdn(userInfo.avatar)" mode="aspectFill"></image>
+					<image v-if="avatarUrl && !avatarFailed" :key="avatarUrl" class="head-img"
+						:src="avatarUrl" mode="aspectFill" @error="avatarFailed = true" />
+					<uni-icons v-else type="person" :size="26" color="var(--shop-accent-text)" aria-hidden="true" />
 				</view>
 				<view class="ss-flex-col">
 					<view class="user-name">{{ userInfo.nickname }}</view>
@@ -17,9 +19,12 @@
 
 <script setup>
 	import sheep from '@/sheep';
-	import { computed } from 'vue';
+	import { computed, ref, watch } from 'vue';
 
 	const userInfo = computed(() => sheep.$store('user').userInfo);
+	const avatarUrl = computed(() => sheep.$url.cdn(userInfo.value.avatar));
+	const avatarFailed = ref(false);
+	watch(avatarUrl, () => { avatarFailed.value = false; });
 </script>
 
 <style lang="scss" scoped>
@@ -38,7 +43,10 @@
 			height: 100rpx;
 			border-radius: 50%;
 			position: relative;
-			background: var(--ui-BG-3);
+			background: var(--ui-BG-Main-light);
+			display: flex;
+			align-items: center;
+			justify-content: center;
 
 			.head-img {
 				width: 92rpx;

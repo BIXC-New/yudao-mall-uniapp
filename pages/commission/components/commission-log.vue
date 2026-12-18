@@ -21,12 +21,8 @@
         >
           <view class="log-item-wrap">
             <view class="log-item ss-flex ss-ellipsis-1 ss-col-center">
-              <view class="ss-flex ss-col-center">
-                <image
-                  class="log-img"
-                  :src="sheep.$url.static('/static/img/shop/avatar/notice.png')"
-                  mode="aspectFill"
-                />
+              <view class="log-icon" aria-hidden="true">
+                <uni-icons type="notification" :size="16" color="var(--shop-accent-text)" />
               </view>
               <view class="log-text ss-ellipsis-1">
                 {{ item.title }} {{ fen2yuan(item.price) }} {{ t('元') }}
@@ -160,7 +156,12 @@
         border-radius: 24rpx;
         padding: 6rpx 20rpx 6rpx 12rpx;
 
-        .log-img {
+        .log-icon {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          flex-shrink: 0;
+          background: var(--ui-BG-Main-light);
           width: 40rpx;
           height: 40rpx;
           border-radius: 50%;

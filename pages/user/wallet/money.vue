@@ -252,15 +252,9 @@
 
   // 筛选
 
-  .filter-box {
-    box-sizing: border-box;
-    min-height: 114rpx;
-    padding: 18rpx 30rpx;
-    flex-wrap: wrap;
-    gap: 12rpx 20rpx;
-    background: var(--ui-BG);
-    border-bottom: 1px solid var(--ui-Border);
+  @import './wallet-filter.scss';
 
+  .filter-box {
     .total-box {
       margin-inline-start: auto;
       font-size: 26rpx;
@@ -270,25 +264,6 @@
       color: var(--ui-TC);
       overflow-wrap: anywhere;
       font-variant-numeric: tabular-nums;
-    }
-
-    .date-btn {
-      display: flex;
-      align-items: center;
-      gap: 8rpx;
-      min-height: 44px;
-      max-width: 100%;
-      padding: 8rpx 16rpx;
-      background: var(--ui-BG-1);
-      border: 1px solid var(--ui-Border);
-      border-radius: 16rpx;
-      font-size: 26rpx;
-      line-height: 1.4;
-      white-space: normal;
-      overflow-wrap: anywhere;
-      color: var(--ui-TC);
-
-      .ss-seldate-icon { flex: none; font-size: 30rpx; color: var(--ui-TC-1); }
     }
   }
 
