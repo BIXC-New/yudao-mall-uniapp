@@ -898,5 +898,9 @@
   "关闭搜索": "Close search",
   "搜索小区或楼宇": "Search communities or buildings",
   "输入小区或楼宇名称": "Enter a community or building name",
-  "没有候选地址，可手动填写": "No matches. Enter the address manually."
+  "没有候选地址，可手动填写": "No matches. Enter the address manually.",
+  "原手机验证码": "Current phone code",
+  "新手机号": "New phone number",
+  "新手机验证码": "New phone code",
+  "微信绑定手机号": "Link phone with WeChat"
 }

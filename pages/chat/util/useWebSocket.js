@@ -1,7 +1,7 @@
-import { onBeforeUnmount, reactive, ref } from 'vue';
-import { baseUrl, browserCookieAuth, websocketPath } from '@/sheep/config';
+import { onBeforeUnmount, reactive, shallowRef } from 'vue';
+import { baseUrl, websocketPath } from '@/sheep/config';
 import { copyValueToTarget } from '@/sheep/helper/utils';
-import { getRefreshToken } from '@/sheep/request';
+import request, { getAccessToken } from '@/sheep/request';
 
 /**
  * WebSocket 创建 hook
@@ -10,7 +10,6 @@ import { getRefreshToken } from '@/sheep/request';
  */
 export function useWebSocket(opt) {
   const options = reactive({
-    url: browserCookieAuth ? '' : (baseUrl + websocketPath).replace('http', 'ws') + '?token=' + getRefreshToken(),
     isReconnecting: false, // 正在重新连接
     reconnectInterval: 3000, // 重连间隔，单位毫秒
     heartBeatInterval: 5000, // 心跳间隔，单位毫秒
@@ -23,19 +22,24 @@ export function useWebSocket(opt) {
     onClosed: () => {}, // 连接关闭时触发
     onMessage: (data) => {}, // 收到消息
   });
-  const SocketTask = ref(null); // SocketTask 由 uni.connectSocket() 接口创建
+  const SocketTask = shallowRef(null); // SocketTask 由 uni.connectSocket() 接口创建
 
-  const initEventListeners = () => {
+  const url = (baseUrl + websocketPath).replace(/^http/, 'ws');
+  let generation = 0;
+  let failures = 0;
+  const initEventListeners = (task) => {
     // 监听 WebSocket 连接打开事件
-    SocketTask.value.onOpen(() => {
-      console.log('WebSocket 连接成功');
+    task.onOpen(() => {
+      if (task !== SocketTask.value || options.destroy) return;
+      failures = 0;
       // 连接成功时触发
       options.onConnected();
       // 开启心跳检查
       startHeartBeat();
     });
     // 监听 WebSocket 接受到服务器的消息事件
-    SocketTask.value.onMessage((res) => {
+    task.onMessage((res) => {
+      if (task !== SocketTask.value || options.destroy) return;
       try {
         if (res.data === 'pong') {
           // 收到心跳重置心跳超时检查
@@ -48,7 +52,8 @@ export function useWebSocket(opt) {
       }
     });
     // 监听 WebSocket 连接关闭事件
-    SocketTask.value.onClose((event) => {
+    task.onClose(() => {
+      if (task !== SocketTask.value) return;
       // 情况一：实例销毁
       if (options.destroy) {
         options.onClosed();
@@ -86,7 +91,7 @@ export function useWebSocket(opt) {
 
   // WebSocket 重连
   const reconnect = () => {
-    if (options.destroy || !SocketTask.value) {
+    if (options.destroy || !getAccessToken()) {
       // 如果WebSocket已被销毁或尚未完全关闭，不进行重连
       return;
     }
@@ -108,7 +113,7 @@ export function useWebSocket(opt) {
         // 初始化新的WebSocket连接
         initSocket();
       }
-    }, options.reconnectInterval);
+    }, Math.min(30000, options.reconnectInterval * 2 ** Math.min(failures++, 5)));
   };
 
   const resetPingTimeout = () => {
@@ -120,6 +125,7 @@ export function useWebSocket(opt) {
 
   const close = () => {
     options.destroy = true;
+    generation++;
     stopHeartBeat();
     if (options.reconnectTimeout) {
       clearTimeout(options.reconnectTimeout);
@@ -130,18 +136,24 @@ export function useWebSocket(opt) {
     }
   };
 
-  const initSocket = () => {
-    // Cookie-auth storefronts must not put refresh or access credentials in WebSocket URLs.
-    if (browserCookieAuth) return;
-    options.destroy = false;
-    copyValueToTarget(options, opt);
-    SocketTask.value = uni.connectSocket({
-      url: options.url,
-      complete: () => {},
-      success: () => {},
-    });
-    initEventListeners();
+  const initSocket = async () => {
+    if (options.destroy || !getAccessToken()) return;
+    const owner = ++generation;
+    stopHeartBeat();
+    const old = SocketTask.value;
+    SocketTask.value = null;
+    old?.close();
+    try {
+      const result = await request({ url: '/member/auth/channel-ticket', method: 'POST',
+        params: { audience: 'WS' }, custom: { isToken: true, showLoading: false, showError: false } });
+      if (options.destroy || owner !== generation) return;
+      if (result?.code !== 0 || !/^[0-9a-f]{32}$/.test(result.data)) { reconnect(); return; }
+      const task = uni.connectSocket({ url: url + '?ticket=' + encodeURIComponent(result.data), complete: () => {} });
+      SocketTask.value = task;
+      initEventListeners(task);
+    } catch { if (owner === generation) reconnect(); }
   };
+  copyValueToTarget(options, opt);
 
   initSocket();
 

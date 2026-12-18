@@ -144,9 +144,11 @@
     if (result?.code !== 0) {
       return;
     }
-    // 已有会话时关闭重置弹框，不再打开登录验证码。
-    if (isLogin.value) closeAuthModal();
-    else showAuthModal('accountLogin');
+    closeAuthModal();
+    if (isLogin.value && sheep.$store('user').userInfo.mobile === payload.mobile) {
+      await sheep.$store('user').logout();
+    }
+    if (!isLogin.value) showAuthModal('accountLogin');
   };
 </script>
 

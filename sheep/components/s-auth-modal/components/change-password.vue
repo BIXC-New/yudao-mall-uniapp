@@ -32,7 +32,7 @@
             :class="{ 'code-btn-end': state.isMobileEnd }"
             @tap="getSmsCode('changePassword')"
           >
-            {{ getSmsTimer('resetPassword') }}
+            {{ getSmsTimer('changePassword') }}
           </button>
         </view>
       </uni-forms-item>
@@ -60,7 +60,8 @@
   import { t } from '@/sheep/i18n';
   import { ref, reactive, unref } from 'vue';
   import { code, password } from '@/sheep/validate/form';
-  import { closeAuthModal, getSmsCode, getSmsTimer } from '@/sheep/hooks/useModal';
+  import { closeAuthModal, showAuthModal, getSmsCode, getSmsTimer } from '@/sheep/hooks/useModal';
+  import sheep from '@/sheep';
   import UserApi from '@/sheep/api/member/user';
 
   const changePasswordRef = ref(null);
@@ -105,8 +106,9 @@
     if (result?.code !== 0) {
       return;
     }
-    // 成功后，只需要关闭弹窗
     closeAuthModal();
+    await sheep.$store('user').logout();
+    showAuthModal('accountLogin');
   }
 </script>
 

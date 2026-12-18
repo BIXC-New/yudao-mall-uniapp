@@ -301,5 +301,9 @@
   "关闭搜索": "Fermer la recherche",
   "搜索小区或楼宇": "Rechercher un quartier ou un bâtiment",
   "输入小区或楼宇名称": "Saisissez un nom de quartier ou de bâtiment",
-  "没有候选地址，可手动填写": "Aucun résultat. Saisissez l’adresse manuellement."
+  "没有候选地址，可手动填写": "Aucun résultat. Saisissez l’adresse manuellement.",
+  "原手机验证码": "Code de l’ancien numéro",
+  "新手机号": "Nouveau numéro",
+  "新手机验证码": "Code du nouveau numéro",
+  "微信绑定手机号": "Associer le numéro via WeChat"
 }

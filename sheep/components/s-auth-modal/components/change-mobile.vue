@@ -6,7 +6,6 @@
       <view class="head-title ss-m-b-20">
         {{ userInfo.mobile ? t('更换手机号') : t('绑定手机号') }}
       </view>
-      <view class="head-subtitle">{{ t('为了您的账号安全，请使用本人手机号码') }}</view>
     </view>
 
     <!-- 表单项 -->
@@ -18,7 +17,24 @@
       labelPosition="top"
       labelAlign="left"
     >
-      <uni-forms-item name="mobile" :label="t('手机号')">
+      <uni-forms-item v-if="replacing" name="oldCode" :label="t('原手机验证码')">
+        <view class="sms-row">
+          <view class="sms-input">
+            <uni-easyinput
+              v-model="state.model.oldCode"
+              :placeholder="t('原手机验证码')"
+              :inputBorder="false"
+              type="number"
+              maxlength="4"
+            />
+          </view>
+          <button class="ss-reset-button code-btn code-btn-start"
+            @tap="getSmsCode('verifyOldMobile')">
+            {{ getSmsTimer('verifyOldMobile') }}
+          </button>
+        </view>
+      </uni-forms-item>
+      <uni-forms-item name="mobile" :label="replacing ? t('新手机号') : t('手机号')">
         <view class="sms-row">
           <view class="sms-input">
             <uni-easyinput
@@ -29,7 +45,7 @@
             />
           </view>
           <button
-            class="ss-reset-button code-btn-start"
+            class="ss-reset-button code-btn code-btn-start"
             :disabled="state.isMobileEnd"
             :class="{ 'code-btn-end': state.isMobileEnd }"
             @tap="getSmsCode('changeMobile', state.model.mobile)"
@@ -39,7 +55,7 @@
         </view>
       </uni-forms-item>
 
-      <uni-forms-item name="code" :label="t('验证码')">
+      <uni-forms-item name="code" :label="replacing ? t('新手机验证码') : t('验证码')">
         <uni-easyinput
           :placeholder="t('请输入验证码')"
           v-model="state.model.code"
@@ -48,33 +64,38 @@
           maxlength="4"
         />
       </uni-forms-item>
-      <button class="ss-reset-button login-btn-start" @tap="changeMobileSubmit">
+      <button class="ss-reset-button login-btn-start" :disabled="pending" @tap="changeMobileSubmit">
         {{ t('确认') }}
       </button>
     </uni-forms>
 
     <!-- 微信独有：读取手机号 -->
     <button
-      v-if="'WechatMiniProgram' === sheep.$platform.name"
+      v-if="!replacing && !registeredStorefront && 'WechatMiniProgram' === sheep.$platform.name"
+      :disabled="pending"
       class="ss-reset-button type-btn"
       open-type="getPhoneNumber"
       @getphonenumber="getPhoneNumber"
     >
-      {{ t('手机号快捷登录') }}
+      {{ t('微信绑定手机号') }}
     </button>
   </view>
 </template>
 
 <script setup>
   import { t } from '@/sheep/i18n';
+  import { storefront as registeredStorefront } from '@/sheep/helper/storefront';
   import { computed, ref, reactive, unref } from 'vue';
   import sheep from '@/sheep';
   import { code, mobile } from '@/sheep/validate/form';
-  import { closeAuthModal, getSmsCode, getSmsTimer } from '@/sheep/hooks/useModal';
+  import { closeAuthModal, showAuthModal, getSmsCode, getSmsTimer } from '@/sheep/hooks/useModal';
   import UserApi from '@/sheep/api/member/user';
 
+  const pending = ref(false);
   const changeMobileRef = ref(null);
   const userInfo = computed(() => sheep.$store('user').userInfo);
+
+  const replacing = computed(() => !!userInfo.value.mobile);
 
   // 数据
   const state = reactive({
@@ -82,41 +103,49 @@
     model: {
       mobile: '', // 手机号
       code: '', // 验证码
+      oldCode: '',
     },
-    rules: {
-      code,
-      mobile,
+    get rules() {
+      return replacing.value ? { code, mobile, oldCode: code } : { code, mobile };
     },
   });
 
   // 绑定手机号
   async function changeMobileSubmit() {
-    const validate = await unref(changeMobileRef)
-      .validate()
-      .catch((error) => {
-        console.log('error: ', error);
-      });
-    if (!validate) {
-      return;
+    if (pending.value) return;
+    pending.value = true;
+    try {
+      const valid = await unref(changeMobileRef).validate().catch(() => false);
+      if (!valid) return;
+      const wasBound = replacing.value;
+      const { mobile, code, oldCode } = state.model;
+      const result = await UserApi.updateUserMobile({ mobile, code, ...(wasBound && { oldCode }) });
+      if (result?.code !== 0) return;
+      closeAuthModal();
+      if (wasBound) {
+        // 服务端已撤销本人的全部会话，不能用旧 token 刷资料。
+        await sheep.$store('user').logout();
+        showAuthModal('accountLogin');
+      } else {
+        await sheep.$store('user').getInfo();
+      }
+    } finally {
+      pending.value = false;
     }
-    // 提交更新请求
-    const { code } = await UserApi.updateUserMobile(state.model);
-    if (code !== 0) {
-      return;
-    }
-    sheep.$store('user').getInfo();
-    closeAuthModal();
   }
 
-  // 使用微信手机号
+  // 微信只做首次绑定；更换号码须使用原号码和新号码验证。
   async function getPhoneNumber(e) {
-    if (e.detail.errMsg !== 'getPhoneNumber:ok') {
-      return;
-    }
-    const result = await sheep.$platform.useProvider().bindUserPhoneNumber(e.detail);
-    if (result) {
-      sheep.$store('user').getInfo();
-      closeAuthModal();
+    if (replacing.value || pending.value || !e.detail?.code || e.detail.errMsg !== 'getPhoneNumber:ok') return;
+    pending.value = true;
+    try {
+      const result = await UserApi.updateUserMobileByWeixin(e.detail.code);
+      if (result?.code === 0) {
+        closeAuthModal();
+        await sheep.$store('user').getInfo();
+      }
+    } finally {
+      pending.value = false;
     }
   }
 </script>

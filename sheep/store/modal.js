@@ -12,6 +12,7 @@ const modal = defineStore('modal', {
       smsLogin: 0,
       register: 0,
       changeMobile: 0,
+      verifyOldMobile: 0,
       resetPassword: 0,
       changePassword: 0,
     }

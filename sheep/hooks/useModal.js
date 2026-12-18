@@ -74,7 +74,7 @@ export function closeMenuTools() {
 export function getSmsCode(event, mobile) {
   if (event === 'smsLogin' && blockLogin(event)) return;
   const modalStore = $store('modal');
-  const lastSendTimer = modalStore.lastTimer[event] ?? (event === 'register' ? 0 : undefined);
+  const lastSendTimer = modalStore.lastTimer[event] ?? (['register', 'verifyOldMobile'].includes(event) ? 0 : undefined);
   if (typeof lastSendTimer === 'undefined') {
     $helper.toast('短信发送事件错误');
     return;
@@ -101,6 +101,9 @@ export function getSmsCode(event, mobile) {
     case 'changePassword':
       scene = 3;
       break;
+    case 'verifyOldMobile':
+      scene = 6;
+      break;
     case 'changeMobile':
       scene = 2;
       break;
@@ -123,7 +126,7 @@ export function getSmsCode(event, mobile) {
 // 获取短信验证码倒计时 -- 60秒
 export function getSmsTimer(event, mobile = '') {
   const modalStore = $store('modal');
-  const lastSendTimer = modalStore.lastTimer[event] ?? (event === 'register' ? 0 : undefined);
+  const lastSendTimer = modalStore.lastTimer[event] ?? (['register', 'verifyOldMobile'].includes(event) ? 0 : undefined);
 
   if (typeof lastSendTimer === 'undefined') {
     $helper.toast('短信发送事件错误');
