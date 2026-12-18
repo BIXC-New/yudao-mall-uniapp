@@ -1,12 +1,12 @@
 <template>
   <!-- 仅独立构建的 H5 商城挂载此组件。 -->
   <header class="web-header" :class="{ 'web-header--reading': readingPage }">
-    <div class="web-header__inner">
+    <div class="web-header__inner" :class="{ 'web-header__inner--no-search': !showSearch }">
       <a class="web-brand" :href="links[0].href" @click="follow($event, links[0].href)">
         <span class="web-brand__mark" aria-hidden="true"><span /></span>
         <span class="web-brand__name" :title="brand">{{ brand }}</span>
       </a>
-      <div class="web-search" role="search">
+      <div v-if="showSearch" class="web-search" role="search">
         <label class="web-visually-hidden" :for="fieldId">{{ t('搜索商品') }}</label>
         <input
           :id="fieldId"
@@ -91,6 +91,7 @@
 
   const props = defineProps({
     active: String,
+    showSearch: { type: Boolean, default: true },
     initialQuery: { type: String, default: '' },
   });
   const labels = ['首页', '分类', '购物车', '我的'];
@@ -529,6 +530,9 @@
     .web-search__field {
       font-size: 16px;
     }
+  }
+  .web-header__inner--no-search {
+    grid-template-columns: minmax(0, 1fr) auto;
   }
   @import './storefront.scss';
 </style>

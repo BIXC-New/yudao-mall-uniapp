@@ -2,7 +2,7 @@
   <view v-if="storefront" class="account-frame">
     <nav class="account-nav" :aria-label="t('我的账户')">
       <button
-        v-for="item in links"
+        v-for="item in visibleLinks"
         :key="item.path"
         class="ss-reset-button account-nav-link"
         :aria-current="current === item.path ? 'page' : undefined"
@@ -18,14 +18,16 @@
 </template>
 
 <script setup>
+  import { computed } from 'vue';
   import { isWebStorefront } from '@/sheep/helper/use-web-storefront';
   import { t } from '@/sheep/i18n';
   import sheep from '@/sheep';
 
-  defineProps({ current: { type: String, required: true } });
+  const props = defineProps({ current: { type: String, required: true } });
   const storefront = isWebStorefront();
+  const overviewPath = '/pages/index/user';
   const links = [
-    { label: '我的账户', icon: 'cicon-home-o', path: '/pages/index/user' },
+    { label: '我的账户', icon: 'cicon-home-o', path: overviewPath },
     { label: '消息中心', icon: 'cicon-order-o', path: '/pages/user/notifications' },
     { label: '我的订单', icon: 'cicon-order-o', path: '/pages/order/list' },
     { label: '售后列表', icon: 'cicon-repair-o', path: '/pages/order/aftersale/list' },
@@ -33,6 +35,9 @@
     { label: '用户信息', icon: 'cicon-my-o', path: '/pages/user/info' },
     { label: '系统设置', icon: 'cicon-settings-o', path: '/pages/public/setting' },
   ];
+  const visibleLinks = computed(() =>
+    links.filter((item) => item.path !== overviewPath || props.current !== overviewPath),
+  );
 </script>
 
 <style scoped lang="scss">

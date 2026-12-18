@@ -11,7 +11,12 @@
   >
     <view class="page-main" :style="[bgMain]">
       <!-- #ifdef H5 -->
-      <s-web-header v-if="storefront" :active="webRoute" :initial-query="defaultSearch" />
+      <s-web-header
+        v-if="storefront"
+        :active="webRoute"
+        :initial-query="defaultSearch"
+        :show-search="!compactHeader"
+      />
       <!-- #endif -->
       <!-- 顶部导航栏-情况1：默认通用顶部导航栏 -->
       <su-navbar
@@ -67,7 +72,7 @@
         </nav>
         <h1
           v-if="storefront && title && webRoute !== '/pages/index/index'"
-          class="web-page-title"
+          :class="compactHeader ? 'web-page-title--sr-only' : 'web-page-title'"
           >{{ title }}</h1
         >
         <!-- #endif -->
@@ -136,6 +141,8 @@
       type: String,
       default: 'normal',
     },
+    // 精简账户页头：不展示网页搜索或重复标题，保留屏幕阅读器可用的页面标题。
+    compactHeader: Boolean,
     opacityBgUi: {
       type: String,
       default: 'bg-white',
@@ -396,6 +403,17 @@
     .web-breadcrumb,
     .web-footer {
       display: none;
+    }
+    .web-page-title--sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
     }
     .web-page-title {
       margin: 0 0 17px;

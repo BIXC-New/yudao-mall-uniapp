@@ -3,11 +3,19 @@
   <s-layout
     :title="t('我的')"
     tabbar="/pages/index/user"
-    :navbar="template.navigationBar ? 'custom' : 'normal'"
+    compact-header
+    :navbar="hasNavbar ? 'custom' : 'none'"
     :bgStyle="template.page"
     :navbarStyle="template.navigationBar"
     onShareAppMessage
   >
+    <!-- 标题移除后，原生端仍避开状态栏和小程序胶囊。 -->
+    <!-- #ifdef MP -->
+    <view v-if="!hasNavbar" :style="{ height: sheep.$platform.navbar + 'px' }" />
+    <!-- #endif -->
+    <!-- #ifdef APP-PLUS -->
+    <su-status-bar v-if="!hasNavbar" />
+    <!-- #endif -->
     <!-- #ifdef H5 -->
     <s-web-account current="/pages/index/user">
     <!-- #endif -->
@@ -56,7 +64,8 @@
 </template>
 
 <script setup>
-  import { t } from '@/sheep/i18n';
+  import { getLocale, t } from '@/sheep/i18n';
+  import { accountOverview } from '@/sheep/i18n/decoration';
   import { computed } from 'vue';
   import { onShow, onPageScroll, onPullDownRefresh } from '@dcloudio/uni-app';
   import sheep from '@/sheep';
@@ -76,10 +85,19 @@
 
   const template = computed(() =>
     themePage(
-      sheep.$store('app').localizedTemplate.user || {},
+      accountOverview(sheep.$store('app').localizedTemplate.user || {}, getLocale(), t),
       sheep.$store('app').localizedTemplate.basic?.tabbar?.themeConfig?.followTheme !== false,
     ),
   );
+
+  const hasNavbar = computed(() => {
+    // #ifdef MP
+    return !!template.value.navigationBar?.mpCells?.length;
+    // #endif
+    // #ifndef MP
+    return !!template.value.navigationBar?.otherCells?.length;
+    // #endif
+  });
 
   onShow(() => {
     sheep.$store('user').updateUserData();

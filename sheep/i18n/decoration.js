@@ -143,6 +143,41 @@ export function decoratePage(page, locale, t) {
   return result;
 }
 
+/**
+ * 个人中心只显示一份账户信息：过滤旧装修里的搜索和重复标题，不改动发布快照及其他页面。
+ * 标题按当前语言匹配，不依赖顺序、字号或颜色，以免误删「常用服务」等商家栏目。
+ */
+export function accountOverview(page, locale, t) {
+  const normalize = (value) => (typeof value === 'string' ? value.trim().toLowerCase() : '');
+  const labels = new Set();
+  for (const key of ['我的', '我的账户']) {
+    labels.add(normalize(key));
+    labels.add(normalize(t(key)));
+    labels.add(normalize(decorationText(key, locale, t)));
+  }
+  const result = { ...page };
+  if (Array.isArray(page.components)) {
+    result.components = page.components.filter(
+      (item) =>
+        item.id !== 'SearchBar' &&
+        !(item.id === 'TitleBar' && labels.has(normalize(item.property?.title))),
+    );
+  }
+  if (page.navigationBar) {
+    const nav = { ...page.navigationBar };
+    for (const key of ['mpCells', 'otherCells']) {
+      if (Array.isArray(nav[key])) {
+        nav[key] = nav[key].filter(
+          (cell) =>
+            cell.type !== 'search' && !(cell.type === 'text' && labels.has(normalize(cell.text))),
+        );
+      }
+    }
+    result.navigationBar = nav;
+  }
+  return result;
+}
+
 // 仅在同一租户、同一模板内切换语言时才传入上次快照。
 // 旧接口可能省略整个区块，不能按数组下标逐项拼接新旧数据。
 export function mergeLocaleTemplate(next, previous) {
