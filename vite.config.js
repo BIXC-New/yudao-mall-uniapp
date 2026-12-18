@@ -39,7 +39,7 @@ export default (command, mode) => {
 			mpliveMainfestPlugin(env.SHOPRO_MPLIVE_ON)
 		],
 		server: {
-			host: true,
+			host: '127.0.0.1',
 			// open: true,
 			port: env.SHOPRO_DEV_PORT,
 			hmr: {

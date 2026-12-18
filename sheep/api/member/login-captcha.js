@@ -1,5 +1,5 @@
 import request from '@/sheep/request';
-import { SLIDER_TYPE } from './login-captcha-contract.mjs';
+import { SLIDER_TYPE, readLoginCaptchaRequired } from './login-captcha-contract.mjs';
 
 function submit(type, data = {}) {
   return request({
@@ -10,6 +10,12 @@ function submit(type, data = {}) {
     custom: { credential: true, isToken: true, showError: false, showLoading: false },
   });
 }
+
+export const getLoginCaptchaRequired = () => readLoginCaptchaRequired(() => request({
+  url: '/member/auth/login-captcha/policy',
+  method: 'GET',
+  custom: { credential: true, isToken: false, showError: false, showLoading: false },
+}));
 
 export const loadLoginCaptcha = () => submit('get');
 export const checkLoginCaptcha = (token, pointJson) => submit('check', { token, pointJson });

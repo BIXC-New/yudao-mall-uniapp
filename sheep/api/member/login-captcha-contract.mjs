@@ -15,6 +15,16 @@ export function sliderPoint(value) {
   return JSON.stringify({ x: value, y: 5 });
 }
 
+// A missing endpoint, transport error or malformed response must never suppress verification.
+export async function readLoginCaptchaRequired(fetchPolicy) {
+  try {
+    const response = await fetchPolicy();
+    return !(response?.code === 0 && response.data === false);
+  } catch {
+    return true;
+  }
+}
+
 export function ticketFromCaptcha(response) {
   const ticket = response?.repData?.captchaVerification;
   return response?.repCode === '0000' &&

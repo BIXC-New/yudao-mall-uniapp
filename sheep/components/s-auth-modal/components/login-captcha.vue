@@ -84,7 +84,11 @@
     return { active: theme['--shop-accent-text'], track: theme['--ui-Input-Border'] };
   });
 
-  const imageSrc = (base64) => 'data:image/png;base64,' + base64;
+  // AJ sends a JPEG background and a PNG piece; Safari must get the matching MIME type.
+  const imageSrc = (base64) => {
+    const mime = base64.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
+    return 'data:' + mime + ';base64,' + base64;
+  };
 
   function move(event) {
     const value = event.detail.value;

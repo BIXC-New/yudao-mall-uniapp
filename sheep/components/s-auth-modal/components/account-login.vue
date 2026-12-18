@@ -40,16 +40,16 @@
         {{ t('忘记密码') }}
       </button>
 
-      <login-captcha v-if="!compact && !stageOpen" ref="captcha" :busy="pending" />
+      <login-captcha v-if="captchaRequired === true && !compact && !stageOpen" ref="captcha" :busy="pending" />
       <button
         class="ss-reset-button login-btn-start"
-        :disabled="pending"
+        :disabled="pending || captchaRequired === null"
         @tap="accountLoginSubmit"
         >{{ t('登录') }}</button
       >
     </uni-forms>
     <view
-      v-if="stageOpen"
+      v-if="captchaRequired === true && stageOpen"
       class="auth-challenge"
       role="dialog"
       aria-modal="true"
@@ -73,15 +73,24 @@
 
 <script setup>
   import { t } from '@/sheep/i18n';
-  import { ref, reactive, unref, watch, onBeforeUnmount } from 'vue';
+  import { ref, reactive, unref, watch, onMounted, onBeforeUnmount } from 'vue';
   import sheep from '@/sheep';
   import { mobile, password } from '@/sheep/validate/form';
   import { showAuthModal, closeAuthModal } from '@/sheep/hooks/useModal';
   import LoginCaptcha from './login-captcha.vue';
   import AuthUtil from '@/sheep/api/member/auth';
+  import { getLoginCaptchaRequired } from '@/sheep/api/member/login-captcha';
 
   const accountLoginRef = ref(null);
   const captcha = ref(null);
+  const captchaRequired = ref(null);
+  let disposed = false;
+  onMounted(async () => {
+    const required = await getLoginCaptchaRequired();
+    if (!disposed) {
+      captchaRequired.value = required;
+    }
+  });
 
   const emits = defineEmits(['onConfirm', 'challenge-stage']);
 
@@ -98,6 +107,7 @@
   const stageOpen = ref(false);
   let attempt = 0;
   onBeforeUnmount(() => {
+    disposed = true;
     attempt += 1;
   });
 
@@ -138,14 +148,16 @@
 
   // 账号登录
   async function accountLoginSubmit() {
-    if (pending.value) {
+    if (pending.value || disposed || captchaRequired.value === null) {
       return;
     }
     // 表单验证
     const validate = await unref(accountLoginRef)
       .validate()
       .catch(() => false);
-    if (!validate) return;
+    if (!validate || disposed || pending.value || stageOpen.value) {
+      return;
+    }
 
     // 检查协议状态
     if (props.agreeStatus !== true) {
@@ -158,62 +170,67 @@
       return;
     }
 
-    if (props.compact) {
-      if (!pending.value) {
-        uni.hideKeyboard?.();
-        setStage(true);
-      }
+    if (props.compact && captchaRequired.value === true) {
+      uni.hideKeyboard?.();
+      setStage(true);
       return;
     }
     await verifyAndLogin();
   }
 
   async function verifyAndLogin() {
-    if (pending.value || props.agreeStatus !== true || (props.compact && !stageOpen.value)) {
+    const required = captchaRequired.value;
+    if (
+      pending.value || disposed || required === null || props.agreeStatus !== true ||
+      sheep.$store('modal').auth !== 'accountLogin' ||
+      (required && props.compact && !stageOpen.value)
+    ) {
       return;
     }
     const challenge = captcha.value;
-    const verificationAttempt = attempt;
-    if (!challenge) {
+    if (required && !challenge) {
       return;
     }
     pending.value = true;
+    const verificationAttempt = attempt;
     const mobile = state.model.mobile;
     const password = state.model.password;
     let submitted = false;
     let result;
     try {
-      const captchaVerification = await challenge.verify();
-      if (
-        !captchaVerification ||
-        sheep.$store('modal').auth !== 'accountLogin' ||
-        attempt !== verificationAttempt ||
-        captcha.value !== challenge ||
-        (props.compact && !stageOpen.value)
-      ) {
-        return;
-      }
-      // 校验期间输入或协议状态有变，原票据即作废。
-      if (
-        props.agreeStatus !== true ||
-        state.model.mobile !== mobile ||
-        state.model.password !== password
-      ) {
-        await captcha.value.reload();
-        return;
+      const payload = { mobile, password };
+      if (required) {
+        const captchaVerification = await challenge.verify();
+        if (
+          !captchaVerification || disposed || sheep.$store('modal').auth !== 'accountLogin' ||
+          attempt !== verificationAttempt || captcha.value !== challenge ||
+          (props.compact && !stageOpen.value)
+        ) {
+          return;
+        }
+        // 校验期间账号、密码或协议状态发生变化时，原票据作废。
+        if (
+          props.agreeStatus !== true ||
+          state.model.mobile !== mobile ||
+          state.model.password !== password
+        ) {
+          await challenge.reload();
+          return;
+        }
+        payload.captchaVerification = captchaVerification;
       }
       submitted = true;
       authSending.value = true;
       state.model.password = '';
-      result = await AuthUtil.login({ mobile, password, captchaVerification });
-      if (result?.code === 0) {
+      result = await AuthUtil.login(payload);
+      if (!disposed && result?.code === 0) {
         setStage(false);
         closeAuthModal();
       }
     } finally {
       pending.value = false;
       authSending.value = false;
-      if (submitted && result?.code !== 0) {
+      if (!disposed && required && submitted && result?.code !== 0) {
         if (stageOpen.value) {
           setStage(false);
         } else {
