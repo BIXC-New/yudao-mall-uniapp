@@ -1,55 +1,10 @@
 import request from '@/sheep/request';
-import { isEmpty } from '@/sheep/helper/utils';
+import { buildSettlementQuery } from './settlement-query.mjs';
 
 const OrderApi = {
   // 计算订单信息
   settlementOrder: (data) => {
-    const data2 = {
-      ...data,
-    };
-    // 移除多余字段
-    if (!(data.couponId > 0)) {
-      delete data2.couponId;
-    }
-    if (!(data.addressId > 0)) {
-      delete data2.addressId;
-    }
-    if (!(data.pickUpStoreId > 0)) {
-      delete data2.pickUpStoreId;
-    }
-    if (isEmpty(data.receiverName)) {
-      delete data2.receiverName;
-    }
-    if (isEmpty(data.receiverMobile)) {
-      delete data2.receiverMobile;
-    }
-    if (!(data.combinationActivityId > 0)) {
-      delete data2.combinationActivityId;
-    }
-    if (!(data.combinationHeadId > 0)) {
-      delete data2.combinationHeadId;
-    }
-    if (!(data.seckillActivityId > 0)) {
-      delete data2.seckillActivityId;
-    }
-    if (!(data.pointActivityId > 0)) {
-      delete data2.pointActivityId;
-    }
-    if (!(data.deliveryType > 0)) {
-      delete data2.deliveryType;
-    }
-    // 解决 SpringMVC 接受 List<Item> 参数的问题
-    delete data2.items;
-    for (let i = 0; i < data.items.length; i++) {
-      data2[encodeURIComponent('items[' + i + '' + '].skuId')] = data.items[i].skuId + '';
-      data2[encodeURIComponent('items[' + i + '' + '].count')] = data.items[i].count + '';
-      if (data.items[i].cartId) {
-        data2[encodeURIComponent('items[' + i + '' + '].cartId')] = data.items[i].cartId + '';
-      }
-    }
-    const queryString = Object.keys(data2)
-      .map((key) => key + '=' + data2[key])
-      .join('&');
+    const queryString = buildSettlementQuery(data);
     return request({
       url: `/trade/order/settlement?${queryString}`,
       method: 'GET',
