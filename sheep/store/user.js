@@ -43,7 +43,9 @@ const user = defineStore('user', {
   state: () => {
     uni.removeStorageSync('user-store');
     uni.removeStorageSync('cart-store');
-    if (browserCookieAuth) uni.removeStorageSync('refresh-token');
+    if (browserCookieAuth) {
+      uni.removeStorageSync('refresh-token');
+    }
     return {
       userInfo: clone(defaultUserInfo), // 用户信息
       userWallet: clone(defaultUserWallet), // 用户钱包信息
@@ -93,16 +95,23 @@ const user = defineStore('user', {
 
     // 设置 token
     setToken(token = '', refreshToken = '', rotation = false) {
-      if (!rotation) this.clearPrivateData();
+      if (!rotation) {
+        this.clearPrivateData();
+      }
       privateSession().replace(token, browserCookieAuth ? '' : refreshToken, rotation);
       this.isLogin = !!token;
-      if (!token) modal().wechatProfilePending = false;
-      else if (!rotation) this.loginAfter();
+      if (!token) {
+        modal().wechatProfilePending = false;
+      } else if (!rotation) {
+        this.loginAfter();
+      }
       return this.isLogin;
     },
 
     detachIfChanged() {
-      if (!privateSession().detach()) return;
+      if (!privateSession().detach()) {
+        return;
+      }
       this.isLogin = false;
       modal().wechatProfilePending = false;
       this.clearPrivateData();
@@ -124,7 +133,9 @@ const user = defineStore('user', {
       // 获取最新信息
       const stamp = privateSession().epoch();
       const profile = await this.getInfo();
-      if (!privateSession().valid(stamp)) return;
+      if (!privateSession().valid(stamp)) {
+        return;
+      }
       this.getWallet();
       this.getNumData();
       return profile;
@@ -150,11 +161,15 @@ const user = defineStore('user', {
     // 登录后，加载各种信息
     async loginAfter() {
       const token = privateSession().token();
-      if (!token || !this.isLogin) return;
+      if (!token || !this.isLogin) {
+        return;
+      }
       const gate = modal();
       this.lastUpdateTime = 0;
       const profile = await this.updateUserData();
-      if (token !== privateSession().token()) return;
+      if (token !== privateSession().token()) {
+        return;
+      }
 
       // 加载购物车
       cart().getList();
@@ -182,7 +197,7 @@ const user = defineStore('user', {
       return !this.isLogin;
     },
   },
-  // Reload private data from the authenticated server, never a shared storage key.
+  // 私有数据重新向已认证的服务端查询，不从共享存储恢复。
   persist: { enabled: false },
 });
 

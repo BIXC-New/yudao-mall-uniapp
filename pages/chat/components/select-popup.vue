@@ -1,5 +1,12 @@
 <template>
-  <su-popup :show="show" showClose round="10" backgroundColor="var(--ui-BG-1, #f6f6f6)" @close="emits('close')" @scrolltolower="loadmore">
+  <su-popup
+    :show="show"
+    showClose
+    round="10"
+    backgroundColor="var(--ui-BG-1, #f6f6f6)"
+    @close="emits('close')"
+    @scrolltolower="loadmore"
+  >
     <view class="select-popup">
       <view class="title">
         <span>{{ mode == 'goods' ? t('我的浏览') : t('我的订单') }}</span>
@@ -18,7 +25,11 @@
             <OrderItem :orderData="item" />
           </template>
         </view>
-        <button v-if="state.loadStatus === 'more'" class="ss-reset-button load-more" @click="loadmore">
+        <button
+          v-if="state.loadStatus === 'more'"
+          class="ss-reset-button load-more"
+          @click="loadmore"
+        >
           {{ t('加载更多') }}
         </button>
         <uni-load-more v-else :status="state.loadStatus" />

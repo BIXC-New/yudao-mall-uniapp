@@ -87,18 +87,26 @@
 
   const tabMaps = [
     {
-      get name() { return t('全部'); },
+      get name() {
+        return t('全部');
+      },
     },
     {
-      get name() { return t('进行中'); },
+      get name() {
+        return t('进行中');
+      },
       value: 0,
     },
     {
-      get name() { return t('拼团成功'); },
+      get name() {
+        return t('拼团成功');
+      },
       value: 1,
     },
     {
-      get name() { return t('拼团失败'); },
+      get name() {
+        return t('拼团失败');
+      },
       value: 2,
     },
   ];

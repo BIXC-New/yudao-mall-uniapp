@@ -8,7 +8,9 @@
           <view class="title">{{ t('充值金额') }}</view>
           <view class="num" :class="item.refundStatus === 10 ? 'danger-color' : 'success-color'">
             {{ fen2yuan(item.payPrice) }} {{ t('元') }}
-            <text v-if="item.bonusPrice > 0">{{ t('（赠送') }} {{ fen2yuan(item.bonusPrice) }} {{ t('元）') }}</text>
+            <text v-if="item.bonusPrice > 0"
+              >{{ t('（赠送') }} {{ fen2yuan(item.bonusPrice) }} {{ t('元）') }}</text
+            >
           </view>
         </view>
         <view class="status-box item ss-flex ss-col-center ss-row-between">
@@ -62,11 +64,21 @@
   import { fen2yuan } from '../../sheep/hooks/useGoods';
 
   function rechargeChannelLabel({ payChannelCode, payChannelName }) {
-    if (getLocale() !== 'en') return payChannelName;
-    if (payChannelCode?.startsWith('wx_')) return t('微信支付');
-    if (payChannelCode?.startsWith('alipay_')) return t('支付宝支付');
-    if (payChannelCode === 'wallet') return t('余额支付');
-    if (payChannelCode === 'mock') return t('模拟支付');
+    if (getLocale() !== 'en') {
+      return payChannelName;
+    }
+    if (payChannelCode?.startsWith('wx_')) {
+      return t('微信支付');
+    }
+    if (payChannelCode?.startsWith('alipay_')) {
+      return t('支付宝支付');
+    }
+    if (payChannelCode === 'wallet') {
+      return t('余额支付');
+    }
+    if (payChannelCode === 'mock') {
+      return t('模拟支付');
+    }
     return t('支付方式');
   }
 

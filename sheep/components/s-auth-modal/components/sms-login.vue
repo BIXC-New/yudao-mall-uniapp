@@ -50,7 +50,9 @@
           maxlength="4"
         />
       </uni-forms-item>
-      <button class="ss-reset-button login-btn-start" @tap="smsLoginSubmit"> {{ t('登录') }} </button>
+      <button class="ss-reset-button login-btn-start" @tap="smsLoginSubmit">
+        {{ t('登录') }}
+      </button>
     </uni-forms>
   </view>
 </template>

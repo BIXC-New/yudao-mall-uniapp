@@ -19,7 +19,9 @@
       >
         {{ t('知道了') }}
       </button>
-      <button class="ss-reset-button back-btn" @tap="sheep.$router.back()"> {{ t('返回') }} </button>
+      <button class="ss-reset-button back-btn" @tap="sheep.$router.back()">
+        {{ t('返回') }}
+      </button>
     </view>
   </su-popup>
 </template>

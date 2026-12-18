@@ -21,7 +21,11 @@
         v-for="(item, index) in orderMap"
         :key="item.count"
         class="ss-reset-button order-action"
-        :aria-label="badges[item.count] ? copy.labels[index] + ' (' + badges[item.count] + ')' : copy.labels[index]"
+        :aria-label="
+          badges[item.count]
+            ? copy.labels[index] + ' (' + badges[item.count] + ')'
+            : copy.labels[index]
+        "
         hover-class="order-pressed"
         @tap="sheep.$router.go(item.path, { type: item.value })"
       >
@@ -48,10 +52,26 @@
   import { computed } from 'vue';
 
   const labels = {
-    'zh-CN': { heading: '我的订单', all: '全部订单', labels: ['待付款', '待收货', '待评价', '售后'] },
-    en: { heading: 'Orders', all: 'All orders', labels: ['To pay', 'To receive', 'To review', 'After-sales'] },
-    ja: { heading: '注文', all: 'すべての注文', labels: ['支払い待ち', '配送中', 'レビュー待ち', 'アフターサービス'] },
-    fr: { heading: 'Commandes', all: 'Tout voir', labels: ['À payer', 'En transit', 'À évaluer', 'SAV'] },
+    'zh-CN': {
+      heading: '我的订单',
+      all: '全部订单',
+      labels: ['待付款', '待收货', '待评价', '售后'],
+    },
+    en: {
+      heading: 'Orders',
+      all: 'All orders',
+      labels: ['To pay', 'To receive', 'To review', 'After-sales'],
+    },
+    ja: {
+      heading: '注文',
+      all: 'すべての注文',
+      labels: ['支払い待ち', '配送中', 'レビュー待ち', 'アフターサービス'],
+    },
+    fr: {
+      heading: 'Commandes',
+      all: 'Tout voir',
+      labels: ['À payer', 'En transit', 'À évaluer', 'SAV'],
+    },
   };
   const copy = computed(() => labels[getLocale()] || labels['zh-CN']);
   const orderMap = [
@@ -76,11 +96,20 @@
   // 设置角标
   const badges = computed(() => {
     const counts = sheep.$store('user').numData.orderCount;
-    return Object.fromEntries(orderMap.map(({ count }) => {
-      const value = counts?.[count];
-      const total = Number(value);
-      return [count, Number.isFinite(total) && total >= 1 ? (total > 99 ? '99+' : String(Math.floor(total))) : ''];
-    }));
+    return Object.fromEntries(
+      orderMap.map(({ count }) => {
+        const value = counts?.[count];
+        const total = Number(value);
+        return [
+          count,
+          Number.isFinite(total) && total >= 1
+            ? total > 99
+              ? '99+'
+              : String(Math.floor(total))
+            : '',
+        ];
+      }),
+    );
   });
   // 设置背景样式
   const style = computed(() => {
@@ -177,5 +206,7 @@
     word-break: normal;
     overflow-wrap: break-word;
   }
-  .order-pressed { background: var(--ui-BG-1); }
+  .order-pressed {
+    background: var(--ui-BG-1);
+  }
 </style>

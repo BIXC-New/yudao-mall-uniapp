@@ -43,7 +43,9 @@
         </view>
         <view class="ss-m-b-28">
           <view class="title-text ss-m-b-10">{{ props.title }}</view>
-          <view class="surplus-text" v-if="props.surplus >= 0">{{ t('仅剩：') }}{{ props.surplus }}{{ t('张') }}</view>
+          <view class="surplus-text" v-if="props.surplus >= 0"
+            >{{ t('仅剩：') }}{{ props.surplus }}{{ t('张') }}</view
+          >
           <view class="surplus-text" v-else-if="props.surplus === -1">{{ t('仅限：不限制') }}</view>
         </view>
       </view>
@@ -83,7 +85,9 @@
             {{ state.stateMap[props.state] }}
           </button>
         </slot>
-        <view class="surplus-text ss-m-t-24" v-if="props.surplus">{{ t('仅剩：') }}{{ props.surplus }}{{ t('张') }}</view>
+        <view class="surplus-text ss-m-t-24" v-if="props.surplus"
+          >{{ t('仅剩：') }}{{ props.surplus }}{{ t('张') }}</view
+        >
       </view>
     </view>
   </view>

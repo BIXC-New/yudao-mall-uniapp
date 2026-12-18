@@ -2,17 +2,19 @@ import { t } from '@/sheep/i18n';
 import request from '@/sheep/request';
 
 const AddressApi = {
-  suggestionsEnabled: () => request({
-    url: '/member/address/suggestions-enabled',
-    method: 'GET',
-    custom: { showError: false, showLoading: false },
-  }),
-  getSuggestions: (data) => request({
-    url: '/member/address/suggestions',
-    method: 'POST',
-    data,
-    custom: { showError: false, showLoading: false },
-  }),
+  suggestionsEnabled: () =>
+    request({
+      url: '/member/address/suggestions-enabled',
+      method: 'GET',
+      custom: { showError: false, showLoading: false },
+    }),
+  getSuggestions: (data) =>
+    request({
+      url: '/member/address/suggestions',
+      method: 'POST',
+      data,
+      custom: { showError: false, showLoading: false },
+    }),
   // 获得用户收件地址列表
   getAddressList: () => {
     return request({
@@ -28,7 +30,7 @@ const AddressApi = {
       data,
       custom: {
         showSuccess: true,
-        successMsg: t('保存成功')
+        successMsg: t('保存成功'),
       },
     });
   },
@@ -40,7 +42,7 @@ const AddressApi = {
       data,
       custom: {
         showSuccess: true,
-        successMsg: t('更新成功')
+        successMsg: t('更新成功'),
       },
     });
   },

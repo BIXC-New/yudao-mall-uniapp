@@ -10,8 +10,12 @@
     onShareAppMessage
   >
     <view v-if="storefrontFailed" class="discover">
-      <s-shop-state error :title="t('暂时无法刷新商城内容')"
-        :action="canRetryStorefront ? t('重试') : ''" @action="refreshHome" />
+      <s-shop-state
+        error
+        :title="t('暂时无法刷新商城内容')"
+        :action="canRetryStorefront ? t('重试') : ''"
+        @action="refreshHome"
+      />
     </view>
     <view v-else-if="!templateReady" class="discover">
       <s-shop-state loading :title="t('正在加载商品')" />
@@ -22,10 +26,18 @@
         <view v-else class="discover__orbit" aria-hidden="true"><view /><view /><view /></view>
         <text class="discover__title">{{ t('慢慢逛，认真选') }}</text>
         <view class="discover__actions">
-          <button class="ss-reset-button discover__primary" hover-class="discover__press" @tap="goCategory">
+          <button
+            class="ss-reset-button discover__primary"
+            hover-class="discover__press"
+            @tap="goCategory"
+          >
             {{ t('按分类逛') }} <text class="cicon-forward discover__arrow" aria-hidden="true" />
           </button>
-          <button class="ss-reset-button discover__secondary" hover-class="discover__press" @tap="goSearch">
+          <button
+            class="ss-reset-button discover__secondary"
+            hover-class="discover__press"
+            @tap="goSearch"
+          >
             <text class="cicon-search" aria-hidden="true" /> {{ t('搜索商品') }}
           </button>
         </view>
@@ -33,40 +45,64 @@
     </view>
     <view v-else class="discover__decorated">
       <template v-for="(item, index) in blocks" :key="catalogRevision + ':' + index">
-        <view v-if="!desktop && showQuickLinks && index === quickLinkPosition" class="discover__quick">
+        <view
+          v-if="!desktop && showQuickLinks && index === quickLinkPosition"
+          class="discover__quick"
+        >
           <button
             v-if="!hasSearch"
             class="ss-reset-button discover__quick-link"
             hover-class="discover__press"
             @tap="goSearch"
-          ><text class="cicon-search" aria-hidden="true" />{{ t('搜索商品') }}</button>
+            ><text class="cicon-search" aria-hidden="true" />{{ t('搜索商品') }}</button
+          >
           <button
             v-if="!hasCategory"
             class="ss-reset-button discover__quick-link"
             hover-class="discover__press"
             @tap="goCategory"
-          >{{ t('按分类逛') }}<text class="cicon-forward" aria-hidden="true" /></button>
+            >{{ t('按分类逛') }}<text class="cicon-forward" aria-hidden="true"
+          /></button>
         </view>
         <view v-if="themedLead === index" class="discover__lead">
-          <view v-if="desktop" class="pc-landscape" aria-hidden="true"><view /><view /><view /></view>
+          <view v-if="desktop" class="pc-landscape" aria-hidden="true"
+            ><view /><view /><view
+          /></view>
           <view v-else class="discover__orbit" aria-hidden="true"><view /><view /><view /></view>
           <s-block :styles="leadBlockStyle(item)">
-            <s-block-item :type="item.id" :data="leadBlockData(item)" :styles="leadBlockStyle(item)" />
+            <s-block-item
+              :type="item.id"
+              :data="leadBlockData(item)"
+              :styles="leadBlockStyle(item)"
+            />
           </s-block>
           <button v-if="desktop" class="ss-reset-button discover__primary" @tap="goGoods">
             {{ t('逛逛商品') }} <text class="cicon-forward" aria-hidden="true" />
           </button>
         </view>
-        <template v-else-if="item.id === 'SearchBar' && (desktop || (webStorefront && item.property?.useWebHeader === true))">
+        <template
+          v-else-if="
+            item.id === 'SearchBar' &&
+            (desktop || (webStorefront && item.property?.useWebHeader === true))
+          "
+        >
           <view v-if="item.property?.hotKeywords?.length" class="pc-keywords">
-            <button v-for="(keyword, k) in item.property.hotKeywords" :key="k"
-              class="ss-reset-button" @tap="sheep.$router.go('/pages/goods/list', { keyword })">{{ keyword }}</button>
+            <button
+              v-for="(keyword, k) in item.property.hotKeywords"
+              :key="k"
+              class="ss-reset-button"
+              @tap="sheep.$router.go('/pages/goods/list', { keyword })"
+              >{{ keyword }}</button
+            >
           </view>
         </template>
         <s-block v-else :styles="item.property?.style">
           <s-block-item
-            :type="item.id" :data="item.property || {}" :styles="item.property?.style || {}"
-            catalog-fallback @catalog-status="setCatalogStatus(index, $event)"
+            :type="item.id"
+            :data="item.property || {}"
+            :styles="item.property?.style || {}"
+            catalog-fallback
+            @catalog-status="setCatalogStatus(index, $event)"
           />
         </s-block>
       </template>
@@ -82,22 +118,29 @@
       </view>
       <view v-if="fallbackStatus === 'ready'" class="discover__grid">
         <button
-          v-for="product in fallbackProducts" :key="product.id"
+          v-for="product in fallbackProducts"
+          :key="product.id"
           class="ss-reset-button discover__product"
-          hover-class="discover__press" @tap="goDetail(product.id)"
+          hover-class="discover__press"
+          @tap="goDetail(product.id)"
         >
           <view class="discover__product-media">
             <image
               v-if="product.picUrl && badPictures[product.id] !== product.picUrl"
-              class="discover__product-photo" :src="sheep.$url.cdn(product.picUrl)"
-              mode="aspectFill" lazy-load @error="badPictures[product.id] = product.picUrl"
+              class="discover__product-photo"
+              :src="sheep.$url.cdn(product.picUrl)"
+              mode="aspectFill"
+              lazy-load
+              @error="badPictures[product.id] = product.picUrl"
             />
             <text v-else class="discover__product-placeholder" aria-hidden="true">·</text>
           </view>
           <view class="discover__product-content">
             <text class="discover__product-name">{{ product.name }}</text>
             <view class="discover__product-bottom">
-              <text v-if="product.price != null" class="discover__product-price">￥{{ fen2yuan(product.price) }}</text>
+              <text v-if="product.price != null" class="discover__product-price"
+                >￥{{ fen2yuan(product.price) }}</text
+              >
               <text class="cicon-forward" aria-hidden="true" />
             </view>
           </view>
@@ -107,7 +150,15 @@
         v-else
         :loading="fallbackStatus === 'loading'"
         :error="fallbackStatus === 'error'"
-        :title="t(fallbackStatus === 'loading' ? '正在加载商品' : fallbackStatus === 'error' ? '商品暂时加载不出来' : '暂时没有可展示的商品')"
+        :title="
+          t(
+            fallbackStatus === 'loading'
+              ? '正在加载商品'
+              : fallbackStatus === 'error'
+              ? '商品暂时加载不出来'
+              : '暂时没有可展示的商品',
+          )
+        "
         :action="fallbackStatus === 'error' ? t('重试') : ''"
         @action="loadFallbackProducts(fallbackLocale)"
       />
@@ -117,7 +168,12 @@
 
 <script setup>
   import { prepareStorefront } from '@/sheep/request';
-  import { storefrontFailed, canRetryStorefront, retryStorefront, failStorefront } from '@/sheep/helper/storefront';
+  import {
+    storefrontFailed,
+    canRetryStorefront,
+    retryStorefront,
+    failStorefront,
+  } from '@/sheep/helper/storefront';
   import { isWebStorefront, useWebDesktop } from '@/sheep/helper/use-web-storefront';
   import { computed, ref, watch } from 'vue';
   import { getLocale, t } from '@/sheep/i18n';
@@ -135,54 +191,83 @@
   });
 
   const appStore = sheep.$store('app');
-  const followTheme = computed(() =>
-    appStore.localizedTemplate.basic?.tabbar?.themeConfig?.followTheme !== false,
+  const followTheme = computed(
+    () => appStore.localizedTemplate.basic?.tabbar?.themeConfig?.followTheme !== false,
   );
   const templateReady = computed(() => appStore.templateLocale === getLocale());
-  const template = computed(() => themePage(appStore.localizedTemplate.home || {}, followTheme.value));
+  const template = computed(() =>
+    themePage(appStore.localizedTemplate.home || {}, followTheme.value),
+  );
   const blocks = computed(() => {
     const components = template.value.components;
     return Array.isArray(components) ? components.filter((item) => item?.id) : [];
   });
   const catalogRevision = ref(0);
   const catalogStatus = ref({});
-  const productBlocks = computed(() => blocks.value.flatMap(({ id }, index) =>
-    id === 'ProductCard' || id === 'ProductList' ? [index] : [],
-  ));
-  watch(blocks, () => {
-    catalogRevision.value++;
-    catalogStatus.value = {};
-  }, { flush: 'sync' });
+  const productBlocks = computed(() =>
+    blocks.value.flatMap(({ id }, index) =>
+      id === 'ProductCard' || id === 'ProductList' ? [index] : [],
+    ),
+  );
+  watch(
+    blocks,
+    () => {
+      catalogRevision.value++;
+      catalogStatus.value = {};
+    },
+    { flush: 'sync' },
+  );
   function setCatalogStatus(index, status) {
-    if (productBlocks.value.includes(index)) catalogStatus.value[index] = status;
+    if (productBlocks.value.includes(index)) {
+      catalogStatus.value[index] = status;
+    }
   }
-  const needsCatalog = computed(() => productBlocks.value.every((index) =>
-    ['empty', 'error'].includes(catalogStatus.value[index]),
-  ));
-  const hasSearch = computed(() => blocks.value.some(({ id }) => id === 'SearchBar')
-    || (Array.isArray(template.value.navigationBar?.list)
-      && template.value.navigationBar.list.some(({ type }) => type === 'search')));
-  const hasCategory = computed(() => blocks.value.some(({ id }) =>
-    ['MenuGrid', 'MenuList', 'MenuSwiper'].includes(id)));
+  const needsCatalog = computed(() =>
+    productBlocks.value.every((index) => ['empty', 'error'].includes(catalogStatus.value[index])),
+  );
+  const hasSearch = computed(
+    () =>
+      blocks.value.some(({ id }) => id === 'SearchBar') ||
+      (Array.isArray(template.value.navigationBar?.list) &&
+        template.value.navigationBar.list.some(({ type }) => type === 'search')),
+  );
+  const hasCategory = computed(() =>
+    blocks.value.some(({ id }) => ['MenuGrid', 'MenuList', 'MenuSwiper'].includes(id)),
+  );
   const showQuickLinks = computed(() => !hasSearch.value || !hasCategory.value);
   const quickLinkPosition = computed(() =>
-    blocks.value.length > 1 && ['ImageBar', 'Carousel', 'TitleBar'].includes(blocks.value[0]?.id) ? 1 : 0,
+    blocks.value.length > 1 && ['ImageBar', 'Carousel', 'TitleBar'].includes(blocks.value[0]?.id)
+      ? 1
+      : 0,
   );
-  // Only frame a leading text block when the merchant opted into following theme colors.
-  // Links, configured images and ordering always come from the existing decoration.
+  // 仅在商户选择跟随主题色时，为首个文字区块添加容器。
+  // 链接、图片及顺序均以现有装修配置为准。
   const themedLead = computed(() => {
     const first = blocks.value[0];
-    return followTheme.value && first?.id === 'TitleBar' && first.property?.title
-      && first.property?.style?.bgType !== 'img' && !first.property?.bgImgUrl
-      && !first.property?.more?.show ? 0 : -1;
+    return followTheme.value &&
+      first?.id === 'TitleBar' &&
+      first.property?.title &&
+      first.property?.style?.bgType !== 'img' &&
+      !first.property?.bgImgUrl &&
+      !first.property?.more?.show
+      ? 0
+      : -1;
   });
   const leadBlockStyle = ({ property }) => ({
-    ...property.style, bgColor: 'transparent', marginLeft: 0, marginRight: 0,
-    marginTop: 0, marginBottom: 0, paddingLeft: 0, paddingRight: 0,
+    ...property.style,
+    bgColor: 'transparent',
+    marginLeft: 0,
+    marginRight: 0,
+    marginTop: 0,
+    marginBottom: 0,
+    paddingLeft: 0,
+    paddingRight: 0,
   });
   const leadBlockData = ({ property }) => ({
-    ...property, height: Math.max(74, Number(property.height) || 0),
-    titleSize: desktop.value ? 44 : Math.max(24, Number(property.titleSize) || 0), marginLeft: 0,
+    ...property,
+    height: Math.max(74, Number(property.height) || 0),
+    titleSize: desktop.value ? 44 : Math.max(24, Number(property.titleSize) || 0),
+    marginLeft: 0,
   });
 
   const fallbackProducts = ref([]);
@@ -190,32 +275,48 @@
   const fallbackStatus = ref('loading');
   const fallbackLocale = computed(() => {
     const locale = getLocale();
-    return !storefrontFailed.value && appStore.templateLocale === locale && needsCatalog.value ? locale : '';
+    return !storefrontFailed.value && appStore.templateLocale === locale && needsCatalog.value
+      ? locale
+      : '';
   });
   let requestId = 0;
 
   async function loadFallbackProducts(locale) {
-    if (!locale) return;
+    if (!locale) {
+      return;
+    }
     const id = ++requestId;
     fallbackStatus.value = 'loading';
     try {
       const result = await SpuApi.getSpuPage({ pageNo: 1, pageSize: 8 });
-      if (id !== requestId || fallbackLocale.value !== locale) return;
-      if (result?.code !== 0 || !Array.isArray(result.data?.list)) throw new Error('catalog');
+      if (id !== requestId || fallbackLocale.value !== locale) {
+        return;
+      }
+      if (result?.code !== 0 || !Array.isArray(result.data?.list)) {
+        throw new Error('catalog');
+      }
       fallbackProducts.value = result.data.list;
       fallbackStatus.value = fallbackProducts.value.length ? 'ready' : 'empty';
     } catch {
-      if (id === requestId && fallbackLocale.value === locale) fallbackStatus.value = 'error';
+      if (id === requestId && fallbackLocale.value === locale) {
+        fallbackStatus.value = 'error';
+      }
     }
   }
 
-  watch(fallbackLocale, (locale) => {
-    requestId++;
-    fallbackProducts.value = [];
-    badPictures.value = {};
-    fallbackStatus.value = 'loading';
-    if (locale) void loadFallbackProducts(locale);
-  }, { immediate: true });
+  watch(
+    fallbackLocale,
+    (locale) => {
+      requestId++;
+      fallbackProducts.value = [];
+      badPictures.value = {};
+      fallbackStatus.value = 'loading';
+      if (locale) {
+        void loadFallbackProducts(locale);
+      }
+    },
+    { immediate: true },
+  );
 
   const goCategory = () => sheep.$router.go('/pages/index/category');
   const goSearch = () => sheep.$router.go('/pages/index/search');
@@ -240,7 +341,9 @@
     // #endif
 
     const binding = await prepareStorefront();
-    if (storefrontFailed.value) return;
+    if (storefrontFailed.value) {
+      return;
+    }
     if (binding && options.appKey != null && options.appKey !== binding.appKey) {
       failStorefront(403);
       return;
@@ -255,8 +358,12 @@
     if (options.page) {
       try {
         const target = decodeURIComponent(options.page);
-        if (!binding || /^\/pages\/[a-z0-9/_-]+(?:\?|$)/i.test(target)) sheep.$router.go(target);
-      } catch { /* invalid share options */ }
+        if (!binding || /^\/pages\/[a-z0-9/_-]+(?:\?|$)/i.test(target)) {
+          sheep.$router.go(target);
+        }
+      } catch {
+        /* invalid share options */
+      }
     }
   });
 
@@ -275,11 +382,15 @@
   });
 
   async function refreshHome() {
-    if (storefrontFailed.value && !canRetryStorefront.value) return;
+    if (storefrontFailed.value && !canRetryStorefront.value) {
+      return;
+    }
     const previous = fallbackLocale.value;
     retryStorefront();
     await appStore.init();
-    if (previous && previous === fallbackLocale.value) await loadFallbackProducts(fallbackLocale.value);
+    if (previous && previous === fallbackLocale.value) {
+      await loadFallbackProducts(fallbackLocale.value);
+    }
   }
 
   // 下拉刷新
@@ -295,150 +406,410 @@
 </script>
 
 <style lang="scss" scoped>
-  .discover { word-break: normal; overflow-wrap: anywhere; padding: 18rpx var(--page-gutter, 32rpx) 24rpx; }
+  .discover {
+    word-break: normal;
+    overflow-wrap: anywhere;
+    padding: 18rpx var(--page-gutter, 32rpx) 24rpx;
+  }
   .discover__hero {
-    position: relative; isolation: isolate; overflow: hidden;
-    padding: 38rpx 32rpx 34rpx; min-height: 244rpx; box-sizing: border-box;
-    border: 1px solid var(--ui-Line); border-radius: 32rpx;
-    background: var(--ui-BG); color: var(--ui-TC);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding: 38rpx 32rpx 34rpx;
+    min-height: 244rpx;
+    box-sizing: border-box;
+    border: 1px solid var(--ui-Line);
+    border-radius: 32rpx;
+    background: var(--ui-BG);
+    color: var(--ui-TC);
   }
   .discover__hero::after {
-    content: ''; position: absolute; z-index: -1; inset: 0;
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
     background: linear-gradient(115deg, transparent 44%, var(--ui-BG-Main-light));
     pointer-events: none;
   }
-  .discover__orbit { position: absolute; top: -50rpx; right: -84rpx; z-index: -1; opacity: .54; }
+  .discover__orbit {
+    position: absolute;
+    top: -50rpx;
+    right: -84rpx;
+    z-index: -1;
+    opacity: 0.54;
+  }
   .discover__orbit view {
-    position: absolute; top: 0; right: 0; width: 300rpx; height: 300rpx;
-    border: 1px solid var(--shop-accent-text); border-radius: 50%;
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 300rpx;
+    height: 300rpx;
+    border: 1px solid var(--shop-accent-text);
+    border-radius: 50%;
   }
-  .discover__orbit view:nth-child(2) { top: 18rpx; right: 18rpx; width: 264rpx; height: 264rpx; opacity: .58; }
-  .discover__orbit view:nth-child(3) { top: 35rpx; right: 35rpx; width: 228rpx; height: 228rpx; opacity: .36; }
+  .discover__orbit view:nth-child(2) {
+    top: 18rpx;
+    right: 18rpx;
+    width: 264rpx;
+    height: 264rpx;
+    opacity: 0.58;
+  }
+  .discover__orbit view:nth-child(3) {
+    top: 35rpx;
+    right: 35rpx;
+    width: 228rpx;
+    height: 228rpx;
+    opacity: 0.36;
+  }
   .discover__title {
-    display: block; position: relative; margin: 23rpx 0 14rpx; max-width: 100%;
-    font-size: 52rpx; font-weight: 700; line-height: 1.15; overflow-wrap: break-word;
+    display: block;
+    position: relative;
+    margin: 23rpx 0 14rpx;
+    max-width: 100%;
+    font-size: 52rpx;
+    font-weight: 700;
+    line-height: 1.15;
+    overflow-wrap: break-word;
   }
-  .discover__actions { display: flex; align-items: stretch; flex-wrap: wrap; gap: 14rpx; margin-top: 28rpx; }
-  .discover__primary, .discover__secondary, .discover__quick-link, .discover__link {
-    display: flex; gap: 11rpx; align-items: center; justify-content: center;
-    min-height: 44px; box-sizing: border-box; border-radius: 22rpx;
-    font-size: 26rpx; font-weight: 600; white-space: normal; line-height: 1.26;
+  .discover__actions {
+    display: flex;
+    align-items: stretch;
+    flex-wrap: wrap;
+    gap: 14rpx;
+    margin-top: 28rpx;
   }
-  .discover__primary, .discover__secondary { flex: 1 1 210rpx; min-width: 0; }
-  .discover__primary { padding: 0 19rpx; background: var(--ui-BG-Main); color: var(--shop-action-text); }
-  .discover__secondary { padding: 0 17rpx; background: var(--ui-BG); border: 1px solid var(--ui-Line); color: var(--ui-TC); }
-  .discover__arrow { font-size: 29rpx; }
-  .discover__press { opacity: .74; }
-  .discover__section { margin-top: 28rpx; }
-  .discover__heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16rpx; margin-bottom: 12rpx; }
-  .discover__heading-text { display: flex; align-items: center; gap: 12rpx; min-width: 0; }
-  .discover__heading-title { color: var(--ui-TC); font-size: 34rpx; font-weight: 700; }
-  .discover__link { padding: 0 8rpx; margin-left: auto; color: var(--shop-accent-text); min-width: 72px; }
-  .discover__grid { display: flex; flex-wrap: wrap; align-items: stretch; column-gap: 20rpx; row-gap: 20rpx; }
+  .discover__primary,
+  .discover__secondary,
+  .discover__quick-link,
+  .discover__link {
+    display: flex;
+    gap: 11rpx;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    box-sizing: border-box;
+    border-radius: 22rpx;
+    font-size: 26rpx;
+    font-weight: 600;
+    white-space: normal;
+    line-height: 1.26;
+  }
+  .discover__primary,
+  .discover__secondary {
+    flex: 1 1 210rpx;
+    min-width: 0;
+  }
+  .discover__primary {
+    padding: 0 19rpx;
+    background: var(--ui-BG-Main);
+    color: var(--shop-action-text);
+  }
+  .discover__secondary {
+    padding: 0 17rpx;
+    background: var(--ui-BG);
+    border: 1px solid var(--ui-Line);
+    color: var(--ui-TC);
+  }
+  .discover__arrow {
+    font-size: 29rpx;
+  }
+  .discover__press {
+    opacity: 0.74;
+  }
+  .discover__section {
+    margin-top: 28rpx;
+  }
+  .discover__heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16rpx;
+    margin-bottom: 12rpx;
+  }
+  .discover__heading-text {
+    display: flex;
+    align-items: center;
+    gap: 12rpx;
+    min-width: 0;
+  }
+  .discover__heading-title {
+    color: var(--ui-TC);
+    font-size: 34rpx;
+    font-weight: 700;
+  }
+  .discover__link {
+    padding: 0 8rpx;
+    margin-left: auto;
+    color: var(--shop-accent-text);
+    min-width: 72px;
+  }
+  .discover__grid {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    column-gap: 20rpx;
+    row-gap: 20rpx;
+  }
   .discover__product {
-    display: flex; flex-direction: column; align-items: stretch; text-align: left;
-    width: calc((100% - 20rpx) / 2); min-width: 0; box-sizing: border-box;
-    overflow: hidden; border-radius: 24rpx; background: var(--ui-BG);
-    border: 1px solid var(--ui-Line); color: var(--ui-TC);
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    text-align: left;
+    width: calc((100% - 20rpx) / 2);
+    min-width: 0;
+    box-sizing: border-box;
+    overflow: hidden;
+    border-radius: 24rpx;
+    background: var(--ui-BG);
+    border: 1px solid var(--ui-Line);
+    color: var(--ui-TC);
   }
   .discover__product-media {
-    position: relative; height: 0; padding-top: 100%; width: 100%; background: var(--ui-BG-2);
+    position: relative;
+    height: 0;
+    padding-top: 100%;
+    width: 100%;
+    background: var(--ui-BG-2);
   }
-  .discover__product-photo, .discover__product-placeholder {
-    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+  .discover__product-photo,
+  .discover__product-placeholder {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
   }
   .discover__product-placeholder {
-    display: flex; align-items: center; justify-content: center;
-    color: var(--shop-accent-text); font-size: 55rpx;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--shop-accent-text);
+    font-size: 55rpx;
   }
   .discover__product-content {
-    width: 100%; flex: 1; box-sizing: border-box; display: flex; flex-direction: column;
-    gap: 11rpx; justify-content: space-between; padding: 15rpx 17rpx 19rpx;
+    width: 100%;
+    flex: 1;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 11rpx;
+    justify-content: space-between;
+    padding: 15rpx 17rpx 19rpx;
   }
   .discover__product-name {
-    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
-    overflow: hidden; font-size: 27rpx; font-weight: 650; line-height: 1.32;
-    overflow-wrap: anywhere; word-break: break-word;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: 27rpx;
+    font-weight: 650;
+    line-height: 1.32;
+    overflow-wrap: anywhere;
+    word-break: break-word;
   }
   .discover__product-bottom {
-    display: flex; gap: 8rpx; justify-content: space-between; min-height: 34rpx;
-    align-items: center; color: var(--shop-price);
+    display: flex;
+    gap: 8rpx;
+    justify-content: space-between;
+    min-height: 34rpx;
+    align-items: center;
+    color: var(--shop-price);
   }
-  .discover__product-price { font-size: 30rpx; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.25; overflow-wrap: anywhere; }
-  .discover__quick { display: flex; gap: 14rpx; padding: 12rpx var(--page-gutter, 32rpx) 14rpx; }
-  .discover__quick-link { flex: 1; padding: 0 12rpx; border: 1px solid var(--ui-Line); background: var(--ui-BG); color: var(--ui-TC); }
-  .discover__quick-link text { color: var(--shop-accent-text); }
+  .discover__product-price {
+    font-size: 30rpx;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+  .discover__quick {
+    display: flex;
+    gap: 14rpx;
+    padding: 12rpx var(--page-gutter, 32rpx) 14rpx;
+  }
+  .discover__quick-link {
+    flex: 1;
+    padding: 0 12rpx;
+    border: 1px solid var(--ui-Line);
+    background: var(--ui-BG);
+    color: var(--ui-TC);
+  }
+  .discover__quick-link text {
+    color: var(--shop-accent-text);
+  }
   .discover__lead {
-    position: relative; isolation: isolate; overflow: hidden;
-    margin: 16rpx var(--page-gutter, 32rpx) 22rpx; padding: 12rpx 25rpx;
-    border: 1px solid var(--ui-Line); border-radius: 27rpx;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    margin: 16rpx var(--page-gutter, 32rpx) 22rpx;
+    padding: 12rpx 25rpx;
+    border: 1px solid var(--ui-Line);
+    border-radius: 27rpx;
     background: linear-gradient(115deg, var(--ui-BG) 44%, var(--ui-BG-Main-light));
   }
-
-
 </style>
 
 <style lang="scss">
   /* #ifdef H5 */
   @media (min-width: 920px) {
     .web-storefront {
-      .discover { padding: 0; }
-      .discover__hero, .discover__lead {
-        display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
-        min-height: clamp(280px, 24vw, 336px); padding: 40px 44% 40px 5%;
-        margin: 0 0 24px; border-radius: 16px; box-sizing: border-box;
+      .discover {
+        padding: 0;
+      }
+      .discover__hero,
+      .discover__lead {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: flex-start;
+        min-height: clamp(280px, 24vw, 336px);
+        padding: 40px 44% 40px 5%;
+        margin: 0 0 24px;
+        border-radius: 16px;
+        box-sizing: border-box;
         background: linear-gradient(112deg, var(--ui-BG) 8%, var(--ui-BG-Main-light));
       }
-      .discover__lead .ss-title-wrap { min-height: auto !important; }
-      .discover__title, .discover__lead .title-text {
-        font-size: clamp(36px, 3.6vw, 54px) !important; line-height: 1.2; letter-spacing: -.03em;
-        margin: 0; overflow-wrap: anywhere; text-wrap: balance;
+      .discover__lead .ss-title-wrap {
+        min-height: auto !important;
       }
-      .discover__lead .sub-title-text { line-height: 1.5; margin-top: 12px; font-size: 17px !important; }
-      .discover__actions { margin-top: 0; }
+      .discover__title,
+      .discover__lead .title-text {
+        font-size: clamp(36px, 3.6vw, 54px) !important;
+        line-height: 1.2;
+        letter-spacing: -0.03em;
+        margin: 0;
+        overflow-wrap: anywhere;
+        text-wrap: balance;
+      }
+      .discover__lead .sub-title-text {
+        line-height: 1.5;
+        margin-top: 12px;
+        font-size: 17px !important;
+      }
+      .discover__actions {
+        margin-top: 0;
+      }
       .discover__primary {
-        margin: 26px 0 0; flex: none; width: fit-content; max-width: 100%; padding: 12px 22px;
-        font-size: 16px; border-radius: 7px; cursor: pointer;
+        margin: 26px 0 0;
+        flex: none;
+        width: fit-content;
+        max-width: 100%;
+        padding: 12px 22px;
+        font-size: 16px;
+        border-radius: 7px;
+        cursor: pointer;
       }
-      .discover__secondary { display: none; }
+      .discover__secondary {
+        display: none;
+      }
       .pc-landscape {
-        position: absolute; inset: 0 0 0 36%; overflow: hidden; pointer-events: none;
-        color: var(--shop-accent-text); z-index: -1;
+        position: absolute;
+        inset: 0 0 0 36%;
+        overflow: hidden;
+        pointer-events: none;
+        color: var(--shop-accent-text);
+        z-index: -1;
         mask-image: linear-gradient(90deg, transparent, black 38%);
-        view { position: absolute; background: currentColor; }
+        view {
+          position: absolute;
+          background: currentColor;
+        }
         view:first-child {
-          width: 24%; aspect-ratio: 1; top: 12%; right: 21%; border-radius: 50%;
-          background: linear-gradient(currentColor, transparent); opacity: .62;
+          width: 24%;
+          aspect-ratio: 1;
+          top: 12%;
+          right: 21%;
+          border-radius: 50%;
+          background: linear-gradient(currentColor, transparent);
+          opacity: 0.62;
         }
         view:nth-child(2) {
-          inset: 19% 0 0; opacity: .25;
-          clip-path: polygon(0 89%,16% 68%,22% 70%,42% 20%,47% 29%,50% 25%,67% 59%,78% 44%,87% 51%,100% 11%,100% 100%,0 100%);
+          inset: 19% 0 0;
+          opacity: 0.25;
+          clip-path: polygon(
+            0 89%,
+            16% 68%,
+            22% 70%,
+            42% 20%,
+            47% 29%,
+            50% 25%,
+            67% 59%,
+            78% 44%,
+            87% 51%,
+            100% 11%,
+            100% 100%,
+            0 100%
+          );
         }
         view:last-child {
-          inset: 28% 0 0; opacity: .7;
+          inset: 28% 0 0;
+          opacity: 0.7;
           background: linear-gradient(155deg, currentColor 14%, transparent 56%, currentColor);
-          clip-path: polygon(0 100%,20% 83%,42% 10%,38% 43%,45% 31%,56% 67%,71% 52%,79% 34%,87% 43%,100% 8%,100% 100%);
+          clip-path: polygon(
+            0 100%,
+            20% 83%,
+            42% 10%,
+            38% 43%,
+            45% 31%,
+            56% 67%,
+            71% 52%,
+            79% 34%,
+            87% 43%,
+            100% 8%,
+            100% 100%
+          );
         }
       }
       .pc-keywords {
-        display: flex; flex-wrap: wrap; gap: 16px;
-        button { padding: 8px 0; color: var(--shop-accent-text); font-size: 16px; }
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        button {
+          padding: 8px 0;
+          color: var(--shop-accent-text);
+          font-size: 16px;
+        }
       }
-      .discover__section { margin-top: 32px; }
-      .discover__grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 24px 16px; }
+      .discover__section {
+        margin-top: 32px;
+      }
+      .discover__grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 24px 16px;
+      }
       .discover__product {
-        width: 100%; border-radius: 12px; cursor: pointer;
-        &:hover { border-color: var(--shop-accent-text); }
+        width: 100%;
+        border-radius: 12px;
+        cursor: pointer;
+        &:hover {
+          border-color: var(--shop-accent-text);
+        }
       }
-      .discover__product-content { gap: 12px; padding: 16px; }
-      .discover__product-name { font-size: 16px; line-height: 1.45; }
-      .discover__product-price { font-size: 20px; }
-      .discover__heading-title { font-size: 26px; }
-      .discover__link { font-size: 15px; }
+      .discover__product-content {
+        gap: 12px;
+        padding: 16px;
+      }
+      .discover__product-name {
+        font-size: 16px;
+        line-height: 1.45;
+      }
+      .discover__product-price {
+        font-size: 20px;
+      }
+      .discover__heading-title {
+        font-size: 26px;
+      }
+      .discover__link {
+        font-size: 15px;
+      }
     }
   }
   @media (min-width: 920px) and (max-width: 1199px) {
-    .web-storefront .discover__grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+    .web-storefront .discover__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
   }
   /* #endif */
 </style>

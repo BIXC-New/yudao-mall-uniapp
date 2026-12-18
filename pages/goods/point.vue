@@ -50,7 +50,8 @@
             </view>
           </view>
           <view class="origin-price-text ss-m-b-60" v-if="state.goodsInfo.marketPrice">
-            {{ t('原价：￥') }}{{ fen2yuan(state.selectedSku.marketPrice || state.goodsInfo.marketPrice) }}
+            {{ t('原价：￥')
+            }}{{ fen2yuan(state.selectedSku.marketPrice || state.goodsInfo.marketPrice) }}
           </view>
           <view class="title-text ss-line-2 ss-m-b-6">{{ state.goodsInfo.name || '' }}</view>
           <view class="subtitle-text ss-line-1">{{ state.goodsInfo.introduction }}</view>
@@ -187,7 +188,10 @@
         type: 'goods', // 商品海报
         title: activity.value.name, // 商品标题
         image: sheep.$url.cdn(state.goodsInfo.picUrl), // 商品主图
-        price: t('{price} + {point} 积分', { price: getShowPrice.value.price || 0, point: getShowPrice.value.point }), // 积分价格
+        price: t('{price} + {point} 积分', {
+          price: getShowPrice.value.price || 0,
+          point: getShowPrice.value.point,
+        }), // 积分价格
         marketPrice: fen2yuan(state.goodsInfo.marketPrice), // 商品原价
       },
     );

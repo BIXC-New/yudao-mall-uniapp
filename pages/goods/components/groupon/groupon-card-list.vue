@@ -25,7 +25,9 @@
           <view class="end-time">{{ endTime(record.expireTime) }}</view>
         </view>
         <view class="">
-          <button class="ss-reset-button go-btn" @tap.stop="onJoinGroupon(record)"> {{ t('去参团') }} </button>
+          <button class="ss-reset-button go-btn" @tap.stop="onJoinGroupon(record)">
+            {{ t('去参团') }}
+          </button>
         </view>
       </view>
     </view>

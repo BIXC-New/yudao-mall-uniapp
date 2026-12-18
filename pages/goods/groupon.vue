@@ -128,7 +128,9 @@
               )
             }}</view>
             <view v-if="state.activity.startTime > new Date().getTime()">{{ t('未开始') }}</view>
-            <view v-else-if="state.activity.endTime <= new Date().getTime()">{{ t('已结束') }}</view>
+            <view v-else-if="state.activity.endTime <= new Date().getTime()">{{
+              t('已结束')
+            }}</view>
             <view v-else>
               <view v-if="state.goodsInfo.stock === 0">{{ t('已售罄') }}</view>
               <view v-else>{{ t('立即开团') }}</view>

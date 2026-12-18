@@ -127,9 +127,36 @@
 </script>
 
 <style lang="scss" scoped>
-  .ui-tabbar-box { border-top: 1px solid var(--ui-Line); background: var(--ui-BG); }
-  .ui-tabbar { display: flex; align-items: center; min-height: 59px; padding: 5px 0; box-sizing: border-box; }
-  .ui-tabbar .detail-tabbar-item { flex: 0 0 87rpx; min-width: 44px; min-height: 44px; box-sizing: border-box; padding: 0 4rpx; }
-  .item-icon { font-size: 36rpx; line-height: 1; color: var(--shop-accent-text); }
-  .item-title { font-size: 20rpx; line-height: 1.15; font-weight: 550; text-align: center; color: var(--ui-TC-2); margin-top: 6rpx; overflow-wrap: anywhere; }
+  .ui-tabbar-box {
+    border-top: 1px solid var(--ui-Line);
+    background: var(--ui-BG);
+  }
+  .ui-tabbar {
+    display: flex;
+    align-items: center;
+    min-height: 59px;
+    padding: 5px 0;
+    box-sizing: border-box;
+  }
+  .ui-tabbar .detail-tabbar-item {
+    flex: 0 0 87rpx;
+    min-width: 44px;
+    min-height: 44px;
+    box-sizing: border-box;
+    padding: 0 4rpx;
+  }
+  .item-icon {
+    font-size: 36rpx;
+    line-height: 1;
+    color: var(--shop-accent-text);
+  }
+  .item-title {
+    font-size: 20rpx;
+    line-height: 1.15;
+    font-weight: 550;
+    text-align: center;
+    color: var(--ui-TC-2);
+    margin-top: 6rpx;
+    overflow-wrap: anywhere;
+  }
 </style>

@@ -49,7 +49,9 @@
               :disabled="item.status !== 1"
               @click.stop="sheep.$router.go('/pages/coupon/detail', { couponId: item.id })"
             >
-              {{ item.status === 1 ? t('立即使用') : item.status === 2 ? t('已使用') : t('已过期') }}
+              {{
+                item.status === 1 ? t('立即使用') : item.status === 2 ? t('已使用') : t('已过期')
+              }}
             </button>
           </template>
         </s-coupon-list>
@@ -91,19 +93,27 @@
 
   const tabMaps = [
     {
-      get name() { return t('领券中心'); },
+      get name() {
+        return t('领券中心');
+      },
       value: 'all',
     },
     {
-      get name() { return t('已领取'); },
+      get name() {
+        return t('已领取');
+      },
       value: '1',
     },
     {
-      get name() { return t('已使用'); },
+      get name() {
+        return t('已使用');
+      },
       value: '2',
     },
     {
-      get name() { return t('已失效'); },
+      get name() {
+        return t('已失效');
+      },
       value: '3',
     },
   ];

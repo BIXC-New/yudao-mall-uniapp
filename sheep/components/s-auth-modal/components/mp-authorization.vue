@@ -42,7 +42,9 @@
         />
       </uni-forms-item>
       <view class="foot-box">
-        <button class="ss-reset-button authorization-btn" @tap="onConfirm"> {{ t('确认授权') }} </button>
+        <button class="ss-reset-button authorization-btn" @tap="onConfirm">
+          {{ t('确认授权') }}
+        </button>
       </view>
     </uni-forms>
   </view>
@@ -92,7 +94,9 @@
       return;
     }
     const res = await FileApi.uploadFile(tempUrl);
-    if (res?.data) state.model.avatar = res.data;
+    if (res?.data) {
+      state.model.avatar = res.data;
+    }
   }
 
   // 确认授权

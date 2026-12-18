@@ -27,7 +27,9 @@
               :disabled="!state.coupon.canTake"
               @click="getCoupon"
             >
-              <text v-if="state.id > 0">{{ state.coupon.canTake ? t('立即领取') : t('已领取') }}</text>
+              <text v-if="state.id > 0">{{
+                state.coupon.canTake ? t('立即领取') : t('已领取')
+              }}</text>
               <text v-else>
                 {{
                   state.coupon.status === 1
@@ -42,10 +44,12 @@
               {{ t('领取后 {days} 天内可用', { days: state.coupon.fixedEndTerm }) }}
             </view>
             <view class="time ss-m-y-30" v-else>
-              {{ t('{start} 至 {end}', {
-                start: sheep.$helper.timeFormat(state.coupon.validStartTime, 'yyyy-mm-dd'),
-                end: sheep.$helper.timeFormat(state.coupon.validEndTime, 'yyyy-mm-dd'),
-              }) }}
+              {{
+                t('{start} 至 {end}', {
+                  start: sheep.$helper.timeFormat(state.coupon.validStartTime, 'yyyy-mm-dd'),
+                  end: sheep.$helper.timeFormat(state.coupon.validEndTime, 'yyyy-mm-dd'),
+                })
+              }}
             </view>
             <view class="coupon-line ss-m-t-14"></view>
           </view>

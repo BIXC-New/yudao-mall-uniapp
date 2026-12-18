@@ -219,11 +219,15 @@
 
   const tabMaps = [
     {
-      get name() { return t('分佣'); },
+      get name() {
+        return t('分佣');
+      },
       value: '1',
     },
     {
-      get name() { return t('提现'); },
+      get name() {
+        return t('提现');
+      },
       value: '2',
     },
   ];
@@ -396,16 +400,26 @@
       box-sizing: border-box;
       color: var(--ui-TC);
 
-      .ss-flex { flex-wrap: wrap; row-gap: 12rpx; }
-      .card-head { color: var(--ui-TC-1); font-size: 28rpx; }
-      .ss-eye-icon { font-size: 40rpx; color: var(--shop-accent-text); }
+      .ss-flex {
+        flex-wrap: wrap;
+        row-gap: 12rpx;
+      }
+      .card-head {
+        color: var(--ui-TC-1);
+        font-size: 28rpx;
+      }
+      .ss-eye-icon {
+        font-size: 40rpx;
+        color: var(--shop-accent-text);
+      }
       .money-num {
         font-size: 44rpx;
         font-variant-numeric: tabular-nums;
         font-weight: 600;
       }
 
-      .withdraw-btn, .balance-btn {
+      .withdraw-btn,
+      .balance-btn {
         min-height: 44px;
         padding: 8rpx 24rpx;
         line-height: 1.35;
@@ -471,7 +485,11 @@
       overflow-wrap: anywhere;
       color: var(--ui-TC);
 
-      .ss-seldate-icon { flex: none; font-size: 30rpx; color: var(--ui-TC-1); }
+      .ss-seldate-icon {
+        flex: none;
+        font-size: 30rpx;
+        color: var(--ui-TC-1);
+      }
     }
   }
 

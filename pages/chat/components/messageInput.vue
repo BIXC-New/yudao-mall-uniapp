@@ -88,7 +88,8 @@
       }
     }
 
-    .bq, .sicon-edit {
+    .bq,
+    .sicon-edit {
       color: var(--shop-accent-text, var(--ui-BG-Main));
     }
 

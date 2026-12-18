@@ -127,21 +127,38 @@
   });
 
   const avatarError = ref(false);
-  watch(() => state.model.avatar, () => { avatarError.value = false; });
-  const ageStatusText = computed(() => ({
-    VERIFIED: t('已达到购买年龄'),
-    UNDERAGE: t('已登记，未达到购买年龄'),
-    CHECKING: t('加载中'),
-  })[state.age.status]);
+  watch(
+    () => state.model.avatar,
+    () => {
+      avatarError.value = false;
+    },
+  );
+  const ageStatusText = computed(
+    () =>
+      ({
+        VERIFIED: t('已达到购买年龄'),
+        UNDERAGE: t('已登记，未达到购买年龄'),
+        CHECKING: t('加载中'),
+      }[state.age.status]),
+  );
 
   const sexRadioMap = [
-    { get name() { return t('不愿透露'); }, value: '0' },
     {
-      get name() { return t('男'); },
+      get name() {
+        return t('不愿透露');
+      },
+      value: '0',
+    },
+    {
+      get name() {
+        return t('男');
+      },
       value: '1',
     },
     {
-      get name() { return t('女'); },
+      get name() {
+        return t('女');
+      },
       value: '2',
     },
   ];
@@ -211,14 +228,18 @@
   const today = dayjs().format('YYYY-MM-DD');
   function registerBirthday(event) {
     const birthday = event.detail.value;
-    if (state.savingBirthday || !validBirthday(birthday, today)) return;
+    if (state.savingBirthday || !validBirthday(birthday, today)) {
+      return;
+    }
     showThemedModal({
       title: t('出生日期'),
       content: t('确认登记 {date}？保存后无法自行修改。', { date: birthday }),
       confirmText: t('确定'),
       cancelText: t('取消'),
       success: async ({ confirm }) => {
-        if (!confirm || state.savingBirthday) return;
+        if (!confirm || state.savingBirthday) {
+          return;
+        }
         state.savingBirthday = true;
         try {
           const result = await UserApi.completeAge({ birthday, sex: Number(state.model.sex || 0) });
@@ -228,7 +249,9 @@
             state.savingBirthday = false;
             await refreshAge();
           }
-          if (result?.code !== 0) sheep.$helper.toast(t(ageError(result?.code) || '操作失败，请稍后再试'));
+          if (result?.code !== 0) {
+            sheep.$helper.toast(t(ageError(result?.code) || '操作失败，请稍后再试'));
+          }
         } catch {
           sheep.$helper.toast(t('操作失败，请稍后再试'));
         } finally {
@@ -239,11 +262,19 @@
   }
 
   async function onSubmit() {
-    if (state.saving) return;
+    if (state.saving) {
+      return;
+    }
     state.saving = true;
     try {
-      const result = await UserApi.updateUser({ avatar: state.model.avatar, nickname: state.model.nickname, sex: state.model.sex });
-      if (result?.code === 0) await getUserInfo();
+      const result = await UserApi.updateUser({
+        avatar: state.model.avatar,
+        nickname: state.model.nickname,
+        sex: state.model.sex,
+      });
+      if (result?.code === 0) {
+        await getUserInfo();
+      }
     } catch {
       sheep.$helper.toast(t('操作失败，请稍后再试'));
     } finally {
@@ -253,13 +284,19 @@
 
   let ageRequest = 0;
   async function refreshAge() {
-    if (state.savingBirthday) return;
+    if (state.savingBirthday) {
+      return;
+    }
     const request = ++ageRequest;
     try {
       const decision = ageResult(await UserApi.ageStatus());
-      if (request === ageRequest && !state.savingBirthday) state.age = decision;
+      if (request === ageRequest && !state.savingBirthday) {
+        state.age = decision;
+      }
     } catch {
-      if (request === ageRequest && !state.savingBirthday) state.age = { status: 'ERROR' };
+      if (request === ageRequest && !state.savingBirthday) {
+        state.age = { status: 'ERROR' };
+      }
     }
   }
 
@@ -267,7 +304,9 @@
     state.loadFailed = false;
     try {
       const profile = await sheep.$store('user').getInfo(true);
-      if (!profile) throw new Error('profile');
+      if (!profile) {
+        throw new Error('profile');
+      }
       state.model = clone(profile);
       state.ready = true;
       void refreshAge();
@@ -277,7 +316,7 @@
     }
     if (!storefront.value && sheep.$platform.name !== 'H5') {
       try {
-        state.thirdInfo = await sheep.$platform.useProvider('wechat').getInfo() || {};
+        state.thirdInfo = (await sheep.$platform.useProvider('wechat').getInfo()) || {};
       } catch {
         state.thirdInfo = {};
       }
@@ -285,7 +324,11 @@
   };
 
   onBeforeMount(getUserInfo);
-  onShow(() => { if (state.ready) void refreshAge(); });
+  onShow(() => {
+    if (state.ready) {
+      void refreshAge();
+    }
+  });
 </script>
 
 <style lang="scss" scoped>
@@ -321,17 +364,27 @@
     background: var(--ui-BG-1);
     border: 1px solid var(--ui-Border);
   }
-  .profile-avatar image { width: 100%; height: 100%; }
-  .profile-identity { min-width: 0; }
-  .profile-name, .profile-title {
+  .profile-avatar image {
+    width: 100%;
+    height: 100%;
+  }
+  .profile-identity {
+    min-width: 0;
+  }
+  .profile-name,
+  .profile-title {
     display: block;
     font-size: 16px;
     font-weight: 650;
     line-height: 1.35;
     overflow-wrap: anywhere;
   }
-  .profile-title { margin-bottom: 4px; }
-  .profile-action, .profile-picker, .profile-retry {
+  .profile-title {
+    margin-bottom: 4px;
+  }
+  .profile-action,
+  .profile-picker,
+  .profile-retry {
     color: var(--shop-accent-text);
     font-size: 14px;
     min-height: 44px;
@@ -347,8 +400,11 @@
     box-sizing: border-box;
     border-top: 1px solid var(--ui-Border);
   }
-  .profile-title + .profile-row { border-top: 0; }
-  .profile-label, .profile-value {
+  .profile-title + .profile-row {
+    border-top: 0;
+  }
+  .profile-label,
+  .profile-value {
     min-width: 0;
     text-align: left;
     font-size: 14px;
@@ -356,7 +412,10 @@
     white-space: normal;
     overflow-wrap: anywhere;
   }
-  .profile-value { text-align: right; color: var(--ui-TC-1); }
+  .profile-value {
+    text-align: right;
+    color: var(--ui-TC-1);
+  }
   .profile-input {
     min-width: 0;
     height: 42px;
@@ -367,8 +426,14 @@
     border: 1px solid var(--ui-Input-Border);
     border-radius: 9px;
   }
-  .profile-placeholder { color: var(--ui-TC-2); }
-  .profile-choice { display: flex; flex-wrap: wrap; gap: 4px 9px; }
+  .profile-placeholder {
+    color: var(--ui-TC-2);
+  }
+  .profile-choice {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 9px;
+  }
   .profile-option {
     display: flex;
     align-items: center;
@@ -377,9 +442,20 @@
     color: var(--ui-TC);
     font-size: 14px;
   }
-  .profile-option radio { transform: scale(.75); }
-  .profile-picker { display: flex; align-items: center; justify-content: space-between; }
-  .profile-retry { justify-content: flex-start; text-align: left; white-space: normal; line-height: 1.35; }
+  .profile-option radio {
+    transform: scale(0.75);
+  }
+  .profile-picker {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .profile-retry {
+    justify-content: flex-start;
+    text-align: left;
+    white-space: normal;
+    line-height: 1.35;
+  }
   .age-status {
     padding: 6px 9px;
     border-radius: 8px;
@@ -392,9 +468,16 @@
   .age-status--verified {
     color: var(--shop-accent-text);
   }
-  .profile-nav { grid-template-columns: minmax(0, 33%) minmax(0, 1fr) auto; }
-  .profile-chevron { color: var(--shop-accent-text); font-size: 21px; }
-  .profile-footer { padding-top: 4px; }
+  .profile-nav {
+    grid-template-columns: minmax(0, 33%) minmax(0, 1fr) auto;
+  }
+  .profile-chevron {
+    color: var(--shop-accent-text);
+    font-size: 21px;
+  }
+  .profile-footer {
+    padding-top: 4px;
+  }
   .profile-save {
     width: 100%;
     min-height: 46px;
@@ -405,7 +488,9 @@
     font-size: 15px;
     font-weight: 650;
   }
-  .profile-save[disabled] { opacity: .6; }
+  .profile-save[disabled] {
+    opacity: 0.6;
+  }
   /* #ifdef H5 */
   @media (min-width: 920px) {
     .web-storefront {
@@ -416,12 +501,34 @@
         max-width: none;
         padding: 0;
       }
-      .profile-card { margin: 0; padding: 20px; }
-      .profile-hero, .profile-footer { grid-column: 1 / -1; }
-      .profile-title { margin-bottom: 12px; font-size: 18px; }
-      .profile-save { width: 168px; margin-left: auto; cursor: pointer; }
-      .profile-nav, .profile-action, .profile-picker { cursor: pointer; }
-      .profile-label, .profile-value, .profile-option, .age-status { word-break: normal; }
+      .profile-card {
+        margin: 0;
+        padding: 20px;
+      }
+      .profile-hero,
+      .profile-footer {
+        grid-column: 1 / -1;
+      }
+      .profile-title {
+        margin-bottom: 12px;
+        font-size: 18px;
+      }
+      .profile-save {
+        width: 168px;
+        margin-left: auto;
+        cursor: pointer;
+      }
+      .profile-nav,
+      .profile-action,
+      .profile-picker {
+        cursor: pointer;
+      }
+      .profile-label,
+      .profile-value,
+      .profile-option,
+      .age-status {
+        word-break: normal;
+      }
     }
   }
   /* #endif */

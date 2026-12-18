@@ -6,15 +6,28 @@ const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf
 const component = (name) => read('pages/commission/components/commission-' + name + '.vue');
 const markup = (name) => component(name).split('</template>')[0];
 const iconCss = read('uni_modules/uni-icons/components/uni-icons/uniicons.css');
-const routes = ['team', 'wallet', 'order', 'goods', 'action:showShareModal', 'promoter', 'commission-ranking']
-  .map((r) => r.startsWith('action:') ? r : '/pages/commission/' + r);
+const routes = [
+  'team',
+  'wallet',
+  'order',
+  'goods',
+  'action:showShareModal',
+  'promoter',
+  'commission-ranking',
+].map((r) => (r.startsWith('action:') ? r : '/pages/commission/' + r));
 
 test('every commission shortcut keeps its translated label, destination and a distinct bundled glyph', () => {
   const menu = component('menu');
   const entries = [...menu.matchAll(/icon: '([^']+)', label: '([^']+)', path: '([^']+)'/g)];
-  assert.deepEqual(entries.map(([, , , path]) => path), routes);
+  assert.deepEqual(
+    entries.map(([, , , path]) => path),
+    routes,
+  );
   const english = JSON.parse(read('sheep/i18n/en.json'));
-  assert.deepEqual(entries.map(([, , key]) => key), ['我的团队', '佣金明细', '分销订单', '推广商品', '邀请海报', '推广排行', '佣金排行']);
+  assert.deepEqual(
+    entries.map(([, , key]) => key),
+    ['我的团队', '佣金明细', '分销订单', '推广商品', '邀请海报', '推广排行', '佣金排行'],
+  );
   assert.equal(new Set(entries.map(([, icon]) => icon)).size, entries.length);
   entries.forEach(([, icon, label]) => {
     assert.ok(english[label], label);

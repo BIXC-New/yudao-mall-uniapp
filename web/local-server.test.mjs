@@ -6,8 +6,11 @@ import { configureLocalWeb, localOnly } from './local-server.mjs';
 test('only explicit loopback serve opts in; cannot register on a build', (t) => {
   const previous = process.env.NODE_ENV;
   t.after(() => {
-    if (previous === undefined) delete process.env.NODE_ENV;
-    else process.env.NODE_ENV = previous;
+    if (previous === undefined) {
+      delete process.env.NODE_ENV;
+    } else {
+      process.env.NODE_ENV = previous;
+    }
   });
   process.env.NODE_ENV = 'development';
   const env = { command: 'serve', mode: 'development' };
@@ -42,8 +45,16 @@ test('reject other hostnames, origins and cross-site requests before proxying', 
   const host = '127.0.0.1:3000';
   const run = (headers) => {
     let status;
-    const res = { writeHead(code) { status = code; return this; }, end() {} };
-    localOnly({ headers }, res, () => { status = 200; });
+    const res = {
+      writeHead(code) {
+        status = code;
+        return this;
+      },
+      end() {},
+    };
+    localOnly({ headers }, res, () => {
+      status = 200;
+    });
     return status;
   };
   assert.equal(run({ host }), 200);

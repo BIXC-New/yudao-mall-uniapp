@@ -1,10 +1,13 @@
 <template>
   <view v-if="storefront" class="account-frame">
     <nav class="account-nav" :aria-label="t('我的账户')">
-      <button v-for="item in links" :key="item.path"
+      <button
+        v-for="item in links"
+        :key="item.path"
         class="ss-reset-button account-nav-link"
         :aria-current="current === item.path ? 'page' : undefined"
-        @click="current !== item.path && sheep.$router.go(item.path)">
+        @click="current !== item.path && sheep.$router.go(item.path)"
+      >
         <text :class="item.icon" aria-hidden="true" />
         <text>{{ t(item.label) }}</text>
       </button>
@@ -33,8 +36,13 @@
 </script>
 
 <style scoped lang="scss">
-  .account-frame, .account-content { display: contents; }
-  .account-nav { display: none; }
+  .account-frame,
+  .account-content {
+    display: contents;
+  }
+  .account-nav {
+    display: none;
+  }
   @media (min-width: 920px) {
     .account-frame {
       display: grid;
@@ -42,7 +50,10 @@
       gap: 24px;
       align-items: start;
     }
-    .account-content { display: block; min-width: 0; }
+    .account-content {
+      display: block;
+      min-width: 0;
+    }
     .account-nav {
       display: grid;
       gap: 4px;
@@ -66,8 +77,13 @@
       border-radius: 10px;
       color: var(--ui-TC);
       cursor: pointer;
-      [aria-hidden] { font-size: 20px; }
-      &:hover, &:focus-visible { background: var(--ui-BG-1); }
+      [aria-hidden] {
+        font-size: 20px;
+      }
+      &:hover,
+      &:focus-visible {
+        background: var(--ui-BG-1);
+      }
       &[aria-current] {
         color: var(--shop-accent-text);
         background: color-mix(in srgb, var(--ui-BG-Main) 13%, var(--ui-BG));

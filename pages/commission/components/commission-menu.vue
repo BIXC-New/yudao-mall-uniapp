@@ -26,7 +26,7 @@
 <script setup>
   import { t } from '@/sheep/i18n';
   import sheep from '@/sheep';
-  // Built into the client: no CDN or separate image set per decoration theme.
+  // 图标随客户端打包，各装修主题不需要单独的 CDN 图片。
   const menu = [
     { icon: 'staff', label: '我的团队', path: '/pages/commission/team' },
     { icon: 'wallet', label: '佣金明细', path: '/pages/commission/wallet' },

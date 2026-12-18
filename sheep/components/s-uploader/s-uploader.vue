@@ -37,7 +37,9 @@
       @choose="choose"
       @delFile="delFile"
     >
-      <slot><button type="primary" size="mini">{{ t('选择文件') }}</button></slot>
+      <slot
+        ><button type="primary" size="mini">{{ t('选择文件') }}</button></slot
+      >
     </upload-file>
   </view>
 </template>

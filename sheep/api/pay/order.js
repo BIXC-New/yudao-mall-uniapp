@@ -19,7 +19,7 @@ const PayOrderApi = {
     return request({
       url: '/pay/order/submit',
       method: 'POST',
-      // Scoped payment codes are single-use; never queue them for automatic token refresh.
+      // 支付登录码只能使用一次，不能进入令牌刷新重试队列。
       ...(data?.weixinCode && { custom: { credential: true, auth: true } }),
       data,
     });

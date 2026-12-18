@@ -15,24 +15,37 @@
           :class="{ 'control-active': state.currentTab === index }"
           :aria-pressed="state.currentTab === index"
           @click="onTabsChange(index)"
-        >{{ tab.name }}</button>
+          >{{ tab.name }}</button
+        >
       </view>
 
       <view class="commission-results">
-        <view class="commission-row" v-for="item in state.pagination.list" :key="item.id || item.bizId">
+        <view
+          class="commission-row"
+          v-for="item in state.pagination.list"
+          :key="item.id || item.bizId"
+        >
           <view class="row-main">
             <text class="row-title">{{ item.title }}</text>
             <text class="row-meta">{{ t('订单编号：') }}{{ item.bizId }}</text>
-            <text class="row-meta">{{ sheep.$helper.timeFormat(item.createTime, 'yyyy-mm-dd hh:MM:ss') }}</text>
+            <text class="row-meta">{{
+              sheep.$helper.timeFormat(item.createTime, 'yyyy-mm-dd hh:MM:ss')
+            }}</text>
           </view>
           <view class="row-actions">
             <text class="row-status">
               {{ item.status === 0 ? t('待结算') : item.status === 1 ? t('已结算') : t('已取消') }}
             </text>
-            <text class="row-amount">{{ t('( 佣金') }} {{ fen2yuan(item.price) }} {{ t('元 )') }}</text>
+            <text class="row-amount"
+              >{{ t('( 佣金') }} {{ fen2yuan(item.price) }} {{ t('元 )') }}</text
+            >
           </view>
         </view>
-        <s-empty v-if="state.pagination.total === 0" icon="/static/order-empty.png" :text="t('暂无订单')" />
+        <s-empty
+          v-if="state.pagination.total === 0"
+          icon="/static/order-empty.png"
+          :text="t('暂无订单')"
+        />
         <uni-load-more
           v-if="state.pagination.total > 0"
           :status="state.loadStatus"
@@ -69,22 +82,30 @@
 
   const tabMaps = [
     {
-      get name() { return t('全部'); },
+      get name() {
+        return t('全部');
+      },
       value: -1,
     },
     {
-      get name() { return t('待结算'); },
+      get name() {
+        return t('待结算');
+      },
       value: 0, // 待结算
     },
     {
-      get name() { return t('已结算'); },
+      get name() {
+        return t('已结算');
+      },
       value: 1, // 已结算
     },
   ];
 
   // 切换选项卡
   function onTabsChange(index) {
-    if (state.currentTab === index) return;
+    if (state.currentTab === index) {
+      return;
+    }
     resetPagination(state.pagination);
     state.currentTab = index;
     getOrderList();
@@ -135,12 +156,14 @@
 </script>
 
 <style lang="scss" scoped>
-  @import "./commission-page.scss";
+  @import './commission-page.scss';
   .order-tabs {
     display: flex;
     flex-wrap: wrap;
     gap: 12rpx;
     padding: 16rpx;
-    > button { flex: 1 1 128rpx; }
+    > button {
+      flex: 1 1 128rpx;
+    }
   }
 </style>

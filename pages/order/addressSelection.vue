@@ -43,7 +43,9 @@
           <text class="phone">{{ state.addressInfo.mobile }}</text>
         </view>
         <view class="flex flex-wrap">
-          <text class="default font-color" v-if="state.addressInfo.defaultStatus">{{ t('[默认]') }}</text>
+          <text class="default font-color" v-if="state.addressInfo.defaultStatus">{{
+            t('[默认]')
+          }}</text>
           <text class="address-copy">
             {{ state.addressInfo.areaName }} {{ state.addressInfo.detailAddress }}
           </text>
@@ -236,8 +238,21 @@
     font-weight: 400;
     color: var(--ui-TC-2, #555);
   }
-  .addressCon .default { margin-right: 8rpx; color: var(--shop-accent-text); }
-  .address .iconfont { font-size: 35rpx; color: var(--ui-TC-2, #707070); }
-  .line { height: 4rpx; margin-inline: 20rpx; }
-  .line image { display: block; width: 100%; height: 100%; }
+  .addressCon .default {
+    margin-right: 8rpx;
+    color: var(--shop-accent-text);
+  }
+  .address .iconfont {
+    font-size: 35rpx;
+    color: var(--ui-TC-2, #707070);
+  }
+  .line {
+    height: 4rpx;
+    margin-inline: 20rpx;
+  }
+  .line image {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
 </style>

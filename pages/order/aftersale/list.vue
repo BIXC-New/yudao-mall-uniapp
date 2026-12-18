@@ -10,7 +10,11 @@
         :current="state.currentTab"
       />
     </su-sticky>
-    <s-empty v-if="state.pagination.total === 0" icon="/static/data-empty.png" :text="t('暂无数据')" />
+    <s-empty
+      v-if="state.pagination.total === 0"
+      icon="/static/data-empty.png"
+      :text="t('暂无数据')"
+    />
     <!-- 列表 -->
     <view v-if="state.pagination.total > 0">
       <view
@@ -31,12 +35,17 @@
         />
         <view class="apply-box ss-flex ss-col-center ss-row-between border-bottom ss-p-x-20">
           <view class="ss-flex ss-col-center">
-            <view class="title ss-m-r-20">{{ order.way === 10 ? t('仅退款') : t('退款退货') }}</view>
+            <view class="title ss-m-r-20">{{
+              order.way === 10 ? t('仅退款') : t('退款退货')
+            }}</view>
             <view class="value">{{ formatAfterSaleStatusDescription(order) }}</view>
           </view>
           <text class="_icon-forward"></text>
         </view>
-        <view v-if="order?.buttons.includes('cancel')" class="tool-btn-box ss-flex ss-col-center ss-row-right ss-p-r-20">
+        <view
+          v-if="order?.buttons.includes('cancel')"
+          class="tool-btn-box ss-flex ss-col-center ss-row-right ss-p-r-20"
+        >
           <view>
             <button
               class="ss-reset-button tool-btn"
@@ -90,23 +99,33 @@
   const longTabs = computed(() => tabMaps.some((tab) => tab.name.length > 5));
   const tabMaps = [
     {
-      get name() { return t('全部'); },
+      get name() {
+        return t('全部');
+      },
       value: [],
     },
     {
-      get name() { return t('申请中'); },
+      get name() {
+        return t('申请中');
+      },
       value: [10],
     },
     {
-      get name() { return t('处理中'); },
+      get name() {
+        return t('处理中');
+      },
       value: [20, 30, 40],
     },
     {
-      get name() { return t('已完成'); },
+      get name() {
+        return t('已完成');
+      },
       value: [50],
     },
     {
-      get name() { return t('已拒绝'); },
+      get name() {
+        return t('已拒绝');
+      },
       value: [61, 62, 63],
     },
   ];
@@ -189,14 +208,24 @@
       box-sizing: border-box;
       gap: 12rpx;
       flex-wrap: wrap;
-      .no { color: var(--ui-TC-2); font-size: 26rpx; }
-      .state { color: var(--shop-accent-text); font-size: 26rpx; font-weight: 600; }
+      .no {
+        color: var(--ui-TC-2);
+        font-size: 26rpx;
+      }
+      .state {
+        color: var(--shop-accent-text);
+        font-size: 26rpx;
+        font-weight: 600;
+      }
     }
 
     .apply-box {
       min-height: 88rpx;
       padding-block: 12rpx;
-      > .ss-flex { flex-wrap: wrap; gap: 8rpx; }
+      > .ss-flex {
+        flex-wrap: wrap;
+        gap: 8rpx;
+      }
 
       .title {
         font-size: 24rpx;

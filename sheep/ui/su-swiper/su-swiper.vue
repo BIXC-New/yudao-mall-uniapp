@@ -24,8 +24,12 @@
             :class="{ 'su-product-slide': props.productShowcase && item.url }"
             :role="props.productShowcase && item.url ? 'link' : undefined"
             :aria-hidden="props.productShowcase && state.cur !== index ? true : undefined"
-            :aria-label="props.productShowcase && item.url ? t('查看商品详情') + ' ' + (index + 1) : undefined"
-            :tabindex="props.productShowcase && item.url ? (state.cur === index ? 0 : -1) : undefined"
+            :aria-label="
+              props.productShowcase && item.url ? t('查看商品详情') + ' ' + (index + 1) : undefined
+            "
+            :tabindex="
+              props.productShowcase && item.url ? (state.cur === index ? 0 : -1) : undefined
+            "
             @keydown="onSlideKey($event, item)"
           >
             <image
@@ -211,15 +215,21 @@
     }
   };
   function selectSlide(index) {
-    if (index >= 0 && index < props.list.length) state.cur = index;
+    if (index >= 0 && index < props.list.length) {
+      state.cur = index;
+    }
   }
   function onPagerKey(event, index) {
-    if (event.key !== 'Enter' && event.key !== ' ') return;
+    if (event.key !== 'Enter' && event.key !== ' ') {
+      return;
+    }
     event.preventDefault();
     selectSlide(index);
   }
   function onSlideKey(event, item) {
-    if (!props.productShowcase || !item.url || event.key !== 'Enter') return;
+    if (!props.productShowcase || !item.url || event.key !== 'Enter') {
+      return;
+    }
     event.preventDefault();
     onSwiperItem(item);
   }
@@ -228,7 +238,9 @@
     if (item.type === 'video') {
       state.videoPlaySataus = true;
     } else {
-      if (!props.productShowcase || item.url) sheep.$router.go(item.url);
+      if (!props.productShowcase || item.url) {
+        sheep.$router.go(item.url);
+      }
       onPreview();
     }
   };

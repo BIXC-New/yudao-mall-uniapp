@@ -3,7 +3,11 @@
   <s-layout :title="state.model.id ? t('编辑地址') : t('新增地址')">
     <!-- #ifdef MP-WEIXIN -->
     <view class="map-actions ss-p-x-30">
-      <button class="ss-reset-button map-action" :disabled="state.pickingMap || state.loadingAddress" @tap="onChooseMap">
+      <button
+        class="ss-reset-button map-action"
+        :disabled="state.pickingMap || state.loadingAddress"
+        @tap="onChooseMap"
+      >
         {{ t('地图选址') }}
       </button>
     </view>
@@ -103,7 +107,9 @@
     <su-fixed bottom :opacity="false" bg="" placeholder :noFixed="false" :index="10">
       <view class="footer-box ss-flex-col ss-row-between ss-p-20">
         <view class="ss-m-b-20">
-          <button class="ss-reset-button save-btn ui-Shadow-Main" @tap="onSave">{{ t('保存') }}</button>
+          <button class="ss-reset-button save-btn ui-Shadow-Main" @tap="onSave">{{
+            t('保存')
+          }}</button>
         </view>
         <button v-if="state.model.id" class="ss-reset-button cancel-btn" @tap="onDelete">
           {{ t('删除') }}
@@ -125,7 +131,11 @@
   import { showThemedModal } from '@/sheep/helper/themed-modal.mjs';
   import { t } from '@/sheep/i18n';
   import { ref, reactive, unref, watch } from 'vue';
-  import { ADDRESS_SUGGESTION_DELAY, suggestionQuery, visibleSuggestions } from '@/sheep/helper/address-suggestions.mjs';
+  import {
+    ADDRESS_SUGGESTION_DELAY,
+    suggestionQuery,
+    visibleSuggestions,
+  } from '@/sheep/helper/address-suggestions.mjs';
   import sheep from '@/sheep';
   import { onLoad, onUnload } from '@dcloudio/uni-app';
   import { mapAddressPatch } from '@/sheep/helper/address-map.mjs';
@@ -196,39 +206,59 @@
     poi.items = [];
     poi.empty = false;
   };
-  onUnload(() => { disposed = true; resetPoi(); });
+  onUnload(() => {
+    disposed = true;
+    resetPoi();
+  });
   const togglePoi = () => {
-    if (poi.open) resetPoi();
-    else poi.open = true;
+    if (poi.open) {
+      resetPoi();
+    } else {
+      poi.open = true;
+    }
   };
   const selectPoi = ({ name, address }) => {
-    if (!poi.open) return;
+    if (!poi.open) {
+      return;
+    }
     state.model.detailAddress = address.includes(name) ? address : `${address} ${name}`;
     resetPoi();
   };
   watch(() => state.model.areaId, resetPoi, { flush: 'sync' });
-  watch(() => poi.keyword, (value) => {
-    const version = ++searchVersion;
-    clearTimeout(searchTimer);
-    poi.items = [];
-    poi.empty = false;
-    const query = poi.enabled && poi.open && suggestionQuery(state.model.areaId, value);
-    if (!query) return;
-    searchTimer = setTimeout(async () => {
-      try {
-        const res = await AddressApi.getSuggestions(query);
-        if (disposed || version !== searchVersion) return;
-        poi.items = res?.code === 0 ? visibleSuggestions(res.data) : [];
-        poi.empty = !poi.items.length;
-      } catch {
-        if (!disposed && version === searchVersion) poi.empty = true;
+  watch(
+    () => poi.keyword,
+    (value) => {
+      const version = ++searchVersion;
+      clearTimeout(searchTimer);
+      poi.items = [];
+      poi.empty = false;
+      const query = poi.enabled && poi.open && suggestionQuery(state.model.areaId, value);
+      if (!query) {
+        return;
       }
-    }, ADDRESS_SUGGESTION_DELAY);
-  }, { flush: 'sync' });
+      searchTimer = setTimeout(async () => {
+        try {
+          const res = await AddressApi.getSuggestions(query);
+          if (disposed || version !== searchVersion) {
+            return;
+          }
+          poi.items = res?.code === 0 ? visibleSuggestions(res.data) : [];
+          poi.empty = !poi.items.length;
+        } catch {
+          if (!disposed && version === searchVersion) {
+            poi.empty = true;
+          }
+        }
+      }, ADDRESS_SUGGESTION_DELAY);
+    },
+    { flush: 'sync' },
+  );
 
   const getAreaData = () => {
     const cached = uni.getStorageSync('areaData');
-    if (Array.isArray(cached) && cached.length) return Promise.resolve(cached);
+    if (Array.isArray(cached) && cached.length) {
+      return Promise.resolve(cached);
+    }
     if (!areaRequest) {
       areaRequest = AreaApi.getAreaTree().then((res) => {
         if (res?.code === 0 && Array.isArray(res.data)) {
@@ -242,7 +272,9 @@
   };
 
   const onOpenRegion = async () => {
-    if (state.pickingMap || state.loadingAddress) return;
+    if (state.pickingMap || state.loadingAddress) {
+      return;
+    }
     if ((await getAreaData()).length && !disposed) {
       state.showRegion = true;
     } else if (!disposed) {
@@ -252,7 +284,9 @@
 
   // #ifdef MP-WEIXIN
   const onChooseMap = async () => {
-    if (state.pickingMap || state.loadingAddress) return;
+    if (state.pickingMap || state.loadingAddress) {
+      return;
+    }
     state.pickingMap = true;
     const before = [state.model.areaId, state.model.detailAddress];
     try {
@@ -263,8 +297,14 @@
         });
       });
       const patch = mapAddressPatch(place, await getAreaData());
-      if (disposed || !patch || before[0] !== state.model.areaId ||
-          before[1] !== state.model.detailAddress) return;
+      if (
+        disposed ||
+        !patch ||
+        before[0] !== state.model.areaId ||
+        before[1] !== state.model.detailAddress
+      ) {
+        return;
+      }
       Object.assign(state.model, patch);
       if (!patch.areaId) {
         sheep.$helper.toast(t('请手动确认省市区'));
@@ -281,7 +321,9 @@
 
   // 保存收货地址
   const onSave = async () => {
-    if (state.pickingMap || state.loadingAddress) return;
+    if (state.pickingMap || state.loadingAddress) {
+      return;
+    }
     // 参数校验
     const validate = await unref(addressFormRef)
       .validate()
@@ -325,15 +367,21 @@
   onLoad(async (options) => {
     // 获得地区数据
     getAreaData();
-    AddressApi.suggestionsEnabled().then((res) => {
-      if (!disposed) poi.enabled = res?.code === 0 && res.data === true;
-    }).catch(() => {});
+    AddressApi.suggestionsEnabled()
+      .then((res) => {
+        if (!disposed) {
+          poi.enabled = res?.code === 0 && res.data === true;
+        }
+      })
+      .catch(() => {});
     // 情况一：基于 id 获得收件地址
     if (options.id) {
       state.loadingAddress = true;
       try {
         const { code, data } = await AddressApi.getAddress(options.id);
-        if (code === 0) state.model = data;
+        if (code === 0) {
+          state.model = data;
+        }
       } finally {
         state.loadingAddress = false;
       }
@@ -426,7 +474,8 @@
     background: var(--ui-BG, #fff);
   }
 
-  .poi-candidate, .poi-empty {
+  .poi-candidate,
+  .poi-empty {
     width: 100%;
     box-sizing: border-box;
     padding: 16rpx 12rpx;

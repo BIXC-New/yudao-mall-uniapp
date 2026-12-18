@@ -9,7 +9,12 @@
     >
       <view class="img-box ss-m-r-24">
         <slot name="product-image">
-          <image class="order-img" :src="sheep.$url.cdn(img)" mode="aspectFill" @tap="onProductTap"></image>
+          <image
+            class="order-img"
+            :src="sheep.$url.cdn(img)"
+            mode="aspectFill"
+            @tap="onProductTap"
+          ></image>
         </slot>
       </view>
       <view
@@ -21,7 +26,9 @@
             <text @tap="onProductTap">{{ title }}</text>
           </slot>
         </view>
-        <view v-if="skuString" class="spec-text ss-m-t-8 ss-m-b-12" @tap="onProductTap">{{ skuString }}</view>
+        <view v-if="skuString" class="spec-text ss-m-t-8 ss-m-b-12" @tap="onProductTap">{{
+          skuString
+        }}</view>
         <view class="groupon-box">
           <slot name="groupon"></slot>
         </view>
@@ -123,7 +130,9 @@
   });
   // 仅商品信息触发事件，tool 插槽（数量调整等）和勾选操作不受影响。
   function onProductTap() {
-    if (props.clickable) emit('product-tap');
+    if (props.clickable) {
+      emit('product-tap');
+    }
   }
 
   const skuString = computed(() => {
@@ -139,7 +148,10 @@
 
 <style lang="scss" scoped>
   /* #ifdef MP */
-  :host { min-width: 0; flex: 1; }
+  :host {
+    min-width: 0;
+    flex: 1;
+  }
   /* #endif */
   .line-product {
     min-width: 0;
@@ -147,7 +159,12 @@
   }
   /* #ifdef H5 */
   .line-product-clickable {
-    .img-box, .title-text, .spec-text, .line-price { cursor: pointer; }
+    .img-box,
+    .title-text,
+    .spec-text,
+    .line-price {
+      cursor: pointer;
+    }
   }
   /* #endif */
   .line-meta,
@@ -156,7 +173,9 @@
     min-width: 0;
     row-gap: 8rpx;
   }
-  .line-meta { column-gap: 12rpx; }
+  .line-meta {
+    column-gap: 12rpx;
+  }
   .point-img {
     width: 36rpx;
     height: 36rpx;

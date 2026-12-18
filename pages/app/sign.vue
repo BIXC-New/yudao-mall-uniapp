@@ -9,7 +9,8 @@
         <view class="sign-everyday ss-flex ss-col-center ss-row-between ss-p-x-30">
           <text class="sign-everyday-title">{{ t('签到日历') }}</text>
           <view class="sign-num-box">
-            {{ t('已连续签到') }} <text class="sign-num">{{ state.signInfo.continuousDay }}</text> {{ t('天') }}
+            {{ t('已连续签到') }} <text class="sign-num">{{ state.signInfo.continuousDay }}</text>
+            {{ t('天') }}
           </view>
         </view>
         <view
@@ -80,7 +81,9 @@
           <text class="cicon-check-round"></text>
           <view class="score-title">
             <text v-if="state.signResult.point">{{ state.signResult.point }} {{ t('积分') }} </text>
-            <text v-if="state.signResult.experience"> {{ state.signResult.experience }} {{ t('经验') }}</text>
+            <text v-if="state.signResult.experience">
+              {{ state.signResult.experience }} {{ t('经验') }}</text
+            >
           </view>
           <view class="model-title ss-flex ss-col-center ss-m-t-22 ss-m-b-30">
             {{ t('已连续打卡') }} {{ state.signResult.day }} {{ t('天') }}

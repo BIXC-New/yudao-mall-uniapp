@@ -2,11 +2,21 @@
 <template>
   <!-- 商品卡片 -->
   <view>
-    <view v-if="!hideEmpty && loaded && !state.goodsList.length" class="ss-p-30 ui-TC-2"
-      style="text-align: center">{{ t('好物正在准备中，试试搜索或浏览分类') }}</view>
+    <view
+      v-if="!hideEmpty && loaded && !state.goodsList.length"
+      class="ss-p-30 ui-TC-2"
+      style="text-align: center"
+      >{{ t('好物正在准备中，试试搜索或浏览分类') }}</view
+    >
     <s-desktop-products v-if="desktop" :items="state.goodsList" :config="data">
       <template #cart>
-        <view v-if="btnBuy.type" class="pc-buy" :class="{ 'pc-buy--image': btnBuy.type === 'img' }" :style="[buyStyle]">{{ btnBuy.type === 'text' ? btnBuy.text : '' }}</view>
+        <view
+          v-if="btnBuy.type"
+          class="pc-buy"
+          :class="{ 'pc-buy--image': btnBuy.type === 'img' }"
+          :style="[buyStyle]"
+          >{{ btnBuy.type === 'text' ? btnBuy.text : '' }}</view
+        >
       </template>
     </s-desktop-products>
     <template v-else>
@@ -184,8 +194,11 @@
     },
   });
 
-  const layoutType = computed(() => Object.values(LayoutTypeEnum).includes(props.data?.layoutType)
-    ? props.data.layoutType : LayoutTypeEnum.TWO_COL);
+  const layoutType = computed(() =>
+    Object.values(LayoutTypeEnum).includes(props.data?.layoutType)
+      ? props.data.layoutType
+      : LayoutTypeEnum.TWO_COL,
+  );
   const btnBuy = computed(() => props.data?.btnBuy || {});
   const marginLeft = computed(() => Number(props.styles?.marginLeft) || 0);
   const marginRight = computed(() => Number(props.styles?.marginRight) || 0);
@@ -211,7 +224,9 @@
     }
   });
 
-  const ids = computed(() => Array.isArray(props.data?.spuIds) ? props.data.spuIds.join(',') : '');
+  const ids = computed(() =>
+    Array.isArray(props.data?.spuIds) ? props.data.spuIds.join(',') : '',
+  );
   let requestId = 0;
   onBeforeUnmount(() => { requestId++; });
   watch([ids, getLocale], async ([spuIds]) => {
@@ -226,8 +241,12 @@
     emit('catalog-status', 'loading');
     try {
       const result = await SpuApi.getSpuListByIds(spuIds);
-      if (request !== requestId) return;
-      if (result?.code !== 0 || !Array.isArray(result.data)) throw new Error('catalog');
+      if (request !== requestId) {
+        return;
+      }
+      if (result?.code !== 0 || !Array.isArray(result.data)) {
+        throw new Error('catalog');
+      }
       state.goodsList = result.data;
       loaded.value = true;
       emit('catalog-status', state.goodsList.length ? 'ready' : 'empty');
@@ -249,9 +268,18 @@
 
 <style lang="scss" scoped>
   .pc-buy {
-    margin: 0 16px 16px; padding: 10px; border-radius: 7px; font-size: 15px; text-align: center;
-    color: var(--shop-action-text); background: var(--ui-BG-Main); overflow-wrap: anywhere;
-    &--image { padding: 0; margin-left: auto; }
+    margin: 0 16px 16px;
+    padding: 10px;
+    border-radius: 7px;
+    font-size: 15px;
+    text-align: center;
+    color: var(--shop-action-text);
+    background: var(--ui-BG-Main);
+    overflow-wrap: anywhere;
+    &--image {
+      padding: 0;
+      margin-left: auto;
+    }
   }
   .goods-md-wrap {
     width: 100%;

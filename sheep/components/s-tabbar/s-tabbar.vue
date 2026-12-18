@@ -57,11 +57,14 @@
   import { getThemeIcon } from '@/sheep/theme';
   import SuTabbar from '@/sheep/ui/su-tabbar/su-tabbar.vue';
 
-  // The no-template fallback uses local uni-icons names, not CDN image paths.
-  const tabIcon = (url) => ['home', 'list', 'cart', 'person'].includes(url) ? url : getThemeIcon(url);
+  // 无装修模板时使用本地 uni-icons 图标名，不依赖 CDN 图片。
+  const tabIcon = (url) =>
+    ['home', 'list', 'cart', 'person'].includes(url) ? url : getThemeIcon(url);
   const tabbar = computed(() => {
     const configured = sheep.$store('app').localizedTemplate.basic?.tabbar;
-    if (configured?.items?.length) return configured;
+    if (configured?.items?.length) {
+      return configured;
+    }
     return {
       style: { bgType: 'color', bgColor: '#ffffff', color: '#50555c', activeColor: '#c63b00' },
       items: [

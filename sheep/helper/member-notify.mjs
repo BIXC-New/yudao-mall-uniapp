@@ -1,14 +1,20 @@
 export function positiveId(value) {
-  if (typeof value === 'number' && !Number.isSafeInteger(value)) return null;
-  return (typeof value === 'string' || typeof value === 'number') && /^[1-9]\d{0,18}$/.test(String(value))
-    ? String(value) : null;
+  if (typeof value === 'number' && !Number.isSafeInteger(value)) {
+    return null;
+  }
+  return (typeof value === 'string' || typeof value === 'number') &&
+    /^[1-9]\d{0,18}$/.test(String(value))
+    ? String(value)
+    : null;
 }
 
 export function mergeNotifications(existing, incoming) {
   const map = new Map(existing.map((item) => [positiveId(item.id), item]));
   for (const item of incoming) {
     const id = positiveId(item?.id);
-    if (id) map.set(id, item);
+    if (id) {
+      map.set(id, item);
+    }
   }
   return [...map.values()];
 }
@@ -28,7 +34,11 @@ export function lifecycleLabel(templateCode) {
 }
 export function destination(item) {
   const path = lifecycle.get(item?.templateCode)?.[0];
-  const id = path === orderPath ? positiveId(item.orderId)
-    : path === afterSalePath ? positiveId(item.afterSaleId) : null;
+  const id =
+    path === orderPath
+      ? positiveId(item.orderId)
+      : path === afterSalePath
+      ? positiveId(item.afterSaleId)
+      : null;
   return id ? { path, id } : null;
 }

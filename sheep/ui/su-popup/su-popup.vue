@@ -45,8 +45,12 @@
           ></uni-icons>
           <scroll-view
             v-if="bottomScroll && (popupstyle === 'bottom' || persistentContent)"
-            :class="popupstyle === 'bottom' ? 'su-popup__bottom-scroll' : 'su-popup__persistent-content'"
-            :style="popupstyle === 'bottom' ? { '--su-popup-bottom-space': bottomSpace + 'px' } : {}"
+            :class="
+              popupstyle === 'bottom' ? 'su-popup__bottom-scroll' : 'su-popup__persistent-content'
+            "
+            :style="
+              popupstyle === 'bottom' ? { '--su-popup-bottom-space': bottomSpace + 'px' } : {}
+            "
             :scroll-y="popupstyle === 'bottom'"
             :show-scrollbar="false"
             @scrolltolower="$emit('scrolltolower', $event)"
@@ -121,12 +125,12 @@
         type: Number,
         default: 0,
       },
-      // Only disable if the drawer has its own bounded, functional scroll-view.
+      // 仅当抽屉内已有高度受限且可用的 scroll-view 时才关闭外层滚动。
       bottomScroll: {
         type: Boolean,
         default: true,
       },
-      // A drawer that changes to center must not unmount its form and lose input.
+      // 底部抽屉切为居中弹框时保留表单实例，避免丢失输入。
       persistentContent: {
         type: Boolean,
         default: false,
@@ -282,7 +286,7 @@
           ...this.transClass,
           ...(this.popupstyle === 'bottom' ? { paddingBottom: this.bottomSpace + 'px' } : {}),
           ...this.borderRadius,
-          // A live type switch must not reuse the previous transition's transform or opacity.
+          // 运行时切换弹框类型不复用前一次过渡的位移或透明度。
           ...(this.staticContent ? { transform: 'none', opacity: this.showTrans ? 1 : 0 } : {}),
         };
       },
@@ -384,7 +388,9 @@
         // #ifdef H5
         const body = document.body;
         if (open) {
-          if (!openPopups.size) bodyOverflow = body.style.overflow;
+          if (!openPopups.size) {
+            bodyOverflow = body.style.overflow;
+          }
           openPopups.add(this);
           body.style.overflow = 'hidden';
         } else if (openPopups.delete(this) && !openPopups.size) {
@@ -393,10 +399,12 @@
         // #endif
       },
       allowBottomScroll(e) {
-        if (this.popupstyle === 'bottom') e.stopPropagation?.();
+        if (this.popupstyle === 'bottom') {
+          e.stopPropagation?.();
+        }
       },
       guardMaskScroll(e) {
-        // Bottom content must be allowed to scroll; its touchmove stops in the wrapper.
+        // 底部内容须可滚动；滑动事件止于外层容器，避免背景页面跟随滚动。
         e.stopPropagation?.();
         e.preventDefault?.();
         this.clear(e);

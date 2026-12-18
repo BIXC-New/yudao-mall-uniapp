@@ -11,15 +11,24 @@ function contrast(first, second) {
     });
     return r * 0.2126 + g * 0.7152 + b * 0.0722;
   };
-  const a = luminance(first), b = luminance(second);
+  const a = luminance(first),
+    b = luminance(second);
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 }
 
 test('published mistPine template uses the paper palette even over a previously dark homepage', () => {
-  const original = { page: { backgroundColor: '#171614' }, components: [{ id: 'MenuGrid', property: { list: [], style: { marginTop: 12, bgColor: '#24211e' } } }] };
+  const original = {
+    page: { backgroundColor: '#171614' },
+    components: [
+      { id: 'MenuGrid', property: { list: [], style: { marginTop: 12, bgColor: '#24211e' } } },
+    ],
+  };
   const data = normalizeDecoration({
-    property: JSON.stringify({ tabBar: { theme: 'mistPine', themeConfig: { mode: 'auto', followTheme: true } } }),
-    home: JSON.stringify(original), user: '{}',
+    property: JSON.stringify({
+      tabBar: { theme: 'mistPine', themeConfig: { mode: 'auto', followTheme: true } },
+    }),
+    home: JSON.stringify(original),
+    user: '{}',
   });
   const { theme, themeConfig } = data.property.tabBar;
   const p = getThemeStyles(theme, themeConfig, data.home.page.backgroundColor);
@@ -31,7 +40,7 @@ test('published mistPine template uses the paper palette even over a previously 
   assert.equal(p['--shop-price'], p['--shop-accent-text']);
   assert.equal(themePage(data.home).components[0].property.style.marginTop, 12);
   assert.deepEqual(data.home, original);
-  assert.deepEqual(getThemeStyles(theme, {mode: 'light'}), p);
+  assert.deepEqual(getThemeStyles(theme, { mode: 'light' }), p);
 });
 
 test('mistPine foregrounds, focus and input borders work on their actual surfaces', () => {
@@ -39,7 +48,16 @@ test('mistPine foregrounds, focus and input borders work on their actual surface
   const expectRatio = (fg, bg, minimum) =>
     assert.ok(contrast(p[fg], p[bg]) >= minimum, [fg, bg, minimum].join(' / '));
   for (const bg of ['--ui-BG', '--ui-BG-1', '--ui-BG-2']) {
-    for (const fg of ['--ui-TC', '--ui-TC-1', '--ui-TC-2', '--ui-TC-3', '--ui-Placeholder', '--shop-accent-text', '--ui-Error']) expectRatio(fg, bg, 4.5);
+    for (const fg of [
+      '--ui-TC',
+      '--ui-TC-1',
+      '--ui-TC-2',
+      '--ui-TC-3',
+      '--ui-Placeholder',
+      '--shop-accent-text',
+      '--ui-Error',
+    ])
+      expectRatio(fg, bg, 4.5);
   }
   expectRatio('--shop-action-text', '--ui-BG-Main', 4.5);
   expectRatio('--shop-promo-text', '--shop-promo-bg', 4.5);
@@ -51,11 +69,14 @@ test('explicit custom accent, dark mode and manual component colors take precede
   assert.equal(p['--ui-BG-Main'], '#e0cace');
   assert.ok(contrast(p['--ui-BG-Main'], p['--shop-action-text']) >= 4.5);
   assert.ok(contrast(p['--shop-accent-text'], p['--ui-BG-2']) >= 4.5);
-  assert.equal(getThemeStyles('mistPine',{mode:'dark'})['--ui-BG'], '#24211e');
+  assert.equal(getThemeStyles('mistPine', { mode: 'dark' })['--ui-BG'], '#24211e');
   const manual = { page: { backgroundColor: '#1f1460' }, components: [] };
   assert.strictEqual(themePage(manual, false), manual);
   assert.equal(getThemeStyles('blackGold')['--ui-BG'], '#24211e');
-  assert.equal(getThemeStyles('blue', { mode:'light',primaryColor:'#31536a' })['--ui-BG-Main'], '#31536a');
-  assert.equal(getThemeStyles('blue', {mode:'light'})['--ui-BG'], '#ffffff');
+  assert.equal(
+    getThemeStyles('blue', { mode: 'light', primaryColor: '#31536a' })['--ui-BG-Main'],
+    '#31536a',
+  );
+  assert.equal(getThemeStyles('blue', { mode: 'light' })['--ui-BG'], '#ffffff');
   assert.equal(getThemeStyles('')['--ui-BG-Main'], '#f37b1d');
 });

@@ -159,22 +159,32 @@
   const longTabs = computed(() => tabMaps.some((tab) => tab.name.length > 5));
   const tabMaps = [
     {
-      get name() { return t('全部'); },
+      get name() {
+        return t('全部');
+      },
     },
     {
-      get name() { return t('待付款'); },
+      get name() {
+        return t('待付款');
+      },
       value: 0,
     },
     {
-      get name() { return t('待发货'); },
+      get name() {
+        return t('待发货');
+      },
       value: 10,
     },
     {
-      get name() { return t('待收货'); },
+      get name() {
+        return t('待收货');
+      },
       value: 20,
     },
     {
-      get name() { return t('待评价'); },
+      get name() {
+        return t('待评价');
+      },
       value: 30,
     },
   ];
@@ -477,7 +487,11 @@
     }
 
     .pay-box {
-      > .ss-flex { flex-wrap: wrap; justify-content: flex-end; gap: 8rpx; }
+      > .ss-flex {
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 8rpx;
+      }
       .discounts-title {
         font-size: 24rpx;
         line-height: normal;
@@ -502,7 +516,11 @@
       min-height: 100rpx;
       padding-block: 16rpx;
       box-sizing: border-box;
-      > .ss-flex { flex-wrap: wrap; justify-content: flex-end; row-gap: 12rpx; }
+      > .ss-flex {
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        row-gap: 12rpx;
+      }
       .ss-reset-button {
         width: auto;
         max-width: 100%;
@@ -571,10 +589,21 @@
         cursor: pointer;
         border: 1px solid var(--ui-Border);
       }
-      .order-card-header, .order-card-footer > view { flex-wrap: wrap; gap: 8px; }
-      .order-no { overflow-wrap: anywhere; }
-      .order-card-footer { height: auto; padding-block: 16px; }
-      .tool-btn { cursor: pointer; }
+      .order-card-header,
+      .order-card-footer > view {
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .order-no {
+        overflow-wrap: anywhere;
+      }
+      .order-card-footer {
+        height: auto;
+        padding-block: 16px;
+      }
+      .tool-btn {
+        cursor: pointer;
+      }
     }
   }
   /* #endif */

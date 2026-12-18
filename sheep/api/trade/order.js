@@ -26,12 +26,13 @@ const OrderApi = {
       },
     });
   },
-  getStorefrontPaymentChannels: (payOrderId) => request({
-    url: '/trade/order/payment-channels',
-    method: 'GET',
-    params: { payOrderId },
-    custom: { auth: true, showLoading: false, showError: false },
-  }),
+  getStorefrontPaymentChannels: (payOrderId) =>
+    request({
+      url: '/trade/order/payment-channels',
+      method: 'GET',
+      params: { payOrderId },
+      custom: { auth: true, showLoading: false, showError: false },
+    }),
   // 创建订单
   createOrder: (data) => {
     return request({

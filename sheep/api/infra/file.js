@@ -33,8 +33,17 @@ const FileApi = {
         },
         success: (uploadFileRes) => {
           let result;
-          try { result = JSON.parse(uploadFileRes.data); } catch { /* invalid upload response */ }
-          if (uploadFileRes.statusCode !== 200 || !result || result.error === 1 || result.code !== 0) {
+          try {
+            result = JSON.parse(uploadFileRes.data);
+          } catch {
+            /* invalid upload response */
+          }
+          if (
+            uploadFileRes.statusCode !== 200 ||
+            !result ||
+            result.error === 1 ||
+            result.code !== 0
+          ) {
             uni.showToast({
               icon: 'none',
               title: localizeServerMessage(result?.msg, t('上传失败')),

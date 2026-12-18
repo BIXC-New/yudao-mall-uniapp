@@ -43,7 +43,8 @@
             {{ t('有效期：领取后') }} {{ data.fixedEndTerm }} {{ t('天内可用') }}
           </view>
           <view class="sellby-text" :class="isDisable ? 'disabled-color' : 'subtitle-color'" v-else>
-            {{ t('有效期:') }} {{ sheep.$helper.timeFormat(data.validStartTime, 'yyyy-mm-dd') }} {{ t('至') }}
+            {{ t('有效期:') }} {{ sheep.$helper.timeFormat(data.validStartTime, 'yyyy-mm-dd') }}
+            {{ t('至') }}
             {{ sheep.$helper.timeFormat(data.validEndTime, 'yyyy-mm-dd') }}
           </view>
           <view class="value-enough" :class="isDisable ? 'disabled-color' : 'subtitle-color'">

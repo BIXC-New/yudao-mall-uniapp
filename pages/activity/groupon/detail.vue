@@ -27,7 +27,9 @@
           <template #groupon>
             <view class="ss-flex">
               <view class="sales-title">{{ state.data.headRecord.userSize }}{{ t('人团') }}</view>
-              <view class="num-title ss-m-l-20">{{ t('已拼') }}{{ state.data.headRecord.userCount }}{{ t('件') }}</view>
+              <view class="num-title ss-m-l-20"
+                >{{ t('已拼') }}{{ state.data.headRecord.userCount }}{{ t('件') }}</view
+              >
             </view>
           </template>
         </s-goods-item>
@@ -69,7 +71,8 @@
           <view class="countdown-title ss-flex" v-else>
             {{ t('还差') }}
             <view class="num"
-              >{{ state.data.headRecord.userSize - state.data.headRecord.userCount }}{{ t('人') }}</view
+              >{{ state.data.headRecord.userSize - state.data.headRecord.userCount
+              }}{{ t('人') }}</view
             >
             {{ t('拼团成功') }}
             <view class="ss-flex countdown-time">
@@ -133,7 +136,9 @@
         >
           {{ t('查看订单') }}
         </button>
-        <button class="ss-reset-button join-btn" v-else @tap="onCreateGroupon"> {{ t('我要开团') }} </button>
+        <button class="ss-reset-button join-btn" v-else @tap="onCreateGroupon">
+          {{ t('我要开团') }}
+        </button>
       </view>
 
       <!-- 情况三：拼团进行中，查看订单或参加或邀请好友或参加 -->
@@ -343,7 +348,10 @@
     border-radius: 20rpx;
     overflow: hidden;
 
-    .goods-box { width: 100%; box-sizing: border-box; }
+    .goods-box {
+      width: 100%;
+      box-sizing: border-box;
+    }
 
     .sales-title {
       background: var(--ui-BG-1);

@@ -92,15 +92,21 @@
 
   const tabMaps = [
     {
-      get name() { return t('全部'); },
+      get name() {
+        return t('全部');
+      },
       value: 'all',
     },
     {
-      get name() { return t('收入'); },
+      get name() {
+        return t('收入');
+      },
       value: 'true',
     },
     {
-      get name() { return t('支出'); },
+      get name() {
+        return t('支出');
+      },
       value: 'false',
     },
   ];
@@ -172,8 +178,14 @@
     gap: 16rpx;
     flex-wrap: wrap;
     color: var(--ui-TC);
-    .all-title { font-size: 28rpx; }
-    .all-num { font-size: 44rpx; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .all-title {
+      font-size: 28rpx;
+    }
+    .all-num {
+      font-size: 44rpx;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
   }
 
   @import './wallet-filter.scss';

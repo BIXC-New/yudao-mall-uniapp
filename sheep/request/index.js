@@ -7,7 +7,14 @@ import { privateSession } from '@/sheep/helper/private-session.mjs';
 import { gateAction, isCatalogRead } from '@/sheep/helper/age-policy.mjs';
 import Request from 'luch-request';
 import { getLocaleHeaders, localizeServerMessage, t, waitForMallLocale } from '@/sheep/i18n';
-import { apiAllowed, apiPath, baseUrl, browserCookieAuth, sslVerify, tenantId } from '@/sheep/config';
+import {
+  apiAllowed,
+  apiPath,
+  baseUrl,
+  browserCookieAuth,
+  sslVerify,
+  tenantId,
+} from '@/sheep/config';
 import $store from '@/sheep/store';
 import $platform from '@/sheep/platform';
 import { showAuthModal } from '@/sheep/hooks/useModal';
@@ -15,17 +22,32 @@ import AuthUtil from '@/sheep/api/member/auth';
 import { credentialFailure } from './credential-result.mjs';
 import { isLoginCaptchaRoute } from '@/sheep/api/member/login-captcha-contract.mjs';
 import { isApiRoute } from '@/sheep/config/transport.mjs';
-import { browserCookieFlow, isBrowserAuthRequest, browserSessionChanged, withBrowserAuthLock } from '@/sheep/helper/browser-auth.mjs';
-import { currentStorefrontLocator, ensureStorefront, storefront, storefrontFailed, storefrontHeaders } from '@/sheep/helper/storefront';
+import {
+  browserCookieFlow,
+  isBrowserAuthRequest,
+  browserSessionChanged,
+  withBrowserAuthLock,
+} from '@/sheep/helper/browser-auth.mjs';
+import {
+  currentStorefrontLocator,
+  ensureStorefront,
+  storefront,
+  storefrontFailed,
+  storefrontHeaders,
+} from '@/sheep/helper/storefront';
 import { BOOTSTRAP, registeredRequestAllowed } from '@/sheep/helper/storefront-contract.mjs';
 import { getTerminal } from '@/sheep/helper/const';
 
 function handleGate(config, code) {
   const user = $store('user');
   const action = gateAction(config?.url, code, user.isLogin, config?.method);
-  if (!action) return false;
+  if (!action) {
+    return false;
+  }
   const modal = $store('modal');
-  if (action === 'LOGIN' && !modal.auth) modal.auth = 'smsLogin';
+  if (action === 'LOGIN' && !modal.auth) {
+    modal.auth = 'smsLogin';
+  }
   return true;
 }
 
@@ -95,7 +117,10 @@ http.interceptors.request.use(
     }
     if (config.url !== BOOTSTRAP) {
       await prepareStorefront();
-      if (storefrontFailed.value || (storefront.value && !registeredRequestAllowed(config.url, config.data))) {
+      if (
+        storefrontFailed.value ||
+        (storefront.value && !registeredRequestAllowed(config.url, config.data))
+      ) {
         return Promise.reject({ code: 403 });
       }
     }
@@ -107,14 +132,22 @@ http.interceptors.request.use(
     }
     if (config.url !== BOOTSTRAP) {
       $store('user').detachIfChanged();
-      if (privateSession().detached() && ['/member/auth/refresh-token', '/member/auth/logout'].includes(config.url)) {
+      if (
+        privateSession().detached() &&
+        ['/member/auth/refresh-token', '/member/auth/logout'].includes(config.url)
+      ) {
         return Promise.reject({ code: 401 });
       }
-      if (config.custom.sessionEpoch != null && !privateSession().valid(config.custom.sessionEpoch)) {
+      if (
+        config.custom.sessionEpoch != null &&
+        !privateSession().valid(config.custom.sessionEpoch)
+      ) {
         return Promise.reject({ code: 401 });
       }
       config.custom.sessionEpoch = privateSession().epoch();
-      if (!privateSession().valid(config.custom.sessionEpoch)) return Promise.reject({ code: 401 });
+      if (!privateSession().valid(config.custom.sessionEpoch)) {
+        return Promise.reject({ code: 401 });
+      }
     }
     // 自定义处理【auth 授权】：必须登录的接口，则跳出 AuthModal 登录弹窗
     if (config.custom.auth && !$store('user').isLogin) {
@@ -167,10 +200,14 @@ http.interceptors.request.use(
  */
 http.interceptors.response.use(
   (response) => {
-    if (response.config.url === BOOTSTRAP) return response.data;
-    // AJ CAPTCHA replies have their own one-shot envelope.
+    if (response.config.url === BOOTSTRAP) {
+      return response.data;
+    }
+    // AJ 验证码响应使用独立的一次性数据封装。
     if (!privateSession().valid(response.config.custom.sessionEpoch)) {
-      if (response.config.custom.credential) delete response.config.data;
+      if (response.config.custom.credential) {
+        delete response.config.data;
+      }
       response.config.custom.showLoading && closeLoading();
       return { code: 409, sessionChanged: true };
     }
@@ -180,21 +217,30 @@ http.interceptors.response.use(
     }
     if (response.config.custom.credential) {
       delete response.config.data;
-      // One-time credentials must never enter the refresh queue, including on 401.
+      // 一次性凭据即使收到 401，也不能进入刷新重试队列。
       if (response.data?.code !== 0) {
         response.config.custom.showLoading && closeLoading();
         return credentialFailure(response);
       }
     }
     // 约定：如果是 /auth/ 下的 URL 地址，并且返回了 accessToken 说明是登录相关的接口，则自动设置登陆令牌
-    if (response.config.url !== '/member/auth/password-challenge' &&
-        response.config.url.indexOf('/member/auth/') >= 0 && response.data?.data?.accessToken) {
+    if (
+      response.config.url !== '/member/auth/password-challenge' &&
+      response.config.url.indexOf('/member/auth/') >= 0 &&
+      response.data?.data?.accessToken
+    ) {
       const rotation = response.config.url === '/member/auth/refresh-token';
       if (browserCookieAuth) {
         delete response.data.data.refreshToken;
-        if (!browserCookieFlow.loggingOut) $store('user').setToken(response.data.data.accessToken, '', rotation);
+        if (!browserCookieFlow.loggingOut) {
+          $store('user').setToken(response.data.data.accessToken, '', rotation);
+        }
       } else {
-        $store('user').setToken(response.data.data.accessToken, response.data.data.refreshToken, rotation);
+        $store('user').setToken(
+          response.data.data.accessToken,
+          response.data.data.refreshToken,
+          rotation,
+        );
       }
     }
 
@@ -203,11 +249,18 @@ http.interceptors.response.use(
 
     // 自定义处理【error 错误提示】：如果需要显示错误提示，则显示错误提示
     if (response.data.code !== 0) {
-      if (response.data.code === 401 && isCatalogRead(response.config.url, response.config.method)) {
+      if (
+        response.data.code === 401 &&
+        isCatalogRead(response.config.url, response.config.method)
+      ) {
         return { code: 401 };
       }
-      if (handleGate(response.config, response.data.code)) return { code: response.data.code };
-      if (response.data.code === 401 && !getAccessToken()) return { code: 401 };
+      if (handleGate(response.config, response.data.code)) {
+        return { code: response.data.code };
+      }
+      if (response.data.code === 401 && !getAccessToken()) {
+        return { code: 401 };
+      }
       // 特殊：如果 401 错误码，则跳转到登录页 or 刷新令牌
       if (response.data.code === 401 && !response.config.custom.skipMallLocale) {
         return refreshToken(response.config);
@@ -284,10 +337,13 @@ http.interceptors.response.use(
           errorMessage = t('HTTP 版本不受支持');
           break;
       }
-      if (error.errMsg?.includes('timeout')) errorMessage = t('请求超时');
+      if (error.errMsg?.includes('timeout')) {
+        errorMessage = t('请求超时');
+      }
       // #ifdef H5
-      if (error.errMsg?.includes('Network'))
+      if (error.errMsg?.includes('Network')) {
         errorMessage = window.navigator.onLine ? t('服务器异常') : t('请检查您的网络连接');
+      }
       // #endif
     }
 
@@ -295,7 +351,9 @@ http.interceptors.response.use(
       return { code: error.statusCode || 503 };
     }
     if (error?.config && !privateSession().valid(error.config.custom.sessionEpoch)) {
-      if (error.config.custom.credential) delete error.config.data;
+      if (error.config.custom.credential) {
+        delete error.config.data;
+      }
       error.config.custom.showLoading && closeLoading();
       return { code: 409, sessionChanged: true };
     }
@@ -337,12 +395,14 @@ const refreshToken = async (config) => {
     return Promise.reject('error');
   }
 
-  if (browserCookieAuth && browserCookieFlow.loggingOut) return { code: 401 };
+  if (browserCookieAuth && browserCookieFlow.loggingOut) {
+    return { code: 401 };
+  }
   if (config.custom?.authRefreshAttempted) {
     return handleAuthorized();
   }
 
-  // A request may be retried only once, and only after a successful refresh.
+  // 只有刷新成功才能重试，且每个请求最多重试一次。
   function retryWithFreshToken() {
     return request({
       ...config,
@@ -364,9 +424,14 @@ const refreshToken = async (config) => {
     // 2. 进行刷新访问令牌
     try {
       const refresh = async () => {
-        if (browserCookieAuth && browserCookieFlow.loggingOut) return { code: 401 };
-        // The changed token could belong to a different user. Never replay the old batch.
-        if (browserCookieAuth && browserSessionChanged(config.header?.Authorization, getAccessToken())) {
+        if (browserCookieAuth && browserCookieFlow.loggingOut) {
+          return { code: 401 };
+        }
+        // 新令牌可能属于另一用户，不得重放原有请求队列。
+        if (
+          browserCookieAuth &&
+          browserSessionChanged(config.header?.Authorization, getAccessToken())
+        ) {
           return { sessionChanged: true };
         }
         return AuthUtil.refreshToken(refreshToken);
@@ -374,7 +439,10 @@ const refreshToken = async (config) => {
       const refreshTokenResult = browserCookieAuth
         ? await withBrowserAuthLock(globalThis.navigator?.locks, refresh)
         : await refresh();
-      if (refreshTokenResult?.sessionChanged || (browserCookieAuth && browserCookieFlow.loggingOut)) {
+      if (
+        refreshTokenResult?.sessionChanged ||
+        (browserCookieAuth && browserCookieFlow.loggingOut)
+      ) {
         requestList.forEach((cb) => cb(false));
         return { code: 401 };
       }
@@ -388,7 +456,7 @@ const refreshToken = async (config) => {
       return retryWithFreshToken();
     } catch (e) {
       // 为什么需要 catch 异常呢？刷新失败时，请求因为 Promise.reject 触发异常。
-      // Refresh failure must not replay queued requests using the expired token.
+      // 刷新失败后不能用已过期的令牌重试排队请求。
       requestList.forEach((cb) => cb(false));
       // 提示是否要登出。即不回放当前请求！不然会形成递归
       return handleAuthorized();
@@ -431,7 +499,9 @@ export const getAccessToken = () => {
 
 /** 获得刷新令牌 */
 export const getRefreshToken = () => {
-  return browserCookieAuth || !privateSession().token() ? undefined : uni.getStorageSync('refresh-token');
+  return browserCookieAuth || !privateSession().token()
+    ? undefined
+    : uni.getStorageSync('refresh-token');
 };
 
 /** 获得租户编号 */
@@ -439,11 +509,14 @@ export const getTenantId = () => {
   return storefront.value?.tenantId ?? (privateSession().tenant() || tenantId);
 };
 
-export const prepareStorefront = () => ensureStorefront(request, binding => {
-  $store('user').detachIfChanged();
-  if (String(getTenantId()) !== String(binding.tenantId)) $store('user').setToken();
-  privateSession().activate(binding.tenantId);
-});
+export const prepareStorefront = () =>
+  ensureStorefront(request, (binding) => {
+    $store('user').detachIfChanged();
+    if (String(getTenantId()) !== String(binding.tenantId)) {
+      $store('user').setToken();
+    }
+    privateSession().activate(binding.tenantId);
+  });
 
 export const refreshStorefrontDecoration = () => {
   const { mini, miniAppId } = currentStorefrontLocator();
@@ -455,7 +528,7 @@ export const refreshStorefrontDecoration = () => {
   });
 };
 
-// Invalidate without clearing the new tab's storage. Reload to join the new session.
+// 仅使当前会话失效，不清除新标签页的存储；刷新页面后再进入新会话。
 // #ifdef H5
 if (typeof window !== 'undefined') {
   const syncSession = () => $store('user').detachIfChanged();
@@ -475,8 +548,11 @@ const request = (config) => {
     return browserCookieFlow.logout(() =>
       withBrowserAuthLock(globalThis.navigator?.locks, async () => {
         const result = await http.middleware(config);
-        if (result?.code === 0) await $store('user').logout();
-        else if (result?.code) uni.showToast({ title: t('操作失败，请稍后再试'), icon: 'none' });
+        if (result?.code === 0) {
+          await $store('user').logout();
+        } else if (result?.code) {
+          uni.showToast({ title: t('操作失败，请稍后再试'), icon: 'none' });
+        }
         return result;
       }),
     );

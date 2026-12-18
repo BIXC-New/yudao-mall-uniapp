@@ -1,6 +1,9 @@
-// Only exact starter labels participate. Never traverse links, image names, product data or free text.
+// 仅转换与默认文案完全相同的标签，不遍历链接、图片名、商品数据或自由文本。
 const defaults = {
-  首页: [], 分类: [], 购物车: [], 我的: [],
+  首页: [],
+  分类: [],
+  购物车: [],
+  我的: [],
   常用服务: ['Services', 'よく使うサービス', 'Services'],
   我的账户: ['Account', 'マイアカウント', 'Mon compte'],
   签到: ['Check in', 'チェックイン', 'Pointage'],
@@ -26,32 +29,68 @@ const defaults = {
   查看商品: ['View product', '商品を見る', 'Voir le produit'],
   '亲密 · 有度': ['Intimacy in balance', '心地よい距離感', 'Intimité en équilibre'],
   'INTIMATE / 亲密有度': ['INTIMATE', 'INTIMATE / 心地よい距離感', 'INTIMATE / En équilibre'],
-  '悦己，从了解自己开始': ['Self-care starts with knowing yourself', '自分を知ることから始まるセルフケア', 'Prendre soin de soi, c’est se connaître'],
-  搜索适合自己的好物: ['Find what suits you', '自分に合う商品を探す', 'Trouvez ce qui vous convient'],
-  '自在亲密，恰如所愿': ['Intimacy on your terms', '自分らしい親密さを', 'Une intimité à votre rythme'],
-  '为每一种相处，留一点探索的空间。': ['Leave room for discovery.', '新しい発見のために、少しの余白を。', 'Faites place à la découverte.'],
+  '悦己，从了解自己开始': [
+    'Self-care starts with knowing yourself',
+    '自分を知ることから始まるセルフケア',
+    'Prendre soin de soi, c’est se connaître',
+  ],
+  搜索适合自己的好物: [
+    'Find what suits you',
+    '自分に合う商品を探す',
+    'Trouvez ce qui vous convient',
+  ],
+  '自在亲密，恰如所愿': [
+    'Intimacy on your terms',
+    '自分らしい親密さを',
+    'Une intimité à votre rythme',
+  ],
+  '为每一种相处，留一点探索的空间。': [
+    'Leave room for discovery.',
+    '新しい発見のために、少しの余白を。',
+    'Faites place à la découverte.',
+  ],
   用心甄选: ['Selected with care', 'こだわりのセレクト', 'Choisis avec soin'],
-  探索适合自己的日常好物: ['Explore everyday essentials', '日々の暮らしに合うものを探す', 'Les essentiels du quotidien'],
-  '让每一次选择，都更从容': ['Choose with confidence', '安心して選ぶ', 'Choisissez en toute confiance'],
+  探索适合自己的日常好物: [
+    'Explore everyday essentials',
+    '日々の暮らしに合うものを探す',
+    'Les essentiels du quotidien',
+  ],
+  '让每一次选择，都更从容': [
+    'Choose with confidence',
+    '安心して選ぶ',
+    'Choisissez en toute confiance',
+  ],
 };
 
 export function decorationText(value, locale, t) {
-  if (typeof value !== 'string' || !Object.prototype.hasOwnProperty.call(defaults, value)) return value;
+  if (typeof value !== 'string' || !Object.prototype.hasOwnProperty.call(defaults, value)) {
+    return value;
+  }
   const index = ['en', 'ja', 'fr'].indexOf(locale);
-  if (index < 0) return value;
-  // Use the compact navigation names, not the longer labels used elsewhere.
-  if (locale === 'en' && ['收藏', '我的账户'].includes(value)) return defaults[value][index];
+  if (index < 0) {
+    return value;
+  }
+  // 导航使用精简名称，不复用其他位置的长标签。
+  if (locale === 'en' && ['收藏', '我的账户'].includes(value)) {
+    return defaults[value][index];
+  }
   const translated = t(value);
   return translated !== value ? translated : defaults[value][index] || value;
 }
 
 export function decoratePage(page, locale, t) {
-  if (!page || locale === 'zh-CN') return page;
+  if (!page || locale === 'zh-CN') {
+    return page;
+  }
   const translate = (obj, ...keys) => {
-    if (!obj) return obj;
+    if (!obj) {
+      return obj;
+    }
     const result = { ...obj };
     for (const key of keys) {
-      if (typeof obj[key] === 'string') result[key] = decorationText(obj[key], locale, t);
+      if (typeof obj[key] === 'string') {
+        result[key] = decorationText(obj[key], locale, t);
+      }
     }
     return result;
   };
@@ -59,47 +98,69 @@ export function decoratePage(page, locale, t) {
   if (page.navigationBar) {
     const nav = { ...page.navigationBar };
     for (const key of ['mpCells', 'otherCells']) {
-      if (Array.isArray(nav[key])) nav[key] = nav[key].map((cell) =>
-        cell.type === 'text' ? translate(cell, 'text') : cell);
+      if (Array.isArray(nav[key])) {
+        nav[key] = nav[key].map((cell) => (cell.type === 'text' ? translate(cell, 'text') : cell));
+      }
     }
     result.navigationBar = nav;
   }
-  if (!Array.isArray(page.components)) return result;
+  if (!Array.isArray(page.components)) {
+    return result;
+  }
   result.components = page.components.map((component) => {
     const { id, property } = component;
-    if (!property) return component;
+    if (!property) {
+      return component;
+    }
     if (['MenuGrid', 'MenuList', 'MenuSwiper'].includes(id) && Array.isArray(property.list)) {
       const list = property.list.map((item) => {
         const row = translate(item, 'title', 'subtitle');
-        if (item.badge) row.badge = translate(item.badge, 'text');
+        if (item.badge) {
+          row.badge = translate(item.badge, 'text');
+        }
         return row;
       });
       return { ...component, property: { ...property, list } };
     }
     if (id === 'TitleBar') {
       const title = translate(property, 'title', 'description');
-      if (property.more) title.more = translate(property.more, 'text');
+      if (property.more) {
+        title.more = translate(property.more, 'text');
+      }
       return { ...component, property: title };
     }
-    if (id === 'SearchBar') return { ...component, property: translate(property, 'placeholder') };
+    if (id === 'SearchBar') {
+      return { ...component, property: translate(property, 'placeholder') };
+    }
     if (id === 'ProductCard' && property.btnBuy?.type === 'text') {
-      return { ...component, property: { ...property, btnBuy: translate(property.btnBuy, 'text') } };
+      return {
+        ...component,
+        property: { ...property, btnBuy: translate(property.btnBuy, 'text') },
+      };
     }
     return component;
   });
   return result;
 }
 
-// Only pass a previous snapshot for a locale change in the SAME tenant and template.
-// Older API responses can omit a whole section; never fill individual collections by index.
+// 仅在同一租户、同一模板内切换语言时才传入上次快照。
+// 旧接口可能省略整个区块，不能按数组下标逐项拼接新旧数据。
 export function mergeLocaleTemplate(next, previous) {
   const empty = { basic: {}, home: {}, user: {} };
-  if (!next) return previous || empty;
-  if (!previous) return next;
+  if (!next) {
+    return previous || empty;
+  }
+  if (!previous) {
+    return next;
+  }
   const result = { ...next };
-  if (!next.basic?.tabbar) result.basic = previous.basic;
+  if (!next.basic?.tabbar) {
+    result.basic = previous.basic;
+  }
   for (const key of ['home', 'user']) {
-    if (!next[key] || !Object.keys(next[key]).length) result[key] = previous[key];
+    if (!next[key] || !Object.keys(next[key]).length) {
+      result[key] = previous[key];
+    }
   }
   return result;
 }

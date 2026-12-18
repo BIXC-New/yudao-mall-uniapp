@@ -1,6 +1,10 @@
 <!-- 充值界面 -->
 <template>
-  <s-layout v-if="state.ready && !storefront && !storefrontFailed" :title="t('充值')" class="withdraw-wrap">
+  <s-layout
+    v-if="state.ready && !storefront && !storefrontFailed"
+    :title="t('充值')"
+    class="withdraw-wrap"
+  >
     <view class="wallet-num-box ss-flex ss-col-center ss-row-between">
       <view class="">
         <view class="num-title">{{ t('当前余额（元）') }}</view>
@@ -30,7 +34,9 @@
             :class="[{ 'btn-active': state.recharge_money === fen2yuan(item.payPrice) }]"
             @tap="onCard(item.payPrice)"
           >
-            <text class="face-value-title">{{ fen2yuan(item.payPrice) }}<text class="face-value-unit">{{ t('元') }}</text></text>
+            <text class="face-value-title"
+              >{{ fen2yuan(item.payPrice) }}<text class="face-value-unit">{{ t('元') }}</text></text
+            >
             <view v-if="item.bonusPrice" class="face-value-tag">
               {{ t('送') }} {{ fen2yuan(item.bonusPrice) }} {{ t('元') }}
             </view>
@@ -82,7 +88,9 @@
 
   // 发起支付
   async function onConfirm() {
-    if (!state.ready || storefront.value || storefrontFailed.value) return;
+    if (!state.ready || storefront.value || storefrontFailed.value) {
+      return;
+    }
     const { code, data } = await PayWalletApi.createWalletRecharge({
       packageId: state.packageList.find((item) => fen2yuan(item.payPrice) === state.recharge_money)
         ?.id,

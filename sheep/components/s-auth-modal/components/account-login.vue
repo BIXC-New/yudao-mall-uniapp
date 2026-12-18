@@ -22,7 +22,11 @@
       labelAlign="left"
     >
       <uni-forms-item name="mobile" :label="t('账号')">
-        <uni-easyinput :placeholder="t('请输入账号')" v-model="state.model.mobile" :inputBorder="false" />
+        <uni-easyinput
+          :placeholder="t('请输入账号')"
+          v-model="state.model.mobile"
+          :inputBorder="false"
+        />
       </uni-forms-item>
       <uni-forms-item name="password" :label="t('密码')">
         <uni-easyinput
@@ -37,13 +41,31 @@
       </button>
 
       <login-captcha v-if="!compact && !stageOpen" ref="captcha" :busy="pending" />
-      <button class="ss-reset-button login-btn-start" :disabled="pending" @tap="accountLoginSubmit">{{ t('登录') }}</button>
+      <button
+        class="ss-reset-button login-btn-start"
+        :disabled="pending"
+        @tap="accountLoginSubmit"
+        >{{ t('登录') }}</button
+      >
     </uni-forms>
-    <view v-if="stageOpen" class="auth-challenge" role="dialog" aria-modal="true" :aria-label="t('安全验证')">
+    <view
+      v-if="stageOpen"
+      class="auth-challenge"
+      role="dialog"
+      aria-modal="true"
+      :aria-label="t('安全验证')"
+    >
       <login-captcha ref="captcha" compact :busy="pending" />
       <view class="auth-challenge__actions">
-        <button class="ss-reset-button auth-challenge__cancel" :disabled="authSending" @tap="cancelChallenge">{{ t('取消') }}</button>
-        <button class="ss-reset-button login-btn-start" :disabled="pending" @tap="verifyAndLogin">{{ t('登录') }}</button>
+        <button
+          class="ss-reset-button auth-challenge__cancel"
+          :disabled="authSending"
+          @tap="cancelChallenge"
+          >{{ t('取消') }}</button
+        >
+        <button class="ss-reset-button login-btn-start" :disabled="pending" @tap="verifyAndLogin">{{
+          t('登录')
+        }}</button>
       </view>
     </view>
   </view>
@@ -75,18 +97,31 @@
   const authSending = ref(false);
   const stageOpen = ref(false);
   let attempt = 0;
-  onBeforeUnmount(() => { attempt += 1; });
+  onBeforeUnmount(() => {
+    attempt += 1;
+  });
 
   function setStage(open) {
-    if (!open) attempt += 1;
+    if (!open) {
+      attempt += 1;
+    }
     stageOpen.value = open;
     emits('challenge-stage', open);
   }
 
   function cancelChallenge() {
-    if (!authSending.value) setStage(false);
+    if (!authSending.value) {
+      setStage(false);
+    }
   }
-  watch(() => props.compact, (compact) => { if (!compact) cancelChallenge(); });
+  watch(
+    () => props.compact,
+    (compact) => {
+      if (!compact) {
+        cancelChallenge();
+      }
+    },
+  );
   defineExpose({ cancelChallenge });
 
   // 数据
@@ -103,7 +138,9 @@
 
   // 账号登录
   async function accountLoginSubmit() {
-    if (pending.value) return;
+    if (pending.value) {
+      return;
+    }
     // 表单验证
     const validate = await unref(accountLoginRef)
       .validate()
@@ -132,10 +169,14 @@
   }
 
   async function verifyAndLogin() {
-    if (pending.value || props.agreeStatus !== true || (props.compact && !stageOpen.value)) return;
+    if (pending.value || props.agreeStatus !== true || (props.compact && !stageOpen.value)) {
+      return;
+    }
     const challenge = captcha.value;
     const verificationAttempt = attempt;
-    if (!challenge) return;
+    if (!challenge) {
+      return;
+    }
     pending.value = true;
     const mobile = state.model.mobile;
     const password = state.model.password;
@@ -143,9 +184,21 @@
     let result;
     try {
       const captchaVerification = await challenge.verify();
-      if (!captchaVerification || sheep.$store('modal').auth !== 'accountLogin' || attempt !== verificationAttempt || captcha.value !== challenge || (props.compact && !stageOpen.value)) return;
-      // Discard the ticket if input/protocol changed during verification.
-      if (props.agreeStatus !== true || state.model.mobile !== mobile || state.model.password !== password) {
+      if (
+        !captchaVerification ||
+        sheep.$store('modal').auth !== 'accountLogin' ||
+        attempt !== verificationAttempt ||
+        captcha.value !== challenge ||
+        (props.compact && !stageOpen.value)
+      ) {
+        return;
+      }
+      // 校验期间输入或协议状态有变，原票据即作废。
+      if (
+        props.agreeStatus !== true ||
+        state.model.mobile !== mobile ||
+        state.model.password !== password
+      ) {
         await captcha.value.reload();
         return;
       }
@@ -161,8 +214,11 @@
       pending.value = false;
       authSending.value = false;
       if (submitted && result?.code !== 0) {
-        if (stageOpen.value) setStage(false);
-        else captcha.value?.reload();
+        if (stageOpen.value) {
+          setStage(false);
+        } else {
+          captcha.value?.reload();
+        }
       }
     }
   }
@@ -174,9 +230,15 @@
     display: flex;
     gap: 8px;
     margin-top: 12px;
-    button { flex: 1 1 0; width: auto; min-width: 0; }
+    button {
+      flex: 1 1 0;
+      width: auto;
+      min-width: 0;
+    }
     .auth-challenge__cancel {
-      min-height: 44px; border-radius: 10px; color: var(--ui-TC);
+      min-height: 44px;
+      border-radius: 10px;
+      color: var(--ui-TC);
       background: var(--ui-BG-2);
     }
   }

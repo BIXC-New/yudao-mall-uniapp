@@ -80,7 +80,9 @@
         </view>
         <view class="aftersale-item ss-flex ss-col-center">
           <view class="item-title">{{ t('售后类型：') }}</view>
-          <view class="item-content">{{ state.info.way === 10 ? t('仅退款') : t('退款退货') }}</view>
+          <view class="item-content">{{
+            state.info.way === 10 ? t('仅退款') : t('退款退货')
+          }}</view>
         </view>
         <view class="aftersale-item ss-flex ss-col-center">
           <view class="item-title">{{ t('申请原因：') }}</view>
@@ -92,8 +94,12 @@
         </view>
         <view v-if="evidenceRefs.length" class="aftersale-item ss-flex ss-col-center">
           <view class="item-title">{{ t('补充凭证') }}</view>
-          <button class="ss-reset-button copy-btn evidence-preview" :disabled="readingEvidence"
-            @tap="previewEvidence">{{ t('查看图片') }}</button>
+          <button
+            class="ss-reset-button copy-btn evidence-preview"
+            :disabled="readingEvidence"
+            @tap="previewEvidence"
+            >{{ t('查看图片') }}</button
+          >
         </view>
       </view>
     </view>
@@ -164,7 +170,9 @@
     ], // 时间轴
   });
 
-  const evidenceRefs = computed(() => (state.info?.applyPicUrls || []).filter(isEvidenceRef).slice(0, EVIDENCE_LIMIT));
+  const evidenceRefs = computed(() =>
+    (state.info?.applyPicUrls || []).filter(isEvidenceRef).slice(0, EVIDENCE_LIMIT),
+  );
   const readingEvidence = ref(false);
   let active = true;
   let previewUrls = [];
@@ -179,17 +187,30 @@
     releasePreview();
   });
   async function previewEvidence() {
-    if (readingEvidence.value || !state.info.id) return;
+    if (readingEvidence.value || !state.info.id) {
+      return;
+    }
     readingEvidence.value = true;
     try {
-      const urls = (await Promise.all(evidenceRefs.value.map((ref) =>
-        AfterSaleApi.downloadEvidence(state.info.id, ref)))).filter(Boolean);
+      const urls = (
+        await Promise.all(
+          evidenceRefs.value.map((ref) => AfterSaleApi.downloadEvidence(state.info.id, ref)),
+        )
+      ).filter(Boolean);
       releasePreview();
       previewUrls = urls;
-      if (!active) { releasePreview(); return; }
-      if (urls.length) uni.previewImage({ urls, current: urls[0] });
-      else sheep.$helper.toast(t('图片暂时无法查看'));
-    } finally { readingEvidence.value = false; }
+      if (!active) {
+        releasePreview();
+        return;
+      }
+      if (urls.length) {
+        uni.previewImage({ urls, current: urls[0] });
+      } else {
+        sheep.$helper.toast(t('图片暂时无法查看'));
+      }
+    } finally {
+      readingEvidence.value = false;
+    }
   }
 
   function onApply(id) {
@@ -246,7 +267,12 @@
 </script>
 
 <style lang="scss" scoped>
-  .evidence-preview { margin-left: 8px; width: auto; max-width: 100%; padding-inline: 12px; }
+  .evidence-preview {
+    margin-left: 8px;
+    width: auto;
+    max-width: 100%;
+    padding-inline: 12px;
+  }
   // 步骤条
   .steps-box {
     box-sizing: border-box;
@@ -257,13 +283,20 @@
     border: 1px solid var(--ui-Border);
     border-radius: 20rpx;
   }
-  .steps-track { width: 100%; align-items: flex-start; }
+  .steps-track {
+    width: 100%;
+    align-items: flex-start;
+  }
   .steps-item {
     flex: 1;
     min-width: 0;
     position: relative;
     text-align: center;
-    > .ss-flex { justify-content: center; font-size: 34rpx; line-height: 40rpx; }
+    > .ss-flex {
+      justify-content: center;
+      font-size: 34rpx;
+      line-height: 40rpx;
+    }
   }
   .steps-item-title {
     margin: 12rpx 8rpx 0;
@@ -272,9 +305,16 @@
     word-break: normal;
     overflow-wrap: anywhere;
   }
-  .activity-color { color: var(--shop-accent-text); font-weight: 600; }
-  .info-bg { color: var(--ui-Border); }
-  .activity-bg { color: var(--shop-accent-text); }
+  .activity-color {
+    color: var(--shop-accent-text);
+    font-weight: 600;
+  }
+  .info-bg {
+    color: var(--ui-Border);
+  }
+  .activity-bg {
+    color: var(--shop-accent-text);
+  }
   .line {
     position: absolute;
     top: 19rpx;

@@ -21,9 +21,13 @@
         <view class="bank-list ss-flex ss-col-center" @tap="onAccountSelect(true)">
           <view v-if="!state.accountInfo.type" class="empty-text">{{ t('请选择提现方式') }}</view>
           <view v-if="state.accountInfo.type === '1'" class="empty-text">{{ t('钱包余额') }}</view>
-          <view v-if="state.accountInfo.type === '2'" class="empty-text">{{ t('银行卡转账') }}</view>
+          <view v-if="state.accountInfo.type === '2'" class="empty-text">{{
+            t('银行卡转账')
+          }}</view>
           <view v-if="state.accountInfo.type === '3'" class="empty-text">{{ t('微信账户') }}</view>
-          <view v-if="state.accountInfo.type === '4'" class="empty-text">{{ t('支付宝账户') }}</view>
+          <view v-if="state.accountInfo.type === '4'" class="empty-text">{{
+            t('支付宝账户')
+          }}</view>
           <view v-if="state.accountInfo.type === '5'" class="empty-text">{{ t('微信零钱') }}</view>
           <text class="cicon-forward" />
         </view>
@@ -57,7 +61,9 @@
         />
       </view>
       <!-- 收款码 -->
-      <view class="card-title" v-show="['3', '4'].includes(state.accountInfo.type)">{{ t('收款码') }}</view>
+      <view class="card-title" v-show="['3', '4'].includes(state.accountInfo.type)">{{
+        t('收款码')
+      }}</view>
       <view
         class="input-box ss-flex ss-col-center"
         v-show="['3', '4'].includes(state.accountInfo.type)"
@@ -137,7 +143,9 @@
     <!-- 提现说明 -->
     <view class="draw-notice">
       <view class="title ss-m-b-30">{{ t('提现说明') }}</view>
-      <view class="draw-list"> {{ t('最低提现金额') }} {{ fen2yuan(state.minPrice) }} {{ t('元') }} </view>
+      <view class="draw-list">
+        {{ t('最低提现金额') }} {{ fen2yuan(state.minPrice) }} {{ t('元') }}
+      </view>
       <view class="draw-list">
         {{ t('冻结佣金：') }}<text>￥{{ fen2yuan(state.brokerageInfo.frozenPrice) }}</text>
         {{ t('（每笔佣金的冻结期为') }} {{ state.frozenDays }} {{ t('天，到期后可提现）') }}

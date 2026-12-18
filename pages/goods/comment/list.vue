@@ -13,7 +13,11 @@
         <comment-item :item="item" />
       </view>
     </view>
-    <s-empty v-if="state.pagination.total === 0" :text="t('暂无数据')" icon="/static/data-empty.png" />
+    <s-empty
+      v-if="state.pagination.total === 0"
+      :text="t('暂无数据')"
+      icon="/static/data-empty.png"
+    />
     <!-- 下拉 -->
     <uni-load-more
       icon-type="auto"
@@ -38,10 +42,30 @@
   const state = reactive({
     id: 0, // 商品 SPU 编号
     type: [
-      { type: 0, get name() { return t('全部'); } },
-      { type: 1, get name() { return t('好评'); } },
-      { type: 2, get name() { return t('中评'); } },
-      { type: 3, get name() { return t('差评'); } },
+      {
+        type: 0,
+        get name() {
+          return t('全部');
+        },
+      },
+      {
+        type: 1,
+        get name() {
+          return t('好评');
+        },
+      },
+      {
+        type: 2,
+        get name() {
+          return t('中评');
+        },
+      },
+      {
+        type: 3,
+        get name() {
+          return t('差评');
+        },
+      },
     ],
     currentTab: 0, // 选中的 TAB
     loadStatus: '',

@@ -50,14 +50,26 @@
 
         <!-- #ifdef H5 -->
 
-        <nav v-if="storefront && desktopTrail.length" class="web-breadcrumb" :aria-label="t('当前位置')">
-          <a href="/pages/index/index" @click="followWebLink($event, '/pages/index/index')">{{ t('首页') }}</a>
+        <nav
+          v-if="storefront && desktopTrail.length"
+          class="web-breadcrumb"
+          :aria-label="t('当前位置')"
+        >
+          <a href="/pages/index/index" @click="followWebLink($event, '/pages/index/index')">{{
+            t('首页')
+          }}</a>
           <template v-for="entry in desktopTrail" :key="entry.path">
             <span class="web-breadcrumb__separator" aria-hidden="true">/</span>
-            <a :href="entry.path" @click="followWebLink($event, entry.path)">{{ t(entry.label) }}</a>
+            <a :href="entry.path" @click="followWebLink($event, entry.path)">{{
+              t(entry.label)
+            }}</a>
           </template>
         </nav>
-        <h1 v-if="storefront && title && webRoute !== '/pages/index/index'" class="web-page-title">{{ title }}</h1>
+        <h1
+          v-if="storefront && title && webRoute !== '/pages/index/index'"
+          class="web-page-title"
+          >{{ title }}</h1
+        >
         <!-- #endif -->
         <!-- 页面内容插槽 -->
         <slot />
@@ -68,12 +80,21 @@
       <!-- #ifdef H5 -->
       <footer v-if="storefront" class="web-footer">
         <div class="web-footer__inner">
-          <a class="web-footer__brand" href="/pages/index/index" @click="followWebLink($event, '/pages/index/index')">
+          <a
+            class="web-footer__brand"
+            href="/pages/index/index"
+            @click="followWebLink($event, '/pages/index/index')"
+          >
             {{ storefrontBrand }}
           </a>
           <nav :aria-label="t('商城导航')">
-            <a v-for="entry in footerLinks" :key="entry.path" :href="entry.path"
-              @click="followWebLink($event, entry.path)">{{ t(entry.label) }}</a>
+            <a
+              v-for="entry in footerLinks"
+              :key="entry.path"
+              :href="entry.path"
+              @click="followWebLink($event, entry.path)"
+              >{{ t(entry.label) }}</a
+            >
           </nav>
         </div>
       </footer>
@@ -189,8 +210,11 @@
   const userStore = sheep.$store('user');
   const appStore = sheep.$store('app');
   const modalStore = sheep.$store('modal');
-  const storefrontBrand = computed(() => appStore.localizedTemplate.home?.page?.name
-    || (getLocale() === 'zh-CN' ? '暮雪商城' : 'Muxue Store'));
+  const storefrontBrand = computed(
+    () =>
+      appStore.localizedTemplate.home?.page?.name ||
+      (getLocale() === 'zh-CN' ? '暮雪商城' : 'Muxue Store'),
+  );
   const footerLinks = [
     { path: '/pages/goods/list', label: '浏览商品' },
     { path: '/pages/index/category', label: '分类' },
@@ -198,14 +222,24 @@
     { path: '/pages/index/user', label: '我的' },
   ];
   function followWebLink(event, path) {
-    if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+    if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) {
+      return;
+    }
     event.preventDefault();
-    if (webRoute !== path) sheep.$router.go(path);
+    if (webRoute !== path) {
+      sheep.$router.go(path);
+    }
   }
   const desktopTrail = computed(() => {
-    if (/^\/pages\/goods\/(index|seckill|groupon|point)$/.test(webRoute)) return [footerLinks[0]];
-    if (webRoute === '/pages/order/confirm') return [footerLinks[2]];
-    if (/^\/pages\/(user|order)\//.test(webRoute)) return [footerLinks[3]];
+    if (/^\/pages\/goods\/(index|seckill|groupon|point)$/.test(webRoute)) {
+      return [footerLinks[0]];
+    }
+    if (webRoute === '/pages/order/confirm') {
+      return [footerLinks[2]];
+    }
+    if (/^\/pages\/(user|order)\//.test(webRoute)) {
+      return [footerLinks[3]];
+    }
     return [];
   });
   const sys = computed(() => sysStore);
@@ -232,7 +266,9 @@
 
   // 背景1
   const bgMain = computed(() => {
-    if (storefront) return {};
+    if (storefront) {
+      return {};
+    }
     if (navbarMode.value === 'inner') {
       return {
         background: `${props.bgStyle.backgroundColor || props.bgStyle.color} url(${sheep.$url.cdn(
@@ -245,7 +281,9 @@
 
   // 背景2
   const bgBody = computed(() => {
-    if (storefront && (followTheme.value || props.navbar !== 'custom')) return {};
+    if (storefront && (followTheme.value || props.navbar !== 'custom')) {
+      return {};
+    }
     if (navbarMode.value === 'normal') {
       return {
         background: `${props.bgStyle.backgroundColor || props.bgStyle.color} url(${sheep.$url.cdn(
@@ -346,20 +384,35 @@
     --web-max: 1328px;
     height: auto;
     min-height: 100vh;
-    .page-main { position: relative; }
+    .page-main {
+      position: relative;
+    }
     .page-body {
-      max-width: var(--web-max); margin-inline: auto; padding: 14px var(--web-edge) 18px;
+      max-width: var(--web-max);
+      margin-inline: auto;
+      padding: 14px var(--web-edge) 18px;
       box-sizing: border-box;
     }
-    .web-breadcrumb, .web-footer { display: none; }
+    .web-breadcrumb,
+    .web-footer {
+      display: none;
+    }
     .web-page-title {
-      margin: 0 0 17px; color: var(--ui-TC); font-weight: 700;
-      font-size: clamp(23px, 2.2vw, 33px); letter-spacing: -.02em; line-height: 1.2;
+      margin: 0 0 17px;
+      color: var(--ui-TC);
+      font-weight: 700;
+      font-size: clamp(23px, 2.2vw, 33px);
+      letter-spacing: -0.02em;
+      line-height: 1.2;
     }
   }
   @media (min-width: 920px) {
-    .web-storefront .web-compact-tabbar { display: none; }
-    .web-storefront .page-body { padding-block: 28px 52px; }
+    .web-storefront .web-compact-tabbar {
+      display: none;
+    }
+    .web-storefront .page-body {
+      padding-block: 28px 52px;
+    }
     .web-storefront .web-page-title {
       font-size: 34px;
       margin-bottom: 22px;
@@ -390,13 +443,33 @@
       padding: 20px var(--web-edge);
       box-sizing: border-box;
     }
-    .web-footer__brand { font-size: 17px; font-weight: 650; }
-    .web-footer nav { display: flex; flex-wrap: wrap; gap: 12px 26px; }
-    .web-footer a, .web-breadcrumb a { color: inherit; text-decoration: none; }
-    .web-footer nav a, .web-breadcrumb a { color: var(--ui-TC-1); font-size: 14px; }
-    .web-footer a:hover, .web-breadcrumb a:hover { color: var(--shop-accent-text); }
-    .web-footer a:focus-visible, .web-breadcrumb a:focus-visible {
-      outline: 2px solid var(--shop-accent-text); outline-offset: 3px;
+    .web-footer__brand {
+      font-size: 17px;
+      font-weight: 650;
+    }
+    .web-footer nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 26px;
+    }
+    .web-footer a,
+    .web-breadcrumb a {
+      color: inherit;
+      text-decoration: none;
+    }
+    .web-footer nav a,
+    .web-breadcrumb a {
+      color: var(--ui-TC-1);
+      font-size: 14px;
+    }
+    .web-footer a:hover,
+    .web-breadcrumb a:hover {
+      color: var(--shop-accent-text);
+    }
+    .web-footer a:focus-visible,
+    .web-breadcrumb a:focus-visible {
+      outline: 2px solid var(--shop-accent-text);
+      outline-offset: 3px;
     }
   }
   /* #endif */

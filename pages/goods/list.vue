@@ -12,15 +12,24 @@
     <view v-if="desktop" class="pc-toolbar">
       <text v-if="state.keyword" class="pc-keyword">{{ state.keyword }}</text>
       <view class="pc-sort">
-        <button v-for="(option, i) in state.tabList[0].list" :key="i"
+        <button
+          v-for="(option, i) in state.tabList[0].list"
+          :key="i"
           class="ss-reset-button pc-sort-option"
           :class="{ chosen: !state.currentTab && state.curFilter === i }"
           :aria-pressed="!state.currentTab && state.curFilter === i"
-          @tap="selectSort(i)">{{ option.label }}</button>
-        <button v-for="(option, i) in state.tabList.slice(1)" :key="option.sort"
-          class="ss-reset-button pc-sort-option" :class="{ chosen: state.currentTab === i + 1 }"
+          @tap="selectSort(i)"
+          >{{ option.label }}</button
+        >
+        <button
+          v-for="(option, i) in state.tabList.slice(1)"
+          :key="option.sort"
+          class="ss-reset-button pc-sort-option"
+          :class="{ chosen: state.currentTab === i + 1 }"
           :aria-pressed="state.currentTab === i + 1"
-          @tap="onTabsChange({ ...option, index: i + 1 })">{{ option.name }}</button>
+          @tap="onTabsChange({ ...option, index: i + 1 })"
+          >{{ option.name }}</button
+        >
       </view>
     </view>
     <su-sticky v-else bgColor="var(--ui-BG, #fff)">
@@ -33,9 +42,13 @@
             :current="state.currentTab"
           />
         </view>
-        <button v-if="!storefront" class="ss-reset-button list-icon" type="default"
+        <button
+          v-if="!storefront"
+          class="ss-reset-button list-icon"
+          type="default"
           :aria-label="state.iconStatus ? t('切换为双列') : t('切换为单列')"
-          @tap="state.iconStatus = !state.iconStatus">
+          @tap="state.iconStatus = !state.iconStatus"
+        >
           <text v-if="state.iconStatus" class="sicon-goods-list" aria-hidden="true" />
           <text v-else class="sicon-goods-card" aria-hidden="true" />
         </button>
@@ -66,18 +79,27 @@
     </su-popup>
 
     <!-- #ifdef H5 -->
-    <s-desktop-products v-if="desktop && state.pagination.list.length" :items="state.pagination.list" />
+    <s-desktop-products
+      v-if="desktop && state.pagination.list.length"
+      :items="state.pagination.list"
+    />
     <view v-else-if="storefront && state.pagination.list.length" class="web-result-grid">
       <view v-for="item in state.pagination.list" :key="item.id" class="web-result-tile">
         <s-goods-column
-          size="md" :data="item" :topRadius="14" :bottomRadius="14"
+          size="md"
+          :data="item"
+          :topRadius="14"
+          :bottomRadius="14"
           @click="sheep.$router.go('/pages/goods/index', { id: item.id })"
         />
       </view>
     </view>
     <!-- #endif -->
     <!-- 情况一：单列布局 -->
-    <view v-if="!storefront && state.iconStatus && state.pagination.total > 0" class="goods-list ss-m-t-20">
+    <view
+      v-if="!storefront && state.iconStatus && state.pagination.total > 0"
+      class="goods-list ss-m-t-20"
+    >
       <view
         class="ss-p-l-20 ss-p-r-20 ss-m-b-20"
         v-for="item in state.pagination.list"
@@ -133,9 +155,17 @@
         </view>
       </view>
     </view>
-    <button v-if="desktop && state.loadStatus === 'more'" class="ss-reset-button pc-sort-option pc-more"
-      @tap="loadMore">{{ t('点击查看更多') }}</button>
-    <s-shop-state v-if="desktop && state.loadStatus === 'loading'" loading :title="t('正在加载商品')" />
+    <button
+      v-if="desktop && state.loadStatus === 'more'"
+      class="ss-reset-button pc-sort-option pc-more"
+      @tap="loadMore"
+      >{{ t('点击查看更多') }}</button
+    >
+    <s-shop-state
+      v-if="desktop && state.loadStatus === 'loading'"
+      loading
+      :title="t('正在加载商品')"
+    />
     <uni-load-more
       v-if="!desktop && state.pagination.total > 0"
       :status="state.loadStatus"
@@ -145,10 +175,17 @@
       @tap="loadMore"
     />
     <s-shop-state
-      v-if="state.loadStatus === 'error'" error :title="t('商品暂时加载不出来')"
-      :action="t('重试')" @action="getList"
+      v-if="state.loadStatus === 'error'"
+      error
+      :title="t('商品暂时加载不出来')"
+      :action="t('重试')"
+      @action="getList"
     />
-    <s-empty v-else-if="state.loadStatus === 'noMore' && state.pagination.total === 0" icon="/static/soldout-empty.png" :text="t('暂无商品')" />
+    <s-empty
+      v-else-if="state.loadStatus === 'noMore' && state.pagination.total === 0"
+      icon="/static/soldout-empty.png"
+      :text="t('暂无商品')"
+    />
   </s-layout>
 </template>
 
@@ -187,30 +224,42 @@
     categoryId: 0,
     tabList: [
       {
-        get name() { return state.tabList[0].list[state.curFilter]?.label || t('综合推荐'); },
+        get name() {
+          return state.tabList[0].list[state.curFilter]?.label || t('综合推荐');
+        },
         list: [
           {
-            get label() { return t('综合推荐'); },
+            get label() {
+              return t('综合推荐');
+            },
           },
           {
-            get label() { return t('价格升序'); },
+            get label() {
+              return t('价格升序');
+            },
             sort: 'price',
             order: true,
           },
           {
-            get label() { return t('价格降序'); },
+            get label() {
+              return t('价格降序');
+            },
             sort: 'price',
             order: false,
           },
         ],
       },
       {
-        get name() { return t('销量'); },
+        get name() {
+          return t('销量');
+        },
         sort: 'salesCount',
         order: false,
       },
       {
-        get name() { return t('新品优先'); },
+        get name() {
+          return t('新品优先');
+        },
         sort: 'createTime',
         order: false,
       },
@@ -319,36 +368,61 @@
     state.loadStatus = 'loading';
     try {
       const result = await SpuApi.getSpuPage({
-        pageNo, pageSize: state.pagination.pageSize,
-        sortField: state.currentSort, sortAsc: state.currentOrder,
-        categoryId: state.categoryId, keyword: state.keyword,
+        pageNo,
+        pageSize: state.pagination.pageSize,
+        sortField: state.currentSort,
+        sortAsc: state.currentOrder,
+        categoryId: state.categoryId,
+        keyword: state.keyword,
       });
-      if (epoch !== requestEpoch) return;
-      if (result?.code !== 0 || !Array.isArray(result.data?.list)) throw new Error('catalog');
+      if (epoch !== requestEpoch) {
+        return;
+      }
+      if (result?.code !== 0 || !Array.isArray(result.data?.list)) {
+        throw new Error('catalog');
+      }
       const data = result.data;
       if (data.list.length) {
-        const offers = await OrderApi.getSettlementProduct(data.list.map((item) => item.id).join(',')).catch(() => null);
-        if (offers?.code === 0) appendSettlementProduct(data.list, offers.data || []);
+        const offers = await OrderApi.getSettlementProduct(
+          data.list.map((item) => item.id).join(','),
+        ).catch(() => null);
+        if (offers?.code === 0) {
+          appendSettlementProduct(data.list, offers.data || []);
+        }
       }
-      if (epoch !== requestEpoch) return;
+      if (epoch !== requestEpoch) {
+        return;
+      }
       state.pagination.list = concat(state.pagination.list, data.list);
       state.pagination.total = Number(data.total) || 0;
-      state.loadStatus = data.list.length && state.pagination.list.length < state.pagination.total ? 'more' : 'noMore';
-      if (!storefront) mountMasonry();
+      state.loadStatus =
+        data.list.length && state.pagination.list.length < state.pagination.total
+          ? 'more'
+          : 'noMore';
+      if (!storefront) {
+        mountMasonry();
+      }
     } catch {
-      if (epoch !== requestEpoch) return;
-      // Leave the page counter at the failed page so retries never skip a page.
+      if (epoch !== requestEpoch) {
+        return;
+      }
+      // 失败时保留当前页码，重试不会跳过这一页。
       state.loadStatus = 'error';
     }
   }
 
   function loadMore() {
-    if (state.loadStatus !== 'more') return;
+    if (state.loadStatus !== 'more') {
+      return;
+    }
     state.pagination.pageNo++;
     void getList();
   }
 
-  onWebLocaleRefresh(() => { emptyList(); return getList(); });
+  onWebLocaleRefresh(() => {
+    emptyList();
+    return getList();
+  });
 
   onLoad((options) => {
     state.categoryId = options.categoryId;
@@ -405,7 +479,8 @@
       transform: none;
     }
 
-    .sicon-goods-card, .sicon-goods-list {
+    .sicon-goods-card,
+    .sicon-goods-list {
       font-size: 40rpx;
     }
   }
@@ -464,19 +539,68 @@
     }
   }
   /* #ifdef H5 */
-  .pc-toolbar, .pc-sort { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-  .pc-toolbar { justify-content: space-between; margin-bottom: 24px; gap: 16px; }
-  .pc-keyword { color: var(--ui-TC); font-size: 28px; font-weight: 650; overflow-wrap: anywhere; }
-  .pc-sort-option {
-    color: var(--ui-TC); font-size: 15px; line-height: 1.4; min-height: 42px; padding: 8px 14px;
-    border-radius: 7px; cursor: pointer; max-width: 100%; white-space: normal; overflow-wrap: anywhere;
-    &:hover, &.chosen { background: var(--ui-BG-Main-light); color: var(--shop-accent-text); }
-    &.chosen { font-weight: 650; }
-    &:focus-visible { outline: 2px solid var(--shop-accent-text); }
+  .pc-toolbar,
+  .pc-sort {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
   }
-  .pc-more { width: fit-content; margin: 24px auto; border: 1px solid var(--ui-Line); }
-  .web-result-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; margin: 16px 0; }
-  .web-result-tile { min-width: 0; border: 1px solid var(--ui-Line); overflow: hidden; border-radius: 14px; }
-  @media (min-width: 920px) { .web-result-grid { grid-template-columns: repeat(4,minmax(0,1fr)); } }
+  .pc-toolbar {
+    justify-content: space-between;
+    margin-bottom: 24px;
+    gap: 16px;
+  }
+  .pc-keyword {
+    color: var(--ui-TC);
+    font-size: 28px;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+  }
+  .pc-sort-option {
+    color: var(--ui-TC);
+    font-size: 15px;
+    line-height: 1.4;
+    min-height: 42px;
+    padding: 8px 14px;
+    border-radius: 7px;
+    cursor: pointer;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    &:hover,
+    &.chosen {
+      background: var(--ui-BG-Main-light);
+      color: var(--shop-accent-text);
+    }
+    &.chosen {
+      font-weight: 650;
+    }
+    &:focus-visible {
+      outline: 2px solid var(--shop-accent-text);
+    }
+  }
+  .pc-more {
+    width: fit-content;
+    margin: 24px auto;
+    border: 1px solid var(--ui-Line);
+  }
+  .web-result-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .web-result-tile {
+    min-width: 0;
+    border: 1px solid var(--ui-Line);
+    overflow: hidden;
+    border-radius: 14px;
+  }
+  @media (min-width: 920px) {
+    .web-result-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
   /* #endif */
 </style>

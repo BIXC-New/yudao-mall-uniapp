@@ -23,6 +23,10 @@
     overflow-wrap: anywhere;
     color: var(--ui-TC);
 
-    .ss-seldate-icon { flex: none; font-size: 30rpx; color: var(--ui-TC-1); }
+    .ss-seldate-icon {
+      flex: none;
+      font-size: 30rpx;
+      color: var(--ui-TC-1);
+    }
   }
 }

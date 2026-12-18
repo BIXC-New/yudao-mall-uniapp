@@ -48,8 +48,10 @@ const cart = defineStore('cart', {
         skuId: goodsInfo.id,
         count: goodsInfo.goods_num,
       });
-      if (result?.code !== 0) return false;
-      // Updating the counter is best effort once the cart mutation has succeeded.
+      if (result?.code !== 0) {
+        return false;
+      }
+      // 购物车修改成功后尽力刷新数量；刷新失败不回滚购物车操作。
       await this.getList().catch(() => {});
       return true;
     },
@@ -111,7 +113,7 @@ const cart = defineStore('cart', {
       this.totalPriceSelected = 0;
     },
   },
-  // Reload private data from the authenticated server, never a shared storage key.
+  // 私有数据重新向已认证的服务端查询，不从共享存储恢复。
   persist: { enabled: false },
 });
 

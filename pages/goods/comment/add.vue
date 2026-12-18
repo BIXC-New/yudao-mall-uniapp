@@ -68,7 +68,11 @@
     </view>
     <su-fixed v-if="state.commentList.length" bottom placeholder>
       <view class="foot_box ss-flex ss-row-center ss-col-center">
-        <button class="ss-reset-button post-btn ui-BG-Main-Gradient ui-Shadow-Main" :disabled="state.submitting" @tap="onSubmit">
+        <button
+          class="ss-reset-button post-btn ui-BG-Main-Gradient ui-Shadow-Main"
+          :disabled="state.submitting"
+          @tap="onSubmit"
+        >
           {{ t('发布') }}
         </button>
       </view>
@@ -107,13 +111,17 @@
    * @returns {Promise<void>}
    */
   async function onSubmit() {
-    if (state.submitting || !state.commentList.length) return;
+    if (state.submitting || !state.commentList.length) {
+      return;
+    }
     state.submitting = true;
     try {
       // 成功一行移除一行，失败时保留其余表单，不重复发送已发布的评价。
       while (state.commentList.length) {
         const result = await OrderApi.createOrderItemComment(state.commentList[0]);
-        if (result?.code !== 0) return;
+        if (result?.code !== 0) {
+          return;
+        }
         state.commentList.shift();
         state.orderInfo.items.shift();
       }
@@ -145,7 +153,8 @@
       sheep.$helper.toast(t('无待评价订单'));
       return;
     }
-    data.items = data.status === 30 && !data.commentStatus ? (data.items || []).filter(canCommentItem) : [];
+    data.items =
+      data.status === 30 && !data.commentStatus ? (data.items || []).filter(canCommentItem) : [];
     if (!data.items.length) {
       sheep.$helper.toast(t('无待评价订单'));
       return;

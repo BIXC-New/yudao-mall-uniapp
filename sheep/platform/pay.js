@@ -31,10 +31,16 @@ export default class SheepPay {
 
   async payAction() {
     await prepareStorefront();
-    if (storefrontFailed.value) return this.payResult('fail');
+    if (storefrontFailed.value) {
+      return this.payResult('fail');
+    }
     if (storefront.value) {
-      if (this.orderType === 'recharge') return this.payResult('fail');
-      if (this.payment === 'wallet') return this.walletPay();
+      if (this.orderType === 'recharge') {
+        return this.payResult('fail');
+      }
+      if (this.payment === 'wallet') {
+        return this.walletPay();
+      }
       // #ifdef MP-WEIXIN
       if (this.payment === 'wechat' && sheep.$platform.name === 'WechatMiniProgram') {
         return this.storefrontWeixinPay();
@@ -139,20 +145,28 @@ export default class SheepPay {
 
   async redirectPay() {
     const web = isWebStorefront();
-    const { code, data } = await this.prepay('alipay_wap', this.getResultUrl(), web ? 'url' : undefined);
+    const { code, data } = await this.prepay(
+      'alipay_wap',
+      this.getResultUrl(),
+      web ? 'url' : undefined,
+    );
     if (code !== 0) return;
     return this.redirectToValidatedAlipay(data);
   }
 
   async alipayPcPay() {
-    if (!isWebStorefront()) return this.payResult('fail');
+    if (!isWebStorefront()) {
+      return this.payResult('fail');
+    }
     const { code, data } = await this.prepay('alipay_pc', this.getResultUrl(), 'url');
-    if (code !== 0) return;
+    if (code !== 0) {
+      return;
+    }
     return this.redirectToValidatedAlipay(data);
   }
 
   redirectToValidatedAlipay(data) {
-    // Use a provider redirect URL, never inject a returned form/HTML into the storefront.
+    // 使用支付服务商的跳转链接，不向商城注入其返回的表单或 HTML。
     if (data?.displayMode !== 'url' || !isAlipayRedirect(data?.displayContent)) {
       return this.payResult('fail');
     }
@@ -174,7 +188,11 @@ export default class SheepPay {
     const result = await payStorefrontWeixin({
       id: this.id,
       appId: currentStorefrontLocator().miniAppId,
-      isCurrent: () => !!token && token === getAccessToken() && app === storefront.value && !storefrontFailed.value,
+      isCurrent: () =>
+        !!token &&
+        token === getAccessToken() &&
+        app === storefront.value &&
+        !storefrontFailed.value,
       login: () => uni.login({ provider: 'weixin' }),
       submit: PayOrderApi.submitOrder,
       invoke: (config) => uni.requestPayment(config),
@@ -339,8 +357,12 @@ export function getPayMethods(channels) {
   const platform = sheep.$platform.name;
   if (storefront.value) {
     const methods = [];
-    if (platform === 'WechatMiniProgram' && channels.includes('wx_lite')) methods.push(payMethods[0]);
-    if (channels.includes('wallet')) methods.push(payMethods[2]);
+    if (platform === 'WechatMiniProgram' && channels.includes('wx_lite')) {
+      methods.push(payMethods[0]);
+    }
+    if (channels.includes('wallet')) {
+      methods.push(payMethods[2]);
+    }
     return methods.map((item) => ({ ...item, disabled: false }));
   }
 
@@ -357,11 +379,14 @@ export function getPayMethods(channels) {
   // 2. 处理【支付宝支付】
   const alipayMethod = payMethods[1];
   if (platform === 'H5' && isWebStorefront()) {
-    const desktop = typeof window !== 'undefined' && window.matchMedia('(min-width: 920px)').matches;
+    const desktop =
+      typeof window !== 'undefined' && window.matchMedia('(min-width: 920px)').matches;
     const channel = webAlipayChannel(channels, desktop);
     if (channel) {
       alipayMethod.disabled = false;
-      if (channel === 'alipay_pc') alipayMethod.value = 'alipay_pc';
+      if (channel === 'alipay_pc') {
+        alipayMethod.value = 'alipay_pc';
+      }
     }
   } else if (
     (platform === 'H5' && channels.includes('alipay_wap')) ||
@@ -382,7 +407,9 @@ export function getPayMethods(channels) {
   if (channels.includes('mock')) {
     mockMethod.disabled = false;
   }
-  return isWebStorefront() ? payMethods.filter((method) => !method.disabled && method.value !== 'mock') : payMethods;
+  return isWebStorefront()
+    ? payMethods.filter((method) => !method.disabled && method.value !== 'mock')
+    : payMethods;
 }
 
 // 支付结果跳转,success:成功，fail:失败
@@ -408,7 +435,9 @@ export function goBindWeixin() {
 
 // 获取微信支付渠道码
 export function getWeixinPayChannelCode() {
-  if (storefront.value) return '';
+  if (storefront.value) {
+    return '';
+  }
   const platform = sheep.$platform.name;
   switch (platform) {
     case 'WechatOfficialAccount':

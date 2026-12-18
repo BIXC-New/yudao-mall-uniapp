@@ -17,11 +17,15 @@ platform = 'mp-weixin';
 wxStage = getWxEnvVersion();
 // #endif
 
-const development = import.meta.env.DEV && import.meta.env.MODE === 'development' &&
+const development =
+  import.meta.env.DEV &&
+  import.meta.env.MODE === 'development' &&
   process.env.NODE_ENV === 'development';
 const policy = transportPolicy({
   development,
-  platform, origin, wxStage,
+  platform,
+  origin,
+  wxStage,
   devUrl: development ? import.meta.env.SHOPRO_DEV_BASE_URL : undefined,
   trialUrl: import.meta.env.SHOPRO_TRIAL_BASE_URL,
   prodUrl: import.meta.env.SHOPRO_BASE_URL,
@@ -33,7 +37,10 @@ export const apiPath = import.meta.env.SHOPRO_API_PATH;
 export const apiAllowed = policy.allowed && isApiPath(apiPath);
 export const allowPlainPasswordSubmission = allowPlainPassword({
   independentWeb: platform === 'h5' && import.meta.env.SHOPRO_WEB_STOREFRONT === '1',
-  development, origin, baseUrl, apiPath,
+  development,
+  origin,
+  baseUrl,
+  apiPath,
   flag: import.meta.env.SHOPRO_WEB_DEV_PLAINTEXT_PASSWORD,
 });
 let browserCookieAuth = false;
@@ -41,7 +48,9 @@ let browserCookieAuth = false;
 browserCookieAuth = browserCookieMode({
   flag: import.meta.env.SHOPRO_WEB_BROWSER_AUTH,
   storefront: import.meta.env.SHOPRO_WEB_STOREFRONT,
-  origin, baseUrl, apiPath,
+  origin,
+  baseUrl,
+  apiPath,
 });
 // #endif
 export { browserCookieAuth };

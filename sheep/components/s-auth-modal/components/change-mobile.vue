@@ -28,8 +28,10 @@
               maxlength="4"
             />
           </view>
-          <button class="ss-reset-button code-btn code-btn-start"
-            @tap="getSmsCode('verifyOldMobile')">
+          <button
+            class="ss-reset-button code-btn code-btn-start"
+            @tap="getSmsCode('verifyOldMobile')"
+          >
             {{ getSmsTimer('verifyOldMobile') }}
           </button>
         </view>
@@ -112,15 +114,23 @@
 
   // 绑定手机号
   async function changeMobileSubmit() {
-    if (pending.value) return;
+    if (pending.value) {
+      return;
+    }
     pending.value = true;
     try {
-      const valid = await unref(changeMobileRef).validate().catch(() => false);
-      if (!valid) return;
+      const valid = await unref(changeMobileRef)
+        .validate()
+        .catch(() => false);
+      if (!valid) {
+        return;
+      }
       const wasBound = replacing.value;
       const { mobile, code, oldCode } = state.model;
       const result = await UserApi.updateUserMobile({ mobile, code, ...(wasBound && { oldCode }) });
-      if (result?.code !== 0) return;
+      if (result?.code !== 0) {
+        return;
+      }
       closeAuthModal();
       if (wasBound) {
         // 服务端已撤销本人的全部会话，不能用旧 token 刷资料。
@@ -136,7 +146,14 @@
 
   // 微信只做首次绑定；更换号码须使用原号码和新号码验证。
   async function getPhoneNumber(e) {
-    if (replacing.value || pending.value || !e.detail?.code || e.detail.errMsg !== 'getPhoneNumber:ok') return;
+    if (
+      replacing.value ||
+      pending.value ||
+      !e.detail?.code ||
+      e.detail.errMsg !== 'getPhoneNumber:ok'
+    ) {
+      return;
+    }
     pending.value = true;
     try {
       const result = await UserApi.updateUserMobileByWeixin(e.detail.code);

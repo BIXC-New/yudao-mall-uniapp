@@ -42,7 +42,9 @@
           <view class="boxCont ss-flex ss-col-top ss-m-b-40">
             <view class="model-content-tag2">
               <view class="usePrice"> ￥{{ fen2yuan(item.discountPrice) }} </view>
-              <view class="impose"> {{ t('满{amount}元可用', { amount: fen2yuan(item.usePrice) }) }} </view>
+              <view class="impose">
+                {{ t('满{amount}元可用', { amount: fen2yuan(item.usePrice) }) }}
+              </view>
             </view>
             <view class="model-content-title2">
               <view class="contBu">
@@ -54,11 +56,16 @@
                     ? sheep.$helper.timeFormat(item.validStartTime, 'yyyy-mm-dd') +
                       '-' +
                       sheep.$helper.timeFormat(item.validEndTime, 'yyyy-mm-dd')
-                    : t('领取后第 {start}–{end} 天内可用', { start: item.fixedStartTerm, end: item.fixedEndTerm })
+                    : t('领取后第 {start}–{end} 天内可用', {
+                        start: item.fixedStartTerm,
+                        end: item.fixedEndTerm,
+                      })
                 }}
               </view>
             </view>
-            <view class="coupon" @click.stop="getBuy(item.id)" v-if="item.canTake"> {{ t('立即领取') }} </view>
+            <view class="coupon" @click.stop="getBuy(item.id)" v-if="item.canTake">
+              {{ t('立即领取') }}
+            </view>
             <view class="coupon2" v-else> {{ t('已领取') }} </view>
           </view>
         </view>

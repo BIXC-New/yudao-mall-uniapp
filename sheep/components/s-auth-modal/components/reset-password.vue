@@ -62,7 +62,11 @@
           :inputBorder="false"
         />
       </uni-forms-item>
-      <button class="ss-reset-button login-btn-start" :disabled="pending" @tap="resetPasswordSubmit">
+      <button
+        class="ss-reset-button login-btn-start"
+        :disabled="pending"
+        @tap="resetPasswordSubmit"
+      >
         {{ t('确认') }}
       </button>
     </uni-forms>
@@ -109,7 +113,9 @@
           },
           {
             validateFunction(_rule, value, _data, callback) {
-              if (value !== state.model.password) callback(t('两次输入的密码不一致'));
+              if (value !== state.model.password) {
+                callback(t('两次输入的密码不一致'));
+              }
               return true;
             },
           },
@@ -120,7 +126,9 @@
 
   // 重置密码
   const resetPasswordSubmit = async () => {
-    if (pending.value) return;
+    if (pending.value) {
+      return;
+    }
     // 参数校验
     const validate = await unref(resetPasswordRef)
       .validate()
@@ -128,10 +136,20 @@
     if (!validate) {
       return;
     }
-    // Validate again at the async boundary before constructing the payload.
-    if (pending.value || !state.model.confirmPassword || state.model.confirmPassword !== state.model.password) return;
+    // 异步操作返回后再次校验，再组装请求。
+    if (
+      pending.value ||
+      !state.model.confirmPassword ||
+      state.model.confirmPassword !== state.model.password
+    ) {
+      return;
+    }
     pending.value = true;
-    const payload = { mobile: state.model.mobile, code: state.model.code, password: state.model.password };
+    const payload = {
+      mobile: state.model.mobile,
+      code: state.model.code,
+      password: state.model.password,
+    };
     state.model.password = '';
     state.model.confirmPassword = '';
     state.model.code = '';
@@ -148,7 +166,9 @@
     if (isLogin.value && sheep.$store('user').userInfo.mobile === payload.mobile) {
       await sheep.$store('user').logout();
     }
-    if (!isLogin.value) showAuthModal('accountLogin');
+    if (!isLogin.value) {
+      showAuthModal('accountLogin');
+    }
   };
 </script>
 

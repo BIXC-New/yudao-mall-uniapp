@@ -9,9 +9,18 @@ import { sendPassword } from './password-envelope.mjs';
 export default async function passwordRequest(config) {
   try {
     const response = await sendPassword(request, config, undefined, allowPlainPasswordSubmission);
-    if (response?.code === 0) return response;
+    if (response?.code === 0) {
+      return response;
+    }
     if (response) {
-      const message = t(ageError(response.code) || (response.code === CAPTCHA_ERROR ? '验证码未通过，请重试' : (response.code === 401 ? '请重新登录' : '操作失败，请稍后再试')));
+      const message = t(
+        ageError(response.code) ||
+          (response.code === CAPTCHA_ERROR
+            ? '验证码未通过，请重试'
+            : response.code === 401
+            ? '请重新登录'
+            : '操作失败，请稍后再试'),
+      );
       if (response.requestId) {
         showThemedModal({
           title: message,
@@ -19,7 +28,9 @@ export default async function passwordRequest(config) {
           confirmText: t('复制编号'),
           cancelText: t('取消'),
           success: ({ confirm }) => {
-            if (confirm) uni.setClipboardData({ data: response.requestId });
+            if (confirm) {
+              uni.setClipboardData({ data: response.requestId });
+            }
           },
         });
       } else {
@@ -28,7 +39,7 @@ export default async function passwordRequest(config) {
       return response;
     }
   } catch {
-    // Do not forward cryptographic or transport errors, which may contain the entire request.
+    // 加密或传输异常可能包含完整请求，不能直接向上层转发。
   }
   uni.showToast({ title: t('无法安全提交密码，请稍后重试或使用短信登录'), icon: 'none' });
   return { code: -1 };

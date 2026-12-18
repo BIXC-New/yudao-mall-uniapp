@@ -228,10 +228,18 @@ export function formatAfterSaleStatus(afterSale) {
     return t('商家待收货');
   }
   if (afterSale.status === 40) {
-    if (afterSale.refundState === 'WAITING') return t('渠道退款处理中');
-    if (afterSale.refundState === 'FAILURE') return t('退款失败，待商家处理');
-    if (afterSale.refundState === 'SUCCESS') return t('渠道已退款，待同步');
-    if (afterSale.refundState === 'REVIEW') return t('退款核对中');
+    if (afterSale.refundState === 'WAITING') {
+      return t('渠道退款处理中');
+    }
+    if (afterSale.refundState === 'FAILURE') {
+      return t('退款失败，待商家处理');
+    }
+    if (afterSale.refundState === 'SUCCESS') {
+      return t('渠道已退款，待同步');
+    }
+    if (afterSale.refundState === 'REVIEW') {
+      return t('退款核对中');
+    }
     return t('等待退款');
   }
   if (afterSale.status === 50) {
@@ -482,10 +490,12 @@ export function getRewardActivityRuleGroupDescriptions(activity) {
         : t('满 {count} 件', { count: rule.limit });
     // 满减
     if (rule.limit) {
-      result[0].values.push(t('{condition}，减 {amount} 元', {
-        condition: conditionTypeStr,
-        amount: fen2yuanSimple(rule.discountPrice),
-      }));
+      result[0].values.push(
+        t('{condition}，减 {amount} 元', {
+          condition: conditionTypeStr,
+          amount: fen2yuanSimple(rule.discountPrice),
+        }),
+      );
     }
     // 赠品
     if (rule.point || (rule.giveCouponTemplateCounts && rule.giveCouponTemplateCounts.length > 0)) {
@@ -496,7 +506,12 @@ export function getRewardActivityRuleGroupDescriptions(activity) {
       if (rule.giveCouponTemplateCounts && rule.giveCouponTemplateCounts.length > 0) {
         tips.push(t('送 {count} 张优惠券', { count: rule.giveCouponTemplateCounts.length }));
       }
-      result[1].values.push(t('{condition}，{bonus}', { condition: conditionTypeStr, bonus: tips.join(getLocale() === 'en' ? ', ' : '、') }));
+      result[1].values.push(
+        t('{condition}，{bonus}', {
+          condition: conditionTypeStr,
+          bonus: tips.join(getLocale() === 'en' ? ', ' : '、'),
+        }),
+      );
     }
     // 包邮
     if (rule.freeDelivery) {
@@ -519,23 +534,29 @@ export function getRewardActivityRuleItemDescriptions(activity) {
         : t('满 {count} 件', { count: rule.limit });
     // 满减
     if (rule.limit) {
-      result.push(t('{condition}，减 {amount} 元', {
-        condition: conditionTypeStr,
-        amount: fen2yuanSimple(rule.discountPrice),
-      }));
+      result.push(
+        t('{condition}，减 {amount} 元', {
+          condition: conditionTypeStr,
+          amount: fen2yuanSimple(rule.discountPrice),
+        }),
+      );
     }
     // 赠品
     if (rule.point) {
-      result.push(t('{condition}，{bonus}', {
-        condition: conditionTypeStr,
-        bonus: t('送 {points} 积分', { points: rule.point }),
-      }));
+      result.push(
+        t('{condition}，{bonus}', {
+          condition: conditionTypeStr,
+          bonus: t('送 {points} 积分', { points: rule.point }),
+        }),
+      );
     }
     if (rule.giveCouponTemplateCounts && rule.giveCouponTemplateCounts.length > 0) {
-      result.push(t('{condition}，{bonus}', {
-        condition: conditionTypeStr,
-        bonus: t('送 {count} 张优惠券', { count: rule.giveCouponTemplateCounts.length }),
-      }));
+      result.push(
+        t('{condition}，{bonus}', {
+          condition: conditionTypeStr,
+          bonus: t('送 {count} 张优惠券', { count: rule.giveCouponTemplateCounts.length }),
+        }),
+      );
     }
     // 包邮
     if (rule.freeDelivery) {

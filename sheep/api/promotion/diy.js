@@ -2,10 +2,13 @@ import { APP_PAGE } from '@/sheep/helper/storefront-contract.mjs';
 import request from '@/sheep/request';
 
 const DiyApi = {
-  getStorefrontPage: (appKey, pageKey) => request({
-    url: APP_PAGE, method: 'GET', params: { appKey, pageKey },
-    custom: { isToken: false, showError: false, showLoading: false },
-  }),
+  getStorefrontPage: (appKey, pageKey) =>
+    request({
+      url: APP_PAGE,
+      method: 'GET',
+      params: { appKey, pageKey },
+      custom: { isToken: false, showError: false, showLoading: false },
+    }),
   getUsedDiyTemplate: () => {
     return request({
       url: '/promotion/diy-template/used',

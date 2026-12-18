@@ -113,11 +113,16 @@
       default() {},
     },
   });
-  const layoutType = computed(() => ['twoCol', 'threeCol', 'horizSwiper'].includes(props.data?.layoutType)
-    ? props.data.layoutType : 'twoCol');
+  const layoutType = computed(() =>
+    ['twoCol', 'threeCol', 'horizSwiper'].includes(props.data?.layoutType)
+      ? props.data.layoutType
+      : 'twoCol',
+  );
   const marginLeft = computed(() => Number(props.styles?.marginLeft) || 0);
   const marginRight = computed(() => Number(props.styles?.marginRight) || 0);
-  const ids = computed(() => Array.isArray(props.data?.spuIds) ? props.data.spuIds.join(',') : '');
+  const ids = computed(() =>
+    Array.isArray(props.data?.spuIds) ? props.data.spuIds.join(',') : '',
+  );
   const goodsList = ref([]);
   let requestId = 0;
   onBeforeUnmount(() => { requestId++; });
@@ -131,12 +136,18 @@
     emit('catalog-status', 'loading');
     try {
       const result = await SpuApi.getSpuListByIds(spuIds);
-      if (request !== requestId) return;
-      if (result?.code !== 0 || !Array.isArray(result.data)) throw new Error('catalog');
+      if (request !== requestId) {
+        return;
+      }
+      if (result?.code !== 0 || !Array.isArray(result.data)) {
+        throw new Error('catalog');
+      }
       goodsList.value = result.data;
       emit('catalog-status', goodsList.value.length ? 'ready' : 'empty');
     } catch {
-      if (request === requestId) emit('catalog-status', 'error');
+      if (request === requestId) {
+        emit('catalog-status', 'error');
+      }
     }
   }, { immediate: true });
 </script>

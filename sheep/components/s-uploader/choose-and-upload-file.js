@@ -121,9 +121,13 @@ async function uploadCloudFiles(files, _max = 5, onUploadProgress) {
   const results = [];
   for (const item of files) {
     const index = this.files.findIndex((file) => file.uuid === item.uuid);
-    if (index === -1) continue;
+    if (index === -1) {
+      continue;
+    }
     const result = await FileApi.uploadFile(item.path, this.directory).catch(() => false);
-    if (result?.data) onUploadProgress?.({ index, loaded: 1, total: 1 });
+    if (result?.data) {
+      onUploadProgress?.({ index, loaded: 1, total: 1 });
+    }
     results.push({
       ...item,
       index,
@@ -171,7 +175,9 @@ async function uploadFiles(choosePromise, { onChooseFile, directory }) {
   for (const file of files) {
     const res = await FileApi.uploadFile(file.path, directory);
     if (!res?.data) {
-      if (onChooseFile) uploaded.push({ ...file, url: file.path, errMsg: 'request:fail' });
+      if (onChooseFile) {
+        uploaded.push({ ...file, url: file.path, errMsg: 'request:fail' });
+      }
       continue;
     }
     file.url = res.data;

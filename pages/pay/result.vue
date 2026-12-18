@@ -50,7 +50,9 @@
         v-if="result === 'success' && showSubscribeBtn && state.orderType === 'goods'"
       >
         <image class="subscribe-img" :src="sheep.$url.static('/static/img/shop/order/cargo.png')" />
-        <view class="subscribe-title ss-m-r-48 ss-m-l-16">{{ t('获取实时发货信息与订单状态') }}</view>
+        <view class="subscribe-title ss-m-r-48 ss-m-l-16">{{
+          t('获取实时发货信息与订单状态')
+        }}</view>
         <view class="subscribe-start" @tap="subscribeMessage">{{ t('立即订阅') }}</view>
       </view>
       <!-- #endif -->
@@ -200,8 +202,10 @@
   }
 
   function offerSubscription() {
-    // Legacy subscription templates are not bound to a registered mini-program.
-    if (storefront.value || subscriptionOffered || !state.tradeOrder?.payStatus) return;
+    // 旧订阅消息模板未绑定到已登记的小程序。
+    if (storefront.value || subscriptionOffered || !state.tradeOrder?.payStatus) {
+      return;
+    }
     subscriptionOffered = true;
     if (!uni.getStorageSync(SUBSCRIBE_BTN_STATUS_STORAGE_KEY)) {
       showSubscribeBtn.value = true;

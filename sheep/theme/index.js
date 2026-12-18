@@ -64,11 +64,12 @@ export function getThemeStyles(theme, config = {}, backgroundColor = '') {
   const primary = /^#[0-9a-f]{6}$/i.test(customColor || '')
     ? customColor
     : preset?.primary ?? (typeof legacyColor === 'string' ? legacyColor : colors.orange);
-  // A copied dark template's old background is not an explicit request for dark mode.
+  // 复制深色模板时，旧背景色不代表商户显式选择了深色模式。
   const lightColors = mode !== 'dark' ? preset?.colors : undefined;
   const dark =
     mode === 'dark' ||
-    (!lightColors && mode !== 'light' &&
+    (!lightColors &&
+      mode !== 'light' &&
       (theme === 'blackGold' ||
         (/^#[0-9a-f]{6}$/i.test(backgroundColor) && luminance(backgroundColor) < 0.2)));
   const surface = lightColors?.surface ?? (dark ? '#24211e' : '#ffffff');
@@ -76,9 +77,10 @@ export function getThemeStyles(theme, config = {}, backgroundColor = '') {
   const muted = lightColors?.inset ?? (dark ? '#302c27' : '#f1f1f1');
   const preferredActionText =
     contrast(primary, '#ffffff') >= contrast(primary, '#211c14') ? '#ffffff' : '#211c14';
-  // Preserve the merchant's background and established presets. On a failing midtone,
-  // pure black restores normal-text contrast (even white was below the threshold).
-  const primaryText = contrast(primary, preferredActionText) >= 4.5 ? preferredActionText : '#000000';
+  // 保留商户背景和既有预设；中间色背景若连白色文字都不能满足对比度，
+  // 则使用纯黑文字保证正文可读。
+  const primaryText =
+    contrast(primary, preferredActionText) >= 4.5 ? preferredActionText : '#000000';
   // 金黄等浅色在白底上改用更深的同色系文字，按钮仍保留原主题色。
   const accentText = readableAccent(primary, lightColors?.inset ?? surface);
   const promoBackground = blend(surface, primary, dark ? 0.22 : 0.12);
@@ -172,7 +174,7 @@ export function themePage(page, followTheme = true) {
       property.textColor = 'var(--ui-TC-2)';
     }
     if (component.id === 'TitleBar' && property) {
-      // Typography follows the configured hierarchy, not a Chinese phrase in the title.
+      // 按装修配置的层级排版，不依赖标题是否含特定中文词语。
       const hero = Number(property.titleSize) >= 26;
       const section = Number(property.titleSize) >= 20;
       property.titleColor = 'var(--ui-TC)';
@@ -180,8 +182,12 @@ export function themePage(page, followTheme = true) {
       property.descriptionSize = 14;
       property.height = hero ? 70 : section ? 44 : 34;
       property.titleSize = hero ? 26 : section ? 20 : 17;
-      if (hero) property.descriptionWeight = 400;
-      if (property.style) property.style.marginBottom = hero ? 24 : 16;
+      if (hero) {
+        property.descriptionWeight = 400;
+      }
+      if (property.style) {
+        property.style.marginBottom = hero ? 24 : 16;
+      }
     }
   }
   return result;
@@ -189,14 +195,16 @@ export function themePage(page, followTheme = true) {
 
 // 本地预置线性图标使用字体着色；用户上传的图片保留原素材。
 export function getThemeIcon(url = '') {
-  if (typeof url !== 'string') return '';
+  if (typeof url !== 'string') {
+    return '';
+  }
   const match = url.match(/^\/static\/theme\/nav-([0-3])-[01]\.svg$/);
   if (match) return ['home', 'list', 'cart', 'person'][Number(match[1])];
   const legacy = url.match(/^\/static\/images\/([1-4])-(?:001|002)\.png$/);
   return legacy ? ['home', 'list', 'cart', 'person'][Number(legacy[1]) - 1] : '';
 }
 
-// The starter service panel reuses four navigation placeholders. Never replace an uploaded asset.
+// 默认服务面板复用四个导航占位图标，不替换商户上传的素材。
 const serviceIcons = {
   '/pages/app/sign': 'calendar',
   '/pages/pay/recharge': 'wallet',

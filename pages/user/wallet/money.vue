@@ -16,7 +16,11 @@
           <view class="money-num">{{
             state.showMoney ? fen2yuan(userWallet.balance) : '*****'
           }}</view>
-          <button v-if="state.ready && !storefront && !storefrontFailed" class="ss-reset-button topup-btn" @tap="sheep.$router.go('/pages/pay/recharge')">
+          <button
+            v-if="state.ready && !storefront && !storefrontFailed"
+            class="ss-reset-button topup-btn"
+            @tap="sheep.$router.go('/pages/pay/recharge')"
+          >
             {{ t('充值') }}
           </button>
         </view>
@@ -38,7 +42,9 @@
           </button>
         </uni-datetime-picker>
         <view class="total-box">
-          <view class="ss-m-b-10">{{ t('总收入￥') }}{{ fen2yuan(state.summary.totalIncome) }}</view>
+          <view class="ss-m-b-10"
+            >{{ t('总收入￥') }}{{ fen2yuan(state.summary.totalIncome) }}</view
+          >
           <view>{{ t('总支出￥') }}{{ fen2yuan(state.summary.totalExpense) }}</view>
         </view>
       </view>
@@ -49,7 +55,11 @@
         :current="state.currentTab"
       ></su-tabs>
     </su-sticky>
-    <s-empty v-if="state.pagination.total === 0" :text="t('暂无数据')" icon="/static/data-empty.png" />
+    <s-empty
+      v-if="state.pagination.total === 0"
+      :text="t('暂无数据')"
+      icon="/static/data-empty.png"
+    />
 
     <!-- 钱包记录 -->
     <view v-if="state.pagination.total > 0">
@@ -120,15 +130,21 @@
 
   const tabMaps = [
     {
-      get name() { return t('全部'); },
+      get name() {
+        return t('全部');
+      },
       value: '',
     },
     {
-      get name() { return t('收入'); },
+      get name() {
+        return t('收入');
+      },
       value: '1',
     },
     {
-      get name() { return t('支出'); },
+      get name() {
+        return t('支出');
+      },
       value: '2',
     },
   ];
@@ -175,7 +191,9 @@
 
   onLoad(async () => {
     await prepareStorefront();
-    if (storefrontFailed.value) return;
+    if (storefrontFailed.value) {
+      return;
+    }
     state.ready = true;
     state.today = dayjs().format('YYYY-MM-DD');
     state.date = [state.today, state.today];
@@ -227,9 +245,18 @@
       box-sizing: border-box;
       color: var(--ui-TC);
 
-      .ss-flex { flex-wrap: wrap; row-gap: 12rpx; }
-      .card-head { color: var(--ui-TC-1); font-size: 28rpx; }
-      .ss-eye-icon { font-size: 40rpx; color: var(--shop-accent-text); }
+      .ss-flex {
+        flex-wrap: wrap;
+        row-gap: 12rpx;
+      }
+      .card-head {
+        color: var(--ui-TC-1);
+        font-size: 28rpx;
+      }
+      .ss-eye-icon {
+        font-size: 40rpx;
+        color: var(--shop-accent-text);
+      }
       .money-num {
         font-size: 44rpx;
         font-variant-numeric: tabular-nums;

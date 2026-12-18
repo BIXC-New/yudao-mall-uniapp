@@ -30,7 +30,9 @@ export function useWebSocket(opt) {
   const initEventListeners = (task) => {
     // 监听 WebSocket 连接打开事件
     task.onOpen(() => {
-      if (task !== SocketTask.value || options.destroy) return;
+      if (task !== SocketTask.value || options.destroy) {
+        return;
+      }
       failures = 0;
       // 连接成功时触发
       options.onConnected();
@@ -39,7 +41,9 @@ export function useWebSocket(opt) {
     });
     // 监听 WebSocket 接受到服务器的消息事件
     task.onMessage((res) => {
-      if (task !== SocketTask.value || options.destroy) return;
+      if (task !== SocketTask.value || options.destroy) {
+        return;
+      }
       try {
         if (res.data === 'pong') {
           // 收到心跳重置心跳超时检查
@@ -53,7 +57,9 @@ export function useWebSocket(opt) {
     });
     // 监听 WebSocket 连接关闭事件
     task.onClose(() => {
-      if (task !== SocketTask.value) return;
+      if (task !== SocketTask.value) {
+        return;
+      }
       // 情况一：实例销毁
       if (options.destroy) {
         options.onClosed();
@@ -137,21 +143,39 @@ export function useWebSocket(opt) {
   };
 
   const initSocket = async () => {
-    if (options.destroy || !getAccessToken()) return;
+    if (options.destroy || !getAccessToken()) {
+      return;
+    }
     const owner = ++generation;
     stopHeartBeat();
     const old = SocketTask.value;
     SocketTask.value = null;
     old?.close();
     try {
-      const result = await request({ url: '/member/auth/channel-ticket', method: 'POST',
-        params: { audience: 'WS' }, custom: { isToken: true, showLoading: false, showError: false } });
-      if (options.destroy || owner !== generation) return;
-      if (result?.code !== 0 || !/^[0-9a-f]{32}$/.test(result.data)) { reconnect(); return; }
-      const task = uni.connectSocket({ url: url + '?ticket=' + encodeURIComponent(result.data), complete: () => {} });
+      const result = await request({
+        url: '/member/auth/channel-ticket',
+        method: 'POST',
+        params: { audience: 'WS' },
+        custom: { isToken: true, showLoading: false, showError: false },
+      });
+      if (options.destroy || owner !== generation) {
+        return;
+      }
+      if (result?.code !== 0 || !/^[0-9a-f]{32}$/.test(result.data)) {
+        reconnect();
+        return;
+      }
+      const task = uni.connectSocket({
+        url: url + '?ticket=' + encodeURIComponent(result.data),
+        complete: () => {},
+      });
       SocketTask.value = task;
       initEventListeners(task);
-    } catch { if (owner === generation) reconnect(); }
+    } catch {
+      if (owner === generation) {
+        reconnect();
+      }
+    }
   };
   copyValueToTarget(options, opt);
 

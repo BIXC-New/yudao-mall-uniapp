@@ -3,12 +3,19 @@ import request from '@/sheep/request';
 import passwordRequest from './password';
 
 const UserApi = {
-  ageStatus: () => request({ url: '/member/user/age-status', method: 'GET',
-    custom: { auth: true, showLoading: false, showError: false } }),
-  completeAge: ({ birthday, sex }) => request({
-    url: '/member/user/complete-age-profile', method: 'PUT', data: { birthday, sex },
-    custom: { auth: true, credential: true, showError: false },
-  }),
+  ageStatus: () =>
+    request({
+      url: '/member/user/age-status',
+      method: 'GET',
+      custom: { auth: true, showLoading: false, showError: false },
+    }),
+  completeAge: ({ birthday, sex }) =>
+    request({
+      url: '/member/user/complete-age-profile',
+      method: 'PUT',
+      data: { birthday, sex },
+      custom: { auth: true, credential: true, showError: false },
+    }),
   // 获得基本信息
   getUserInfo: () => {
     return request({
@@ -29,7 +36,7 @@ const UserApi = {
       custom: {
         auth: true,
         showSuccess: true,
-        successMsg: t('更新成功')
+        successMsg: t('更新成功'),
       },
     });
   },
@@ -42,7 +49,7 @@ const UserApi = {
       custom: {
         loadingMsg: t('验证中'),
         showSuccess: true,
-        successMsg: t('修改成功')
+        successMsg: t('修改成功'),
       },
     });
   },
@@ -57,7 +64,7 @@ const UserApi = {
       custom: {
         showSuccess: true,
         loadingMsg: t('获取中'),
-        successMsg: t('修改成功')
+        successMsg: t('修改成功'),
       },
     });
   },
@@ -69,7 +76,7 @@ const UserApi = {
       custom: {
         loadingMsg: t('验证中'),
         showSuccess: true,
-        successMsg: t('修改成功')
+        successMsg: t('修改成功'),
       },
     });
   },

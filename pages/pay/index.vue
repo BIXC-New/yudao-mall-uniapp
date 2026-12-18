@@ -15,7 +15,24 @@
       <!-- 支付方式 -->
       <view class="modal-content ss-flex-1">
         <view class="pay-title ss-p-l-30 ss-m-y-30">{{ t('选择支付方式') }}</view>
-        <view v-if="(storefront || registeredStorefront) && state.payStatus === 1 && !state.loadingMethods && !state.payMethods.length" class="ss-p-30">{{ t(state.insufficientBalance ? '余额不足，订单已保留' : registeredStorefront ? '暂无可用支付方式，订单已保留' : '网页暂无可用支付方式，订单已保留') }}</view>
+        <view
+          v-if="
+            (storefront || registeredStorefront) &&
+            state.payStatus === 1 &&
+            !state.loadingMethods &&
+            !state.payMethods.length
+          "
+          class="ss-p-30"
+          >{{
+            t(
+              state.insufficientBalance
+                ? '余额不足，订单已保留'
+                : registeredStorefront
+                ? '暂无可用支付方式，订单已保留'
+                : '网页暂无可用支付方式，订单已保留',
+            )
+          }}</view
+        >
         <radio-group @change="onTapPay">
           <label class="pay-type-item" v-for="item in state.payMethods" :key="item.title">
             <view
@@ -93,7 +110,9 @@
   import { isWebStorefront, onWebLocaleRefresh } from '@/sheep/helper/use-web-storefront';
   const storefront = isWebStorefront();
 
-  const userWallet = computed(() => registeredStorefront.value ? state.wallet : sheep.$store('user').userWallet);
+  const userWallet = computed(() =>
+    registeredStorefront.value ? state.wallet : sheep.$store('user').userWallet,
+  );
 
   // 检测支付环境
   const state = reactive({
@@ -108,12 +127,20 @@
     wallet: null,
   });
 
-  const canPay = computed(() => state.payStatus === 1 && !state.paying && !state.loadingMethods &&
-    !storefrontFailed.value && state.payMethods.some((item) => !item.disabled && item.value === state.payment));
+  const canPay = computed(
+    () =>
+      state.payStatus === 1 &&
+      !state.paying &&
+      !state.loadingMethods &&
+      !storefrontFailed.value &&
+      state.payMethods.some((item) => !item.disabled && item.value === state.payment),
+  );
   let methodsRequest = 0;
 
   async function onPay() {
-    if (!canPay.value) return;
+    if (!canPay.value) {
+      return;
+    }
     if (useDurationTime(state.orderInfo.expireTime).ms <= 0) {
       state.payStatus = -1;
       return;
@@ -134,10 +161,15 @@
         });
         if (!confirmed) return;
       }
-      if (registeredStorefront.value &&
-          (methodRevision !== methodsRequest || state.payStatus !== 1 ||
-           useDurationTime(state.orderInfo.expireTime).ms <= 0 ||
-           !state.payMethods.some((item) => !item.disabled && item.value === payment))) return;
+      if (
+        registeredStorefront.value &&
+        (methodRevision !== methodsRequest ||
+          state.payStatus !== 1 ||
+          useDurationTime(state.orderInfo.expireTime).ms <= 0 ||
+          !state.payMethods.some((item) => !item.disabled && item.value === payment))
+      ) {
+        return;
+      }
       await sheep.$platform.pay(payment, state.orderType, state.orderInfo.id).completion;
     } finally {
       state.paying = false;
@@ -176,7 +208,9 @@
   // 切换支付方式
   function onTapPay(e) {
     const value = e.detail.value;
-    if (state.payMethods.some((item) => !item.disabled && item.value === value)) state.payment = value;
+    if (state.payMethods.some((item) => !item.disabled && item.value === value)) {
+      state.payment = value;
+    }
   }
 
   // 设置支付订单信息
@@ -199,9 +233,11 @@
     const revision = ++methodsRequest;
     state.loadingMethods = true;
     const id = state.orderInfo.id;
-    // Resolve the app before choosing an endpoint, including direct cashier links.
+    // 直接打开收银台也要先识别商城应用，再选择对应接口。
     await prepareStorefront();
-    if (revision !== methodsRequest) return;
+    if (revision !== methodsRequest) {
+      return;
+    }
     if (storefrontFailed.value) {
       state.payMethods = [];
       state.payment = '';
@@ -216,39 +252,56 @@
       state.payMethods = [];
       state.payment = '';
     }
-    const response = await (
-      scoped
-        ? OrderApi.getStorefrontPaymentChannels(id)
-        : PayChannelApi.getEnableChannelCodeList(state.orderInfo.appId)
+    const response = await (scoped
+      ? OrderApi.getStorefrontPaymentChannels(id)
+      : PayChannelApi.getEnableChannelCodeList(state.orderInfo.appId)
     ).catch(() => null);
-    if (revision !== methodsRequest) return;
+    if (revision !== methodsRequest) {
+      return;
+    }
     let channels = scoped
       ? storefrontPaymentChannels(response, state.orderType, sheep.$platform.name)
-      : (Array.isArray(response?.data) ? response.data : []);
+      : Array.isArray(response?.data)
+      ? response.data
+      : [];
     if (scoped && channels.includes('wallet')) {
-      // Use a fresh balance for this order, never the previous session's or an initial zero.
+      // 重新查询当前订单的可用余额，不沿用上一会话的余额或初始零值。
       const wallet = await PayWalletApi.getPayWallet().catch(() => null);
-      if (revision !== methodsRequest) return;
+      if (revision !== methodsRequest) {
+        return;
+      }
       const balance = wallet?.data?.balance;
       const price = state.orderInfo.price;
-      const known = wallet?.code === 0 && Number.isSafeInteger(balance) && Number.isSafeInteger(price);
+      const known =
+        wallet?.code === 0 && Number.isSafeInteger(balance) && Number.isSafeInteger(price);
       state.insufficientBalance = known && balance < price;
-      if (known && !state.insufficientBalance) state.wallet = wallet.data;
-      else channels = channels.filter((channel) => channel !== 'wallet');
+      if (known && !state.insufficientBalance) {
+        state.wallet = wallet.data;
+      } else {
+        channels = channels.filter((channel) => channel !== 'wallet');
+      }
     }
     state.loadingMethods = false;
-    if (state.payStatus !== 1 || state.orderInfo.id !== id || storefrontFailed.value) return;
-    if (!scoped && response?.code !== 0) return;
-    if (!scoped) sheep.$store('user').getWallet();
+    if (state.payStatus !== 1 || state.orderInfo.id !== id || storefrontFailed.value) {
+      return;
+    }
+    if (!scoped && response?.code !== 0) {
+      return;
+    }
+    if (!scoped) {
+      sheep.$store('user').getWallet();
+    }
     state.payMethods = getPayMethods(channels);
     state.payment = state.payMethods.some((item) => !item.disabled && item.value === state.payment)
       ? state.payment
-      : (state.payMethods.find((item) => item.value && !item.disabled)?.value || '');
+      : state.payMethods.find((item) => item.value && !item.disabled)?.value || '';
   }
 
   onWebLocaleRefresh(() => state.payStatus === 1 && setPayMethods());
 
-  onUnload(() => { methodsRequest++; });
+  onUnload(() => {
+    methodsRequest++;
+  });
 
   onLoad((options) => {
     if (

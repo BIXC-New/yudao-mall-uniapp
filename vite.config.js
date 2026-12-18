@@ -17,11 +17,11 @@ export default (command, mode) => {
 		},
 		optimizeDeps: {
 			noDiscovery: true,
-			// Pre-bundle the CommonJS entry even when automatic discovery is disabled.
+			// 关闭自动扫描依赖时仍需预构建 CommonJS 入口。
 			include: ['weixin-js-sdk', 'crypto-js'],
 		},
 		plugins: [
-			// SHOPRO_ is exposed by Vite. Only web's loopback serve plugin can opt back in.
+			// Vite 会向客户端暴露 SHOPRO_ 变量，仅网页本机回环开发插件可重新开启此开关。
 			{
 				name: 'shopro-secure-password-default',
 				configResolved(config) {

@@ -10,15 +10,26 @@ import $platform from '@/sheep/platform';
 import $router from '@/sheep/router';
 import user from './user';
 import sys from './sys';
-import { failStorefront, storefront, storefrontFailed, storefrontEnvironment, storefrontShareBase } from '@/sheep/helper/storefront';
-import { normalizeDecoration, storefrontScope, storefrontValid } from '@/sheep/helper/storefront-contract.mjs';
+import {
+  failStorefront,
+  storefront,
+  storefrontFailed,
+  storefrontEnvironment,
+  storefrontShareBase,
+} from '@/sheep/helper/storefront';
+import {
+  normalizeDecoration,
+  storefrontScope,
+  storefrontValid,
+} from '@/sheep/helper/storefront-contract.mjs';
 import { baseUrl, h5Url } from '@/sheep/config';
 
 let activeTemplateId;
 let templateRequestId = 0;
-// Keep only a same-session, same-tenant preview visible while switching languages.
+// 切换语言时只保留同一会话、同一租户的预览。
 let liveScope;
-const templateScope = (id, locale = getLocale()) => storefrontScope(getTenantId(), storefront.value?.appKey, storefrontEnvironment(), locale, id);
+const templateScope = (id, locale = getLocale()) =>
+  storefrontScope(getTenantId(), storefront.value?.appKey, storefrontEnvironment(), locale, id);
 
 const app = defineStore('app', {
   state: () => ({
@@ -55,7 +66,9 @@ const app = defineStore('app', {
   getters: {
     localizedTemplate(state) {
       const locale = getLocale();
-      if (state.templateLocale !== locale && liveScope !== templateScope(activeTemplateId)) return {};
+      if (state.templateLocale !== locale && liveScope !== templateScope(activeTemplateId)) {
+        return {};
+      }
       return {
         ...state.template,
         home: decoratePage(state.template.home, locale, t),
@@ -66,7 +79,9 @@ const app = defineStore('app', {
   actions: {
     async refreshTemplate(templateId = activeTemplateId) {
       await prepareStorefront();
-      if (storefront.value) templateId = undefined;
+      if (storefront.value) {
+        templateId = undefined;
+      }
       activeTemplateId = templateId;
       const requestId = ++templateRequestId;
       const requestedLocale = getLocale();
@@ -75,10 +90,13 @@ const app = defineStore('app', {
       if (requestId !== templateRequestId || requestedLocale !== getLocale()) {
         return;
       }
-      if (scope !== templateScope(templateId)) return;
-      const previous = !storefront.value && liveScope === templateScope(templateId, this.templateLocale)
-        ? this.template
-        : undefined;
+      if (scope !== templateScope(templateId)) {
+        return;
+      }
+      const previous =
+        !storefront.value && liveScope === templateScope(templateId, this.templateLocale)
+          ? this.template
+          : undefined;
       liveScope = scope;
       this.template = mergeLocaleTemplate(template, previous);
       this.templateLocale = requestedLocale;
@@ -88,8 +106,12 @@ const app = defineStore('app', {
       // 在加载商城数据前，先确定当前租户和其默认语言。
       const localeReady = loadMallLocale(async () => {
         await prepareStorefront();
-        if (storefrontFailed.value) return;
-        if (!storefront.value) await adaptTenant();
+        if (storefrontFailed.value) {
+          return;
+        }
+        if (!storefront.value) {
+          await adaptTenant();
+        }
         const result = await TradeConfigApi.getMallLanguage();
         return result?.code === 0 ? result.data : undefined;
       });
@@ -125,7 +147,9 @@ const app = defineStore('app', {
         this.platform = {
           share: {
             methods: storefront.value
-              ? (storefrontShareBase(h5Url) ? ['forward', 'link'] : ['forward'])
+              ? storefrontShareBase(h5Url)
+                ? ['forward', 'link']
+                : ['forward']
               : ['forward', 'poster', 'link'],
             linkAddress: storefront.value ? storefrontShareBase(h5Url) : h5Url,
             posterInfo: {
@@ -165,7 +189,7 @@ const app = defineStore('app', {
       this.paramsForTabbar = {};
     },
   },
-  // Runtime decoration must never hydrate another tenant or storefront's state.
+  // 运行时装修不得加载其他租户或商城应用的状态。
   persist: { enabled: false },
 });
 
@@ -220,21 +244,30 @@ const adaptTenant = async () => {
 /** 初始化装修模版 */
 let consumedSnapshot;
 const adaptTemplate = async (templateId) => {
-  if (storefrontFailed.value) return null;
+  if (storefrontFailed.value) {
+    return null;
+  }
   const selected = storefront.value;
-  // Bootstrap already returns the complete multilingual published snapshot.
+  // 启动接口已返回包含全部语言的已发布快照。
   const first = selected && selected !== consumedSnapshot;
   consumedSnapshot = selected;
-  const result = first ? { code: 0, data: selected } : selected
-    ? await refreshStorefrontDecoration().catch(() => null) : templateId
+  const result = first
+    ? { code: 0, data: selected }
+    : selected
+    ? await refreshStorefrontDecoration().catch(() => null)
+    : templateId
     ? await DiyApi.getDiyTemplate(templateId)
     : await DiyApi.getUsedDiyTemplate();
   if (selected && result?.code !== 0) {
     failStorefront(result?.code);
     return null;
   }
-  if (selected && (!storefrontValid(result.data) || String(selected.tenantId) !== String(result.data.tenantId)
-      || selected.appKey !== result.data.appKey)) {
+  if (
+    selected &&
+    (!storefrontValid(result.data) ||
+      String(selected.tenantId) !== String(result.data.tenantId) ||
+      selected.appKey !== result.data.appKey)
+  ) {
     failStorefront(403);
     return null;
   }
@@ -242,7 +275,8 @@ const adaptTemplate = async (templateId) => {
   // #ifdef H5
   // Development-only, opt-in fixture. Normal visits always load the server template.
   if (
-    !selected && import.meta.env.DEV &&
+    !selected &&
+    import.meta.env.DEV &&
     new URLSearchParams(window.location.search).get('themePreview') === 'blackGold'
   ) {
     diyTemplate = await fetch('/static/theme/black-gold-demo.json').then((response) =>

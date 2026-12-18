@@ -103,7 +103,7 @@
     background: var(--ui-BG) !important;
     color: var(--ui-TC);
   }
-  // The panel owns its background, including explicit transparent image popups.
+  // 背景由弹层面板自身控制，包括明确要求透明背景的图片弹框。
   .uni-popup__wrapper {
     color: var(--ui-TC);
   }

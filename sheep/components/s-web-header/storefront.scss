@@ -1,28 +1,48 @@
-// Only the independent browser storefront sets web-storefront.
-.web-storefront .page-main .web-header--reading :deep(+ .page-body) { max-width: 896px; }
+// 只有独立网页商城设置 web-storefront 标记。
+.web-storefront .page-main .web-header--reading :deep(+ .page-body) {
+  max-width: 896px;
+}
 .web-storefront .page-main .web-header :deep(+ .page-body) {
-  .web-page-title { overflow-wrap: anywhere; text-wrap: balance; }
+  .web-page-title {
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
   :is(.web-product-info, .web-checkout-main, .box-right, .web-checkout-summary, .web-result-tile) {
     min-width: 0;
     overflow-wrap: anywhere;
   }
-  .web-result-grid { gap: 16px; }
-  .cart-box .cart-content .goods-box > .ss-flex > uni-view:last-child { flex: 1; min-width: 0; }
+  .web-result-grid {
+    gap: 16px;
+  }
+  .cart-box .cart-content .goods-box > .ss-flex > uni-view:last-child {
+    flex: 1;
+    min-width: 0;
+  }
   .cart-box .cart-content .goods-box .ss-order-card-warp .box-right {
     min-width: 0;
     overflow-wrap: anywhere;
   }
   @media (min-width: 920px) {
-    .web-page-title { margin-bottom: 24px; }
+    .web-page-title {
+      margin-bottom: 24px;
+    }
     padding-block: 32px 48px;
   }
   @media (min-width: 640px) and (max-width: 919px) {
-    .web-result-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
-    .discover__grid { gap: 16px; }
-    .discover__product { width: calc((100% - 32px) / 3); }
+    .web-result-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .discover__grid {
+      gap: 16px;
+    }
+    .discover__product {
+      width: calc((100% - 32px) / 3);
+    }
   }
   @media (max-width: 520px) {
-    .cart-box .cart-content { padding-inline: 0 !important; }
+    .cart-box .cart-content {
+      padding-inline: 0 !important;
+    }
     .cart-box .goods-box .ss-order-card-warp .box-right .tool-box {
       position: static;
       margin-top: 8px;
@@ -30,10 +50,14 @@
     }
   }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .discover__product, .web-result-tile {
+    .discover__product,
+    .web-result-tile {
       cursor: pointer;
-      transition: transform .18s ease, border-color .18s ease;
-      &:hover { transform: translateY(-3px); border-color: var(--shop-accent-text); }
+      transition: transform 0.18s ease, border-color 0.18s ease;
+      &:hover {
+        transform: translateY(-3px);
+        border-color: var(--shop-accent-text);
+      }
     }
   }
 }

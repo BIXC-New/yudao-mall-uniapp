@@ -132,7 +132,9 @@
         if (type === 'minus') {
           if (this.requestZero && value <= this.min * scale) {
             this.inputValue = +this.modelValue;
-            if (this.inputValue === 1) this.$emit('request-zero');
+            if (this.inputValue === 1) {
+              this.$emit('request-zero');
+            }
             return;
           }
           value -= step;
@@ -173,14 +175,18 @@
         this.$emit('blur', event);
         let value = event.detail.value;
         if (!value) {
-          if (this.requestZero) this.inputValue = +this.modelValue;
+          if (this.requestZero) {
+            this.inputValue = +this.modelValue;
+          }
           // this.inputValue = 0;
           return;
         }
         value = +value;
         if (this.requestZero && (!Number.isInteger(value) || value <= 0)) {
           this.inputValue = +this.modelValue;
-          if (value === 0) this.$emit('request-zero');
+          if (value === 0) {
+            this.$emit('request-zero');
+          }
           return;
         }
         if (value > this.max) {

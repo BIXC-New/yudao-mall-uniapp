@@ -357,7 +357,9 @@
       </view>
 
       <slot name="cart">
-        <view class="buy-box ss-flex ss-col-center ss-row-center" v-if="buttonShow"> {{ t('去购买') }}</view>
+        <view class="buy-box ss-flex ss-col-center ss-row-center" v-if="buttonShow">
+          {{ t('去购买') }}</view
+        >
       </slot>
     </view>
 

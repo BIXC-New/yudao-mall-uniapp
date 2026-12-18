@@ -7,8 +7,11 @@
       <!-- 骨架屏 -->
       <detailSkeleton v-if="state.skeletonLoading" />
       <s-shop-state
-        v-else-if="state.loadFailed" error
-        :title="t('商品暂时加载不出来')" :action="t('重试')" @action="loadProduct()"
+        v-else-if="state.loadFailed"
+        error
+        :title="t('商品暂时加载不出来')"
+        :action="t('重试')"
+        @action="loadProduct()"
       />
       <!-- 下架/售罄提醒 -->
       <s-empty
@@ -25,17 +28,20 @@
           <view v-if="desktopPhotos" class="web-photos">
             <view v-if="gallery.length > 1" class="web-photos__rail">
               <button
-                v-for="(photo, index) in gallery" :key="index"
+                v-for="(photo, index) in gallery"
+                :key="index"
                 class="ss-reset-button web-photos__thumb"
                 :class="{ 'is-current': index === photoIndex }"
                 :aria-label="state.goodsInfo.name + ' ' + (index + 1)"
-                :aria-pressed="index === photoIndex" @tap="photoIndex = index"
+                :aria-pressed="index === photoIndex"
+                @tap="photoIndex = index"
               >
                 <image mode="aspectFit" :src="photo.src" />
               </button>
             </view>
             <button
-              class="ss-reset-button web-photos__main" :aria-label="state.goodsInfo.name"
+              class="ss-reset-button web-photos__main"
+              :aria-label="state.goodsInfo.name"
               @tap="previewPhoto"
             >
               <image mode="aspectFit" :src="gallery[photoIndex]?.src" />
@@ -44,8 +50,13 @@
           <!-- #endif -->
           <view v-if="!desktopPhotos" class="product-gallery">
             <su-swiper
-              v-if="gallery.length" isPreview :list="gallery" otStyle="tag"
-              imageMode="aspectFit" dotCur="bg-mask-40" :seizeHeight="680"
+              v-if="gallery.length"
+              isPreview
+              :list="gallery"
+              otStyle="tag"
+              imageMode="aspectFit"
+              dotCur="bg-mask-40"
+              :seizeHeight="680"
             />
             <view v-else class="product-gallery__empty">{{ t('暂无商品图片') }}</view>
           </view>
@@ -151,7 +162,7 @@
           </view>
           <!-- #endif -->
           </view>
-          <!-- SKU picker stays mounted so switching buy/cart retains a valid selection. -->
+          <!-- 保留规格面板实例，切换购买和加购时不丢失已选 SKU。 -->
           <s-select-sku
             :goodsInfo="state.goodsInfo"
             :show="state.showSelectSku"
@@ -182,13 +193,15 @@
           <view class="buy-box" v-if="state.goodsInfo.stock > 0">
             <button
               class="ss-reset-button add-btn"
-              hover-class="product-press" @tap="openSku('cart')"
+              hover-class="product-press"
+              @tap="openSku('cart')"
             >
               {{ t('加入购物车') }}
             </button>
             <button
               class="ss-reset-button buy-btn"
-              hover-class="product-press" @tap="openSku('buy')"
+              hover-class="product-press"
+              @tap="openSku('buy')"
             >
               {{ t('立即购买') }}
             </button>
@@ -251,18 +264,38 @@
     isDay: true,
   };
   const isLogin = computed(() => sheep.$store('user').isLogin);
-  const activeOffer = computed(() => state.selectedSku.id ? state.selectedSku : state.settlementSku);
-  const gallery = computed(() => formatGoodsSwiper(state.goodsInfo?.sliderPicUrls?.some(Boolean)
-    ? state.goodsInfo.sliderPicUrls : [state.goodsInfo?.picUrl]));
+  const activeOffer = computed(() =>
+    state.selectedSku.id ? state.selectedSku : state.settlementSku,
+  );
+  const gallery = computed(() =>
+    formatGoodsSwiper(
+      state.goodsInfo?.sliderPicUrls?.some(Boolean)
+        ? state.goodsInfo.sliderPicUrls
+        : [state.goodsInfo?.picUrl],
+    ),
+  );
   const shownPrice = computed(() => state.selectedSku.price ?? state.goodsInfo?.price);
-  const shownMarketPrice = computed(() => state.selectedSku.marketPrice ?? state.goodsInfo?.marketPrice);
+  const shownMarketPrice = computed(
+    () => state.selectedSku.marketPrice ?? state.goodsInfo?.marketPrice,
+  );
   const selectedOptionLabel = computed(() => {
     const sku = state.selectedSku;
-    if (!sku.id) return t('请选择商品规格');
-    return sku.properties?.map(({ valueName }) => valueName).filter(Boolean).join(' · ') || t('默认规格');
+    if (!sku.id) {
+      return t('请选择商品规格');
+    }
+    return (
+      sku.properties
+        ?.map(({ valueName }) => valueName)
+        .filter(Boolean)
+        .join(' · ') || t('默认规格')
+    );
   });
-  const visibleRewards = computed(() => getRewardActivityRuleItemDescriptions(state.rewardActivity)
-    .slice(0, state.couponInfo.length ? 2 : 3));
+  const visibleRewards = computed(() =>
+    getRewardActivityRuleItemDescriptions(state.rewardActivity).slice(
+      0,
+      state.couponInfo.length ? 2 : 3,
+    ),
+  );
   const hasSettlementPromotion = computed(() => {
     const sku = activeOffer.value;
     return Boolean(
@@ -295,11 +328,15 @@
   const photoIndex = ref(0);
   if (storefront) {
     const screen = window.matchMedia('(min-width: 920px)');
-    // Keep the existing player for mixed image/video galleries.
+    // 图文与视频混排时沿用原播放器。
     const syncGallery = () => {
-      desktopPhotos.value = screen.matches && gallery.value.length > 0 &&
+      desktopPhotos.value =
+        screen.matches &&
+        gallery.value.length > 0 &&
         gallery.value.every((item) => item.type === 'image');
-      if (photoIndex.value >= gallery.value.length) photoIndex.value = 0;
+      if (photoIndex.value >= gallery.value.length) {
+        photoIndex.value = 0;
+      }
     };
     watch(gallery, syncGallery, { immediate: true });
     screen.addEventListener('change', syncGallery);
@@ -331,11 +368,15 @@
   }
 
   async function onAddCart(sku) {
-    if (!sku.id || state.adding) return;
+    if (!sku.id || state.adding) {
+      return;
+    }
     state.adding = true;
     try {
       const added = await sheep.$store('cart').add(sku);
-      if (added) state.showSelectSku = false;
+      if (added) {
+        state.showSelectSku = false;
+      }
     } finally {
       state.adding = false;
     }
@@ -404,7 +445,9 @@
 
   async function getCoupon() {
     const { code, data } = await CouponApi.getCouponTemplateList(state.goodsId, 2, 10);
-    if (code === 0) state.couponInfo = Array.isArray(data) ? data : [];
+    if (code === 0) {
+      state.couponInfo = Array.isArray(data) ? data : [];
+    }
   }
 
   async function getSettlementByIds(ids) {
@@ -459,26 +502,43 @@
   let productRequest = 0;
   async function loadProduct(quiet = false) {
     const request = ++productRequest;
-    if (!quiet) { state.skeletonLoading = true; state.loadFailed = false; }
+    if (!quiet) {
+      state.skeletonLoading = true;
+      state.loadFailed = false;
+    }
     try {
       const res = await SpuApi.getSpuDetail(state.goodsId);
-      if (request !== productRequest) return;
-      if (!res || res.code === 401 || res.code === 403) throw new Error('catalog');
+      if (request !== productRequest) {
+        return;
+      }
+      if (!res || res.code === 401 || res.code === 403) {
+        throw new Error('catalog');
+      }
       if (res.code !== 0 || !res.data) {
-        if (!quiet) state.goodsInfo = null;
+        if (!quiet) {
+          state.goodsInfo = null;
+        }
         return;
       }
       state.goodsInfo = res.data;
       void getSettlementByIds(state.goodsId).catch(() => {});
       if (isLogin.value) {
-        FavoriteApi.isFavoriteExists(state.goodsId, 'goods').then((result) => {
-          if (request === productRequest && state.goodsInfo && result?.code === 0) state.goodsInfo.favorite = result.data;
-        }).catch(() => {});
+        FavoriteApi.isFavoriteExists(state.goodsId, 'goods')
+          .then((result) => {
+            if (request === productRequest && state.goodsInfo && result?.code === 0) {
+              state.goodsInfo.favorite = result.data;
+            }
+          })
+          .catch(() => {});
       }
     } catch {
-      if (!quiet && request === productRequest) state.loadFailed = true;
+      if (!quiet && request === productRequest) {
+        state.loadFailed = true;
+      }
     } finally {
-      if (request === productRequest) state.skeletonLoading = false;
+      if (request === productRequest) {
+        state.skeletonLoading = false;
+      }
     }
   }
 
@@ -494,89 +554,237 @@
     void loadProduct();
     void getCoupon().catch(() => {});
     ActivityApi.getActivityListBySpuId(state.goodsId).then((res) => {
-      if (res?.code === 0) state.activityList = res.data || [];
+      if (res?.code === 0) {
+        state.activityList = res.data || [];
+      }
     }).catch(() => {});
   });
 </script>
 
 <style lang="scss" scoped>
   .product-gallery {
-    margin: 16rpx var(--page-gutter, 32rpx); overflow: hidden; box-sizing: border-box;
-    border-radius: 26rpx; border: 1px solid var(--ui-Line); background: var(--ui-BG-2);
+    margin: 16rpx var(--page-gutter, 32rpx);
+    overflow: hidden;
+    box-sizing: border-box;
+    border-radius: 26rpx;
+    border: 1px solid var(--ui-Line);
+    background: var(--ui-BG-2);
   }
   .product-gallery__empty {
-    display: flex; min-height: 330rpx; align-items: center; justify-content: center;
-    color: var(--ui-TC-2); font-size: 27rpx;
+    display: flex;
+    min-height: 330rpx;
+    align-items: center;
+    justify-content: center;
+    color: var(--ui-TC-2);
+    font-size: 27rpx;
   }
-  .detail-card, .product-offer {
-    margin: 16rpx var(--page-gutter, 32rpx); box-sizing: border-box; border: 1px solid var(--ui-Line);
-    background: var(--ui-BG); color: var(--ui-TC); border-radius: 25rpx;
+  .detail-card,
+  .product-offer {
+    margin: 16rpx var(--page-gutter, 32rpx);
+    box-sizing: border-box;
+    border: 1px solid var(--ui-Line);
+    background: var(--ui-BG);
+    color: var(--ui-TC);
+    border-radius: 25rpx;
   }
-  .title-card { padding: 24rpx 26rpx; }
+  .title-card {
+    padding: 24rpx 26rpx;
+  }
   .title-text {
-    display: block; font-size: 35rpx; line-height: 1.31; font-weight: 700;
-    overflow-wrap: anywhere; word-break: break-word;
+    display: block;
+    font-size: 35rpx;
+    line-height: 1.31;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+    word-break: break-word;
   }
-  .subtitle-text { display: block; color: var(--ui-TC-2); font-size: 27rpx; line-height: 1.45; margin-top: 10rpx; overflow-wrap: anywhere; }
-  .price-row { flex-wrap: wrap; gap: 8rpx; margin-top: 17rpx; }
-  .price-box { flex-wrap: wrap; }
-  .price-text { color: var(--shop-price); font-size: 43rpx; line-height: 1.16; font-weight: 650; }
-  .price-text::before, .origin-price-text::before { content: '￥'; font-size: 25rpx; }
-  .origin-price-text { color: var(--ui-TC-2); text-decoration: line-through; font-size: 26rpx; }
-  .sales-text, .local-delivery { color: var(--ui-TC-2); font-size: 25rpx; }
-  .discounts-box { margin-top: 18rpx; align-items: center; flex-wrap: wrap; gap: 10rpx; }
-  .discounts-box .tag-content { flex: 1; min-width: 0; }
-  .discounts-box .tag-box { flex-wrap: wrap; row-gap: 8rpx; }
+  .subtitle-text {
+    display: block;
+    color: var(--ui-TC-2);
+    font-size: 27rpx;
+    line-height: 1.45;
+    margin-top: 10rpx;
+    overflow-wrap: anywhere;
+  }
+  .price-row {
+    flex-wrap: wrap;
+    gap: 8rpx;
+    margin-top: 17rpx;
+  }
+  .price-box {
+    flex-wrap: wrap;
+  }
+  .price-text {
+    color: var(--shop-price);
+    font-size: 43rpx;
+    line-height: 1.16;
+    font-weight: 650;
+  }
+  .price-text::before,
+  .origin-price-text::before {
+    content: '￥';
+    font-size: 25rpx;
+  }
+  .origin-price-text {
+    color: var(--ui-TC-2);
+    text-decoration: line-through;
+    font-size: 26rpx;
+  }
+  .sales-text,
+  .local-delivery {
+    color: var(--ui-TC-2);
+    font-size: 25rpx;
+  }
+  .discounts-box {
+    margin-top: 18rpx;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10rpx;
+  }
+  .discounts-box .tag-content {
+    flex: 1;
+    min-width: 0;
+  }
+  .discounts-box .tag-box {
+    flex-wrap: wrap;
+    row-gap: 8rpx;
+  }
   .discounts-box .tag {
-    padding: 6rpx 11rpx; font-size: 23rpx; font-weight: 650; border-radius: 10rpx;
-    background: var(--shop-promo-bg); color: var(--shop-promo-text);
+    padding: 6rpx 11rpx;
+    font-size: 23rpx;
+    font-weight: 650;
+    border-radius: 10rpx;
+    background: var(--shop-promo-bg);
+    color: var(--shop-promo-text);
   }
-  .discounts-title, .discounts-box .cicon-forward, .local-delivery__action { color: var(--shop-accent-text); }
-  .get-coupon-box { min-height: 44px; }
-  .local-delivery { display: flex; align-items: center; flex-wrap: wrap; gap: 10rpx; margin-top: 10rpx; }
-  .local-delivery__action { min-height: 44px; padding: 0 10rpx; font-size: 25rpx; }
+  .discounts-title,
+  .discounts-box .cicon-forward,
+  .local-delivery__action {
+    color: var(--shop-accent-text);
+  }
+  .get-coupon-box {
+    min-height: 44px;
+  }
+  .local-delivery {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10rpx;
+    margin-top: 10rpx;
+  }
+  .local-delivery__action {
+    min-height: 44px;
+    padding: 0 10rpx;
+    font-size: 25rpx;
+  }
   .product-option {
-    width: calc(100% - 2 * var(--page-gutter, 32rpx)); padding: 18rpx 24rpx; min-height: 56px;
-    display: flex; text-align: left; gap: 16rpx; align-items: center; justify-content: space-between;
-    color: var(--ui-TC); line-height: 1.35;
+    width: calc(100% - 2 * var(--page-gutter, 32rpx));
+    padding: 18rpx 24rpx;
+    min-height: 56px;
+    display: flex;
+    text-align: left;
+    gap: 16rpx;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--ui-TC);
+    line-height: 1.35;
   }
-  .product-option__text { min-width: 0; }
-  .product-option__label { display: block; font-size: 28rpx; font-weight: 700; }
+  .product-option__text {
+    min-width: 0;
+  }
+  .product-option__label {
+    display: block;
+    font-size: 28rpx;
+    font-weight: 700;
+  }
   .product-option__hint {
-    display: block; margin-top: 6rpx; color: var(--ui-TC-2); font-size: 24rpx;
-    overflow-wrap: anywhere; word-break: break-word;
+    display: block;
+    margin-top: 6rpx;
+    color: var(--ui-TC-2);
+    font-size: 24rpx;
+    overflow-wrap: anywhere;
+    word-break: break-word;
   }
-  .product-option .cicon-forward { color: var(--shop-accent-text); font-size: 26rpx; }
+  .product-option .cicon-forward {
+    color: var(--shop-accent-text);
+    font-size: 26rpx;
+  }
   .buy-box {
-    display: flex; flex: 1; align-items: stretch; gap: 9rpx; min-width: 0; margin-right: 16rpx;
+    display: flex;
+    flex: 1;
+    align-items: stretch;
+    gap: 9rpx;
+    min-width: 0;
+    margin-right: 16rpx;
   }
   .buy-box button {
-    flex: 1; min-width: 0; min-height: 44px; box-sizing: border-box;
-    padding: 5rpx 7rpx; font-size: 25rpx; font-weight: 700;
-    border-radius: 18rpx; white-space: normal; line-height: 1.18;
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    box-sizing: border-box;
+    padding: 5rpx 7rpx;
+    font-size: 25rpx;
+    font-weight: 700;
+    border-radius: 18rpx;
+    white-space: normal;
+    line-height: 1.18;
   }
-  .add-btn { border: 1px solid var(--ui-Line); background: var(--ui-BG-2); color: var(--ui-TC); }
-  .buy-btn { background: var(--ui-BG-Main); color: var(--shop-action-text); }
+  .add-btn {
+    border: 1px solid var(--ui-Line);
+    background: var(--ui-BG-2);
+    color: var(--ui-TC);
+  }
+  .buy-btn {
+    background: var(--ui-BG-Main);
+    color: var(--shop-action-text);
+  }
   .disabled-btn {
-    background-color: var(--ui-BG-2) !important; color: var(--ui-Disabled-TC) !important;
+    background-color: var(--ui-BG-2) !important;
+    color: var(--ui-Disabled-TC) !important;
   }
-  .product-press { opacity: .72; }
+  .product-press {
+    opacity: 0.72;
+  }
   .product-offer {
-    padding: 17rpx 23rpx; display: flex; justify-content: space-between; align-items: center;
-    gap: 13rpx; flex-wrap: wrap; background: var(--shop-promo-bg); color: var(--shop-promo-text);
+    padding: 17rpx 23rpx;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 13rpx;
+    flex-wrap: wrap;
+    background: var(--shop-promo-bg);
+    color: var(--shop-promo-text);
   }
-  .product-offer__label { display: block; font-size: 24rpx; font-weight: 650; }
-  .product-offer__price { display: flex; gap: 11rpx; flex-wrap: wrap; align-items: baseline; margin-top: 5rpx; font-size: 38rpx; font-weight: 700; }
-  .product-offer__old { font-size: 25rpx; font-weight: 500; text-decoration: line-through; }
-  .product-offer__time { font-size: 23rpx; }
-
-
+  .product-offer__label {
+    display: block;
+    font-size: 24rpx;
+    font-weight: 650;
+  }
+  .product-offer__price {
+    display: flex;
+    gap: 11rpx;
+    flex-wrap: wrap;
+    align-items: baseline;
+    margin-top: 5rpx;
+    font-size: 38rpx;
+    font-weight: 700;
+  }
+  .product-offer__old {
+    font-size: 25rpx;
+    font-weight: 500;
+    text-decoration: line-through;
+  }
+  .product-offer__time {
+    font-size: 23rpx;
+  }
 </style>
 
 <style lang="scss">
   /* #ifdef H5 */
 
-  .web-buy-actions { display: none; }
+  .web-buy-actions {
+    display: none;
+  }
   @media (min-width: 920px) {
     .web-storefront .detail-swiper-selector {
       display: grid;
@@ -585,62 +793,204 @@
       align-items: start;
       padding-bottom: 24px;
       border-bottom: 1px solid var(--ui-Line);
-      .web-photos { display: flex; min-width: 0; gap: 16px; }
+      .web-photos {
+        display: flex;
+        min-width: 0;
+        gap: 16px;
+      }
       .web-photos__rail {
-        display: flex; flex-direction: column; gap: 12px;
-        width: 68px; align-self: stretch; contain: size; overflow-y: auto; scrollbar-width: thin;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        width: 68px;
+        align-self: stretch;
+        contain: size;
+        overflow-y: auto;
+        scrollbar-width: thin;
       }
-      .web-photos__main, .web-photos__thumb, .product-gallery {
-        margin: 0; padding: 0; border: 1px solid var(--ui-Line); border-radius: 12px;
-        box-sizing: border-box; background: var(--ui-BG-2); overflow: hidden;
+      .web-photos__main,
+      .web-photos__thumb,
+      .product-gallery {
+        margin: 0;
+        padding: 0;
+        border: 1px solid var(--ui-Line);
+        border-radius: 12px;
+        box-sizing: border-box;
+        background: var(--ui-BG-2);
+        overflow: hidden;
       }
-      .web-photos__main { min-width: 0; flex: 1; aspect-ratio: 1; cursor: zoom-in; position: relative; }
-      .web-photos__thumb { width: 100%; aspect-ratio: 1; flex-shrink: 0; cursor: pointer; position: relative; }
+      .web-photos__main {
+        min-width: 0;
+        flex: 1;
+        aspect-ratio: 1;
+        cursor: zoom-in;
+        position: relative;
+      }
+      .web-photos__thumb {
+        width: 100%;
+        aspect-ratio: 1;
+        flex-shrink: 0;
+        cursor: pointer;
+        position: relative;
+      }
       .web-photos__thumb:is(.is-current, :hover) {
-        outline: 2px solid var(--shop-accent-text); outline-offset: -3px;
+        outline: 2px solid var(--shop-accent-text);
+        outline-offset: -3px;
       }
-      .web-photos uni-image { position: absolute; inset: 0; width: 100%; height: 100%; }
-      .product-gallery uni-swiper { height: min(42vw, 560px) !important; }
-      .web-product-info { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-      .web-product-info .detail-card, .product-offer { margin: 0; width: 100%; border-radius: 10px; }
-      .product-offer { order: 1; padding: 16px; }
-      .product-offer__price { font-size: 28px; }
-      .product-offer__old, .product-offer__label, .product-offer__time { font-size: 15px; }
+      .web-photos uni-image {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      .product-gallery uni-swiper {
+        height: min(42vw, 560px) !important;
+      }
+      .web-product-info {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        min-width: 0;
+      }
+      .web-product-info .detail-card,
+      .product-offer {
+        margin: 0;
+        width: 100%;
+        border-radius: 10px;
+      }
+      .product-offer {
+        order: 1;
+        padding: 16px;
+      }
+      .product-offer__price {
+        font-size: 28px;
+      }
+      .product-offer__old,
+      .product-offer__label,
+      .product-offer__time {
+        font-size: 15px;
+      }
       .web-product-info .title-card.detail-card {
-        background: transparent !important; border: none; border-radius: 0; padding: 0 !important;
+        background: transparent !important;
+        border: none;
+        border-radius: 0;
+        padding: 0 !important;
       }
-      .title-text { font-size: clamp(26px, 2.2vw, 34px); line-height: 1.3; text-wrap: balance; }
-      .subtitle-text { margin-top: 12px; font-size: 16px; line-height: 1.6; }
-      .price-row { margin-top: 24px; padding-block: 16px; border-block: 1px solid var(--ui-Line); }
-      .price-text { font-size: 32px; }
-      .price-text::before, .origin-price-text::before, .origin-price-text { font-size: 18px; }
-      .sales-text, .local-delivery, .local-delivery__action, .discounts-title, .discounts-box .tag { font-size: 15px; }
-      .discounts-box .tag, .get-coupon-box, button:not([disabled], .web-photos__main) { cursor: pointer; }
-      .product-option { order: 2; padding: 16px; background: var(--ui-BG); }
-      .product-option__text { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
-      .product-option__label, .product-option .cicon-forward { font-size: 16px; }
-      .product-option__hint { margin: 0; font-size: 15px; }
-      .web-buy-actions { order: 3; display: flex; margin: 0; gap: 16px; flex: none; }
-      .web-buy-actions button { min-height: 50px; font-size: 16px; border-radius: 10px; padding: 12px; }
-      .web-buy-actions button:not([disabled]):hover, .product-option:hover {
+      .title-text {
+        font-size: clamp(26px, 2.2vw, 34px);
+        line-height: 1.3;
+        text-wrap: balance;
+      }
+      .subtitle-text {
+        margin-top: 12px;
+        font-size: 16px;
+        line-height: 1.6;
+      }
+      .price-row {
+        margin-top: 24px;
+        padding-block: 16px;
+        border-block: 1px solid var(--ui-Line);
+      }
+      .price-text {
+        font-size: 32px;
+      }
+      .price-text::before,
+      .origin-price-text::before,
+      .origin-price-text {
+        font-size: 18px;
+      }
+      .sales-text,
+      .local-delivery,
+      .local-delivery__action,
+      .discounts-title,
+      .discounts-box .tag {
+        font-size: 15px;
+      }
+      .discounts-box .tag,
+      .get-coupon-box,
+      button:not([disabled], .web-photos__main) {
+        cursor: pointer;
+      }
+      .product-option {
+        order: 2;
+        padding: 16px;
+        background: var(--ui-BG);
+      }
+      .product-option__text {
+        display: flex;
+        align-items: baseline;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+      .product-option__label,
+      .product-option .cicon-forward {
+        font-size: 16px;
+      }
+      .product-option__hint {
+        margin: 0;
+        font-size: 15px;
+      }
+      .web-buy-actions {
+        order: 3;
+        display: flex;
+        margin: 0;
+        gap: 16px;
+        flex: none;
+      }
+      .web-buy-actions button {
+        min-height: 50px;
+        font-size: 16px;
+        border-radius: 10px;
+        padding: 12px;
+      }
+      .web-buy-actions button:not([disabled]):hover,
+      .product-option:hover {
         box-shadow: 0 0 0 2px var(--shop-accent-text);
       }
     }
     .web-storefront .page-body {
-      .web-compact-actions { display: none; }
+      .web-compact-actions {
+        display: none;
+      }
       .detail-comment-selector .card-content .empty-box {
         align-items: flex-start;
-        .empty-icon { display: none; }
-        .empty-text { margin: 0; font-size: 15px; color: var(--ui-TC-2); }
+        .empty-icon {
+          display: none;
+        }
+        .empty-text {
+          margin: 0;
+          font-size: 15px;
+          color: var(--ui-TC-2);
+        }
       }
-      .detail-comment-card.detail-comment-selector, .detail-content-card.detail-content-selector {
-        margin: 24px 0 !important; padding: 24px !important; border-radius: 12px;
-        color: var(--ui-TC); background: var(--ui-BG) !important;
-        .card-header { margin: 0 0 16px; padding: 0; }
-        .card-header .line { display: none; }
-        .card-header .title { margin-left: 0; font-size: 20px; font-weight: 650; }
-        .card-content { max-width: 920px; margin-inline: auto; overflow-wrap: anywhere; }
-        .card-content img { max-width: 100%; height: auto; }
+      .detail-comment-card.detail-comment-selector,
+      .detail-content-card.detail-content-selector {
+        margin: 24px 0 !important;
+        padding: 24px !important;
+        border-radius: 12px;
+        color: var(--ui-TC);
+        background: var(--ui-BG) !important;
+        .card-header {
+          margin: 0 0 16px;
+          padding: 0;
+        }
+        .card-header .line {
+          display: none;
+        }
+        .card-header .title {
+          margin-left: 0;
+          font-size: 20px;
+          font-weight: 650;
+        }
+        .card-content {
+          max-width: 920px;
+          margin-inline: auto;
+          overflow-wrap: anywhere;
+        }
+        .card-content img {
+          max-width: 100%;
+          height: auto;
+        }
       }
     }
   }

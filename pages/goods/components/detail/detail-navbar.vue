@@ -72,17 +72,23 @@
     curTab: 'goods',
     tabList: [
       {
-        get label() { return t('商品'); },
+        get label() {
+          return t('商品');
+        },
         value: 'goods',
         to: 'detail-swiper-selector',
       },
       {
-        get label() { return t('评价'); },
+        get label() {
+          return t('评价');
+        },
         value: 'comment',
         to: 'detail-comment-selector',
       },
       {
-        get label() { return t('详情'); },
+        get label() {
+          return t('详情');
+        },
         value: 'detail',
         to: 'detail-content-selector',
       },

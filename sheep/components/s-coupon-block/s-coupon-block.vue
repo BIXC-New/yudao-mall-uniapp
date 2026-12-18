@@ -125,10 +125,16 @@
   // 格式化【有效期限】
   const formatValidityType = (row) => {
     if (row.validityType === CouponTemplateValidityTypeEnum.DATE.type) {
-      return t('{start} 至 {end}', { start: formatDate(row.validStartTime), end: formatDate(row.validEndTime) });
+      return t('{start} 至 {end}', {
+        start: formatDate(row.validStartTime),
+        end: formatDate(row.validEndTime),
+      });
     }
     if (row.validityType === CouponTemplateValidityTypeEnum.TERM.type) {
-      return t('领取后第 {start}–{end} 天内可用', { start: row.fixedStartTerm, end: row.fixedEndTerm });
+      return t('领取后第 {start}–{end} 天内可用', {
+        start: row.fixedStartTerm,
+        end: row.fixedEndTerm,
+      });
     }
     return t('未知类型（{type}）', { type: row.validityType });
   };

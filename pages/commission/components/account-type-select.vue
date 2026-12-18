@@ -60,32 +60,44 @@
   const typeList = [
     {
       icon: '/static/img/shop/pay/wallet.png',
-      get title() { return t('钱包余额'); },
+      get title() {
+        return t('钱包余额');
+      },
       value: '1',
     },
     {
       icon: '/static/img/shop/pay/bank.png',
-      get title() { return t('银行卡转账'); },
+      get title() {
+        return t('银行卡转账');
+      },
       value: '2',
     },
     {
       icon: '/static/img/shop/pay/wechat.png',
-      get title() { return t('微信收款码'); }, // 微信手动转账
+      get title() {
+        return t('微信收款码');
+      }, // 微信手动转账
       value: '3',
     },
     {
       icon: '/static/img/shop/pay/alipay.png',
-      get title() { return t('支付宝收款码'); }, // 支付宝手动转账
+      get title() {
+        return t('支付宝收款码');
+      }, // 支付宝手动转账
       value: '4',
     },
     {
       icon: '/static/img/shop/pay/wechat_api.png',
-      get title() { return t('微信零钱'); }, // 微信 API 转账
+      get title() {
+        return t('微信零钱');
+      }, // 微信 API 转账
       value: '5',
     },
     {
       icon: '/static/img/shop/pay/alipay_api.png',
-      get title() { return t('支付宝余额'); }, // 支付宝 API 转账
+      get title() {
+        return t('支付宝余额');
+      }, // 支付宝 API 转账
       value: '6',
     },
   ];

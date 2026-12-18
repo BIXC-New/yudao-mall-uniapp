@@ -40,7 +40,9 @@
 
   const productShowcase = computed(() => props.data.productShowcase === true);
   const imgList = computed(() => {
-    const items = productShowcase.value ? productShowcaseSlides(props.data.items) : props.data.items;
+    const items = productShowcase.value
+      ? productShowcaseSlides(props.data.items)
+      : props.data.items;
     return (items ?? []).map((item) => {
       const src = item.type === 'img' ? item.imgUrl : item.videoUrl;
       return {

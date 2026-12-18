@@ -6,11 +6,23 @@
       <view class="sms-input">
         <uni-easyinput v-model="code" type="number" maxlength="6" :placeholder="t('验证码')" />
       </view>
-      <button class="ss-reset-button code-btn-start" @tap="send">{{ getSmsTimer('register') }}</button>
+      <button class="ss-reset-button code-btn-start" @tap="send">{{
+        getSmsTimer('register')
+      }}</button>
     </view>
-    <uni-easyinput v-model="password" type="password" maxlength="16" :placeholder="t('请输入密码')" />
-    <picker mode="date" start="1900-01-01" :end="today" :value="birthday || today"
-      @change="birthday = $event.detail.value">
+    <uni-easyinput
+      v-model="password"
+      type="password"
+      maxlength="16"
+      :placeholder="t('请输入密码')"
+    />
+    <picker
+      mode="date"
+      start="1900-01-01"
+      :end="today"
+      :value="birthday || today"
+      @change="birthday = $event.detail.value"
+    >
       <view class="field">{{ t('出生日期') }} · {{ birthday || t('请选择') }} ›</view>
     </picker>
     <picker :range="options" :value="sex" @change="sex = Number($event.detail.value)">
@@ -46,25 +58,49 @@
   const toast = (key) => uni.showToast({ title: t(key), icon: 'none' });
 
   function send() {
-    if (!props.agreed) return toast('请选择是否同意协议');
-    if (!test.mobile(mobile.value)) return toast('手机号码格式不正确');
+    if (!props.agreed) {
+      return toast('请选择是否同意协议');
+    }
+    if (!test.mobile(mobile.value)) {
+      return toast('手机号码格式不正确');
+    }
     getSmsCode('register', mobile.value);
   }
   async function submit() {
-    if (pending.value) return;
-    if (birthday.value && !validBirthday(birthday.value, today)) return toast('请选择有效的出生日期');
-    const profile = birthday.value ? { birthday: birthday.value, sex: sex.value } : { sex: sex.value };
+    if (pending.value) {
+      return;
+    }
+    if (birthday.value && !validBirthday(birthday.value, today)) {
+      return toast('请选择有效的出生日期');
+    }
+    const profile = birthday.value
+      ? { birthday: birthday.value, sex: sex.value }
+      : { sex: sex.value };
     pending.value = true;
     try {
-      if (!props.agreed) return toast('请选择是否同意协议');
-      if (!test.mobile(mobile.value)) return toast('手机号码格式不正确');
-      if (!/^\d{4,6}$/.test(code.value)) return toast('请输入验证码');
-      if (!/^(?=.*[A-Za-z])(?=.*[0-9])[a-zA-Z0-9]\S{5,11}$/.test(password.value))
+      if (!props.agreed) {
+        return toast('请选择是否同意协议');
+      }
+      if (!test.mobile(mobile.value)) {
+        return toast('手机号码格式不正确');
+      }
+      if (!/^\d{4,6}$/.test(code.value)) {
+        return toast('请输入验证码');
+      }
+      if (!/^(?=.*[A-Za-z])(?=.*[0-9])[a-zA-Z0-9]\S{5,11}$/.test(password.value)) {
         return toast('需包含字母和数字,长度在6-12之间');
-      const payload = { ...profile, mobile: mobile.value, code: code.value, password: password.value };
+      }
+      const payload = {
+        ...profile,
+        mobile: mobile.value,
+        code: code.value,
+        password: password.value,
+      };
       password.value = code.value = '';
       const result = await Auth.register(payload);
-      if (result?.code === 0) closeAuthModal();
+      if (result?.code === 0) {
+        closeAuthModal();
+      }
     } catch {
       toast('操作失败，请稍后再试');
     } finally {
@@ -74,13 +110,41 @@
 </script>
 <style lang="scss" scoped>
   @import '../index.scss';
-  .age { color: var(--ui-TC); }
-  .title { font-weight: bold; font-size: 36rpx; }
-  .note { margin: 18rpx 0; line-height: 1.5; color: var(--ui-TC-2); font-size: 26rpx; }
+  .age {
+    color: var(--ui-TC);
+  }
+  .title {
+    font-weight: bold;
+    font-size: 36rpx;
+  }
+  .note {
+    margin: 18rpx 0;
+    line-height: 1.5;
+    color: var(--ui-TC-2);
+    font-size: 26rpx;
+  }
 
-  .field, .sms { padding: 18rpx 0; }
-  .field { border-bottom: 1px solid var(--ui-Border); font-size: 28rpx; }
-  .link, .primary { font-size: 28rpx; padding: 18rpx 12rpx; line-height: 1.4; }
-  .link { color: var(--shop-accent-text, var(--ui-BG-Main)); }
-  .primary { background: var(--ui-BG-Main); color: var(--ui-BG-Main-TC); border-radius: 16rpx; width: 100%; }
+  .field,
+  .sms {
+    padding: 18rpx 0;
+  }
+  .field {
+    border-bottom: 1px solid var(--ui-Border);
+    font-size: 28rpx;
+  }
+  .link,
+  .primary {
+    font-size: 28rpx;
+    padding: 18rpx 12rpx;
+    line-height: 1.4;
+  }
+  .link {
+    color: var(--shop-accent-text, var(--ui-BG-Main));
+  }
+  .primary {
+    background: var(--ui-BG-Main);
+    color: var(--ui-BG-Main-TC);
+    border-radius: 16rpx;
+    width: 100%;
+  }
 </style>

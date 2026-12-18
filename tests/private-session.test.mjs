@@ -7,8 +7,8 @@ function storage() {
   const values = new Map();
   return {
     setStorageSync: (k, v) => values.set(k, v),
-    getStorageSync: k => values.get(k),
-    removeStorageSync: k => values.delete(k),
+    getStorageSync: (k) => values.get(k),
+    removeStorageSync: (k) => values.delete(k),
   };
 }
 
@@ -49,16 +49,23 @@ test('switch while cart is loading discards old results and resets edit mode and
   session.replace('first', '');
   const { promise, resolve } = Promise.withResolvers();
   const cart = readFileSync(new URL('../sheep/store/cart.js', import.meta.url), 'utf8');
-  const options = new Function('defineStore','privateSession','CartApi',
-    cart.replace(/^import .*$/gm, '').replace('export default cart;', 'return cart;'))(
-      (_, value) => value, () => session, {getCartList: () => promise});
+  const options = new Function(
+    'defineStore',
+    'privateSession',
+    'CartApi',
+    cart.replace(/^import .*$/gm, '').replace('export default cart;', 'return cart;'),
+  )(
+    (_, value) => value,
+    () => session,
+    { getCartList: () => promise },
+  );
   assert.equal(options.persist.enabled, false);
   const store = Object.assign(options.state(), options.actions);
   Object.assign(store, { list: [1], newList: [1], editMode: true, selectedIds: [1] });
   const pending = store.getList();
   session.replace('second', '');
   store.emptyList();
-  resolve({code: 0, data: { validList: [{id:1}], invalidList: [] }});
+  resolve({ code: 0, data: { validList: [{ id: 1 }], invalidList: [] } });
   await pending;
   for (const [key, value] of Object.entries(options.state())) assert.deepEqual(store[key], value);
 });

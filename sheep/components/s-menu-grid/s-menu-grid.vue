@@ -1,7 +1,10 @@
 <!-- 装修基础组件：宫格导航 -->
 <template>
   <view :style="[bgStyle, { marginLeft: `${data.space}px` }]">
-    <view class="menu-grid" :class="{ 'menu-grid--border': data.border, 'menu-grid--long': longLabels }">
+    <view
+      class="menu-grid"
+      :class="{ 'menu-grid--border': data.border, 'menu-grid--long': longLabels }"
+    >
       <view
         v-for="(item, index) in data.list"
         :key="index"
@@ -9,7 +12,8 @@
         :style="gridItemStyle"
       >
         <button
-          class="ss-reset-button grid-item-box" hover-class="grid-pressed"
+          class="ss-reset-button grid-item-box"
+          hover-class="grid-pressed"
           @tap="sheep.$router.go(item.url)"
         >
           <view class="img-box">
@@ -48,8 +52,8 @@
   import { serviceIcon } from '@/sheep/theme';
   import { computed } from 'vue';
 
-  const followTheme = computed(() =>
-    sheep.$store('app').template.basic?.tabbar?.themeConfig?.followTheme !== false,
+  const followTheme = computed(
+    () => sheep.$store('app').template.basic?.tabbar?.themeConfig?.followTheme !== false,
   );
   const props = defineProps({
     // 装修数据
@@ -63,9 +67,11 @@
       default: () => ({}),
     },
   });
-  const longLabels = computed(() => props.data.list?.some((item) =>
-    String(item.title || '').length > 8 || String(item.subtitle || '').length > 8,
-  ));
+  const longLabels = computed(() =>
+    props.data.list?.some(
+      (item) => String(item.title || '').length > 8 || String(item.subtitle || '').length > 8,
+    ),
+  );
   // 按容器比例分列，避免挂载时测量的像素宽度在窗口缩放后失效。
   const gridItemStyle = computed(() => {
     const column = Math.max(1, Math.floor(Number(props.data.column) || 4));
@@ -98,7 +104,9 @@
     box-sizing: border-box;
   }
   @media (max-width: 359px) {
-    .menu-grid--long .menu-grid-item { min-width: 50%; }
+    .menu-grid--long .menu-grid-item {
+      min-width: 50%;
+    }
   }
 
   .menu-grid--border {
@@ -177,5 +185,7 @@
       }
     }
   }
-  .grid-pressed { background: var(--ui-BG-1); }
+  .grid-pressed {
+    background: var(--ui-BG-1);
+  }
 </style>

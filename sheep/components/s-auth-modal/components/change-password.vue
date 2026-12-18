@@ -45,7 +45,11 @@
           :inputBorder="false"
         />
       </uni-forms-item>
-      <button class="ss-reset-button login-btn-start" :disabled="pending" @tap="changePasswordSubmit">
+      <button
+        class="ss-reset-button login-btn-start"
+        :disabled="pending"
+        @tap="changePasswordSubmit"
+      >
         {{ t('确认') }}
       </button>
     </uni-forms>
@@ -83,7 +87,9 @@
 
   // 更改密码
   async function changePasswordSubmit() {
-    if (pending.value) return;
+    if (pending.value) {
+      return;
+    }
     // 参数校验
     const validate = await unref(changePasswordRef)
       .validate()
@@ -92,7 +98,9 @@
       return;
     }
     // 发起请求
-    if (pending.value) return;
+    if (pending.value) {
+      return;
+    }
     pending.value = true;
     const payload = { code: state.model.code, password: state.model.password };
     state.model.password = '';

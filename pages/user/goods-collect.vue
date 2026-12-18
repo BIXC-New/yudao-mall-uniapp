@@ -6,7 +6,8 @@
       <view class="cart-header ss-flex ss-col-center ss-row-between ss-p-x-30">
         <view class="header-left ss-flex ss-col-center ss-font-26">
           {{ t('共') }}
-          <text class="goods-number ui-TC-Main ss-flex">{{ state.pagination.total }}</text> {{ t('件商品') }}
+          <text class="goods-number ui-TC-Main ss-flex">{{ state.pagination.total }}</text>
+          {{ t('件商品') }}
         </view>
         <view class="header-right">
           <button
@@ -94,7 +95,11 @@
       }"
       @tap="loadMore"
     />
-    <s-empty v-if="state.pagination.total === 0" :text="t('暂无收藏')" icon="/static/collect-empty.png" />
+    <s-empty
+      v-if="state.pagination.total === 0"
+      :text="t('暂无收藏')"
+      icon="/static/collect-empty.png"
+    />
   </s-layout>
 </template>
 

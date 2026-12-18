@@ -8,7 +8,9 @@ import AuthUtil from '@/sheep/api/member/auth';
 
 // 只限制登录，不影响重置密码、换绑及授权。H5 延迟打开时需重新确认当前会话。
 function blockLogin(type) {
-  if (type !== 'accountLogin' && type !== 'smsLogin') return false;
+  if (type !== 'accountLogin' && type !== 'smsLogin') {
+    return false;
+  }
   const user = $store('user');
   user.detachIfChanged();
   return user.isLogin;
@@ -16,12 +18,16 @@ function blockLogin(type) {
 
 // 打开授权弹框
 export function showAuthModal(type = 'smsLogin') {
-  if (blockLogin(type)) return;
+  if (blockLogin(type)) {
+    return;
+  }
   const modal = $store('modal');
   // #ifdef H5
   closeAuthModal();
   setTimeout(() => {
-    if (blockLogin(type)) return;
+    if (blockLogin(type)) {
+      return;
+    }
     modal.$patch((state) => {
       state.auth = type;
     });
@@ -72,9 +78,13 @@ export function closeMenuTools() {
 
 // 发送短信验证码  60秒
 export function getSmsCode(event, mobile) {
-  if (event === 'smsLogin' && blockLogin(event)) return;
+  if (event === 'smsLogin' && blockLogin(event)) {
+    return;
+  }
   const modalStore = $store('modal');
-  const lastSendTimer = modalStore.lastTimer[event] ?? (['register', 'verifyOldMobile'].includes(event) ? 0 : undefined);
+  const lastSendTimer =
+    modalStore.lastTimer[event] ??
+    (['register', 'verifyOldMobile'].includes(event) ? 0 : undefined);
   if (typeof lastSendTimer === 'undefined') {
     $helper.toast('短信发送事件错误');
     return;
@@ -126,7 +136,9 @@ export function getSmsCode(event, mobile) {
 // 获取短信验证码倒计时 -- 60秒
 export function getSmsTimer(event, mobile = '') {
   const modalStore = $store('modal');
-  const lastSendTimer = modalStore.lastTimer[event] ?? (['register', 'verifyOldMobile'].includes(event) ? 0 : undefined);
+  const lastSendTimer =
+    modalStore.lastTimer[event] ??
+    (['register', 'verifyOldMobile'].includes(event) ? 0 : undefined);
 
   if (typeof lastSendTimer === 'undefined') {
     $helper.toast('短信发送事件错误');

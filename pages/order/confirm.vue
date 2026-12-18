@@ -1,20 +1,29 @@
 <template>
   <s-layout :title="t('确认订单')">
     <su-popup
-      type="center" round="16" backgroundColor="var(--ui-BG)"
+      type="center"
+      round="16"
+      backgroundColor="var(--ui-BG)"
       :show="['REQUIRED', 'UNDERAGE', 'ERROR'].includes(decision.status)"
       @close="cancelPurchase"
     >
       <view class="purchase-age">
         <view class="age-heading">
           <view class="age-title">{{ t('年龄确认') }}</view>
-          <button class="ss-reset-button age-close" :aria-label="t('关闭')" @tap="cancelPurchase">×</button>
+          <button class="ss-reset-button age-close" :aria-label="t('关闭')" @tap="cancelPurchase"
+            >×</button
+          >
         </view>
         <view v-if="decision.status === 'ERROR'">{{ t('暂时无法确认年龄，请重试') }}</view>
         <view v-else-if="decision.status === 'UNDERAGE'">{{ t('未达到购买年龄') }}</view>
         <view v-else>{{ t('为了您能更好地使用本程序，我们需要验证您年满18岁') }}</view>
-        <button v-if="decision.status === 'ERROR'" class="ss-reset-button age-confirm"
-          :disabled="checking" @tap="verify">{{ t('重新检查') }}</button>
+        <button
+          v-if="decision.status === 'ERROR'"
+          class="ss-reset-button age-confirm"
+          :disabled="checking"
+          @tap="verify"
+          >{{ t('重新检查') }}</button
+        >
         <button v-else class="ss-reset-button age-confirm" @tap="maintainAge">
           {{ t(decision.status === 'REQUIRED' ? '验证' : '查看个人资料') }}
         </button>
@@ -355,26 +364,37 @@
   }
   onUnload(dispose);
   function maintainAge() {
-    if (disposed) return;
+    if (disposed) {
+      return;
+    }
     dispose();
     sheep.$router.redirect('/pages/user/info');
   }
   function cancelPurchase() {
-    if (disposed) return;
+    if (disposed) {
+      return;
+    }
     dispose();
-    if (getCurrentPages().length > 1) uni.navigateBack();
-    else uni.reLaunch({ url: '/pages/index/index' });
+    if (getCurrentPages().length > 1) {
+      uni.navigateBack();
+    } else {
+      uni.reLaunch({ url: '/pages/index/index' });
+    }
   }
   async function verify() {
-    if (checking.value || disposed) return;
+    if (checking.value || disposed) {
+      return;
+    }
     checking.value = true;
     const token = uni.getStorageSync('token');
     try {
       const result = await User.ageStatus().catch(() => null);
-      if (disposed) return;
-      decision.value = token && token === uni.getStorageSync('token')
-        ? ageResult(result) : { status: 'ERROR' };
-      // After a timeout, refresh the quote only. Never replay the purchase automatically.
+      if (disposed) {
+        return;
+      }
+      decision.value =
+        token && token === uni.getStorageSync('token') ? ageResult(result) : { status: 'ERROR' };
+      // 超时后只刷新报价，不自动重提订单。
       if (decision.value.status === 'VERIFIED') {
         await initializeQuote();
       }
@@ -383,18 +403,29 @@
     }
   }
   function expired(code) {
-    if (code !== 1004001005 && code !== 1004001006) return false;
+    if (code !== 1004001005 && code !== 1004001006) {
+      return false;
+    }
     initialized = false;
     state.quoteReady = false;
-    decision.value = code === 1004001006
-      ? { ...decision.value, status: 'UNDERAGE' }
-      : { ...decision.value, status: 'REQUIRED' };
+    decision.value =
+      code === 1004001006
+        ? { ...decision.value, status: 'UNDERAGE' }
+        : { ...decision.value, status: 'REQUIRED' };
     return true;
   }
 
   // 提交订单
   function onConfirm() {
-    if (decision.value.status !== 'VERIFIED' || !state.quoteReady || state.loading || state.submitting || state.submitted) return;
+    if (
+      decision.value.status !== 'VERIFIED' ||
+      !state.quoteReady ||
+      state.loading ||
+      state.submitting ||
+      state.submitted
+    ) {
+      return;
+    }
     if (addressState.value.deliveryType !== 2 && !addressState.value.addressInfo.id) {
       sheep.$helper.toast(t('请选择收货地址'));
       return;
@@ -451,7 +482,7 @@
       pointActivityId: state.orderPayload.pointActivityId,
     };
     const shopper = sheep.$store('user');
-    // Resolve an absent profile before submitting; retry keys must not change when an access token rotates.
+    // 提交前先补齐用户资料；访问令牌轮换不能改变同一次下单的重试标识。
     const memberId = shopper.userInfo?.id || (await shopper.getInfo().catch(() => null))?.id;
     if (!memberId) {
       sheep.$helper.toast(t('请重新登录'));
@@ -460,12 +491,16 @@
     const request = checkoutRequests.claim(`${getTenantId()}:${memberId}`, payload, memberId);
     const response = await OrderApi.createOrder({ ...payload, clientRequestId: request.id });
     const { code, data } = response || {};
-    if (expired(code)) return;
+    if (expired(code)) {
+      return;
+    }
     if (code !== 0) {
       if (addressState.value.deliveryType === DeliveryTypeEnum.LOCAL.type) await getOrderInfo();
       return;
     }
-    if (!data?.id) return;
+    if (!data?.id) {
+      return;
+    }
     state.submitted = true;
     request.complete();
     // 更新购物车列表，如果来自购物车
@@ -511,7 +546,9 @@
         bargainRecordId: state.orderPayload.bargainRecordId,
         pointActivityId: state.orderPayload.pointActivityId,
       });
-      if (request !== settlementRequest || expired(code) || code !== 0) return code;
+      if (request !== settlementRequest || expired(code) || code !== 0) {
+        return code;
+      }
       state.orderInfo = data;
       state.couponInfo = data.coupons || [];
       state.quoteReady = Boolean(deliveryType) && !data.localDeliveryUnavailableReason;
@@ -527,9 +564,11 @@
   }
 
   const storefront = isWebStorefront();
-  const webNeedsAddress = computed(() =>
-    [DeliveryTypeEnum.EXPRESS.type, DeliveryTypeEnum.LOCAL.type].includes(addressState.value.deliveryType)
-    && !addressState.value.addressInfo?.id,
+  const webNeedsAddress = computed(
+    () =>
+      [DeliveryTypeEnum.EXPRESS.type, DeliveryTypeEnum.LOCAL.type].includes(
+        addressState.value.deliveryType,
+      ) && !addressState.value.addressInfo?.id,
   );
   onWebLocaleRefresh(() => initialized && getOrderInfo());
 
@@ -586,12 +625,33 @@
     color: var(--ui-TC);
     font-size: 15px;
   }
-  .age-heading { display: flex; align-items: center; justify-content: space-between; }
-  .age-close { width: 44px; height: 44px; font-size: 24px; color: var(--ui-TC); }
-  .age-title { font-size: 18px; font-weight: 600; }
-  .age-confirm, .age-back { min-height: 44px; border-radius: 10px; }
-  .age-confirm { color: var(--ui-BG-Main-TC); background: var(--ui-BG-Main); }
-  .age-back { color: var(--shop-accent-text); }
+  .age-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .age-close {
+    width: 44px;
+    height: 44px;
+    font-size: 24px;
+    color: var(--ui-TC);
+  }
+  .age-title {
+    font-size: 18px;
+    font-weight: 600;
+  }
+  .age-confirm,
+  .age-back {
+    min-height: 44px;
+    border-radius: 10px;
+  }
+  .age-confirm {
+    color: var(--ui-BG-Main-TC);
+    background: var(--ui-BG-Main);
+  }
+  .age-back {
+    color: var(--shop-accent-text);
+  }
 
   :deep() {
     .uni-input-wrapper {
@@ -647,7 +707,11 @@
     gap: 16rpx;
     word-break: normal;
     overflow-wrap: anywhere;
-    > .ss-flex { min-width: 0; flex-wrap: wrap; justify-content: flex-end; }
+    > .ss-flex {
+      min-width: 0;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
     color: var(--ui-TC, #303030);
 
     .item-title {
@@ -702,7 +766,11 @@
     box-sizing: border-box;
     flex-wrap: wrap;
     gap: 8rpx;
-    .price-emphasis { white-space: nowrap; font-size: 34rpx; font-weight: 600; }
+    .price-emphasis {
+      white-space: nowrap;
+      font-size: 34rpx;
+      font-weight: 600;
+    }
 
     .submit-btn {
       min-width: 240rpx;
@@ -748,48 +816,99 @@
     font-size: 36rpx;
     color: var(--ui-TC-2, #777777);
   }
-
-
 </style>
 
 <style lang="scss">
   /* #ifdef H5 */
 
-  .web-checkout-actions { display: none; }
-  .web-storefront .web-checkout-heading {
-    font-size: 17px; font-weight: 700; color: var(--ui-TC); padding: 12px 15px 8px;
+  .web-checkout-actions {
+    display: none;
   }
-  .web-storefront .web-checkout-hint { margin-top: 8px; font-size: 13px; color: var(--ui-TC-2); }
+  .web-storefront .web-checkout-heading {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--ui-TC);
+    padding: 12px 15px 8px;
+  }
+  .web-storefront .web-checkout-hint {
+    margin-top: 8px;
+    font-size: 13px;
+    color: var(--ui-TC-2);
+  }
   .web-storefront .web-checkout-remark {
-    box-sizing: border-box; border: 1px solid var(--ui-Line); border-radius: 8px;
-    background: var(--ui-BG-2); color: var(--ui-TC); font-size: 14px;
-    height: 40px; width: min(100%, 335px); min-width: 0; padding: 0 9px;
+    box-sizing: border-box;
+    border: 1px solid var(--ui-Line);
+    border-radius: 8px;
+    background: var(--ui-BG-2);
+    color: var(--ui-TC);
+    font-size: 14px;
+    height: 40px;
+    width: min(100%, 335px);
+    min-width: 0;
+    padding: 0 9px;
   }
   @media (min-width: 920px) {
-    .web-storefront .web-checkout-mobile-footer { display: none; }
-    .web-storefront .web-checkout-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(280px,385px); gap: 28px; align-items: start; }
-    .web-storefront .web-checkout-summary { position: sticky; top: 15px; border: 1px solid var(--ui-Line); border-radius: 15px; background: var(--ui-BG); padding: 0 14px 14px; }
+    .web-storefront .web-checkout-mobile-footer {
+      display: none;
+    }
+    .web-storefront .web-checkout-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(280px, 385px);
+      gap: 28px;
+      align-items: start;
+    }
+    .web-storefront .web-checkout-summary {
+      position: sticky;
+      top: 15px;
+      border: 1px solid var(--ui-Line);
+      border-radius: 15px;
+      background: var(--ui-BG);
+      padding: 0 14px 14px;
+    }
     .web-storefront .web-address-card {
-      margin-bottom: 15px; border: 1px solid var(--ui-Line); border-radius: 14px; background: var(--ui-BG);
+      margin-bottom: 15px;
+      border: 1px solid var(--ui-Line);
+      border-radius: 14px;
+      background: var(--ui-BG);
     }
-    .web-storefront .web-address-card .allAddress { padding: 0 !important; background: transparent !important; }
-    .web-storefront .web-address-card .allAddress .line { display: none; }
+    .web-storefront .web-address-card .allAddress {
+      padding: 0 !important;
+      background: transparent !important;
+    }
+    .web-storefront .web-address-card .allAddress .line {
+      display: none;
+    }
     .web-storefront .web-address-card .allAddress .address {
-      box-sizing: border-box; margin: 0; padding: 11px 16px 17px; width: 100%;
+      box-sizing: border-box;
+      margin: 0;
+      padding: 11px 16px 17px;
+      width: 100%;
       justify-content: space-between !important;
-      background: transparent; border: 0; border-radius: 0 !important;
+      background: transparent;
+      border: 0;
+      border-radius: 0 !important;
     }
-    .web-storefront .web-checkout-actions { display: block; }
+    .web-storefront .web-checkout-actions {
+      display: block;
+    }
     .web-storefront .web-submit {
-      width: 100%; min-height: 48px; border-radius: 10px; font-size: 15px; font-weight: 650;
-      background: var(--ui-BG-Main); color: var(--shop-action-text);
+      width: 100%;
+      min-height: 48px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 650;
+      background: var(--ui-BG-Main);
+      color: var(--shop-action-text);
     }
     .web-storefront .web-submit[disabled] {
-      background: var(--ui-BG-2) !important; color: var(--ui-Disabled-TC) !important;
+      background: var(--ui-BG-2) !important;
+      color: var(--ui-Disabled-TC) !important;
     }
   }
 
-  .web-checkout-table__head { display: none; }
+  .web-checkout-table__head {
+    display: none;
+  }
   @media (min-width: 920px) {
     .web-storefront .page-body .web-checkout-table {
       --quantity-width: 104px;
@@ -802,7 +921,8 @@
       border-radius: 14px;
       overflow: hidden;
 
-      .web-checkout-table__head, :deep(.ss-order-card-warp) {
+      .web-checkout-table__head,
+      :deep(.ss-order-card-warp) {
         display: grid !important;
         grid-template-columns: minmax(0, 1fr) var(--price-width) var(--quantity-width);
         align-items: center;
@@ -816,59 +936,138 @@
         font-weight: 600;
         background: var(--ui-BG-2) !important;
         text-align: center;
-        > :first-child { text-align: left; }
+        > :first-child {
+          text-align: left;
+        }
       }
       :deep(.ss-order-card-warp) {
-        grid-template-columns: clamp(72px, 7vw, 96px) minmax(0, 1fr) var(--price-width) var(--quantity-width);
+        grid-template-columns: clamp(72px, 7vw, 96px) minmax(0, 1fr) var(--price-width) var(
+            --quantity-width
+          );
         grid-template-rows: auto auto;
-        .box-right, .line-meta, .line-price { display: contents !important; }
-        .groupon-box, .box-right > :last-child { display: none; }
+        .box-right,
+        .line-meta,
+        .line-price {
+          display: contents !important;
+        }
+        .groupon-box,
+        .box-right > :last-child {
+          display: none;
+        }
         .img-box {
           grid-area: 1 / 1 / 3 / 2;
           margin: 0;
-          &, .order-img { width: 100% !important; height: auto !important; aspect-ratio: 1; }
+          &,
+          .order-img {
+            width: 100% !important;
+            height: auto !important;
+            aspect-ratio: 1;
+          }
         }
-        .title-text, .spec-text { grid-column: 2; margin: 0 0 0 6px; overflow-wrap: anywhere; }
-        .title-text { grid-row: 1; align-self: end; font-size: 16px; line-height: 1.4; }
-        .title-text:not(:has(+ .spec-text)) { grid-row: 1 / 3; align-self: center; }
-        .spec-text { grid-row: 2; align-self: start; font-size: 14px; }
-        .price-text, .total-text {
+        .title-text,
+        .spec-text {
+          grid-column: 2;
+          margin: 0 0 0 6px;
+          overflow-wrap: anywhere;
+        }
+        .title-text {
+          grid-row: 1;
+          align-self: end;
+          font-size: 16px;
+          line-height: 1.4;
+        }
+        .title-text:not(:has(+ .spec-text)) {
+          grid-row: 1 / 3;
+          align-self: center;
+        }
+        .spec-text {
+          grid-row: 2;
+          align-self: start;
+          font-size: 14px;
+        }
+        .price-text,
+        .total-text {
           grid-row: 1 / 3;
           justify-self: center;
           font-size: 16px;
           font-variant-numeric: tabular-nums;
           margin: 0;
         }
-        .price-text { grid-column: 3; }
-        .total-text { grid-column: 4; }
+        .price-text {
+          grid-column: 3;
+        }
+        .total-text {
+          grid-column: 4;
+        }
       }
     }
 
     .web-storefront .page-body .web-checkout-grid {
       grid-template-columns: minmax(0, 1fr) clamp(280px, 28vw, 360px);
-      .web-checkout-heading { padding: 20px 20px 12px; font-size: 19px; }
-      .web-address-card { margin-bottom: 24px; }
+      .web-checkout-heading {
+        padding: 20px 20px 12px;
+        font-size: 19px;
+      }
+      .web-address-card {
+        margin-bottom: 24px;
+      }
       .order-item {
         min-height: 44px;
         gap: 12px;
-        .item-title, .item-value, .item-placeholder { font-size: 15px; }
+        .item-title,
+        .item-value,
+        .item-placeholder {
+          font-size: 15px;
+        }
       }
       .web-checkout-table {
-        :deep(.tool-box) { display: none; }
-        .line-product, .order-item { border-top: 1px solid var(--ui-Line); }
-        .order-item { padding: 18px var(--row-inset); gap: 20px; }
-        .order-item > .ss-flex { flex: 1; }
-        .web-checkout-remark { width: 100%; }
-        .web-checkout-remark:focus-within { border-color: var(--shop-accent-text); }
+        :deep(.tool-box) {
+          display: none;
+        }
+        .line-product,
+        .order-item {
+          border-top: 1px solid var(--ui-Line);
+        }
+        .order-item {
+          padding: 18px var(--row-inset);
+          gap: 20px;
+        }
+        .order-item > .ss-flex {
+          flex: 1;
+        }
+        .web-checkout-remark {
+          width: 100%;
+        }
+        .web-checkout-remark:focus-within {
+          border-color: var(--shop-accent-text);
+        }
       }
       .web-checkout-summary {
         padding: 0 20px 20px !important;
-        .web-checkout-heading { padding-inline: 0; }
-        .total-card-box { margin: 0; padding: 0; }
-        .item-value { margin-right: 0; }
-        .total-box-footer { margin: 0; padding-block: 14px; gap: 6px; font-size: 15px; min-height: 42px; }
-        .total-num:first-child { margin-right: auto; }
-        .total-num:last-child { font-size: 21px; font-weight: 700; }
+        .web-checkout-heading {
+          padding-inline: 0;
+        }
+        .total-card-box {
+          margin: 0;
+          padding: 0;
+        }
+        .item-value {
+          margin-right: 0;
+        }
+        .total-box-footer {
+          margin: 0;
+          padding-block: 14px;
+          gap: 6px;
+          font-size: 15px;
+          min-height: 42px;
+        }
+        .total-num:first-child {
+          margin-right: auto;
+        }
+        .total-num:last-child {
+          font-size: 21px;
+          font-weight: 700;
+        }
       }
     }
   }

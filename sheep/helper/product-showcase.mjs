@@ -4,9 +4,15 @@ const productDetail = /^\/pages\/goods\/index\?id=[1-9]\d{0,18}$/;
 export function productShowcaseSlides(items) {
   return Array.isArray(items)
     ? items.flatMap((item) => {
-        if (item?.type !== 'img' || typeof item.imgUrl !== 'string' || item.imgUrl.trim() === '') return [];
-        const url = typeof item.url === 'string' && item.url.trim() === item.url && productDetail.test(item.url)
-          ? item.url : '';
+        if (item?.type !== 'img' || typeof item.imgUrl !== 'string' || item.imgUrl.trim() === '') {
+          return [];
+        }
+        const url =
+          typeof item.url === 'string' &&
+          item.url.trim() === item.url &&
+          productDetail.test(item.url)
+            ? item.url
+            : '';
         return [{ ...item, url }];
       })
     : [];

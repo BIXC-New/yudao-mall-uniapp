@@ -5,7 +5,10 @@
       <view class="commission-summary">
         <text class="summary-label">{{ t('推广人数') }}</text>
         <text class="summary-value">
-          {{ (state.summary.firstBrokerageUserCount || 0) + (state.summary.secondBrokerageUserCount || 0) }}
+          {{
+            (state.summary.firstBrokerageUserCount || 0) +
+            (state.summary.secondBrokerageUserCount || 0)
+          }}
         </text>
       </view>
 
@@ -18,7 +21,13 @@
             :class="{ 'control-active': state.level === level }"
             :aria-pressed="state.level === level"
             @click="setType(level)"
-          >{{ level === 1 ? t('一级(') : t('二级(') }}{{ (level === 1 ? state.summary.firstBrokerageUserCount : state.summary.secondBrokerageUserCount) || 0 }})</button>
+            >{{ level === 1 ? t('一级(') : t('二级(')
+            }}{{
+              (level === 1
+                ? state.summary.firstBrokerageUserCount
+                : state.summary.secondBrokerageUserCount) || 0
+            }})</button
+          >
         </view>
         <view class="team-search">
           <input
@@ -28,7 +37,9 @@
             name="search"
             @confirm="submitForm"
           />
-          <button class="commission-control control-primary" @click="submitForm">{{ t('搜索') }}</button>
+          <button class="commission-control control-primary" @click="submitForm">{{
+            t('搜索')
+          }}</button>
         </view>
         <view class="team-sorts">
           <button
@@ -40,20 +51,29 @@
             @click="setSort(option.key)"
           >
             {{ t(option.label) }}
-            <text v-if="state.sortKey === option.key" class="sort-arrow">{{ state.isAsc === 'asc' ? '↑' : '↓' }}</text>
+            <text v-if="state.sortKey === option.key" class="sort-arrow">{{
+              state.isAsc === 'asc' ? '↑' : '↓'
+            }}</text>
           </button>
         </view>
       </view>
 
       <view class="commission-results">
-        <view class="commission-row" v-for="(item, index) in state.pagination.list" :key="item.id || index">
+        <view
+          class="commission-row"
+          v-for="(item, index) in state.pagination.list"
+          :key="item.id || index"
+        >
           <view class="team-person">
             <image v-if="item.avatar" class="team-avatar" :src="item.avatar" mode="aspectFill" />
-            <view v-else class="team-avatar avatar-fallback" aria-hidden="true">{{ (item.nickname || '·').slice(0, 1) }}</view>
+            <view v-else class="team-avatar avatar-fallback" aria-hidden="true">{{
+              (item.nickname || '·').slice(0, 1)
+            }}</view>
             <view class="row-main">
               <text class="row-title">{{ item.nickname }}</text>
               <text class="row-meta">
-                {{ t('加入时间:') }} {{ sheep.$helper.timeFormat(item.brokerageTime, 'yyyy-mm-dd hh:MM:ss') }}
+                {{ t('加入时间:') }}
+                {{ sheep.$helper.timeFormat(item.brokerageTime, 'yyyy-mm-dd hh:MM:ss') }}
               </text>
             </view>
           </view>
@@ -63,7 +83,11 @@
             <text class="row-amount">{{ fen2yuan(item.brokeragePrice) || 0 }} {{ t('元') }}</text>
           </view>
         </view>
-        <s-empty v-if="state.pagination.total === 0" icon="/static/data-empty.png" :text="t('暂无推广人数')" />
+        <s-empty
+          v-if="state.pagination.total === 0"
+          icon="/static/data-empty.png"
+          :text="t('暂无推广人数')"
+        />
       </view>
     </view>
   </s-layout>
@@ -138,7 +162,9 @@
     await getTeamList();
     // 概要数据
     let { data } = await BrokerageApi.getBrokerageUserSummary();
-    if (data) state.summary = data;
+    if (data) {
+      state.summary = data;
+    }
   });
 
   // 加载更多
@@ -157,18 +183,21 @@
 </script>
 
 <style lang="scss" scoped>
-  @import "./commission-page.scss";
+  @import './commission-page.scss';
   .team-filters {
     padding: 20rpx;
     display: flex;
     flex-direction: column;
     gap: 16rpx;
   }
-  .team-levels, .team-sorts {
+  .team-levels,
+  .team-sorts {
     display: flex;
     flex-wrap: wrap;
     gap: 12rpx;
-    > button { flex: 1 1 128rpx; }
+    > button {
+      flex: 1 1 128rpx;
+    }
   }
   .team-search {
     display: flex;
@@ -187,7 +216,9 @@
       color: var(--ui-TC);
       font-size: 26rpx;
     }
-    button { min-width: 92rpx; }
+    button {
+      min-width: 92rpx;
+    }
   }
   .team-person {
     display: flex;
@@ -220,5 +251,8 @@
     color: var(--ui-TC-2);
     min-width: 0;
   }
-  .sort-arrow { margin-inline-start: 4rpx; font-weight: 700; }
+  .sort-arrow {
+    margin-inline-start: 4rpx;
+    font-weight: 700;
+  }
 </style>

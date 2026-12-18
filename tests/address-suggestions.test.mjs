@@ -13,8 +13,10 @@ test('requires selected district and a short, explicit POI query; refuses phone-
 
 test('offers at most five text-only provider candidates', () => {
   const result = { name: '科技园', address: '科技路', latitude: 2 };
-  assert.deepEqual(visibleSuggestions([{}, ...Array(8).fill(result)]),
-    Array(5).fill({ name: '科技园', address: '科技路' }));
+  assert.deepEqual(
+    visibleSuggestions([{}, ...Array(8).fill(result)]),
+    Array(5).fill({ name: '科技园', address: '科技路' }),
+  );
 });
 
 test('inline query is explicitly enabled and only writes chosen details', () => {

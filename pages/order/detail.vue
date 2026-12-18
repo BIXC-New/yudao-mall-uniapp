@@ -17,14 +17,16 @@
               {{ orderStatusDescription }}
             </text>
             <button
-              v-if="orderId && (state.paymentCheckPending || state.detailUnavailable || paymentSyncPending)"
+              v-if="
+                orderId &&
+                (state.paymentCheckPending || state.detailUnavailable || paymentSyncPending)
+              "
               class="ss-reset-button refresh-btn"
               :disabled="state.refreshing"
               @tap="getOrderDetail(orderId)"
             >
               {{ t('刷新订单') }}
             </button>
-
           </view>
           <view v-if="statusProgress.length" class="status-progress">
             <view
@@ -68,19 +70,38 @@
               <text>{{ localStatusText(state.orderInfo.localDelivery.status) }}</text>
             </view>
             <view v-if="state.orderInfo.localDelivery.platformOrderId">
-              {{ t('配送单号 {number}', { number: state.orderInfo.localDelivery.platformOrderId }) }}
+              {{
+                t('配送单号 {number}', { number: state.orderInfo.localDelivery.platformOrderId })
+              }}
             </view>
             <view v-if="state.orderInfo.localDelivery.estimatedArrival && activeLocalDelivery">
-              {{ t('预计 {time} 送达', { time: formatDate(state.orderInfo.localDelivery.estimatedArrival, 'MM-DD HH:mm') }) }}
+              {{
+                t('预计 {time} 送达', {
+                  time: formatDate(state.orderInfo.localDelivery.estimatedArrival, 'MM-DD HH:mm'),
+                })
+              }}
             </view>
-            <view v-if="state.orderInfo.localDelivery.riderName || state.orderInfo.localDelivery.riderContact">
+            <view
+              v-if="
+                state.orderInfo.localDelivery.riderName ||
+                state.orderInfo.localDelivery.riderContact
+              "
+            >
               {{ t('骑手 {name}', { name: state.orderInfo.localDelivery.riderName || '' }) }}
-              <text v-if="state.orderInfo.localDelivery.riderContact" class="ss-m-l-10" @tap="contactRider">
+              <text
+                v-if="state.orderInfo.localDelivery.riderContact"
+                class="ss-m-l-10"
+                @tap="contactRider"
+              >
                 {{ state.orderInfo.localDelivery.riderContact }}
               </text>
             </view>
             <view v-if="localTimeline.length" class="local-delivery-timeline">
-              <view v-for="(event, index) in localTimeline" :key="index" class="ss-flex ss-row-between">
+              <view
+                v-for="(event, index) in localTimeline"
+                :key="index"
+                class="ss-flex ss-row-between"
+              >
                 <text>{{ localStatusText(event.status) }}</text>
                 <text>{{ formatDate(event.time, 'MM-DD HH:mm') }}</text>
               </view>
@@ -89,7 +110,11 @@
 
           <view class="detail-goods" v-if="state.orderInfo.items?.length">
             <view class="section-title">{{ t('商品') }}</view>
-            <view class="order-list" v-for="item in state.orderInfo.items" :key="item.id || item.skuId">
+            <view
+              class="order-list"
+              v-for="item in state.orderInfo.items"
+              :key="item.id || item.skuId"
+            >
               <view class="order-card">
                 <s-goods-item
                   @tap="onGoodsDetail(item.spuId)"
@@ -159,7 +184,6 @@
             :systemStore="systemStore"
             ref="pickUpVerifyRef"
           ></PickUpVerify>
-
         </view>
         <view class="order-side">
           <!-- 订单信息 -->
@@ -212,7 +236,10 @@
               <text class="title">{{ t('积分抵扣') }}</text>
               <text class="detail">-¥{{ fen2yuan(state.orderInfo.pointPrice) }}</text>
             </view>
-            <view class="notice-item ss-flex ss-row-between" v-if="state.orderInfo.discountPrice > 0">
+            <view
+              class="notice-item ss-flex ss-row-between"
+              v-if="state.orderInfo.discountPrice > 0"
+            >
               <text class="title">{{ t('活动优惠') }}</text>
               <text class="detail">¥{{ fen2yuan(state.orderInfo.discountPrice) }}</text>
             </view>
@@ -239,14 +266,22 @@
             <view class="footer-box ss-flex ss-col-center ss-row-right">
               <button
                 class="ss-reset-button cancel-btn"
-                v-if="state.orderInfo.buttons?.includes('cancel') && !state.paymentCheckPending && !state.detailUnavailable"
+                v-if="
+                  state.orderInfo.buttons?.includes('cancel') &&
+                  !state.paymentCheckPending &&
+                  !state.detailUnavailable
+                "
                 @tap="onCancel(state.orderInfo.id)"
               >
                 {{ t('取消订单') }}
               </button>
               <button
                 class="ss-reset-button pay-btn ui-BG-Main-Gradient"
-                v-if="state.orderInfo.buttons?.includes('pay') && !state.paymentCheckPending && !state.detailUnavailable"
+                v-if="
+                  state.orderInfo.buttons?.includes('pay') &&
+                  !state.paymentCheckPending &&
+                  !state.detailUnavailable
+                "
                 @tap="onPay(state.orderInfo.payOrderId)"
               >
                 {{ t('继续支付') }}
@@ -334,7 +369,9 @@
     if (paymentSyncPending.value || state.paymentCheckPending) return t('请刷新订单，避免重复支付');
     const { status, deliveryType } = state.orderInfo;
     const showDeliveryHint = deliveryType === 3 && (status === 10 || status === 20);
-    if (status !== 0 && !showDeliveryHint) return '';
+    if (status !== 0 && !showDeliveryHint) {
+      return '';
+    }
     return formatOrderStatusDescription(state.orderInfo);
   });
 
@@ -603,7 +640,10 @@
     min-width: 0;
   }
 
-  .state-box, .order-address-box, .detail-goods, .order-side {
+  .state-box,
+  .order-address-box,
+  .detail-goods,
+  .order-side {
     padding: var(--card-padding);
     border-radius: 14px;
     border: 1px solid var(--ui-Line);
@@ -611,15 +651,32 @@
     min-width: 0;
     box-sizing: border-box;
   }
-  .state-box, .order-address-box, .detail-goods { margin-bottom: var(--card-space); }
-  .order-main { min-width: 0; }
-  .section-title { font-size: 17px; font-weight: 600; margin-bottom: 12px; }
-  .state-heading, .state-mark, .progress-node {
+  .state-box,
+  .order-address-box,
+  .detail-goods {
+    margin-bottom: var(--card-space);
+  }
+  .order-main {
+    min-width: 0;
+  }
+  .section-title {
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+  .state-heading,
+  .state-mark,
+  .progress-node {
     display: flex;
     align-items: center;
   }
-  .state-heading { gap: 10px; font-size: 19px; font-weight: 650; }
-  .state-mark, .progress-node {
+  .state-heading {
+    gap: 10px;
+    font-size: 19px;
+    font-weight: 650;
+  }
+  .state-mark,
+  .progress-node {
     justify-content: center;
     flex: none;
     border-radius: 50%;
@@ -628,15 +685,27 @@
     border: 1px solid currentColor;
     line-height: 1;
   }
-  .state-mark { color: var(--accent); width: 24px; height: 24px; font-size: 16px; }
-  .state-mark.is-closed { color: var(--ui-TC-2); }
-  .state-mark-dot, .progress-node-dot {
+  .state-mark {
+    color: var(--accent);
+    width: 24px;
+    height: 24px;
+    font-size: 16px;
+  }
+  .state-mark.is-closed {
+    color: var(--ui-TC-2);
+  }
+  .state-mark-dot,
+  .progress-node-dot {
     width: 7px;
     height: 7px;
     border-radius: 50%;
     background: currentColor;
   }
-  .state-description { display: block; margin-top: 6px; color: var(--ui-TC-2); }
+  .state-description {
+    display: block;
+    margin-top: 6px;
+    color: var(--ui-TC-2);
+  }
   .status-progress {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -656,7 +725,10 @@
     height: 1px;
     background: var(--ui-Border, var(--ui-Line));
   }
-  .progress-track-fill { height: 100%; background: currentColor; }
+  .progress-track-fill {
+    height: 100%;
+    background: currentColor;
+  }
   .progress-node {
     position: relative;
     z-index: 1;
@@ -673,36 +745,91 @@
     overflow-wrap: normal;
   }
   @media (max-width: 360px) {
-    .progress-label { font-size: 11px; }
+    .progress-label {
+      font-size: 11px;
+    }
   }
-  .is-current { color: var(--accent); font-weight: 600; }
-  .is-done { color: var(--ui-TC); }
-  .is-done .progress-node { background: var(--ui-BG-2); }
-  .progress-step:not(.is-current) .progress-node-dot { display: none; }
-  .order-address-box > .ss-flex, .local-delivery-timeline .ss-flex { flex-wrap: wrap; gap: 4px 12px; }
-  .address-username { font-weight: 600; }
-  .address-detail, .local-delivery-timeline { margin-top: 6px; color: var(--ui-TC-2); }
-  .local-delivery-card { line-height: 1.8; }
-  .local-delivery-timeline, .order-list + .order-list, .order-price-box, .all-rpice-item {
+  .is-current {
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .is-done {
+    color: var(--ui-TC);
+  }
+  .is-done .progress-node {
+    background: var(--ui-BG-2);
+  }
+  .progress-step:not(.is-current) .progress-node-dot {
+    display: none;
+  }
+  .order-address-box > .ss-flex,
+  .local-delivery-timeline .ss-flex {
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+  .address-username {
+    font-weight: 600;
+  }
+  .address-detail,
+  .local-delivery-timeline {
+    margin-top: 6px;
+    color: var(--ui-TC-2);
+  }
+  .local-delivery-card {
+    line-height: 1.8;
+  }
+  .local-delivery-timeline,
+  .order-list + .order-list,
+  .order-price-box,
+  .all-rpice-item {
     border-top: 1px solid var(--ui-Line);
     margin-top: 14px;
     padding-top: 14px;
   }
-  .order-card { margin: 0 -10px; }
-  .tag-btn { color: var(--ui-TC-2); font-size: 14px; line-height: 1.5; padding: 0 6px; }
-  .notice-item, .notice-item--center, .notice-item--center > .ss-flex {
+  .order-card {
+    margin: 0 -10px;
+  }
+  .tag-btn {
+    color: var(--ui-TC-2);
+    font-size: 14px;
+    line-height: 1.5;
+    padding: 0 6px;
+  }
+  .notice-item,
+  .notice-item--center,
+  .notice-item--center > .ss-flex {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
     gap: 8px;
     min-width: 0;
   }
-  .notice-item--center { align-items: center; }
-  .notice-item + .notice-item, .notice-item--center + .notice-item { margin-top: 10px; }
-  .title { color: var(--ui-TC-2); max-width: 48%; flex-shrink: 0; }
-  .detail { text-align: right; min-width: 0; font-variant-numeric: tabular-nums; }
-  .all-rpice-item .title { color: var(--ui-TC); font-weight: 600; }
-  .all-price { color: var(--shop-price, var(--accent)); font-size: 20px; font-weight: 650; }
+  .notice-item--center {
+    align-items: center;
+  }
+  .notice-item + .notice-item,
+  .notice-item--center + .notice-item {
+    margin-top: 10px;
+  }
+  .title {
+    color: var(--ui-TC-2);
+    max-width: 48%;
+    flex-shrink: 0;
+  }
+  .detail {
+    text-align: right;
+    min-width: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .all-rpice-item .title {
+    color: var(--ui-TC);
+    font-weight: 600;
+  }
+  .all-price {
+    color: var(--shop-price, var(--accent));
+    font-size: 20px;
+    font-weight: 650;
+  }
   .footer-box {
     padding: 10px 12px;
     gap: 8px;
@@ -721,9 +848,18 @@
     line-height: 1.4;
     color: var(--ui-TC);
     background: var(--ui-BG-2);
-    &.copy-btn { min-height: 34px; padding: 6px 10px; flex: none; }
-    &.refresh-btn { margin-top: 10px; }
-    &.pay-btn { color: var(--shop-action-text, var(--ui-BG-Main-TC)); background: var(--ui-BG-Main); }
+    &.copy-btn {
+      min-height: 34px;
+      padding: 6px 10px;
+      flex: none;
+    }
+    &.refresh-btn {
+      margin-top: 10px;
+    }
+    &.pay-btn {
+      color: var(--shop-action-text, var(--ui-BG-Main-TC));
+      background: var(--ui-BG-Main);
+    }
   }
 
   /* #ifdef H5 */
@@ -733,33 +869,84 @@
       --card-space: 20px;
       padding: 0;
       font-size: 15px;
-      .state-content { display: flex; align-items: center; gap: 24px; }
-      .state-summary { flex: 1; min-width: 0; }
-      .state-heading { font-size: 22px; }
-      .status-progress { flex: 0 0 58%; margin: 0; }
-      .progress-label { font-size: 14px; }
+      .state-content {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+      }
+      .state-summary {
+        flex: 1;
+        min-width: 0;
+      }
+      .state-heading {
+        font-size: 22px;
+      }
+      .status-progress {
+        flex: 0 0 58%;
+        margin: 0;
+      }
+      .progress-label {
+        font-size: 14px;
+      }
       .order-columns {
         display: grid;
         grid-template-columns: minmax(0, 1fr) clamp(340px, 32vw, 408px);
         align-items: start;
         gap: var(--card-space);
       }
-      .order-side { position: sticky; top: 16px; }
-      .order-side :deep(.ui-fixed-box.fixed) { position: static; }
-      .order-side :deep(.skeleton), .order-side :deep(.ui-fixed-bg),
-      .order-side :deep(.inset-bottom) { display: none; }
-      .order-side :deep(.ui-fixed-content) { z-index: auto !important; }
-      .footer-box { margin-top: 18px; padding: 16px 0 0; }
-      .footer-box .ss-reset-button { flex: 1 1 auto; min-height: 44px; }
-      .order-card { margin: 0; cursor: pointer; }
+      .order-side {
+        position: sticky;
+        top: 16px;
+      }
+      .order-side :deep(.ui-fixed-box.fixed) {
+        position: static;
+      }
+      .order-side :deep(.skeleton),
+      .order-side :deep(.ui-fixed-bg),
+      .order-side :deep(.inset-bottom) {
+        display: none;
+      }
+      .order-side :deep(.ui-fixed-content) {
+        z-index: auto !important;
+      }
+      .footer-box {
+        margin-top: 18px;
+        padding: 16px 0 0;
+      }
+      .footer-box .ss-reset-button {
+        flex: 1 1 auto;
+        min-height: 44px;
+      }
+      .order-card {
+        margin: 0;
+        cursor: pointer;
+      }
       .order-card :deep(.ss-order-card-warp) {
         align-items: center;
         padding: 0;
-        .img-box, .order-img { width: 90px; height: 90px; border-radius: 10px; }
-        .img-box { margin-right: 16px; }
-        .title-text, .price-text { font-size: 16px; line-height: 1.5; }
-        .spec-text, .total-text { font-size: 14px; line-height: 1.4; }
-        .line-meta { margin-top: 6px; gap: 10px; }
+        .img-box,
+        .order-img {
+          width: 90px;
+          height: 90px;
+          border-radius: 10px;
+        }
+        .img-box {
+          margin-right: 16px;
+        }
+        .title-text,
+        .price-text {
+          font-size: 16px;
+          line-height: 1.5;
+        }
+        .spec-text,
+        .total-text {
+          font-size: 14px;
+          line-height: 1.4;
+        }
+        .line-meta {
+          margin-top: 6px;
+          gap: 10px;
+        }
       }
     }
   }

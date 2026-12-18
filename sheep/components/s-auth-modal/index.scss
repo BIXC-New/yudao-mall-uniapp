@@ -6,7 +6,8 @@
     gap: 8px;
     align-items: stretch;
   }
-  .head-title, .head-title-active {
+  .head-title,
+  .head-title-active {
     flex: 1;
     min-width: 0;
     min-height: 44px;
@@ -30,7 +31,10 @@
   }
 }
 
-.code-btn-start, .forgot-btn, .type-btn, .login-btn-start {
+.code-btn-start,
+.forgot-btn,
+.type-btn,
+.login-btn-start {
   max-width: 100%;
   min-height: 44px;
   box-sizing: border-box;
@@ -41,7 +45,9 @@
   font-size: var(--auth-support-size, 14px);
   color: var(--shop-accent-text, var(--ui-TC));
   border-radius: 12px;
-  &[disabled] { opacity: .6; }
+  &[disabled] {
+    opacity: 0.6;
+  }
 }
 .forgot-btn {
   width: fit-content;
@@ -68,7 +74,9 @@
     line-height: 1.25;
   }
 }
-.type-btn { margin: 8px auto; }
+.type-btn {
+  margin: 8px auto;
+}
 .login-btn-start {
   width: 100%;
   font-size: 16px;

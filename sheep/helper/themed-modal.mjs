@@ -1,5 +1,5 @@
-// A page-local host keeps modal content inside that page's current theme and prevents
-// background pages from showing the same confirmation.
+// 弹框挂载在所属页面内，既能继承当前主题，
+// 也可避免后台页面重复弹出同一确认框。
 const hosts = new Map();
 
 export function activeModalPage() {
@@ -9,17 +9,25 @@ export function activeModalPage() {
 }
 
 export function registerModalHost(page, host, isVisible) {
-  if (page == null) return () => {};
+  if (page == null) {
+    return () => {};
+  }
   const entry = { host, isVisible };
   hosts.set(page, entry);
-  return () => { if (hosts.get(page) === entry) hosts.delete(page); };
+  return () => {
+    if (hosts.get(page) === entry) {
+      hosts.delete(page);
+    }
+  };
 }
 
 function activeHost() {
   const current = hosts.get(activeModalPage());
-  if (current && (!current.isVisible || current.isVisible())) return current.host;
-  // Browser history can reactivate an existing view without restoring Uni's page-stack ID.
-  // Never use a hidden or ambiguous host, even when there are multiple instances of one route.
+  if (current && (!current.isVisible || current.isVisible())) {
+    return current.host;
+  }
+  // 浏览器返回可能恢复现有视图，但不会恢复 Uni 的页面栈标识。
+  // 同一路由存在多个页面实例时，也不能选用隐藏或归属不明确的弹框容器。
   const candidates = [...hosts.values()].filter((entry) => entry.isVisible?.());
   return candidates.length === 1 ? candidates[0].host : undefined;
 }
@@ -30,8 +38,10 @@ export function isActiveModalHost(host) {
 
 export function showThemedModal(options) {
   const host = activeHost();
-  // Some startup/service messages may precede mounting a page layout.
-  if (!host) return uni.showModal(options);
+  // 启动阶段或服务消息可能早于页面布局挂载。
+  if (!host) {
+    return uni.showModal(options);
+  }
   host(options);
 }
 
@@ -39,14 +49,21 @@ export function createModalQueue(show) {
   let active;
   const waiting = [];
   function advance() {
-    if (active || !waiting.length) return;
+    if (active || !waiting.length) {
+      return;
+    }
     active = waiting.shift();
     show(active);
   }
   return {
-    enqueue(options) { waiting.push(options); advance(); },
+    enqueue(options) {
+      waiting.push(options);
+      advance();
+    },
     finish(confirm) {
-      if (!active) return;
+      if (!active) {
+        return;
+      }
       const task = active;
       active = null;
       show(null);
@@ -54,7 +71,9 @@ export function createModalQueue(show) {
       try {
         task.success?.(result);
         task.complete?.(result);
-      } finally { advance(); }
+      } finally {
+        advance();
+      }
     },
     abandon() {
       const tasks = active ? [active, ...waiting] : [...waiting];

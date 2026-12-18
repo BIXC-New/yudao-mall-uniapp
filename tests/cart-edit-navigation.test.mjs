@@ -4,14 +4,18 @@ import test from 'node:test';
 import { runInNewContext } from 'node:vm';
 
 const source = readFileSync(new URL('../pages/index/cart.vue', import.meta.url), 'utf8');
-const handlers = source.slice(source.indexOf('  function productUrl('), source.indexOf('  const state = reactive('));
+const handlers = source.slice(
+  source.indexOf('  function productUrl('),
+  source.indexOf('  const state = reactive('),
+);
 const item = { spu: { id: 42, status: 1, stock: 0 } };
 
 function setup(editMode) {
   const state = { editMode };
   const trail = [];
   const fn = runInNewContext(handlers + '\n({ productUrl, openCartProduct, followProductLink })', {
-    state, sheep: { $router: { go: (url) => trail.push(url) } },
+    state,
+    sheep: { $router: { go: (url) => trail.push(url) } },
   });
   return { state, trail, ...fn };
 }
@@ -21,7 +25,16 @@ test('edit mode removes image/title links and blocks stale clicks until editing 
   assert.equal(cart.productUrl(item), '');
   cart.openCartProduct(item);
   let prevented = false;
-  cart.followProductLink({ button: 0, ctrlKey: true, preventDefault() { prevented = true; } }, item);
+  cart.followProductLink(
+    {
+      button: 0,
+      ctrlKey: true,
+      preventDefault() {
+        prevented = true;
+      },
+    },
+    item,
+  );
   assert.equal(prevented, true);
   assert.deepEqual(cart.trail, []);
   assert.match(source, /v-if="productUrl\(item\)" #product-image/);
@@ -37,7 +50,13 @@ test('edit mode removes image/title links and blocks stale clicks until editing 
 test('browse mode permits normal navigation and modifier-clicks, including published sold-out goods', () => {
   const cart = setup(false);
   let prevented = false;
-  const event = { button: 0, ctrlKey: true, preventDefault() { prevented = true; } };
+  const event = {
+    button: 0,
+    ctrlKey: true,
+    preventDefault() {
+      prevented = true;
+    },
+  };
   cart.followProductLink(event, item);
   assert.equal(prevented, false);
   assert.deepEqual(cart.trail, []);
