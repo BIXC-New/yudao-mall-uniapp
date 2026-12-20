@@ -1,13 +1,13 @@
 <!-- 装修组件容器 -->
 <template>
-  <view :style="[elStyles, elBackground]"><slot /></view>
+  <view v-show="visible" :style="[elStyles, elBackground]"><slot /></view>
 </template>
 
 <script setup>
   /**
    * 容器组件 - 装修组件的样式容器
    */
-  import { computed, provide, unref } from 'vue';
+  import { computed, provide, ref } from 'vue';
   import sheep from '@/sheep';
 
   const props = defineProps({
@@ -15,6 +15,12 @@
       type: Object,
       default() {},
     },
+  });
+
+  // 动态装修区块可以连同外框一并隐藏，撤下活动后不会剩下间距或背景条。
+  const visible = ref(true);
+  provide('setDiyBlockVisible', (show) => {
+    visible.value = show;
   });
 
   // 组件样式

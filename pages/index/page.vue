@@ -20,7 +20,15 @@
       :key="index"
       :styles="item.property.style"
     >
-      <s-block-item :type="item.id" :data="item.property" :styles="item.property.style" />
+      <s-block-item
+        :type="item.id"
+        :data="item.property"
+        :styles="item.property.style"
+        :page-key="activePageKey"
+        :activity-id="selectedActivityId"
+        :refresh-key="activityRevision"
+        :page-active="pageActive"
+      />
     </s-block>
     </template>
   </s-layout>
@@ -32,7 +40,7 @@
   import { getLocale, t, waitForMallLocale } from '@/sheep/i18n';
   import { decoratePage } from '@/sheep/i18n/decoration';
   import { themePage } from '@/sheep/theme';
-  import { onLoad, onPageScroll } from '@dcloudio/uni-app';
+  import { onHide, onLoad, onPageScroll, onShow } from '@dcloudio/uni-app';
   import { prepareStorefront } from '@/sheep/request';
   import { storefrontFailed, storefrontShareBase } from '@/sheep/helper/storefront';
   import {
@@ -46,6 +54,16 @@
   const status = ref('loading');
   const activePageKey = ref('');
   const activeAppKey = ref('');
+  const selectedActivityId = ref(null);
+  const activityRevision = ref(0);
+  const pageActive = ref(true);
+  onShow(() => {
+    pageActive.value = true;
+    activityRevision.value++;
+  });
+  onHide(() => {
+    pageActive.value = false;
+  });
   const shareInfo = computed(() => {
     if (!activeAppKey.value || status.value !== 'ready' || !activePageKey.value) {
       return false;
@@ -127,6 +145,7 @@
       state.page = property?.page;
       activeAppKey.value = params.appKey || '';
       activePageKey.value = pageKey;
+      selectedActivityId.value = options.activityId ?? null;
       status.value = 'ready';
     } catch {
       status.value = 'error';

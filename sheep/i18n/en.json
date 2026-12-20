@@ -918,5 +918,18 @@
   "无法获取支付方式": "Could not load payment methods",
   "当前没有可用支付方式": "No payment method is available",
   "钱包余额不足": "Insufficient wallet balance",
-  "选填": "Optional"
+  "选填": "Optional",
+  "查看{activity}": "View {activity}",
+  "查看活动": "View offer",
+  "限首次购买，活动商品任选一件，每人限一次。": "First purchase only. Choose one item, once per shopper.",
+  "选购{product}": "Choose {product}",
+  "选购": "Choose",
+  "活动暂时加载不出来": "Could not load this offer",
+  "活动已结束或暂无可选商品": "This offer ended or has no items available",
+  "活动或商品已变更，请重新选择": "This offer changed. Please choose again.",
+  "新人任选": "First-purchase offer",
+  "新人任选券": "First-purchase coupon",
+  "新人活动仅限单独选购一件商品，不可叠加其他优惠": "Choose one item for this first-purchase offer. Other discounts cannot be combined.",
+  "新人资格已使用，或已有待付款的新人活动订单": "You have already used this offer or have a first-purchase order awaiting payment.",
+  "当前商城的活动或商品已变更，请重新选择": "This shop’s offer or item changed. Please choose again."
 }

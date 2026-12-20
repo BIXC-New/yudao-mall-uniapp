@@ -38,6 +38,8 @@ export function checkoutRequestKey(payload) {
     payload.remark || '',
     deliveryType === 2 ? payload.receiverName || '' : '',
     deliveryType === 2 ? payload.receiverMobile || '' : '',
+    // 不改变旧订单指纹；同一 SKU 的不同活动意向不能沿用普通单的重试编号。
+    ...(payload.newcomerActivityId != null ? [{ newcomerActivityId: String(payload.newcomerActivityId) }] : []),
   ]);
 }
 

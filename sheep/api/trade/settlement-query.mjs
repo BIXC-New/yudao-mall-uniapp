@@ -8,6 +8,7 @@ const optionalIds = [
   'combinationActivityId',
   'combinationHeadId',
   'seckillActivityId',
+  'newcomerActivityId',
   'bargainRecordId',
   'pointActivityId',
 ];

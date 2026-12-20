@@ -35,6 +35,8 @@ const catalogReads = new Set([
   '/product/comment/page',
   '/trade/order/settlement-product',
   '/promotion/activity/list-by-spu-id',
+  '/promotion/discount-activity/newcomer-home',
+  '/promotion/discount-activity/newcomer-page',
   '/promotion/reward-activity/get',
   '/promotion/coupon-template/list',
   '/promotion/coupon-template/list-by-ids',

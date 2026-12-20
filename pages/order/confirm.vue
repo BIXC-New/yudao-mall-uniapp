@@ -124,7 +124,7 @@
         </view>
         <view
           class="order-item ss-flex ss-col-center ss-row-between"
-          v-if="state.orderInfo.type === 0 || state.orderPayload.pointActivityId"
+          v-if="!state.orderPayload.newcomerActivityId && (state.orderInfo.type === 0 || state.orderPayload.pointActivityId)"
         >
           <view class="item-title">{{ t('积分抵扣') }}</view>
           <view class="ss-flex ss-col-center">
@@ -198,7 +198,7 @@
         <!-- 优惠劵：只有 type = 0 普通订单（非拼团、秒杀、砍价），才可以使用优惠劵 -->
         <view
           class="order-item ss-flex ss-col-center ss-row-between"
-          v-if="state.orderInfo.type === 0"
+          v-if="state.orderInfo.type === 0 && !state.orderPayload.newcomerActivityId"
         >
           <view class="item-title">{{ t('优惠券') }}</view>
           <button
@@ -211,6 +211,13 @@
             </text>
             <text class="_icon-forward item-icon" />
           </button>
+        </view>
+        <view
+          v-if="state.orderPayload.newcomerActivityId && state.quotePrice?.couponPrice > 0"
+          class="order-item ss-flex ss-col-center ss-row-between"
+        >
+          <text class="item-title">{{ t('新人任选券') }}</text>
+          <text class="item-value price-emphasis">-￥{{ fen2yuan(state.quotePrice.couponPrice) }}</text>
         </view>
         <view
           v-if="state.quotePrice?.pointPrice > 0"
@@ -329,6 +336,7 @@
   import { computed, reactive, ref, watch } from 'vue';
   import User from '@/sheep/api/member/user';
   import { checkoutRequests } from '@/sheep/helper/checkout-request.mjs';
+  import { validCampaignOrder } from '@/sheep/helper/newcomer-activity.mjs';
   import { quoteBreakdown } from '@/sheep/helper/money.mjs';
   import { getTenantId } from '@/sheep/request';
   import { storefront as registeredStorefront } from '@/sheep/helper/storefront';
@@ -611,6 +619,7 @@
       combinationActivityId: state.orderPayload.combinationActivityId,
       combinationHeadId: state.orderPayload.combinationHeadId,
       seckillActivityId: state.orderPayload.seckillActivityId,
+      newcomerActivityId: state.orderPayload.newcomerActivityId,
       bargainRecordId: state.orderPayload.bargainRecordId,
       pointActivityId: state.orderPayload.pointActivityId,
     };
@@ -723,6 +732,7 @@
         combinationActivityId: state.orderPayload.combinationActivityId,
         combinationHeadId: state.orderPayload.combinationHeadId,
         seckillActivityId: state.orderPayload.seckillActivityId,
+        newcomerActivityId: state.orderPayload.newcomerActivityId,
         bargainRecordId: state.orderPayload.bargainRecordId,
         pointActivityId: state.orderPayload.pointActivityId,
       }, { quiet: true }).catch(() => null);
@@ -778,12 +788,18 @@
   });
 
   onLoad(async (options) => {
-    if (!options.data) {
+    let payload;
+    try {
+      payload = JSON.parse(options.data);
+    } catch {
+      // 无效的结算链接不能转入普通下单流程。
+    }
+    if (!validCampaignOrder(payload)) {
       sheep.$helper.toast(t('参数不正确，请检查！'));
       state.loading = false;
       return;
     }
-    state.orderPayload = JSON.parse(options.data);
+    state.orderPayload = payload;
     await verify();
   });
 

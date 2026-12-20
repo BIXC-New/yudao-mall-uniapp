@@ -101,6 +101,7 @@
             :type="item.id"
             :data="item.property || {}"
             :styles="item.property?.style || {}"
+            :refresh-key="activityRevision"
             catalog-fallback
             @catalog-status="setCatalogStatus(index, $event)"
           />
@@ -202,6 +203,7 @@
     const components = template.value.components;
     return Array.isArray(components) ? components.filter((item) => item?.id) : [];
   });
+  const activityRevision = ref(0);
   const catalogRevision = ref(0);
   const catalogStatus = ref({});
   const productBlocks = computed(() =>
@@ -362,6 +364,7 @@
   });
 
   onShow(async () => {
+    activityRevision.value++;
     // #ifdef APP-PLUS
     // ios首次授权网络，需要重新加载一次应用初始化
     // 可能需要考虑上uni.onNetworkStatusChange，uni.offNetworkStatusChange组合拳以及主动主动唤起权限申请
@@ -376,6 +379,7 @@
   });
 
   async function refreshHome() {
+    activityRevision.value++;
     if (storefrontFailed.value && !canRetryStorefront.value) {
       return;
     }

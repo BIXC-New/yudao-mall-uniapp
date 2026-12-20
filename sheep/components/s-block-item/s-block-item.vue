@@ -46,6 +46,15 @@
       @catalog-status="$emit('catalog-status', $event)"
     />
 
+    <!-- 营销组件：根据当前应用的已发布活动显示首页入口或独立页商品。 -->
+    <s-discount-activity
+      v-if="type === 'PromotionDiscountActivity'"
+      :data="data"
+      :page-key="pageKey"
+      :activity-id="activityId"
+      :refresh-key="refreshKey"
+      :page-active="pageActive"
+    />
     <!-- 营销组件：拼团 -->
     <s-groupon-block v-if="type === 'PromotionCombination'" :data="data" :styles="styles" />
     <!-- 营销组件：秒杀 -->
@@ -77,6 +86,10 @@
   defineEmits(['catalog-status']);
   const props = defineProps({
     catalogFallback: Boolean,
+    pageKey: { type: String, default: '' },
+    activityId: { type: [Number, String], default: null },
+    refreshKey: { type: Number, default: 0 },
+    pageActive: { type: Boolean, default: true },
     type: {
       type: String,
       default: '',

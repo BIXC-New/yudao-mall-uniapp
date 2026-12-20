@@ -99,6 +99,10 @@ export const PromotionActivityTypeEnum = {
     type: 4,
     name: '积分商城',
   },
+  NEWCOMER: {
+    type: 5,
+    name: '新人任选',
+  },
 };
 /** 配送方式枚举 */
 export const DeliveryTypeEnum = {

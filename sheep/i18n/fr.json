@@ -321,5 +321,20 @@
   "无法获取支付方式": "Impossible de charger les moyens de paiement",
   "当前没有可用支付方式": "Aucun moyen de paiement disponible",
   "钱包余额不足": "Solde du portefeuille insuffisant",
-  "选填": "Facultatif"
+  "选填": "Facultatif",
+  "查看{activity}": "Voir {activity}",
+  "查看活动": "Voir l’offre",
+  "限首次购买，活动商品任选一件，每人限一次。": "Première commande uniquement. Un seul article de l’offre par personne.",
+  "选购{product}": "Choisir {product}",
+  "选购": "Choisir",
+  "已售罄": "Épuisé",
+  "原价": "Prix habituel",
+  "活动暂时加载不出来": "Impossible de charger cette offre",
+  "活动已结束或暂无可选商品": "Cette offre est terminée ou aucun article n’est disponible",
+  "活动或商品已变更，请重新选择": "Cette offre a changé. Veuillez choisir à nouveau.",
+  "新人任选": "Offre de première commande",
+  "新人任选券": "Bon de première commande",
+  "新人活动仅限单独选购一件商品，不可叠加其他优惠": "Choisissez un seul article pour cette offre de première commande. Elle ne se cumule pas avec d’autres réductions.",
+  "新人资格已使用，或已有待付款的新人活动订单": "Vous avez déjà utilisé cette offre ou une commande de première offre est en attente de paiement.",
+  "当前商城的活动或商品已变更，请重新选择": "L’offre ou l’article de cette boutique a changé. Veuillez choisir à nouveau."
 }
