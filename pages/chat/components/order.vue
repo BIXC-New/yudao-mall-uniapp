@@ -11,7 +11,7 @@
       <s-goods-item
         :img="item.picUrl"
         :title="item.spuName"
-        :skuText="item.properties.map((property) => property.valueName).join(' ')"
+        :skuText="(item.properties || []).map((property) => property.valueName).join(' ')"
         :price="item.price"
         :num="item.count"
       />

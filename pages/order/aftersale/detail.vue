@@ -128,7 +128,7 @@
         </button>
         <button
           class="ss-reset-button contcat-btn btn"
-          @tap="sheep.$router.go('/pages/chat/index')"
+          @tap="sheep.$router.go('/pages/chat/index', state.info.orderId ? { orderId: state.info.orderId } : {})"
         >
           {{ t('联系客服') }}
         </button>

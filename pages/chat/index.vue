@@ -7,15 +7,20 @@
     <!--  覆盖头部导航栏背景颜色  -->
     <view class="page-bg" :style="{ height: sys_navBar + 'px' }"></view>
     <!--  聊天区域  -->
-    <MessageList ref="messageListRef">
+    <MessageList ref="messageListRef" :has-draft="!!chat.card">
       <template #bottom>
+        <context-card
+          v-if="chat.card"
+          :card="chat.card"
+          :sending="chat.sendingCard"
+          @send="sendDraft"
+        />
         <message-input
           v-model="chat.msg"
           @on-tools="onTools"
           @send-message="onSendMessage"
-          :auto-focus="false"
-          :show-char-count="true"
-          :max-length="500"
+          :tools-mode="chat.toolsMode"
+          :sending="chat.sendingText"
         ></message-input>
       </template>
     </MessageList>
@@ -32,9 +37,8 @@
         v-model="chat.msg"
         @on-tools="onTools"
         @send-message="onSendMessage"
-        :auto-focus="false"
-        :show-char-count="true"
-        :max-length="500"
+        :tools-mode="chat.toolsMode"
+        :sending="chat.sendingText"
       ></message-input>
     </tools-popup>
     <!--  商品订单选择  -->
@@ -50,7 +54,13 @@
 <script setup>
   import { t } from '@/sheep/i18n';
   import MessageList from '@/pages/chat/components/messageList.vue';
-  import { reactive, ref, toRefs } from 'vue';
+  import { reactive, ref, toRefs, watch } from 'vue';
+  import { onLoad, onShow, onUnload } from '@dcloudio/uni-app';
+  import ContextCard from './components/contextCard.vue';
+  import { cardFromRoute, cardReference, createCardComposer } from './util/card-context.mjs';
+  import { privateSession } from '@/sheep/helper/private-session.mjs';
+  import SpuApi from '@/sheep/api/product/spu';
+  import OrderApi from '@/sheep/api/trade/order';
   import sheep from '@/sheep';
   import ToolsPopup from '@/pages/chat/components/toolsPopup.vue';
   import MessageInput from '@/pages/chat/components/messageInput.vue';
@@ -68,6 +78,9 @@
 
   const chat = reactive({
     msg: '',
+    card: null,
+    sendingCard: false,
+    sendingText: false,
     scrollInto: '',
     showTools: false,
     toolsMode: '',
@@ -75,22 +88,61 @@
     selectMode: '',
   });
 
-  // 发送消息
-  async function onSendMessage() {
-    if (!chat.msg) return;
-    try {
-      const data = {
-        contentType: KeFuMessageContentTypeEnum.TEXT,
-        content: JSON.stringify({ text: chat.msg }),
-      };
-      await KeFuApi.sendKefuMessage(data);
-      chat.msg = '';
-    } finally {
-      chat.showTools = false;
+  const messageListRef = ref();
+  const session = privateSession();
+  const stamp = session.epoch();
+  const tenant = session.tenant();
+  const valid = () => !!session.token() && session.tenant() === tenant && session.valid(stamp);
+  const composer = createCardComposer(chat, {
+    valid,
+    types: KeFuMessageContentTypeEnum,
+    fetch: (ref) =>
+      ref.kind === 'goods'
+        ? SpuApi.getSpuListByIds([ref.id])
+        : OrderApi.getOrderDetail(ref.id, false, true),
+    send: KeFuApi.sendKefuMessage,
+  });
+
+  onLoad((query) => composer.load(cardFromRoute(query)));
+  onShow(() => {
+    if (!valid()) {
+      composer.clear();
     }
+  });
+  watch(() => sheep.$store('user').isLogin, (loggedIn) => {
+    if (!loggedIn) {
+      composer.clear();
+    }
+  });
+  onUnload(composer.clear);
+
+  async function sendDraft() {
+    if (!chat.card || !(await composer.submit(chat.card))) {
+      return;
+    }
+    await messageListRef.value?.refreshMessageList();
   }
 
-  const messageListRef = ref();
+  // 发送消息
+  async function onSendMessage() {
+    const text = chat.msg;
+    if (!text.trim() || chat.sendingText || !valid()) {
+      return;
+    }
+    chat.sendingText = true;
+    try {
+      const result = await KeFuApi.sendKefuMessage({
+        contentType: KeFuMessageContentTypeEnum.TEXT,
+        content: JSON.stringify({ text }),
+      });
+      if (result?.code === 0 && chat.msg === text) {
+        chat.msg = '';
+        handleToolsClose();
+      }
+    } finally {
+      chat.sendingText = false;
+    }
+  }
 
   //======================= 聊天工具相关 start =======================
 
@@ -134,40 +186,31 @@
   }
 
   async function onSelect({ type, data }) {
-    let msg;
-    switch (type) {
-      case 'image':
-        const res = await FileApi.uploadFile(data.tempFiles[0].path);
-        if (!res?.data) {
-          return;
-        }
-        msg = {
-          contentType: KeFuMessageContentTypeEnum.IMAGE,
-          content: JSON.stringify({ picUrl: res.data }),
-        };
-        break;
-      case 'goods':
-        msg = {
-          contentType: KeFuMessageContentTypeEnum.PRODUCT,
-          content: JSON.stringify(data),
-        };
-        break;
-      case 'order':
-        msg = {
-          contentType: KeFuMessageContentTypeEnum.ORDER,
-          content: JSON.stringify(data),
-        };
-        break;
+    if (type === 'goods' || type === 'order') {
+      // 浏览记录的 id 不是商品 id；手动选择与快捷卡片共用同一条发送路径。
+      const ref = cardReference(type, type === 'goods' ? data?.spuId : data?.id);
+      if (!(await composer.submit(ref))) {
+        return;
+      }
+    } else if (type === 'image') {
+      const res = await FileApi.uploadFile(data.tempFiles[0].path);
+      if (!res?.data || !valid()) {
+        return;
+      }
+      const result = await KeFuApi.sendKefuMessage({
+        contentType: KeFuMessageContentTypeEnum.IMAGE,
+        content: JSON.stringify({ picUrl: res.data }),
+      });
+      if (result?.code !== 0) {
+        return;
+      }
+    } else {
+      return;
     }
-    if (msg) {
-      // 发送消息
-      // scrollBottom();
-      await KeFuApi.sendKefuMessage(msg);
-      await messageListRef.value.refreshMessageList();
-      chat.showTools = false;
-      chat.showSelect = false;
-      chat.selectMode = '';
-    }
+    chat.showTools = false;
+    chat.showSelect = false;
+    chat.selectMode = '';
+    await messageListRef.value?.refreshMessageList();
   }
 
   //======================= 聊天工具相关 end =======================
@@ -184,7 +227,7 @@
       // 2.2 消息类型：KEFU_MESSAGE_TYPE
       if (type === WebSocketMessageTypeConstants.KEFU_MESSAGE_TYPE) {
         // 刷新消息列表
-        await messageListRef.value.refreshMessageList(jsonParse(data.content));
+        await messageListRef.value?.refreshMessageList(jsonParse(data.content));
         return;
       }
       // 2.3 消息类型：KEFU_MESSAGE_ADMIN_READ

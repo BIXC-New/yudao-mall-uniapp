@@ -159,6 +159,13 @@
 
           <!-- #ifdef H5 -->
           <view v-if="storefront" class="web-buy-actions buy-box">
+            <button
+              class="ss-reset-button web-service-btn"
+              hover-class="product-press"
+              @tap="sheep.$router.go('/pages/chat/index', { spuId: state.goodsInfo.id })"
+            >
+              <text class="cicon-headset" aria-hidden="true" /> {{ t('联系客服') }}
+            </button>
             <template v-if="state.goodsInfo.stock > 0">
               <button class="ss-reset-button add-btn" hover-class="product-press" @tap="onCartAction">
                 {{ t(inCart ? '去结算' : '加入购物车') }}
@@ -988,6 +995,11 @@
         font-size: 16px;
         border-radius: 10px;
         padding: 12px;
+      }
+      .web-buy-actions .web-service-btn {
+        color: var(--shop-accent-text);
+        background: var(--ui-BG);
+        border: 1px solid var(--ui-Line);
       }
       .web-buy-actions button:not([disabled]):hover,
       .product-option:hover {

@@ -1,13 +1,18 @@
 <template>
   <view class="send-wrap ss-flex">
-    <view class="left ss-flex ss-flex-1">
-      <optimize-input
-        class="ss-flex-1 ss-p-l-22"
-        :inputBorder="false"
-        :clearable="false"
+    <view class="left ss-flex ss-flex-1" :class="{ 'is-focused': focused }">
+      <input
         v-model="message"
+        class="chat-input"
+        :maxlength="500"
         :placeholder="t('请输入你要咨询的问题')"
-      ></optimize-input>
+        :aria-label="t('请输入你要咨询的问题')"
+        placeholder-class="chat-placeholder"
+        confirm-type="send"
+        @focus="focused = true"
+        @blur="focused = false"
+        @confirm="sendMessage"
+      />
     </view>
     <text class="sicon-basic bq" @tap.stop="onTools('emoji')"></text>
     <text
@@ -31,8 +36,7 @@
 
 <script setup>
   import { t } from '@/sheep/i18n';
-  import { computed, ref, onUnmounted } from 'vue';
-  import OptimizeInput from '@/pages/chat/components/optimize-input.vue';
+  import { computed, ref } from 'vue';
   /**
    * 消息发送组件
    */
@@ -42,6 +46,7 @@
       type: String,
       default: '',
     },
+    sending: { type: Boolean, default: false },
     // 工具模式
     toolsMode: {
       type: String,
@@ -49,15 +54,16 @@
     },
   });
   const emits = defineEmits(['update:modelValue', 'onTools', 'sendMessage']);
+  const focused = ref(false);
+  const isDisabled = computed(() => !props.modelValue.trim());
   const message = computed({
     get() {
       return props.modelValue;
     },
     set(newValue) {
-      emits(`update:modelValue`, newValue);
-    }
+      emits('update:modelValue', newValue);
+    },
   });
-
 
   // 打开工具菜单
   function onTools(mode) {
@@ -66,7 +72,9 @@
 
   // 发送消息
   function sendMessage() {
-    emits('sendMessage');
+    if (!isDisabled.value && !props.sending) {
+      emits('sendMessage');
+    }
   }
 </script>
 
@@ -83,9 +91,36 @@
       background: var(--ui-BG-1);
       box-shadow: inset 0 0 0 1px var(--ui-Line);
 
+      &.is-focused,
       &:focus-within {
         box-shadow: inset 0 0 0 1px var(--shop-accent-text, var(--ui-BG-Main));
       }
+    }
+
+    .chat-input {
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      box-sizing: border-box;
+      padding: 0 22rpx;
+      font: inherit;
+      color: var(--ui-TC);
+      background: transparent;
+      border: 0;
+      outline: 0;
+      box-shadow: none;
+
+      /* H5 的键盘焦点统一绘制在外层，不再给原生 input 绘制第二圈。 */
+      :deep(input) {
+        border: 0;
+        outline: 0;
+        box-shadow: none;
+        background: transparent;
+      }
+    }
+
+    :deep(.chat-placeholder) {
+      color: var(--ui-TC-2);
     }
 
     .bq,

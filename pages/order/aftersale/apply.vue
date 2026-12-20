@@ -97,7 +97,7 @@
     <su-fixed bottom placeholder>
       <view class="foot-wrap">
         <view class="foot_box ss-flex ss-col-center ss-row-between ss-p-x-30">
-          <button class="ss-reset-button contcat-btn" @tap="sheep.$router.go('/pages/chat/index')">
+          <button class="ss-reset-button contcat-btn" @tap="sheep.$router.go('/pages/chat/index', state.orderId ? { orderId: state.orderId } : {})">
             {{ t('联系客服') }}
           </button>
           <button

@@ -54,6 +54,7 @@
   import { formatDate } from '@/sheep/helper/utils';
   import sheep from '@/sheep';
 
+  const props = defineProps({ hasDraft: { type: Boolean, default: false } });
   const { safeAreaInsets } = sheep.$platform.device;
   const safeAreaInsetsBottom = safeAreaInsets.bottom + 'px'; // 底部安全区域
   const messageList = ref([]); // 消息列表
@@ -75,7 +76,8 @@
 
   // 计算聊天窗口高度
   const chatScrollHeight = computed(() => {
-    const baseHeight = 'calc(100vh - 150px - ' + safeAreaInsetsBottom + ')';
+    const draftHeight = props.hasDraft ? 64 : 0;
+    const baseHeight = `calc(100vh - 150px - ${safeAreaInsetsBottom} - ${draftHeight}px)`;
     if (keyboardHeight.value > 0) {
       // 键盘弹起状态，减去键盘高度
       return `calc(${baseHeight} - ${keyboardHeight.value}px)`;
@@ -151,6 +153,9 @@
   const refreshMessageList = async (message = undefined) => {
     if (typeof message !== 'undefined') {
       // 追加数据到列表开头（因为是倒置的，所以新消息在顶部/列表开头）
+      if (message?.id == null || messageList.value.some((row) => String(row.id) === String(message.id))) {
+        return;
+      }
       messageList.value.unshift(message);
       showNewMessageTip.value = true;
     } else {

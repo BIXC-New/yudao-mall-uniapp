@@ -121,7 +121,7 @@
 
   const onChat = () => {
     sheep.$router.go('/pages/chat/index', {
-      id: props.modelValue.id,
+      spuId: props.modelValue.id,
     });
   };
 </script>
