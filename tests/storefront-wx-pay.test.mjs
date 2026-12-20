@@ -23,7 +23,7 @@ const signed = (value = config) => ({
 });
 const channelResponse = {
   code: 0,
-  data: { channelCodes: ['wx_lite', 'wx_lite', 'wallet', 'mock', 'wx_pub'] },
+  data: { scoped: true, channelCodes: ['wx_lite', 'wx_lite', 'wallet', 'mock', 'wx_pub'] },
 };
 
 test('only a registered WeChat mini program can offer its scoped WeChat method', () => {
@@ -40,7 +40,7 @@ test('only a registered WeChat mini program can offer its scoped WeChat method',
     [],
   );
   assert.deepEqual(
-    storefrontPaymentChannels({ code: 0, data: { channelCodes: ['wx_lite'] } }, 'goods', platform),
+    storefrontPaymentChannels({ code: 0, data: { scoped: true, channelCodes: ['wx_lite'] } }, 'goods', platform),
     ['wx_lite'],
   );
 });

@@ -155,7 +155,9 @@
           <!-- #ifdef H5 -->
           <view v-if="storefront" class="web-buy-actions buy-box">
             <template v-if="state.goodsInfo.stock > 0">
-              <button class="ss-reset-button add-btn" hover-class="product-press" @tap="openSku('cart')">{{ t('加入购物车') }}</button>
+              <button class="ss-reset-button add-btn" hover-class="product-press" @tap="onCartAction">
+                {{ t(inCart ? '去结算' : '加入购物车') }}
+              </button>
               <button class="ss-reset-button buy-btn" hover-class="product-press" @tap="openSku('buy')">{{ t('立即购买') }}</button>
             </template>
             <button v-else class="ss-reset-button disabled-btn" disabled>{{ t('已售罄') }}</button>
@@ -168,6 +170,8 @@
             :show="state.showSelectSku"
             :intent="state.purchaseIntent"
             :busy="state.adding"
+            :in-cart="inCart"
+            @go-cart="goToCart"
             @addCart="onAddCart"
             @buy="onBuy"
             @change="onSkuChange"
@@ -194,9 +198,9 @@
             <button
               class="ss-reset-button add-btn"
               hover-class="product-press"
-              @tap="openSku('cart')"
+              @tap="onCartAction"
             >
-              {{ t('加入购物车') }}
+              {{ t(inCart ? '去结算' : '加入购物车') }}
             </button>
             <button
               class="ss-reset-button buy-btn"
@@ -226,7 +230,7 @@
 <script setup>
   import { localizeServerMessage, t } from '@/sheep/i18n';
   import { reactive, computed, ref, onUnmounted, watch } from 'vue';
-  import { onLoad, onPageScroll } from '@dcloudio/uni-app';
+  import { onLoad, onPageScroll, onShow } from '@dcloudio/uni-app';
   import sheep from '@/sheep';
   import { previewLocalDelivery } from '@/sheep/api/trade/delivery';
   import CouponApi from '@/sheep/api/promotion/coupon';
@@ -263,7 +267,11 @@
     timeTxtwidth: '16rpx',
     isDay: true,
   };
+  const cart = sheep.$store('cart');
   const isLogin = computed(() => sheep.$store('user').isLogin);
+  const inCart = computed(
+    () => isLogin.value && cart.containsProduct(state.goodsInfo?.id, state.selectedSku.id),
+  );
   const activeOffer = computed(() =>
     state.selectedSku.id ? state.selectedSku : state.settlementSku,
   );
@@ -363,6 +371,19 @@
     state.showSelectSku = true;
   }
 
+  function goToCart() {
+    state.showSelectSku = false;
+    sheep.$router.go('/pages/index/cart');
+  }
+
+  function onCartAction() {
+    if (inCart.value) {
+      goToCart();
+    } else {
+      openSku('cart');
+    }
+  }
+
   function onSkuChange(sku) {
     state.selectedSku = sku;
   }
@@ -373,7 +394,7 @@
     }
     state.adding = true;
     try {
-      const added = await sheep.$store('cart').add(sku);
+      const added = await cart.add(sku, state.goodsInfo.id);
       if (added) {
         state.showSelectSku = false;
       }
@@ -543,6 +564,12 @@
   }
 
   onWebLocaleRefresh(() => state.goodsId && loadProduct(Boolean(state.goodsInfo?.id)));
+
+  onShow(() => {
+    if (isLogin.value) {
+      void cart.getList().catch(() => {});
+    }
+  });
 
   onLoad((options) => {
     if (!options.id) {

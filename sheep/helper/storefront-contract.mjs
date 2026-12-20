@@ -1,3 +1,5 @@
+import { paymentPolicy, scopedSubmitAllowed } from './storefront-payment.mjs';
+
 export const BOOTSTRAP = '/promotion/mall-storefront/bootstrap';
 export const APP_PAGE = '/promotion/mall-storefront/page';
 export const pageKeyValid = (value) =>
@@ -72,31 +74,15 @@ export function registeredRequestAllowed(url, data) {
     return false;
   }
   if (/^\/pay\/order\/submit(?:\?|$)/.test(url)) {
-    if (data?.channelCode === 'wallet') {
-      return Object.keys(data).every((key) => ['id', 'channelCode'].includes(key));
-    }
-    return (
-      data?.channelCode === 'wx_lite' &&
-      !!data.id &&
-      typeof data.weixinCode === 'string' &&
-      !!data.weixinCode.trim() &&
-      Object.keys(data).every((key) => ['id', 'channelCode', 'weixinCode'].includes(key))
-    );
+    return scopedSubmitAllowed(data);
   }
   return true;
 }
 
 // 仅展示前后端都已支持完整支付流程的渠道。
-export function storefrontPaymentChannels(response, orderType, platform) {
-  if (orderType === 'recharge' || response?.code !== 0) {
-    return [];
-  }
-  const channels = response.data?.channelCodes;
-  if (!Array.isArray(channels)) {
-    return [];
-  }
-  const supported = platform === 'WechatMiniProgram' ? ['wx_lite', 'wallet'] : ['wallet'];
-  return supported.filter((channel) => channels.includes(channel));
+export function storefrontPaymentChannels(response, orderType, platform, desktop = false) {
+  const policy = paymentPolicy(response, platform, desktop);
+  return orderType !== 'recharge' && policy?.scoped ? policy.channelCodes : [];
 }
 
 export function storefrontShareUrl(link, query, appKey) {

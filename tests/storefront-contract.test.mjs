@@ -46,7 +46,7 @@ test('no old template, social or unconfirmed payment route is usable by a regist
   assert.ok(registeredRequestAllowed('/promotion/mall-storefront/page'));
   assert.ok(registeredRequestAllowed('/member/auth/sms-login'));
   assert.ok(registeredRequestAllowed('/member/auth/login'));
-  assert.ok(registeredRequestAllowed('/pay/order/submit', { channelCode: 'wallet' }));
+  assert.ok(registeredRequestAllowed('/pay/order/submit', { id: 63, channelCode: 'wallet' }));
   assert.equal(registeredRequestAllowed('/pay/order/submit', { channelCode: 'wx_lite' }), false);
 });
 
@@ -79,23 +79,23 @@ test('registered checkout only offers supported channels from the current order 
   const { storefrontPaymentChannels } = await import('../sheep/helper/storefront-contract.mjs');
   assert.deepEqual(
     storefrontPaymentChannels(
-      { code: 0, data: { channelCodes: ['wx_lite', 'wallet', 'wallet', 'mock'] } },
+      { code: 0, data: { scoped: true, channelCodes: ['wx_lite', 'wallet', 'wallet', 'mock'] } },
       'goods',
     ),
     ['wallet'],
   );
   for (const response of [
     null,
-    { code: 403, data: { channelCodes: ['wallet'] } },
-    { code: 0, data: { channelCodes: ['wx_lite'] } },
+    { code: 403, data: { scoped: true, channelCodes: ['wallet'] } },
+    { code: 0, data: { scoped: true, channelCodes: ['wx_lite'] } },
     { code: 0, data: ['wallet'] },
-    { code: 0, data: { channelCodes: 'wallet' } },
-    { code: 0, data: { channelCodes: [] } },
+    { code: 0, data: { scoped: true, channelCodes: 'wallet' } },
+    { code: 0, data: { scoped: true, channelCodes: [] } },
   ]) {
     assert.deepEqual(storefrontPaymentChannels(response, 'goods'), []);
   }
   assert.deepEqual(
-    storefrontPaymentChannels({ code: 0, data: { channelCodes: ['wallet'] } }, 'recharge'),
+    storefrontPaymentChannels({ code: 0, data: { scoped: true, channelCodes: ['wallet'] } }, 'recharge'),
     [],
   );
 });

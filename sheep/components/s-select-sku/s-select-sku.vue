@@ -91,8 +91,8 @@
           :disabled="!canConfirm || busy"
           :loading="busy"
           hover-class="sku-sheet__press"
-          @tap="confirm('addCart')"
-          >{{ t('加入购物车') }}</button
+          @tap="confirm(cartAction)"
+          >{{ t(cartAction === 'go-cart' ? '去结算' : '加入购物车') }}</button
         >
         <button
           v-if="intent !== 'cart'"
@@ -128,13 +128,15 @@
     show: Boolean,
     intent: { type: String, default: 'choose' },
     busy: Boolean,
+    inCart: Boolean,
   });
-  const emits = defineEmits(['change', 'addCart', 'buy', 'close']);
+  const emits = defineEmits(['change', 'addCart', 'go-cart', 'buy', 'close']);
   const selection = ref({});
   const quantity = ref(1);
   const groups = computed(() => convertProductPropertyList(props.goodsInfo.skus || []));
   const available = computed(() => stockSkus(props.goodsInfo.skus));
   const selectedSku = computed(() => pickedSku(available.value, selection.value, groups.value));
+  const cartAction = computed(() => (selectedSku.value && props.inCart ? 'go-cart' : 'addCart'));
   const imageUrl = computed(() => {
     const src = selectedSku.value?.picUrl || props.goodsInfo.picUrl;
     return src ? sheep.$url.cdn(src) : '';

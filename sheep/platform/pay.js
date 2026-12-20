@@ -2,6 +2,7 @@ import { showThemedModal } from '@/sheep/helper/themed-modal.mjs';
 import { currentStorefrontLocator, storefront, storefrontFailed } from '@/sheep/helper/storefront';
 import { getAccessToken, prepareStorefront } from '@/sheep/request';
 import { payStorefrontWeixin } from '@/sheep/helper/storefront-wx-pay.mjs';
+import { payStorefrontAlipay, paymentTitle, supportedChannels } from '@/sheep/helper/storefront-payment.mjs';
 import { t } from '@/sheep/i18n';
 import sheep from '@/sheep';
 import { isWebStorefront } from '@/sheep/helper/use-web-storefront';
@@ -22,7 +23,8 @@ import PayOrderApi from '@/sheep/api/pay/order';
  */
 
 export default class SheepPay {
-  constructor(payment, orderType, id) {
+  constructor(payment, orderType, id, scoped = false) {
+    this.scoped = scoped;
     this.payment = payment;
     this.id = id;
     this.orderType = orderType;
@@ -34,7 +36,8 @@ export default class SheepPay {
     if (storefrontFailed.value) {
       return this.payResult('fail');
     }
-    if (storefront.value) {
+    this.scoped ||= !!storefront.value;
+    if (this.scoped) {
       if (this.orderType === 'recharge') {
         return this.payResult('fail');
       }
@@ -42,10 +45,14 @@ export default class SheepPay {
         return this.walletPay();
       }
       // #ifdef MP-WEIXIN
-      if (this.payment === 'wechat' && sheep.$platform.name === 'WechatMiniProgram') {
+      if (this.payment === 'wx_lite' && sheep.$platform.name === 'WechatMiniProgram') {
         return this.storefrontWeixinPay();
       }
       // #endif
+      if (supportedChannels(sheep.$platform.name, isPaymentDesktop()).includes(this.payment) &&
+          this.payment.startsWith('alipay_')) {
+        return this.storefrontAlipay();
+      }
       return this.payResult('fail');
     }
     const payAction = {
@@ -80,14 +87,14 @@ export default class SheepPay {
 
   // 预支付
   async prepay(channel, returnUrl, displayMode) {
-    if (storefront.value && (channel !== 'wallet' || this.orderType === 'recharge')) {
+    if (this.scoped && (channel !== 'wallet' || this.orderType === 'recharge')) {
       this.payResult('fail');
       return {};
     }
     const data = {
       id: this.id,
       channelCode: channel,
-      ...(!storefront.value && { channelExtras: {} }),
+      ...(!this.scoped && { channelExtras: {} }),
       ...(returnUrl && { returnUrl }),
       ...(displayMode && { displayMode }),
     };
@@ -180,6 +187,26 @@ export default class SheepPay {
   }
 
   // #endif
+
+  async storefrontAlipay() {
+    const app = storefront.value;
+    const token = getAccessToken();
+    const result = await payStorefrontAlipay({
+      id: this.id,
+      channel: this.payment,
+      isCurrent: () => !!token && token === getAccessToken() && app === storefront.value && !storefrontFailed.value,
+      submit: PayOrderApi.submitOrder,
+      // #ifdef H5
+      openWeb: (url) => window.location.assign(url),
+      // #endif
+      // #ifdef APP-PLUS
+      invoke: (options) => uni.requestPayment(options),
+      // #endif
+    });
+    if (result !== 'redirect') {
+      return this.payResult(result);
+    }
+  }
 
   // #ifdef MP-WEIXIN
   async storefrontWeixinPay() {
@@ -321,7 +348,17 @@ export default class SheepPay {
   }
 }
 
-export function getPayMethods(channels) {
+// 网页版和 HBuilderX 原生 H5 均依据当前视口选择支付宝网页产品。
+export function isPaymentDesktop() {
+  // #ifdef H5
+  return typeof window !== 'undefined' && window.matchMedia?.('(min-width: 920px)').matches === true;
+  // #endif
+  // #ifndef H5
+  return false;
+  // #endif
+}
+
+export function getPayMethods(channels, scoped = !!storefront.value) {
   const payMethods = [
     {
       icon: '/static/img/shop/pay/wechat.png',
@@ -355,15 +392,15 @@ export function getPayMethods(channels) {
     },
   ];
   const platform = sheep.$platform.name;
-  if (storefront.value) {
-    const methods = [];
-    if (platform === 'WechatMiniProgram' && channels.includes('wx_lite')) {
-      methods.push(payMethods[0]);
-    }
-    if (channels.includes('wallet')) {
-      methods.push(payMethods[2]);
-    }
-    return methods.map((item) => ({ ...item, disabled: false }));
+  if (scoped) {
+    return supportedChannels(platform, isPaymentDesktop())
+      .filter((code) => channels.includes(code))
+      .map((code) => ({
+        icon: payMethods[code === 'wallet' ? 2 : code === 'wx_lite' ? 0 : 1].icon,
+        title: t(paymentTitle(code)),
+        value: code,
+        disabled: false,
+      }));
   }
 
   // 1. 处理【微信支付】

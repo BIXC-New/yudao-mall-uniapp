@@ -17,7 +17,7 @@
         <view class="pay-title ss-p-l-30 ss-m-y-30">{{ t('选择支付方式') }}</view>
         <view
           v-if="
-            (storefront || registeredStorefront) &&
+            (state.scoped || state.methodError || storefront || registeredStorefront) &&
             state.payStatus === 1 &&
             !state.loadingMethods &&
             !state.payMethods.length
@@ -25,16 +25,21 @@
           class="ss-p-30"
           >{{
             t(
-              state.insufficientBalance
+              state.methodError
+                ? '无法获取支付方式'
+                : state.insufficientBalance
                 ? '余额不足，订单已保留'
-                : registeredStorefront
+                : state.scoped || registeredStorefront
                 ? '暂无可用支付方式，订单已保留'
                 : '网页暂无可用支付方式，订单已保留',
             )
           }}</view
         >
+        <button v-if="state.methodError" class="ss-reset-button retry-methods" @tap="setPayMethods">
+          {{ t('重新加载') }}
+        </button>
         <radio-group @change="onTapPay">
-          <label class="pay-type-item" v-for="item in state.payMethods" :key="item.title">
+          <label class="pay-type-item" v-for="item in state.payMethods" :key="item.value">
             <view
               class="pay-item ss-flex ss-col-center ss-row-between ss-p-x-30 border-bottom"
               :class="{ 'disabled-pay-item': item.disabled }"
@@ -101,17 +106,17 @@
   import sheep from '@/sheep';
   import { fen2yuan, useDurationTime } from '@/sheep/hooks/useGoods';
   import { prepareStorefront } from '@/sheep/request';
-  import { storefrontPaymentChannels } from '@/sheep/helper/storefront-contract.mjs';
+  import { paymentPolicy } from '@/sheep/helper/storefront-payment.mjs';
   import OrderApi from '@/sheep/api/trade/order';
   import PayOrderApi from '@/sheep/api/pay/order';
   import PayWalletApi from '@/sheep/api/pay/wallet';
   import PayChannelApi from '@/sheep/api/pay/channel';
-  import { getPayMethods, goPayResult } from '@/sheep/platform/pay';
-  import { isWebStorefront, onWebLocaleRefresh } from '@/sheep/helper/use-web-storefront';
+  import { getPayMethods, goPayResult, isPaymentDesktop } from '@/sheep/platform/pay';
+  import { isWebStorefront, onPaymentViewportChange, onWebLocaleRefresh } from '@/sheep/helper/use-web-storefront';
   const storefront = isWebStorefront();
 
   const userWallet = computed(() =>
-    registeredStorefront.value ? state.wallet : sheep.$store('user').userWallet,
+    state.scoped ? state.wallet || {} : sheep.$store('user').userWallet,
   );
 
   // 检测支付环境
@@ -125,6 +130,8 @@
     loadingMethods: false,
     insufficientBalance: false,
     wallet: null,
+    scoped: false,
+    methodError: false,
   });
 
   const canPay = computed(
@@ -162,7 +169,7 @@
         if (!confirmed) return;
       }
       if (
-        registeredStorefront.value &&
+        state.scoped &&
         (methodRevision !== methodsRequest ||
           state.payStatus !== 1 ||
           useDurationTime(state.orderInfo.expireTime).ms <= 0 ||
@@ -170,7 +177,7 @@
       ) {
         return;
       }
-      await sheep.$platform.pay(payment, state.orderType, state.orderInfo.id).completion;
+      await sheep.$platform.pay(payment, state.orderType, state.orderInfo.id, state.scoped).completion;
     } finally {
       state.paying = false;
     }
@@ -245,25 +252,40 @@
       state.payStatus = -2;
       return;
     }
-    const scoped = !!registeredStorefront.value;
-    if (scoped) {
-      state.insufficientBalance = false;
-      state.wallet = null;
-      state.payMethods = [];
-      state.payment = '';
-    }
-    const response = await (scoped
-      ? OrderApi.getStorefrontPaymentChannels(id)
-      : PayChannelApi.getEnableChannelCodeList(state.orderInfo.appId)
-    ).catch(() => null);
+    const previous = state.payment;
+    state.methodError = false;
+    state.insufficientBalance = false;
+    state.wallet = null;
+    state.payMethods = [];
+    state.payment = '';
+    const response = await OrderApi.getStorefrontPaymentChannels(id).catch(() => null);
     if (revision !== methodsRequest) {
       return;
     }
-    let channels = scoped
-      ? storefrontPaymentChannels(response, state.orderType, sheep.$platform.name)
-      : Array.isArray(response?.data)
-      ? response.data
-      : [];
+    const policy = paymentPolicy(
+      response, sheep.$platform.name, isPaymentDesktop(), !!registeredStorefront.value,
+    );
+    if (!policy) {
+      state.methodError = true;
+      state.loadingMethods = false;
+      return;
+    }
+    const { scoped } = policy;
+    state.scoped = scoped;
+    let channels = state.orderType === 'recharge' ? [] : policy.channelCodes;
+    if (!scoped) {
+      // 只有服务端确认该会员的原支付单未绑定商城应用时，才使用旧支付应用列表。
+      const legacy = await PayChannelApi.getEnableChannelCodeList(state.orderInfo.appId).catch(() => null);
+      if (revision !== methodsRequest) {
+        return;
+      }
+      if (legacy?.code !== 0 || !Array.isArray(legacy.data)) {
+        state.methodError = true;
+        state.loadingMethods = false;
+        return;
+      }
+      channels = legacy.data;
+    }
     if (scoped && channels.includes('wallet')) {
       // 重新查询当前订单的可用余额，不沿用上一会话的余额或初始零值。
       const wallet = await PayWalletApi.getPayWallet().catch(() => null);
@@ -285,18 +307,20 @@
     if (state.payStatus !== 1 || state.orderInfo.id !== id || storefrontFailed.value) {
       return;
     }
-    if (!scoped && response?.code !== 0) {
-      return;
-    }
     if (!scoped) {
       sheep.$store('user').getWallet();
     }
-    state.payMethods = getPayMethods(channels);
-    state.payment = state.payMethods.some((item) => !item.disabled && item.value === state.payment)
-      ? state.payment
+    state.payMethods = getPayMethods(channels, scoped);
+    state.payment = state.payMethods.some((item) => !item.disabled && item.value === previous)
+      ? previous
       : state.payMethods.find((item) => item.value && !item.disabled)?.value || '';
   }
 
+  onPaymentViewportChange(() => {
+    if (state.payStatus === 1 && !state.paying) {
+      setPayMethods();
+    }
+  });
   onWebLocaleRefresh(() => state.payStatus === 1 && setPayMethods());
 
   onUnload(() => {
@@ -322,6 +346,10 @@
 </script>
 
 <style lang="scss" scoped>
+  .retry-methods {
+    min-height: 44px;
+    color: var(--shop-accent-text, var(--ui-BG-Main));
+  }
   .pay-icon {
     width: 36rpx;
     height: 36rpx;

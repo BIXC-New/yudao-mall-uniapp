@@ -66,21 +66,17 @@
         :num="item.count"
         marginBottom="10"
       />
-      <view class="order-item ss-flex ss-col-center ss-row-between ss-p-x-20 bg-white ss-r-10">
-        <view class="item-title">{{ t('订单备注') }}</view>
-        <view class="ss-flex ss-col-center">
-          <input
-            v-if="storefront" v-model="state.orderPayload.remark"
-            class="web-checkout-remark" maxlength="20"
-            :aria-label="t('订单备注')" :placeholder="t('建议留言前先与商家沟通')"
-          />
-          <uni-easyinput
-            v-else
-            maxlength="20"
-            :placeholder="t('建议留言前先与商家沟通')"
+      <view class="order-item checkout-note ss-p-x-20 bg-white ss-r-10">
+        <text class="item-title checkout-note__label">{{ t('订单备注') }}</text>
+        <view class="checkout-note__field">
+          <textarea
             v-model="state.orderPayload.remark"
-            :inputBorder="false"
-            :clearable="false"
+            class="checkout-note__input"
+            placeholder-class="checkout-note__placeholder"
+            :maxlength="20"
+            auto-height
+            :aria-label="t('订单备注')"
+            :placeholder="t('选填')"
           />
         </view>
       </view>
@@ -249,10 +245,35 @@
       </view>
     </view>
 
+    <view
+      v-if="state.orderInfo.price.payPrice > 0 && (state.paymentPolicy?.scoped || state.paymentError)"
+      class="checkout-payment"
+    >
+      <view class="checkout-payment__title">{{ t('选择支付方式') }}</view>
+      <radio-group v-if="paymentChoice.codes.length" @change="selectPayment">
+        <label v-for="code in paymentChoice.codes" :key="code" class="checkout-payment__row">
+          <text>{{ t(paymentTitle(code)) }}</text>
+          <radio
+            :value="code"
+            :checked="paymentChoice.code === code"
+            :disabled="state.submitting || state.submitted"
+            color="var(--shop-accent-text, var(--ui-BG-Main))"
+          />
+        </label>
+      </radio-group>
+      <template v-else>
+        <text>{{ t(paymentErrorText) }}</text>
+        <button
+          class="ss-reset-button checkout-payment__retry"
+          :disabled="state.submitting || state.submitted"
+          @tap="loadPaymentPolicy"
+        >{{ t('重新加载') }}</button>
+      </template>
+    </view>
     <!-- #ifdef H5 -->
     <view v-if="storefront" class="web-checkout-actions">
       <button class="ss-reset-button web-submit" @tap="onConfirm"
-        :disabled="state.loading || state.submitting || state.submitted || !state.quoteReady || webNeedsAddress">{{ t('提交订单') }}</button>
+        :disabled="state.loading || state.submitting || state.submitted || !state.quoteReady || !paymentChoice.ready || webNeedsAddress">{{ t('提交订单') }}</button>
       <view v-if="webNeedsAddress" class="web-checkout-hint">{{ t('请选择收货地址') }}</view>
     </view>
     <!-- #endif -->
@@ -285,7 +306,7 @@
         <button
           class="ss-reset-button ui-BG-Main-Gradient ss-r-40 submit-btn ui-Shadow-Main"
           @tap="onConfirm"
-          :disabled="state.loading || state.submitting || state.submitted || !state.quoteReady || (storefront && webNeedsAddress)"
+          :disabled="state.loading || state.submitting || state.submitted || !state.quoteReady || !paymentChoice.ready || (storefront && webNeedsAddress)"
         >
           {{ t('提交订单') }}
         </button>
@@ -301,9 +322,13 @@
   import User from '@/sheep/api/member/user';
   import { checkoutRequests } from '@/sheep/helper/checkout-request.mjs';
   import { getTenantId } from '@/sheep/request';
+  import { storefront as registeredStorefront } from '@/sheep/helper/storefront';
+  import { paymentPolicy, paymentTitle, checkoutChoice } from '@/sheep/helper/storefront-payment.mjs';
+  import { isPaymentDesktop } from '@/sheep/platform/pay';
+  import PayWalletApi from '@/sheep/api/pay/wallet';
   import { ageResult } from '@/sheep/helper/age-policy.mjs';
   import { onLoad, onUnload } from '@dcloudio/uni-app';
-  import { isWebStorefront, onWebLocaleRefresh } from '@/sheep/helper/use-web-storefront';
+  import { isWebStorefront, onPaymentViewportChange, onWebLocaleRefresh } from '@/sheep/helper/use-web-storefront';
   import AddressSelection from '@/pages/order/addressSelection.vue';
   import sheep from '@/sheep';
   import OrderApi from '@/sheep/api/trade/order';
@@ -317,6 +342,10 @@
     submitting: false,
     submitted: false,
     quoteReady: false,
+    paymentPolicy: null,
+    paymentError: false,
+    selectedChannel: '',
+    walletBalance: null,
     orderInfo: {
       items: [], // 商品项列表
       price: {}, // 价格信息
@@ -326,6 +355,61 @@
     showDiscount: false, // 是否展示营销活动
     // ========== 积分 ==========
     pointStatus: false, //是否使用积分
+  });
+
+  const paymentChoice = computed(() => checkoutChoice(
+    state.paymentPolicy,
+    state.walletBalance,
+    state.orderInfo.price.payPrice,
+    state.selectedChannel,
+  ));
+  const paymentErrorText = computed(() => {
+    if (state.paymentError) {
+      return '无法获取支付方式';
+    }
+    return state.paymentPolicy?.channelCodes.includes('wallet') &&
+      Number.isSafeInteger(state.walletBalance) && state.walletBalance < state.orderInfo.price.payPrice
+      ? '钱包余额不足'
+      : '当前没有可用支付方式';
+  });
+  const PAYMENT_CHANNEL_UNAVAILABLE = 1011000099;
+  let policyRequest = 0;
+  // 响应异常不等于未绑定；即使从默认首页进入，也必须由服务端决定支付范围。
+  async function loadPaymentPolicy() {
+    const revision = ++policyRequest;
+    state.paymentError = false;
+    const response = await OrderApi.getStorefrontPaymentChannels().catch(() => null);
+    if (disposed || revision !== policyRequest) {
+      return;
+    }
+    const policy = paymentPolicy(
+      response, sheep.$platform.name, isPaymentDesktop(), !!registeredStorefront.value,
+    );
+    let balance = null;
+    if (policy?.channelCodes.includes('wallet')) {
+      const wallet = await PayWalletApi.getPayWallet().catch(() => null);
+      if (disposed || revision !== policyRequest) {
+        return;
+      }
+      balance = wallet?.code === 0 ? wallet.data?.balance : null;
+    }
+    state.walletBalance = balance;
+    state.paymentPolicy = policy;
+    state.paymentError = !policy;
+    if (!policy?.channelCodes.includes(state.selectedChannel)) {
+      state.selectedChannel = '';
+    }
+  }
+  function selectPayment(event) {
+    const code = event.detail.value;
+    if (!state.submitting && !state.submitted && paymentChoice.value.codes.includes(code)) {
+      state.selectedChannel = code;
+    }
+  }
+  watch(() => paymentChoice.value.codes, (codes) => {
+    if (state.selectedChannel && !codes.includes(state.selectedChannel)) {
+      state.selectedChannel = '';
+    }
   });
 
   const addressState = ref({
@@ -396,7 +480,7 @@
         token && token === uni.getStorageSync('token') ? ageResult(result) : { status: 'ERROR' };
       // 超时后只刷新报价，不自动重提订单。
       if (decision.value.status === 'VERIFIED') {
-        await initializeQuote();
+        await Promise.all([initializeQuote(), loadPaymentPolicy()]);
       }
     } finally {
       checking.value = false;
@@ -420,6 +504,7 @@
     if (
       decision.value.status !== 'VERIFIED' ||
       !state.quoteReady ||
+      !paymentChoice.value.ready ||
       state.loading ||
       state.submitting ||
       state.submitted
@@ -464,6 +549,7 @@
   async function createOrder() {
     const payload = {
       items: state.orderPayload.items,
+      ...(paymentChoice.value.code && { paymentChannelCode: paymentChoice.value.code }),
       couponId: state.orderPayload.couponId,
       remark: state.orderPayload.remark,
       expectedLocalDeliveryFee: addressState.value.deliveryType === DeliveryTypeEnum.LOCAL.type
@@ -488,13 +574,19 @@
       sheep.$helper.toast(t('请重新登录'));
       return;
     }
-    const request = checkoutRequests.claim(`${getTenantId()}:${memberId}`, payload, memberId);
+    // 不同商城应用独立重试；仅换支付意向不生成第二笔可能重复的订单。
+    const key = registeredStorefront.value?.appKey;
+    const scope = `${getTenantId()}:${memberId}${key ? ':' + key : ''}`;
+    const request = checkoutRequests.claim(scope, payload, memberId);
     const response = await OrderApi.createOrder({ ...payload, clientRequestId: request.id });
     const { code, data } = response || {};
     if (expired(code)) {
       return;
     }
     if (code !== 0) {
+      if (code === PAYMENT_CHANNEL_UNAVAILABLE) {
+        await loadPaymentPolicy();
+      }
       if (addressState.value.deliveryType === DeliveryTypeEnum.LOCAL.type) await getOrderInfo();
       return;
     }
@@ -570,6 +662,11 @@
         addressState.value.deliveryType,
       ) && !addressState.value.addressInfo?.id,
   );
+  onPaymentViewportChange(() => {
+    if (initialized && !disposed && !state.submitting && !state.submitted) {
+      loadPaymentPolicy();
+    }
+  });
   onWebLocaleRefresh(() => initialized && getOrderInfo());
 
   onLoad(async (options) => {
@@ -611,6 +708,89 @@
 </script>
 
 <style lang="scss" scoped>
+  .checkout-note {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-block: 6px;
+    min-width: 0;
+    .checkout-note__label {
+      flex: 0 0 auto;
+      max-width: 40%;
+      font-size: 15px;
+      line-height: 22px;
+      overflow-wrap: anywhere;
+    }
+  }
+  .checkout-note__field {
+    display: flex;
+    flex: 1 1 0;
+    align-items: center;
+    min-width: 0;
+    min-height: 44px;
+    padding: 6px 10px;
+    box-sizing: border-box;
+    border-radius: 8px;
+    border: 1px solid var(--ui-Line);
+    background: var(--ui-BG-2);
+    &:focus-within {
+      border-color: var(--shop-accent-text, var(--ui-BG-Main));
+    }
+  }
+  .checkout-note__input {
+    width: 100%;
+    min-width: 0;
+    min-height: 22px;
+    padding: 0;
+    border: 0;
+    color: var(--ui-TC);
+    background: transparent;
+    font-family: inherit;
+    font-size: 15px;
+    line-height: 22px;
+    word-break: break-word;
+    :deep(textarea) {
+      box-shadow: none;
+      outline: none;
+      border: 0;
+      font: inherit;
+      line-height: inherit;
+    }
+  }
+  :deep(.checkout-note__placeholder) {
+    color: var(--ui-TC-2);
+    font: inherit;
+    line-height: inherit;
+  }
+  .checkout-payment {
+    margin-bottom: 14rpx;
+    padding: 20rpx;
+    border-radius: var(--lux-radius, 12px);
+    background: var(--ui-BG);
+    color: var(--ui-TC);
+    font-size: 15px;
+    overflow-wrap: anywhere;
+  }
+  .checkout-payment__title {
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+  .checkout-payment__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 44px;
+    border-bottom: 1px solid var(--ui-Line);
+  }
+  .checkout-payment__row:last-child {
+    border-bottom: 0;
+  }
+  .checkout-payment__retry {
+    min-height: 44px;
+    margin: 0;
+    color: var(--shop-accent-text, var(--ui-BG-Main));
+  }
   .purchase-age {
     width: calc(100vw - 40px);
     max-width: 420px;
@@ -835,18 +1015,6 @@
     font-size: 13px;
     color: var(--ui-TC-2);
   }
-  .web-storefront .web-checkout-remark {
-    box-sizing: border-box;
-    border: 1px solid var(--ui-Line);
-    border-radius: 8px;
-    background: var(--ui-BG-2);
-    color: var(--ui-TC);
-    font-size: 14px;
-    height: 40px;
-    width: min(100%, 335px);
-    min-width: 0;
-    padding: 0 9px;
-  }
   @media (min-width: 920px) {
     .web-storefront .web-checkout-mobile-footer {
       display: none;
@@ -1035,12 +1203,7 @@
         .order-item > .ss-flex {
           flex: 1;
         }
-        .web-checkout-remark {
-          width: 100%;
-        }
-        .web-checkout-remark:focus-within {
-          border-color: var(--shop-accent-text);
-        }
+
       }
       .web-checkout-summary {
         padding: 0 20px 20px !important;

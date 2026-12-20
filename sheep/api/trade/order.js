@@ -30,7 +30,7 @@ const OrderApi = {
     request({
       url: '/trade/order/payment-channels',
       method: 'GET',
-      params: { payOrderId },
+      params: payOrderId == null ? {} : { payOrderId },
       custom: { auth: true, showLoading: false, showError: false },
     }),
   // 创建订单

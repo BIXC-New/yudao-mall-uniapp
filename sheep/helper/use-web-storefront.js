@@ -48,3 +48,14 @@ export function useWebDesktop() {
   // #endif
   return desktop;
 }
+
+// 跨越网页支付断点时重新按设备选择支付宝产品，不改动原订单的渠道。
+export function onPaymentViewportChange(refresh) {
+  // #ifdef H5
+  const media = typeof window === 'undefined' ? null : window.matchMedia?.('(min-width: 920px)');
+  if (media?.addEventListener) {
+    media.addEventListener('change', refresh);
+    onUnmounted(() => media.removeEventListener('change', refresh));
+  }
+  // #endif
+}

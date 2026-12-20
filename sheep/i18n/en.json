@@ -906,5 +906,9 @@
   "原手机验证码": "Current phone code",
   "新手机号": "New phone number",
   "新手机验证码": "New phone code",
-  "微信绑定手机号": "Link phone with WeChat"
+  "微信绑定手机号": "Link phone with WeChat",
+  "无法获取支付方式": "Could not load payment methods",
+  "当前没有可用支付方式": "No payment method is available",
+  "钱包余额不足": "Insufficient wallet balance",
+  "选填": "Optional"
 }
