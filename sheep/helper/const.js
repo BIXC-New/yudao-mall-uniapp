@@ -101,7 +101,7 @@ export const PromotionActivityTypeEnum = {
   },
   NEWCOMER: {
     type: 5,
-    name: '新人任选',
+    name: '任选一件',
   },
 };
 /** 配送方式枚举 */

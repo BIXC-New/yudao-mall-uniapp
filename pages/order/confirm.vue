@@ -216,7 +216,7 @@
           v-if="state.orderPayload.newcomerActivityId && state.quotePrice?.couponPrice > 0"
           class="order-item ss-flex ss-col-center ss-row-between"
         >
-          <text class="item-title">{{ t('新人任选券') }}</text>
+          <text class="item-title">{{ t('任选优惠券') }}</text>
           <text class="item-value price-emphasis">-￥{{ fen2yuan(state.quotePrice.couponPrice) }}</text>
         </view>
         <view

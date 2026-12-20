@@ -18,8 +18,9 @@ test('only an explicit authenticated eligibility success can enter checkout', ()
   assert.equal(newcomerSelectionResult({ code: 0, data: true, sessionChanged: true }), 'stale-session');
 });
 
-test('first-purchase ineligibility or a changed activity is not an app navigation', () => {
+test('audience mismatch, consumed eligibility or changed activity never opens checkout', () => {
   assert.equal(newcomerSelectionResult({ code: 1011003009 }), 'ineligible');
+  assert.equal(newcomerSelectionResult({ code: 1013001008 }), 'audience');
   assert.equal(newcomerSelectionResult({ code: 1013001006 }), 'changed');
   assert.equal(newcomerSelectionResult({ code: 1011003010 }), 'changed');
 });

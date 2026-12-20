@@ -192,7 +192,7 @@
 <script setup>
   import { useWebDesktop } from '@/sheep/helper/use-web-storefront';
   import { t } from '@/sheep/i18n';
-  import { reactive, ref } from 'vue';
+  import { reactive, ref, watch } from 'vue';
   import { onLoad, onReachBottom } from '@dcloudio/uni-app';
   import sheep from '@/sheep';
   const desktop = useWebDesktop();
@@ -202,6 +202,8 @@
   import SpuApi from '@/sheep/api/product/spu';
   import OrderApi from '@/sheep/api/trade/order';
   import { appendSettlementProduct } from '@/sheep/hooks/useGoods';
+  import { usePromotionAudience } from '@/sheep/hooks/usePromotionAudience';
+  const { scope: promotionScope, current: isCurrentAudience } = usePromotionAudience();
 
   const storefront = isWebStorefront();
   const sys_navBar = sheep.$platform.navbar;
@@ -295,6 +297,7 @@
 
   // 清空列表
   let requestEpoch = 0;
+  let initialized = false;
   function emptyList() {
     requestEpoch++;
     state.loadStatus = '';
@@ -364,6 +367,7 @@
 
   async function getList() {
     const epoch = requestEpoch;
+    const scope = promotionScope.value;
     const pageNo = state.pagination.pageNo;
     state.loadStatus = 'loading';
     try {
@@ -375,7 +379,7 @@
         categoryId: state.categoryId,
         keyword: state.keyword,
       });
-      if (epoch !== requestEpoch) {
+      if (epoch !== requestEpoch || !isCurrentAudience(scope)) {
         return;
       }
       if (result?.code !== 0 || !Array.isArray(result.data?.list)) {
@@ -385,12 +389,13 @@
       if (data.list.length) {
         const offers = await OrderApi.getSettlementProduct(
           data.list.map((item) => item.id).join(','),
+          scope.sessionEpoch,
         ).catch(() => null);
-        if (offers?.code === 0) {
+        if (isCurrentAudience(scope) && offers?.code === 0) {
           appendSettlementProduct(data.list, offers.data || []);
         }
       }
-      if (epoch !== requestEpoch) {
+      if (epoch !== requestEpoch || !isCurrentAudience(scope)) {
         return;
       }
       state.pagination.list = concat(state.pagination.list, data.list);
@@ -424,7 +429,15 @@
     return getList();
   });
 
+  watch(promotionScope, () => {
+    if (initialized) {
+      emptyList();
+      void getList();
+    }
+  }, { flush: 'sync' });
+
   onLoad((options) => {
+    initialized = true;
     state.categoryId = options.categoryId;
     state.keyword = options.keyword;
     getList(state.currentSort, state.currentOrder);

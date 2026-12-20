@@ -6,6 +6,9 @@ export function newcomerSelectionResult(reply) {
   if (reply?.code === 0 && reply.data === true) {
     return 'eligible';
   }
+  if (reply?.code === 1013001008) {
+    return 'audience';
+  }
   if (reply?.code === 1011003009) {
     return 'ineligible';
   }

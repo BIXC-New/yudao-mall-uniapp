@@ -61,7 +61,7 @@
 </template>
 <script setup>
   import { t } from '@/sheep/i18n';
-  import { reactive } from 'vue';
+  import { reactive, watch } from 'vue';
   import { onLoad, onReachBottom } from '@dcloudio/uni-app';
   import sheep from '@/sheep';
   import { concat } from '@/sheep/helper/lodash';
@@ -69,6 +69,8 @@
   import SpuApi from '@/sheep/api/product/spu';
   import { appendSettlementProduct } from '@/sheep/hooks/useGoods';
   import OrderApi from '@/sheep/api/trade/order';
+  import { usePromotionAudience } from '@/sheep/hooks/usePromotionAudience';
+  const { scope: promotionScope, current: isCurrentAudience } = usePromotionAudience();
 
   const state = reactive({
     activityId: 0, // 获得编号
@@ -86,6 +88,7 @@
   });
 
   // 加载瀑布流
+  let initialized = false;
   let count = 0;
   let leftHeight = 0;
   let rightHeight = 0;
@@ -108,6 +111,7 @@
 
   // 加载商品信息
   async function getList() {
+    const scope = promotionScope.value;
     // 处理拓展参数
     const params = {};
     if (state.activityInfo.productScope === 2) {
@@ -122,16 +126,22 @@
       pageSize: state.pagination.pageSize,
       ...params,
     });
-    if (code !== 0) {
+    if (code !== 0 || !isCurrentAudience(scope)) {
       return;
     }
-    // 拼接结算信息（营销）
-    await OrderApi.getSettlementProduct(data.list.map((item) => item.id).join(',')).then((res) => {
-      if (res.code !== 0) {
+    // 拼接当前会话适用的限时折扣。
+    if (data.list.length) {
+      const res = await OrderApi.getSettlementProduct(
+        data.list.map((item) => item.id).join(','),
+        scope.sessionEpoch,
+      ).catch(() => null);
+      if (!isCurrentAudience(scope)) {
         return;
       }
-      appendSettlementProduct(data.list, res.data);
-    });
+      if (res?.code === 0) {
+        appendSettlementProduct(data.list, res.data);
+      }
+    }
     state.pagination.list = concat(state.pagination.list, data.list);
     state.pagination.total = data.total;
     state.loadStatus = state.pagination.list.length < state.pagination.total ? 'more' : 'noMore';
@@ -160,10 +170,24 @@
     loadMore();
   });
 
+  watch(promotionScope, () => {
+    state.pagination.pageNo = 1;
+    state.pagination.list = [];
+    state.leftGoodsList = [];
+    state.rightGoodsList = [];
+    count = 0;
+    leftHeight = 0;
+    rightHeight = 0;
+    if (initialized) {
+      void getList();
+    }
+  }, { flush: 'sync' });
+
   onLoad(async (options) => {
     state.activityId = options.activityId;
     await getActivity(state.activityId);
-    await getList(state.activityId);
+    initialized = true;
+    await getList();
   });
 </script>
 <style lang="scss" scoped>

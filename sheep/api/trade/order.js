@@ -15,12 +15,13 @@ const OrderApi = {
     });
   },
   // 获得商品结算信息
-  getSettlementProduct: (spuIds) => {
+  getSettlementProduct: (spuIds, sessionEpoch) => {
     return request({
       url: '/trade/order/settlement-product',
       method: 'GET',
       params: { spuIds },
       custom: {
+        sessionEpoch,
         showLoading: false,
         showError: false,
       },

@@ -338,5 +338,13 @@
   "新人资格已使用，或已有待付款的新人活动订单": "Vous avez déjà utilisé cette offre ou une commande de première offre est en attente de paiement.",
   "当前商城的活动或商品已变更，请重新选择": "L’offre ou l’article de cette boutique a changé. Veuillez choisir à nouveau.",
   "暂不可参与": "Offre indisponible",
-  "知道了": "Compris"
+  "知道了": "Compris",
+  "活动商品任选一件，每人限一次。": "Une seule fois par personne, pour un article de l’offre.",
+  "活动至{time}": "Offre valable jusqu’au {time}",
+  "查看{product}": "Voir {product}",
+  "任选一件": "Un article au choix",
+  "任选优惠券": "Bon pour un article au choix",
+  "活动仅限单独选购一件商品，不可叠加其他优惠": "Choisissez un seul article. Cette offre ne se cumule pas avec d’autres réductions.",
+  "已使用任选资格，或已有待付款的任选活动订单": "L’offre a déjà été utilisée ou une commande de l’offre est en attente de paiement.",
+  "当前账号不适用此活动": "Cette offre n’est pas disponible pour votre compte."
 }

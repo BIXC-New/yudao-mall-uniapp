@@ -35,7 +35,8 @@ export function validCampaign(data, pageKey, activityId) {
     !pageKeyValid(data.landingPageKey) ||
     typeof data.name !== 'string' ||
     !data.name.trim() ||
-    !isQuoteCents(data.fixedPrice) ||
+    typeof data.newcomerEnabled !== 'boolean' ||
+    (data.newcomerEnabled ? !isQuoteCents(data.fixedPrice) : data.fixedPrice != null) ||
     (pageKey && pageKey !== data.landingPageKey) ||
     (activityId != null && String(activityId) !== String(data.id)) ||
     !Array.isArray(data.products)
@@ -50,7 +51,7 @@ export function validCampaign(data, pageKey, activityId) {
       typeof item.name !== 'string' ||
       !item.name.trim() ||
       !isQuoteCents(item.price) ||
-      item.price !== data.fixedPrice ||
+      (data.newcomerEnabled && item.price !== data.fixedPrice) ||
       !Number.isSafeInteger(item.stock) ||
       item.stock < 0 ||
       keys.has(String(item.skuId))
@@ -98,7 +99,7 @@ export function campaignPageRoute(campaign, appKey) {
 // 不传报价、优惠金额或优惠券编号。结算和建单均由后端复核资格、金额、运费及库存。
 export function campaignCheckout(campaign, skuId) {
   const item = campaign?.products.find((product) => String(product.skuId) === String(skuId));
-  if (!activityIdValid(campaign?.id) || !item || item.stock < 1) {
+  if (campaign?.newcomerEnabled !== true || !activityIdValid(campaign.id) || !item || item.stock < 1) {
     return null;
   }
   return { newcomerActivityId: campaign.id, items: [{ skuId: item.skuId, count: 1 }] };

@@ -26,6 +26,7 @@ const source = {
   name: '本周新客礼',
   landingPageKey: 'welcome',
   fixedPrice: 100,
+  newcomerEnabled: true,
   products: [sku(109, 8), sku(110, 8), sku(112), sku(113), sku(114), sku(115)],
 };
 
@@ -51,7 +52,7 @@ test('新客首页读后端活动；首页同款去重，独立页保留每个 S
     appKey: 'tenant-shop',
   });
   assert.equal(
-    isCatalogRead('/promotion/discount-activity/newcomer-page?pageKey=welcome', 'GET'),
+    isCatalogRead('/promotion/discount-activity/activity-page?pageKey=welcome', 'GET'),
     true,
   );
 });
@@ -86,6 +87,19 @@ test('只买所点的一件 SKU，报价和订单指纹区分活动，不提交�
     checkoutRequestKey({ ...intent, newcomerActivityId: 8 }),
   );
   assert.notEqual(checkoutRequestKey(intent), checkoutRequestKey({ items: intent.items }));
+});
+
+test('普通折扣使用每个 SKU 的活动价，不进入任选结算；未知活动模式不展示', () => {
+  const standard = {
+    ...source,
+    fixedPrice: null,
+    newcomerEnabled: false,
+    products: [{ ...sku(109), price: 1837 }, { ...sku(110), price: 932 }],
+  };
+  assert.deepEqual(validCampaign(standard).products.map((item) => item.price), [1837, 932]);
+  assert.equal(campaignCheckout(standard, 109), null);
+  assert.equal(validCampaign({ ...standard, fixedPrice: 100 }), null);
+  assert.equal(validCampaign({ ...source, newcomerEnabled: 'false' }), null);
 });
 
 test('仅活动区块保留最少左右留白，不覆盖运营已配的边距或其他区块样式', () => {

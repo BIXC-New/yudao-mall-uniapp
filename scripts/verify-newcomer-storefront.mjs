@@ -30,6 +30,7 @@ const campaign = {
   id: 17,
   name: '本周新人折扣',
   fixedPrice: 100,
+  newcomerEnabled: true,
   landingPageKey: 'try-one',
   products: [
     item(207, 107, '旅行收纳包', 2),
@@ -179,7 +180,7 @@ async function run(width, key, mosaic, locale) {
       data = snapshot(mosaic, width < 500, { withProducts, richTitle });
     else if (endpoint.endsWith('/system/tenant/get-by-website')) data = { id: 1 };
     else if (endpoint.endsWith('/mall-language')) data = locale;
-    else if (endpoint.endsWith('/newcomer-home')) data = active;
+    else if (endpoint.endsWith('/activity-home')) data = active;
     else if (endpoint.endsWith('/mall-storefront/page'))
       data =
         u.searchParams.get('pageKey') === 'try-one'
@@ -202,7 +203,7 @@ async function run(width, key, mosaic, locale) {
                 property: { page: {}, navigationBar, components: [sectionTitle] },
               }
             : null;
-    else if (endpoint.endsWith('/newcomer-page'))
+    else if (endpoint.endsWith('/activity-page'))
       data =
         active &&
         u.searchParams.get('pageKey') === active.landingPageKey &&
@@ -334,7 +335,7 @@ async function run(width, key, mosaic, locale) {
       assert.equal(last, 16);
     }
     await p.screenshot({ path: path.join(out, 'offers-' + width + '.png') });
-    const pub = calls.filter((c) => c.endpoint.includes('/newcomer-'));
+    const pub = calls.filter((c) => c.endpoint.includes('/discount-activity/activity-'));
     assert.ok(pub.length >= 2);
     assert.ok(pub.every((c) => (c.header ?? null) === (key ?? null)));
     if (width === 390) {
@@ -370,10 +371,10 @@ async function run(width, key, mosaic, locale) {
         assert.deepEqual(eligibility[0].params, { activityId: '17', skuId: '209' });
         assert.equal(eligibility[0].authorized, true);
       } else {
-        assert.ok(calls.filter((c) => c.endpoint.endsWith('/newcomer-page')).length >= 2);
+        assert.ok(calls.filter((c) => c.endpoint.endsWith('/activity-page')).length >= 2);
       }
       assert.equal(await p.locator('.checkout-coupon-choice').count(), 0);
-      const coupon = p.locator('.order-item').filter({ hasText: '新人任选券' });
+      const coupon = p.locator('.order-item').filter({ hasText: '任选优惠券' });
       await coupon.waitFor();
       assert.match(await coupon.innerText(), /48.00/);
       assert.match(await p.locator('.checkout-payable').first().innerText(), /7.00/);

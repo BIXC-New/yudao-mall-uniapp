@@ -166,6 +166,8 @@
   import SpuApi from '@/sheep/api/product/spu';
   import OrderApi from '@/sheep/api/trade/order';
   import { appendSettlementProduct } from '@/sheep/hooks/useGoods';
+  import { usePromotionAudience } from '@/sheep/hooks/usePromotionAudience';
+  const { scope: promotionScope, current: isCurrentAudience } = usePromotionAudience();
 
   // 布局类型
   const LayoutTypeEnum = {
@@ -229,7 +231,7 @@
   );
   let requestId = 0;
   onBeforeUnmount(() => { requestId++; });
-  watch([ids, getLocale], async ([spuIds]) => {
+  watch([ids, getLocale, promotionScope], async ([spuIds, locale, scope]) => {
     const request = ++requestId;
     state.goodsList = [];
     loaded.value = false;
@@ -241,7 +243,7 @@
     emit('catalog-status', 'loading');
     try {
       const result = await SpuApi.getSpuListByIds(spuIds);
-      if (request !== requestId) {
+      if (request !== requestId || !isCurrentAudience(scope)) {
         return;
       }
       if (result?.code !== 0 || !Array.isArray(result.data)) {
@@ -252,8 +254,11 @@
       emit('catalog-status', state.goodsList.length ? 'ready' : 'empty');
       if (state.goodsList.length) {
         // 优惠价是附加信息，不阻塞基础商品展示。
-        const offers = await OrderApi.getSettlementProduct(state.goodsList.map((item) => item.id).join(','));
-        if (request === requestId && offers?.code === 0 && Array.isArray(offers.data)) {
+        const offers = await OrderApi.getSettlementProduct(
+          state.goodsList.map((item) => item.id).join(','),
+          scope.sessionEpoch,
+        );
+        if (request === requestId && isCurrentAudience(scope) && offers?.code === 0 && Array.isArray(offers.data)) {
           appendSettlementProduct(state.goodsList, offers.data);
         }
       }

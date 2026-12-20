@@ -35,8 +35,11 @@
       <view class="campaign-hero">
         <view class="hero-copy">
           <text class="hero-title">{{ campaign.name }}</text>
-          <text class="hero-price">¥{{ formatCents(campaign.fixedPrice) }}</text>
-          <text class="hero-rule">{{ t('限首次购买，活动商品任选一件，每人限一次。') }}</text>
+          <template v-if="campaign.newcomerEnabled">
+            <text class="hero-price">¥{{ formatCents(campaign.fixedPrice) }}</text>
+            <text class="hero-rule">{{ t('活动商品任选一件，每人限一次。') }}</text>
+          </template>
+          <text v-else-if="endsAt" class="hero-rule">{{ t('活动至{time}', { time: endsAt }) }}</text>
         </view>
         <view v-if="heroPhoto" class="hero-media">
           <image :src="heroPhoto" mode="aspectFill" @error="onImageError(heroItem)" />
@@ -74,7 +77,7 @@
             :aria-disabled="item.stock < 1 || checking || noticeOpen"
             @tap="choose(item)"
           >
-            {{ t(item.stock > 0 ? '选购' : '已售罄') }}
+            {{ t(item.stock > 0 ? (campaign.newcomerEnabled ? '选购' : '查看商品') : '已售罄') }}
           </button>
         </view>
       </view>
@@ -117,6 +120,8 @@
   import { storefront, storefrontFailed } from '@/sheep/helper/storefront';
   import { showThemedModal } from '@/sheep/helper/themed-modal.mjs';
   import { showAuthModal } from '@/sheep/hooks/useModal';
+  import { usePromotionAudience } from '@/sheep/hooks/usePromotionAudience';
+  import { formatDate } from '@/sheep/helper/utils';
 
   const props = defineProps({
     data: { type: Object, required: true },
@@ -140,11 +145,13 @@
   const badPhotos = ref({});
   const previews = computed(() => campaignPreview(campaign.value, props.data.previewCount));
   const shopper = sheep.$store('user');
+  const { scope: promotionScope, current: isCurrentAudience } = usePromotionAudience();
   const modal = sheep.$store('modal');
   const pending = ref(null);
   const checking = ref(false);
   const noticeOpen = ref(false);
   let revision = 0;
+  let campaignRead = Promise.resolve();
   let selectionRevision = 0;
   let cancelTimer;
   let disposed = false;
@@ -157,19 +164,29 @@
   }
   const heroItem = computed(() => campaign.value?.products.find((item) => photo(item)));
   const heroPhoto = computed(() => photo(heroItem.value));
+  const endsAt = computed(() => {
+    const end = campaign.value?.endTime;
+    return end && !Number.isNaN(new Date(end).valueOf()) ? formatDate(end, 'YYYY-MM-DD HH:mm') : '';
+  });
   function onImageError(item) {
     if (item) {
       badPhotos.value[item.skuId] = item.picUrl;
     }
   }
 
-  async function loadCampaign() {
+  function loadCampaign() {
+    campaignRead = fetchCampaign();
+    return campaignRead;
+  }
+
+  async function fetchCampaign() {
     const serial = ++revision;
+    const scope = promotionScope.value;
     campaign.value = null;
     badPhotos.value = {};
     status.value = 'loading';
     if (
-      storefrontFailed.value ||
+      scope.unavailable || !props.pageActive ||
       (listMode.value &&
         (!pageKeyValid(props.pageKey) ||
           (props.activityId != null && !activityIdValid(props.activityId))))
@@ -179,9 +196,9 @@
     }
     try {
       const reply = listMode.value
-        ? await ActivityApi.getPage(props.pageKey, props.activityId)
-        : await ActivityApi.getHome();
-      if (serial !== revision || disposed) {
+        ? await ActivityApi.getPage(props.pageKey, props.activityId, scope.sessionEpoch)
+        : await ActivityApi.getHome(scope.sessionEpoch);
+      if (serial !== revision || disposed || !isCurrentAudience(scope)) {
         return;
       }
       if (reply?.code !== 0) {
@@ -195,7 +212,7 @@
       );
       status.value = campaign.value ? 'ready' : 'empty';
     } catch {
-      if (serial === revision && !disposed) {
+      if (serial === revision && !disposed && isCurrentAudience(scope)) {
         status.value = 'error';
       }
     }
@@ -206,8 +223,8 @@
       props.pageKey,
       props.activityId,
       props.refreshKey,
-      storefront.value?.appKey,
-      storefrontFailed.value,
+      props.pageActive,
+      promotionScope.value,
       getLocale(),
     ],
     loadCampaign,
@@ -256,7 +273,8 @@
 
   function showSelectionNotice(outcome) {
     const message = {
-      ineligible: '新人资格已使用，或已有待付款的新人活动订单',
+      ineligible: '已使用任选资格，或已有待付款的任选活动订单',
+      audience: '当前账号不适用此活动',
       changed: '活动或商品已变更，请重新选择',
       unavailable: '活动暂时加载不出来',
     }[outcome];
@@ -285,6 +303,16 @@
     checking.value = true;
     let reply;
     try {
+      // 登录后先等待绑定新会话的活动查询，不能沿用游客看到的商品。
+      await campaignRead;
+      if (serial !== selectionRevision || !isCurrentPage(choice) || !session.valid(epoch)) {
+        return;
+      }
+      const payload = campaignCheckout(campaign.value, choice.skuId);
+      if (!payload || String(payload.newcomerActivityId) !== String(choice.activityId)) {
+        showSelectionNotice('changed');
+        return;
+      }
       reply = await ActivityApi.checkEligibility(choice.activityId, choice.skuId, epoch);
     } catch {
       // 请求失败时仍留在活动页；由当前页面给出唯一提示。
@@ -320,13 +348,15 @@
       return;
     }
     showSelectionNotice(outcome);
-    if (outcome === 'changed') {
+    if (outcome === 'changed' || outcome === 'audience') {
       await loadCampaign();
     }
   }
 
   function buyLabel(item) {
-    return t('选购{product}', { product: [item.name, item.specName].filter(Boolean).join(' ') });
+    return t(campaign.value?.newcomerEnabled ? '选购{product}' : '查看{product}', {
+      product: [item.name, item.specName].filter(Boolean).join(' '),
+    });
   }
 
   function choose(item) {
@@ -335,8 +365,13 @@
       noticeOpen.value ||
       !listMode.value ||
       !props.pageActive ||
-      !campaignCheckout(campaign.value, item.skuId)
+      !campaign.value?.products.includes(item) ||
+      item.stock < 1
     ) {
+      return;
+    }
+    if (!campaign.value.newcomerEnabled) {
+      sheep.$router.go('/pages/goods/index', { id: item.spuId });
       return;
     }
     const choice = {
@@ -375,6 +410,8 @@
       pending.value = null;
       void confirmChoice(choice);
     },
+    // 活动快照监听先切换到登录后的会话，再恢复游客点选。
+    { flush: 'post' },
   );
   onBeforeUnmount(() => {
     setBlockVisible?.(true);

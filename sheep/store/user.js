@@ -50,6 +50,7 @@ const user = defineStore('user', {
       userInfo: clone(defaultUserInfo), // 用户信息
       userWallet: clone(defaultUserWallet), // 用户钱包信息
       isLogin: !!privateSession().token(), // 登录状态
+      sessionEpoch: privateSession().epoch(), // 用于清理只适用于上一会话的优惠展示
       numData: cloneDeep(defaultNumData), // 用户其他数据
       lastUpdateTime: 0, // 上次更新时间
     };
@@ -100,6 +101,7 @@ const user = defineStore('user', {
       }
       privateSession().replace(token, browserCookieAuth ? '' : refreshToken, rotation);
       this.isLogin = !!token;
+      this.sessionEpoch = privateSession().epoch();
       if (!token) {
         modal().wechatProfilePending = false;
       } else if (!rotation) {
@@ -113,6 +115,7 @@ const user = defineStore('user', {
         return;
       }
       this.isLogin = false;
+      this.sessionEpoch = privateSession().epoch();
       modal().wechatProfilePending = false;
       this.clearPrivateData();
     },

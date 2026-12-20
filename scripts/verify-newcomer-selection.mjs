@@ -17,6 +17,7 @@ const campaign = {
   name: '新人测试活动',
   landingPageKey: pageKey,
   fixedPrice: 100,
+  newcomerEnabled: true,
   products: [
     { skuId: 201, spuId: 101, name: '旅行收纳包', price: 100, originalPrice: 4900, stock: 5 },
     { skuId: 202, spuId: 102, name: '陶瓷随行杯', price: 100, originalPrice: 3900, stock: 5 },
@@ -53,6 +54,7 @@ const calls = [];
 const errors = [];
 p.on('pageerror', (error) => errors.push(error.message));
 let active = campaign;
+let membersOnly = false;
 let eligibility = 'paid';
 let releaseHeldResponse;
 let hold;
@@ -80,8 +82,9 @@ await ctx.route('**/*', async (route) => {
     data = { tenantId: 1, appKey: storefront, decoration: theme };
   } else if (endpoint === '/promotion/mall-storefront/page') {
     data = { name: '新人活动', property: { page: {}, components: [block('list')] } };
-  } else if (endpoint.endsWith('/newcomer-home') || endpoint.endsWith('/newcomer-page')) {
-    data = active && (!params.activityId || active.id === Number(params.activityId)) ? active : null;
+  } else if (endpoint.endsWith('/activity-home') || endpoint.endsWith('/activity-page')) {
+    data = active && (!membersOnly || authenticated) &&
+      (!params.activityId || active.id === Number(params.activityId)) ? active : null;
   } else if (endpoint === eligibilityPath) {
     if (hold) {
       await hold;
@@ -91,6 +94,8 @@ await ctx.route('**/*', async (route) => {
     assert.equal(authenticated, true);
     if (eligibility === 'paid' || eligibility === 'pending') {
       code = 1011003009;
+    } else if (eligibility === 'audience') {
+      code = 1013001008;
     } else if (!active || active.id !== Number(params.activityId)) {
       code = 1013001006;
     } else {
@@ -154,7 +159,7 @@ try {
   await p.locator('.agreement-option uni-radio:visible').first().tap();
   await p.locator('.login-btn-start:visible').tap();
   await dialog.waitFor();
-  assert.match(await dialog.innerText(), /新人资格已使用/);
+  assert.match(await dialog.innerText(), /已使用任选资格/);
   assert.equal(await dialog.count(), 1);
   assert.equal(await dialog.locator('.themed-dialog__cancel').count(), 0);
   assert.equal(p.url(), landing);
@@ -169,6 +174,14 @@ try {
   assert.equal(p.url(), landing);
   noCheckout();
   await dialog.locator('.themed-dialog__confirm').tap();
+
+  eligibility = 'audience';
+  await choices.first().tap();
+  await dialog.waitFor();
+  assert.match(await dialog.innerText(), /当前账号不适用此活动/);
+  await dialog.locator('.themed-dialog__confirm').tap();
+  assert.equal(p.url(), landing);
+  noCheckout();
 
   eligibility = 'eligible';
   hold = new Promise((release) => { releaseHeldResponse = release; });
@@ -208,6 +221,58 @@ try {
   assert.equal(quote.params.newcomerActivityId, '18');
   assert.equal(quote.params['items[0].skuId'], '202');
   assert.equal(quote.params['items[0].count'], '1');
+  membersOnly = true;
+  active = {
+    ...campaign,
+    id: 19,
+    name: '会员限时示例',
+    newcomerEnabled: false,
+    fixedPrice: null,
+    endTime: Date.UTC(2030, 0, 1),
+    products: [
+      { ...campaign.products[0], price: 2300 },
+      { ...campaign.products[1], price: 1599 },
+    ],
+  };
+  await p.goto(origin + home + '?appKey=' + storefront);
+  await p.getByText('会员限时示例', { exact: true }).waitFor();
+  assert.match(await p.locator('.campaign-entry').innerText(), /¥23.00/);
+  assert.ok(calls.filter((entry) => entry.endpoint.endsWith('/activity-home')).at(-1).authenticated);
+  await p.locator('.campaign-entry').tap();
+  await p.locator('.offer-row').first().waitFor();
+  assert.equal(await p.locator('.hero-price').count(), 0);
+  assert.match(await p.locator('.hero-rule').innerText(), /活动至/);
+  assert.match(await p.locator('.offer-row').nth(1).innerText(), /¥15.99/);
+  const memberLanding = p.url();
+  const previousEligibility = calls.filter((entry) => entry.endpoint === eligibilityPath).length;
+  await p.waitForTimeout(510);
+  await choices.nth(1).tap();
+  await p.waitForURL((u) => u.pathname === '/pages/goods/index' && u.searchParams.get('id') === '102');
+  assert.equal(new URL(p.url()).searchParams.has('newcomerActivityId'), false);
+  assert.equal(calls.filter((entry) => entry.endpoint === eligibilityPath).length, previousEligibility);
+
+  // 同一浏览器标签页已显示受众限定活动时，另页登出会触发已有的 storage 会话失效。
+  await p.goto(memberLanding);
+  await p.getByText('会员限时示例', { exact: true }).waitFor();
+  const anonymousRefresh = p.waitForRequest((req) =>
+    new URL(req.url()).pathname.endsWith('/activity-page') && !req.headers().authorization);
+  await p.evaluate(() => {
+    const tokens = Object.keys(localStorage).filter((key) => key === 'token' || /[-_:]token$/.test(key));
+    if (!tokens.length) {
+      throw new Error('合成登录未产生本地会话');
+    }
+    for (const key of tokens) {
+      localStorage.removeItem(key);
+    }
+    window.dispatchEvent(new Event('storage'));
+  });
+  await anonymousRefresh;
+  await p.locator('.campaign-landing').waitFor({ state: 'hidden' });
+  await p.locator('.shop-state__title').filter({ hasText: /活动已结束/ }).waitFor();
+  const homeRefresh = p.waitForResponse((res) => new URL(res.url()).pathname.endsWith('/activity-home'));
+  await p.goto(origin + home + '?appKey=' + storefront);
+  await homeRefresh;
+  assert.equal(await p.locator('.campaign-entry').count(), 0);
   assert.equal(calls.filter((entry) => entry.endpoint.endsWith('/trade/order/create')).length, 0);
   assert.deepEqual(errors, []);
   console.log('PASS 390px H5: guest, login resume, denied modal, pending, left-page reply, changed offer, eligible');

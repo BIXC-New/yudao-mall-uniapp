@@ -278,6 +278,8 @@
   import { isEmpty } from '@/sheep/helper/lodash';
   import { isWebStorefront, onWebLocaleRefresh } from '@/sheep/helper/use-web-storefront';
   import SpuApi from '@/sheep/api/product/spu';
+  import { usePromotionAudience } from '@/sheep/hooks/usePromotionAudience';
+  const { scope: promotionScope, current: isCurrentAudience } = usePromotionAudience();
 
   const storefront = isWebStorefront();
 
@@ -497,24 +499,34 @@
     }
   }
 
-  async function getSettlementByIds(ids) {
-    let { data, code } = await OrderApi.getSettlementProduct(ids);
-    if (code !== 0 || data?.length !== 1) {
+  const promotionFields = ['promotionType', 'promotionPrice', 'promotionId', 'promotionEndTime'];
+  let quoteRevision = 0;
+  const shouldApplyOffer = (revision, detail, scope) =>
+    revision === quoteRevision && detail === state.goodsInfo && isCurrentAudience(scope);
+
+  function applySkuOffer(sku, offer) {
+    for (const key of promotionFields) {
+      if (offer?.[key] != null) {
+        sku[key] = offer[key];
+      } else {
+        delete sku[key];
+      }
+    }
+  }
+
+  async function getSettlementByIds(detail, scope, revision) {
+    const reply = await OrderApi.getSettlementProduct(state.goodsId, scope.sessionEpoch);
+    if (!shouldApplyOffer(revision, detail, scope) || reply?.code !== 0 || reply.data?.length !== 1) {
       return;
     }
-    data = data[0];
+    const data = reply.data[0];
 
-    // 补充 SKU 的价格信息
-    (state.goodsInfo.skus || []).forEach((sku) => {
-      (data.skus || []).forEach((item) => {
-        if (sku.id === item.id) {
-          sku.promotionType = item.promotionType;
-          sku.promotionPrice = item.promotionPrice;
-          sku.promotionId = item.promotionId;
-          sku.promotionEndTime = item.promotionEndTime;
-        }
-      });
-    });
+    // 保留用户选中的规格，只替换当前会话适用的服务端报价。
+    const offers = new Map((data.skus || []).map((item) => [String(item.id), item]));
+    for (const sku of detail.skus || []) {
+      applySkuOffer(sku, offers.get(String(sku.id)));
+    }
+    applySkuOffer(state.selectedSku, offers.get(String(state.selectedSku.id)));
 
     // 选择有 promotionPrice 且最小的
     state.settlementSku = (state.goodsInfo.skus || [])
@@ -532,19 +544,34 @@
     if (data.rewardActivity) {
       state.rewardActivity = data.rewardActivity;
       //获取活动时间
-      getActivityTime(state.rewardActivity.id);
+      void getActivityTime(state.rewardActivity.id, detail, scope, revision).catch(() => {});
     }
   }
 
   //获取活动时间
-  async function getActivityTime(id) {
+  async function getActivityTime(id, detail, scope, revision) {
     const { code, data } = await RewardActivityApi.getRewardActivity(id);
-    if (code === 0) {
+    if (code === 0 && data && shouldApplyOffer(revision, detail, scope)) {
       // console.log('获取到的活动 数据', data)
       state.rewardActivity.startTime = data.startTime;
       state.rewardActivity.endTime = data.endTime;
     }
   }
+
+  watch([() => state.goodsInfo, promotionScope], ([detail, scope]) => {
+    const revision = ++quoteRevision;
+    state.showActivityModel = false;
+    state.settlementSku = {};
+    state.rewardActivity = {};
+    applySkuOffer(state.selectedSku);
+    for (const sku of detail?.skus || []) {
+      applySkuOffer(sku);
+    }
+    if (detail?.id && state.goodsId && !scope.unavailable) {
+      void getSettlementByIds(detail, scope, revision).catch(() => {});
+    }
+  }, { flush: 'sync' });
+  onUnmounted(() => { quoteRevision++; });
 
   let productRequest = 0;
   async function loadProduct(quiet = false) {
@@ -568,7 +595,6 @@
         return;
       }
       state.goodsInfo = res.data;
-      void getSettlementByIds(state.goodsId).catch(() => {});
       if (isLogin.value) {
         FavoriteApi.isFavoriteExists(state.goodsId, 'goods')
           .then((result) => {
