@@ -2,7 +2,11 @@
 <template>
   <s-layout :onShareAppMessage="shareInfo" navbar="goods">
     <!-- 标题栏 -->
-    <detailNavbar />
+    <detailNavbar
+      :active="sections.active"
+      :opacity="sections.opacity"
+      @select="goToSection"
+    />
     <!-- 骨架屏 -->
     <detailSkeleton v-if="state.skeletonLoading" />
     <!-- 下架/售罄提醒 -->
@@ -94,10 +98,23 @@
         />
       </view>
 
-      <!-- 评价 -->
-      <detail-comment-card class="detail-comment-selector" :goodsId="state.goodsId" />
       <!-- 详情 -->
-      <detail-content-card class="detail-content-selector" :content="state.goodsInfo.description" />
+      <view id="goods-detail">
+        <detail-content-card
+          class="detail-content-selector"
+          :content="state.goodsInfo.description"
+          @ready="refreshSections"
+        />
+      </view>
+      <!-- 评价：保留定位锚点，进入可视区或主动选择时才请求评价。 -->
+      <view id="goods-reviews">
+        <detail-comment-card
+          class="detail-comment-selector"
+          :goodsId="state.goodsId"
+          :active="sections.reviewsVisible"
+          @loaded="refreshSections"
+        />
+      </view>
 
       <!-- 商品tabbar -->
       <detail-tabbar v-model="state.goodsInfo">
@@ -149,6 +166,7 @@
   import sheep from '@/sheep';
   import { isEmpty } from '@/sheep/helper/lodash';
   import detailNavbar from './components/detail/detail-navbar.vue';
+  import { useProductSections } from './components/detail/use-product-sections';
   import detailCellSku from './components/detail/detail-cell-sku.vue';
   import detailTabbar from './components/detail/detail-tabbar.vue';
   import detailSkeleton from './components/detail/detail-skeleton.vue';
@@ -161,7 +179,6 @@
   import { SharePageEnum } from '@/sheep/helper/const';
 
 
-  onPageScroll(() => {});
   const state = reactive({
     skeletonLoading: true, // 骨架屏
     goodsId: 0, // 商品ID
@@ -175,6 +192,11 @@
     grouponAction: 'create', // 团购操作
     combinationHeadId: null, // 拼团团长编号
   });
+
+  const { sections, refreshSections, goToSection, syncScroll } = useProductSections(
+    () => !state.skeletonLoading && state.goodsInfo?.id,
+  );
+  onPageScroll(syncScroll);
 
   // 倒计时
   const endTime = computed(() => {

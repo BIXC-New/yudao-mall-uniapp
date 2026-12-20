@@ -5,16 +5,19 @@
       <view class="ss-flex ss-col-center">
         <view class="line"></view>
         <view class="title ss-m-l-20 ss-m-r-10">{{ t('评价') }}</view>
-        <view class="des">({{ state.total }})</view>
+        <view v-if="state.status === 'ready'" class="des">({{ state.total }})</view>
       </view>
       <view
         class="ss-flex ss-col-center"
         @tap="sheep.$router.go('/pages/goods/comment/list', { id: goodsId })"
-        v-if="state.commentList.length > 0"
+        v-if="state.status === 'ready' && state.commentList.length > 0"
       >
         <button class="ss-reset-button more-btn">{{ t('查看全部') }}</button>
         <text class="cicon-forward" />
       </view>
+      <button v-else-if="state.status === 'failed'" class="ss-reset-button more-btn" @tap="getComment">
+        {{ t('重试') }}
+      </button>
     </view>
     <!-- 评论列表 -->
     <view class="card-content">
@@ -22,7 +25,7 @@
         <comment-item :item="item" />
       </view>
       <s-empty
-        v-if="state.commentList.length === 0"
+        v-if="state.status === 'ready' && state.commentList.length === 0"
         paddingTop="0"
         icon="/static/comment-empty.png"
         :text="t('期待您的第一个评价')"
@@ -33,12 +36,14 @@
 
 <script setup>
   import { t } from '@/sheep/i18n';
-  import { reactive, onBeforeMount } from 'vue';
+  import { reactive, watch, onBeforeUnmount } from 'vue';
   import sheep from '@/sheep';
   import CommentApi from '@/sheep/api/product/comment';
   import commentItem from './comment-item.vue';
 
+  const emit = defineEmits(['loaded']);
   const props = defineProps({
+    active: Boolean,
     goodsId: {
       type: [Number, String],
       default: 0,
@@ -46,19 +51,56 @@
   });
 
   const state = reactive({
+    status: 'idle',
     commentList: [], // 评论列表，只展示最近的 3 条
     total: 0, // 总评论数
   });
 
-  async function getComment(id) {
-    const { data } = await CommentApi.getCommentPage(id, 1, 3, 0);
-    state.commentList = data.list;
-    state.total = data.total;
+  let request = 0;
+  async function getComment() {
+    if (!props.active || !props.goodsId || state.status === 'loading' || state.status === 'ready') {
+      return;
+    }
+    const current = ++request;
+    state.status = 'loading';
+    try {
+      const response = await CommentApi.getCommentPage(props.goodsId, 1, 3, 0);
+      if (current !== request) {
+        return;
+      }
+      if (response?.code !== 0 || !Array.isArray(response.data?.list)) {
+        throw new Error('comments');
+      }
+      state.commentList = response.data.list;
+      state.total = response.data.total;
+      state.status = 'ready';
+    } catch {
+      if (current === request) {
+        state.status = 'failed';
+      }
+    } finally {
+      if (current === request) {
+        emit('loaded');
+      }
+    }
   }
 
-  onBeforeMount(() => {
-    getComment(props.goodsId);
-  });
+  watch(
+    () => [props.goodsId, props.active],
+    ([id, active], previous) => {
+      if (id !== previous?.[0]) {
+        request++;
+        state.status = 'idle';
+        state.commentList = [];
+        state.total = 0;
+      }
+      if (active) {
+        void getComment();
+      }
+    },
+    { immediate: true },
+  );
+  onBeforeUnmount(() => request++);
 </script>
 
 <style lang="scss" scoped>

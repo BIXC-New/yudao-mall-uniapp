@@ -1,4 +1,4 @@
-<!-- 商品详情：商品/评价/详情的 nav -->
+<!-- 商品详情：商品/详情/评价的 nav -->
 <template>
   <su-fixed
     alway
@@ -30,18 +30,18 @@
         </view>
       </view>
       <!-- 中 -->
-      <view class="detail-tab-card ss-flex-1" :style="[{ opacity: state.tabOpacityVal }]">
+      <view class="detail-tab-card ss-flex-1" :style="[{ opacity: opacity }]">
         <view class="tab-box ss-flex ss-col-center ss-row-around">
           <view
             class="tab-item ss-flex-1 ss-flex ss-row-center ss-col-center"
-            v-for="item in state.tabList"
+            v-for="item in tabList"
             :key="item.value"
-            @tap="onTab(item)"
+            @tap="emits('select', item.value)"
           >
-            <view class="tab-title" :class="state.curTab === item.value ? 'cur-tab-title' : ''">
-              {{ item.label }}
+            <view class="tab-title" :class="active === item.value ? 'cur-tab-title' : ''">
+              {{ t(item.label) }}
             </view>
-            <view v-show="state.curTab === item.value" class="tab-line"></view>
+            <view v-show="active === item.value" class="tab-line"></view>
           </view>
         </view>
       </view>
@@ -54,10 +54,7 @@
 
 <script setup>
   import { t } from '@/sheep/i18n';
-  import { reactive } from 'vue';
-  import { onPageScroll } from '@dcloudio/uni-app';
   import sheep from '@/sheep';
-  import throttle from '@/sheep/helper/throttle.js';
   import { showMenuTools } from '@/sheep/hooks/useModal';
 
   const sys_statusBar = sheep.$platform.device.statusBarHeight;
@@ -67,34 +64,16 @@
     height: sheep.$platform.capsule.height + 'px',
   };
 
-  const state = reactive({
-    tabOpacityVal: 0,
-    curTab: 'goods',
-    tabList: [
-      {
-        get label() {
-          return t('商品');
-        },
-        value: 'goods',
-        to: 'detail-swiper-selector',
-      },
-      {
-        get label() {
-          return t('评价');
-        },
-        value: 'comment',
-        to: 'detail-comment-selector',
-      },
-      {
-        get label() {
-          return t('详情');
-        },
-        value: 'detail',
-        to: 'detail-content-selector',
-      },
-    ],
+  defineProps({
+    active: { type: String, default: 'goods' },
+    opacity: { type: Number, default: 0 },
   });
-  const emits = defineEmits(['clickLeft']);
+  const tabList = [
+    { value: 'goods', label: '商品' },
+    { value: 'detail', label: '详情' },
+    { value: 'comment', label: '评价' },
+  ];
+  const emits = defineEmits(['clickLeft', 'select']);
   const hasHistory = sheep.$router.hasHistory();
 
   function onClickLeft() {
@@ -109,62 +88,6 @@
   function onClickRight() {
     showMenuTools();
   }
-
-  let commentCard = {
-    top: 0,
-    bottom: 0,
-  };
-
-  function getCommentCardNode() {
-    return new Promise((res, rej) => {
-      uni
-        .createSelectorQuery()
-        .select('.detail-comment-selector')
-        .boundingClientRect((data) => {
-          if (data) {
-            commentCard.top = data.top;
-            commentCard.bottom = data.top + data.height;
-            res(data);
-          } else {
-            res(null);
-          }
-        })
-        .exec();
-    });
-  }
-
-  function onTab(tab) {
-    let scrollTop = 0;
-    if (tab.value === 'comment') {
-      scrollTop = commentCard.top - sys_navBar + 1;
-    } else if (tab.value === 'detail') {
-      scrollTop = commentCard.bottom - sys_navBar + 1;
-    }
-    uni.pageScrollTo({
-      scrollTop,
-      duration: 200,
-    });
-  }
-
-  onPageScroll((e) => {
-    state.tabOpacityVal = e.scrollTop > sheep.$platform.navbar ? 1 : e.scrollTop * 0.01;
-    if (commentCard.top === 0) {
-      throttle(() => {
-        getCommentCardNode();
-      }, 50);
-    }
-
-    if (e.scrollTop < commentCard.top - sys_navBar) {
-      state.curTab = 'goods';
-    } else if (
-      e.scrollTop >= commentCard.top - sys_navBar &&
-      e.scrollTop <= commentCard.bottom - sys_navBar
-    ) {
-      state.curTab = 'comment';
-    } else {
-      state.curTab = 'detail';
-    }
-  });
 </script>
 
 <style lang="scss" scoped>

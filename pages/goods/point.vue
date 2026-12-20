@@ -2,7 +2,11 @@
 <template>
   <s-layout :onShareAppMessage="shareInfo" navbar="goods">
     <!-- 标题栏 -->
-    <detailNavbar />
+    <detailNavbar
+      :active="sections.active"
+      :opacity="sections.opacity"
+      @select="goToSection"
+    />
     <!-- 骨架屏 -->
     <detailSkeleton v-if="state.skeletonLoading" />
     <!-- 下架/售罄提醒 -->
@@ -72,10 +76,23 @@
         />
       </view>
 
-      <!-- 评价 -->
-      <detail-comment-card class="detail-comment-selector" :goodsId="state.goodsInfo.id" />
       <!-- 详情 -->
-      <detail-content-card class="detail-content-selector" :content="state.goodsInfo.description" />
+      <view id="goods-detail">
+        <detail-content-card
+          class="detail-content-selector"
+          :content="state.goodsInfo.description"
+          @ready="refreshSections"
+        />
+      </view>
+      <!-- 评价：保留定位锚点，进入可视区或主动选择时才请求评价。 -->
+      <view id="goods-reviews">
+        <detail-comment-card
+          class="detail-comment-selector"
+          :goodsId="state.goodsInfo.id"
+          :active="sections.reviewsVisible"
+          @loaded="refreshSections"
+        />
+      </view>
 
       <!-- 详情tabbar -->
       <detail-tabbar v-model="state.goodsInfo">
@@ -125,6 +142,7 @@
   import { isEmpty } from '@/sheep/helper/lodash';
   import { fen2yuan, formatExchange, formatGoodsSwiper } from '@/sheep/hooks/useGoods';
   import detailNavbar from './components/detail/detail-navbar.vue';
+  import { useProductSections } from './components/detail/use-product-sections';
   import detailCellSku from './components/detail/detail-cell-sku.vue';
   import detailTabbar from './components/detail/detail-tabbar.vue';
   import detailSkeleton from './components/detail/detail-skeleton.vue';
@@ -138,7 +156,6 @@
   const seckillBg = sheep.$url.css('/static/img/shop/goods/seckill-tip-bg.png');
   const grouponBg = sheep.$url.css('/static/img/shop/goods/groupon-tip-bg.png');
 
-  onPageScroll(() => {});
   const state = reactive({
     skeletonLoading: true,
     goodsInfo: {},
@@ -149,6 +166,11 @@
     total: 0,
     price: '',
   });
+
+  const { sections, refreshSections, goToSection, syncScroll } = useProductSections(
+    () => !state.skeletonLoading && state.goodsInfo?.id,
+  );
+  onPageScroll(syncScroll);
 
   // 规格变更
   function onSkuChange(e) {

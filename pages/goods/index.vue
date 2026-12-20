@@ -2,7 +2,12 @@
   <view>
     <s-layout :onShareAppMessage="shareInfo" navbar="goods">
       <!-- 标题栏 -->
-      <detailNavbar v-if="!storefront" />
+      <detailNavbar
+        v-if="!storefront"
+        :active="sections.active"
+        :opacity="sections.opacity"
+        @select="goToSection"
+      />
 
       <!-- 骨架屏 -->
       <detailSkeleton v-if="state.skeletonLoading" />
@@ -184,13 +189,23 @@
           :activity-list="state.activityList"
         />
 
-        <!-- 评价 -->
-        <detail-comment-card class="detail-comment-selector" :goodsId="state.goodsId" />
         <!-- 详情 -->
-        <detail-content-card
-          class="detail-content-selector"
-          :content="state.goodsInfo.description"
-        />
+        <view id="goods-detail">
+          <detail-content-card
+            class="detail-content-selector"
+            :content="state.goodsInfo.description"
+            @ready="refreshSections"
+          />
+        </view>
+        <!-- 评价：保留定位锚点，进入可视区或主动选择时才请求评价。 -->
+        <view id="goods-reviews">
+          <detail-comment-card
+            class="detail-comment-selector"
+            :goodsId="state.goodsId"
+            :active="sections.reviewsVisible"
+            @loaded="refreshSections"
+          />
+        </view>
 
         <!-- 详情 tabbar -->
         <detail-tabbar class="web-compact-actions" v-model="state.goodsInfo">
@@ -244,7 +259,10 @@
     formatCouponCondition,
     getRewardActivityRuleItemDescriptions,
   } from '@/sheep/hooks/useGoods';
+  import OrderApi from '@/sheep/api/trade/order';
+  import { SharePageEnum } from '@/sheep/helper/const';
   import detailNavbar from './components/detail/detail-navbar.vue';
+  import { useProductSections } from './components/detail/use-product-sections';
   import detailTabbar from './components/detail/detail-tabbar.vue';
   import detailSkeleton from './components/detail/detail-skeleton.vue';
   import detailCommentCard from './components/detail/detail-comment-card.vue';
@@ -255,10 +273,6 @@
   import SpuApi from '@/sheep/api/product/spu';
 
   const storefront = isWebStorefront();
-
-  onPageScroll(() => {});
-  import OrderApi from '@/sheep/api/trade/order';
-  import { SharePageEnum } from '@/sheep/helper/const';
 
   const bgColor = {
     bgColor: 'var(--shop-promo-bg)',
@@ -330,6 +344,11 @@
     rewardActivity: {}, // 【满减送】活动
     activityList: [], // 【秒杀/拼团/砍价】可参与的 Activity 营销活动的列表
   });
+
+  const { sections, refreshSections, goToSection, syncScroll } = useProductSections(
+    () => !state.skeletonLoading && state.goodsInfo?.id,
+  );
+  onPageScroll(syncScroll);
 
   const desktopPhotos = ref(false);
   // #ifdef H5

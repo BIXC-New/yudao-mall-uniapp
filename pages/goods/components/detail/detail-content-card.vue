@@ -5,14 +5,15 @@
       <view class="title ss-m-l-20 ss-m-r-20">{{ t('详情') }}</view>
     </view>
     <view class="card-content">
-      <mp-html :content="content"></mp-html>
+      <mp-html :content="content" @ready="emit('ready')" />
     </view>
   </view>
 </template>
 
 <script setup>
   import { t } from '@/sheep/i18n';
-  const props = defineProps({
+  const emit = defineEmits(['ready']);
+  defineProps({
     content: {
       type: String,
       default: '',
