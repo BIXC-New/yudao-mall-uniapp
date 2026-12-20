@@ -16,50 +16,58 @@
     <!-- #ifdef APP-PLUS -->
     <su-status-bar v-if="!hasNavbar" />
     <!-- #endif -->
-    <!-- #ifdef H5 -->
-    <s-web-account current="/pages/index/user">
-    <!-- #endif -->
-    <view v-if="!template.components?.length" class="account-menu">
-      <button
-        v-for="entry in shortcuts"
-        :key="entry.path"
-        class="ss-reset-button account-link"
-        hover-class="account-pressed"
-        @tap="sheep.$router.go(entry.path)"
+    <s-shop-state
+      v-if="appStore.decorationStatus !== 'ready'"
+      :loading="appStore.decorationStatus === 'loading'"
+      :error="appStore.decorationStatus === 'unavailable'"
+      :title="t(appStore.decorationStatus === 'loading' ? '加载中' : '暂时无法刷新商城内容')"
+    />
+    <template v-else>
+      <!-- #ifdef H5 -->
+      <s-web-account current="/pages/index/user">
+      <!-- #endif -->
+      <view v-if="!template.components?.length" class="account-menu">
+        <button
+          v-for="entry in shortcuts"
+          :key="entry.path"
+          class="ss-reset-button account-link"
+          hover-class="account-pressed"
+          @tap="sheep.$router.go(entry.path)"
+        >
+          <text class="account-symbol" :class="entry.icon" aria-hidden="true" />
+          <text class="account-label">{{ t(entry.label) }}</text>
+          <text class="cicon-forward" aria-hidden="true" />
+        </button>
+      </view>
+      <s-block
+        class="account-block"
+        v-for="(item, index) in template.components"
+        :key="index"
+        :styles="item.property.style"
       >
-        <text class="account-symbol" :class="entry.icon" aria-hidden="true" />
-        <text class="account-label">{{ t(entry.label) }}</text>
-        <text class="cicon-forward" aria-hidden="true" />
-      </button>
-    </view>
-    <s-block
-      class="account-block"
-      v-for="(item, index) in template.components"
-      :key="index"
-      :styles="item.property.style"
-    >
-      <s-block-item :type="item.id" :data="item.property" :styles="item.property.style" />
-    </s-block>
-    <view class="account-menu">
-      <button class="ss-reset-button account-link" hover-class="account-pressed"
-        @tap="sheep.$router.go('/pages/user/notifications')">
-        <text class="account-symbol cicon-order-o" aria-hidden="true" />
-        <text class="account-label">{{ t('消息中心') }}</text>
-        <text class="cicon-forward" aria-hidden="true" />
-      </button>
-      <button
-        class="ss-reset-button account-link"
-        hover-class="account-pressed"
-        @tap="sheep.$router.go('/pages/public/setting')"
-      >
-        <text class="account-symbol cicon-settings-o" aria-hidden="true" />
-        <text class="account-label">{{ t('系统设置') }}</text>
-        <text class="cicon-forward" aria-hidden="true" />
-      </button>
-    </view>
-    <!-- #ifdef H5 -->
-    </s-web-account>
-    <!-- #endif -->
+        <s-block-item :type="item.id" :data="item.property" :styles="item.property.style" />
+      </s-block>
+      <view class="account-menu">
+        <button class="ss-reset-button account-link" hover-class="account-pressed"
+          @tap="sheep.$router.go('/pages/user/notifications')">
+          <text class="account-symbol cicon-order-o" aria-hidden="true" />
+          <text class="account-label">{{ t('消息中心') }}</text>
+          <text class="cicon-forward" aria-hidden="true" />
+        </button>
+        <button
+          class="ss-reset-button account-link"
+          hover-class="account-pressed"
+          @tap="sheep.$router.go('/pages/public/setting')"
+        >
+          <text class="account-symbol cicon-settings-o" aria-hidden="true" />
+          <text class="account-label">{{ t('系统设置') }}</text>
+          <text class="cicon-forward" aria-hidden="true" />
+        </button>
+      </view>
+      <!-- #ifdef H5 -->
+      </s-web-account>
+      <!-- #endif -->
+    </template>
   </s-layout>
 </template>
 
@@ -83,10 +91,11 @@
     { label: '收货地址', icon: 'cicon-location-on-o', path: '/pages/user/address/list' },
   ];
 
+  const appStore = sheep.$store('app');
   const template = computed(() =>
     themePage(
-      accountOverview(sheep.$store('app').localizedTemplate.user || {}, getLocale(), t),
-      sheep.$store('app').localizedTemplate.basic?.tabbar?.themeConfig?.followTheme !== false,
+      accountOverview(appStore.localizedTemplate.user || {}, getLocale(), t),
+      appStore.localizedTemplate.basic?.tabbar?.themeConfig?.followTheme !== false,
     ),
   );
 

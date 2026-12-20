@@ -9,6 +9,27 @@ export const storefrontHeaders = () =>
   storefront.value ? { 'X-Mall-App': storefront.value.appKey } : {};
 export const storefrontEnvironment = () => import.meta.env.MODE + ':' + getWxEnvVersion();
 
+// App 和微信二维码也可以传入商城键；空值或冲突不得改走默认入口。
+let launchKey;
+export function selectStorefrontEntry(query = {}) {
+  if (query.appKey != null) {
+    launchKey = String(query.appKey);
+  } else if (query.scene) {
+    try {
+      for (const part of decodeURIComponent(query.scene).split('&')) {
+        const [name, value] = part.split('=');
+        if (name === 'appKey') {
+          launchKey = value || '';
+          break;
+        }
+      }
+    } catch {
+      // 无法解析的二维码不能用来选择应用。
+      launchKey = '';
+    }
+  }
+}
+
 let selection;
 let running;
 let settled;
@@ -31,7 +52,7 @@ function locator() {
   if (selection) {
     return selection;
   }
-  let appKey = import.meta.env.SHOPRO_MALL_APP_KEY;
+  let appKey = launchKey ?? import.meta.env.SHOPRO_MALL_APP_KEY;
   let miniAppId;
   let mini = false;
   // #ifdef H5
@@ -39,11 +60,8 @@ function locator() {
   if (url.has('appKey')) {
     appKey = url.get('appKey');
   } else if (!appKey) {
-    try {
-      appKey = sessionStorage.getItem('mx-storefront-key') || undefined;
-    } catch {
-      /* optional */
-    }
+    // 仅恢复当前历史记录；同一标签页中新开的无键地址必须走默认应用。
+    appKey = window.history?.state?.mxStorefrontKey;
   }
   // #endif
   // #ifdef MP-WEIXIN
@@ -56,9 +74,9 @@ function locator() {
   // #endif
   const specified = typeof appKey === 'string' && appKey !== '';
   // 显式传入空的应用标识视为无效，不回退到旧商城入口。
-  let emptySelector = false;
+  let emptySelector = launchKey === '';
   // #ifdef H5
-  emptySelector = url.has('appKey') && !specified;
+  emptySelector ||= url.has('appKey') && !specified;
   // #endif
   selection = {
     mini,
@@ -66,6 +84,11 @@ function locator() {
     appKey: specified ? appKey : undefined,
     required: mini || specified || emptySelector,
     emptySelector,
+    conflictingMiniKey:
+      mini &&
+      launchKey != null &&
+      !!import.meta.env.SHOPRO_MALL_APP_KEY &&
+      launchKey !== import.meta.env.SHOPRO_MALL_APP_KEY,
   };
   return selection;
 }
@@ -85,6 +108,7 @@ export function ensureStorefront(send, activate) {
     .then(async () => {
       if (
         source.emptySelector ||
+        source.conflictingMiniKey ||
         (source.mini && !source.miniAppId) ||
         (source.appKey && !pageKeyValid(source.appKey))
       ) {
@@ -114,22 +138,20 @@ export function ensureStorefront(send, activate) {
         storefrontFailed.value = false;
         storefront.value = reply.data;
         // #ifdef H5
-        try {
-          sessionStorage.setItem('mx-storefront-key', reply.data.appKey);
-        } catch {
-          /* optional */
-        }
+        const rememberEntry = () => {
+          const history = window.history;
+          if (history && history.state?.mxStorefrontKey !== reply.data.appKey) {
+            try {
+              history.replaceState({ ...history.state, mxStorefrontKey: reply.data.appKey }, '');
+            } catch {
+              // 隐私模式或页面退出时仍保持当前会话的应用绑定。
+            }
+          }
+        };
+        rememberEntry();
+        window.addEventListener?.('pagehide', rememberEntry, { once: true });
         // #endif
         return reply.data;
-      }
-      if (
-        !storefront.value &&
-        source.mini &&
-        !source.appKey &&
-        import.meta.env.SHOPRO_MALL_STOREFRONT_ALLOW_LEGACY_MINI === 'true' &&
-        reply?.code === 1003018991
-      ) {
-        return null;
       }
       failStorefront(reply?.code === 0 ? 403 : reply?.code);
       return null;

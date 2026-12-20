@@ -29,15 +29,15 @@
 <script setup>
   import { computed, reactive, ref } from 'vue';
   import sheep from '@/sheep';
-  import { getLocale, t } from '@/sheep/i18n';
+  import { getLocale, t, waitForMallLocale } from '@/sheep/i18n';
   import { decoratePage } from '@/sheep/i18n/decoration';
   import { themePage } from '@/sheep/theme';
   import { onLoad, onPageScroll } from '@dcloudio/uni-app';
   import { prepareStorefront } from '@/sheep/request';
-  import { storefront, storefrontFailed, storefrontShareBase } from '@/sheep/helper/storefront';
+  import { storefrontFailed, storefrontShareBase } from '@/sheep/helper/storefront';
   import {
     jsonObject,
-    pageKeyValid,
+    publishedPageParams,
     storefrontShareUrl,
   } from '@/sheep/helper/storefront-contract.mjs';
   import { h5Url } from '@/sheep/config';
@@ -45,16 +45,14 @@
 
   const status = ref('loading');
   const activePageKey = ref('');
+  const activeAppKey = ref('');
   const shareInfo = computed(() => {
-    if (!storefront.value) {
-      return true;
-    }
-    if (status.value !== 'ready' || !activePageKey.value) {
+    if (!activeAppKey.value || status.value !== 'ready' || !activePageKey.value) {
       return false;
     }
     const params =
       'appKey=' +
-      encodeURIComponent(storefront.value.appKey) +
+      encodeURIComponent(activeAppKey.value) +
       '&pageKey=' +
       encodeURIComponent(activePageKey.value);
     let base = storefrontShareBase(h5Url).replace(/\/pages\/index\/index(?:[?#].*)?$/, '');
@@ -65,7 +63,7 @@
       ? storefrontShareUrl(
           base.replace(/\/$/, '') + '/pages/index/page',
           'pageKey=' + encodeURIComponent(activePageKey.value),
-          storefront.value.appKey,
+          activeAppKey.value,
         )
       : '';
     return {
@@ -96,25 +94,27 @@
       // #ifdef MP
       for (const pair of decodeURIComponent(options.scene || '').split('&')) {
         const [key, value] = pair.split('=');
-        if (['appKey', 'pageKey', 'id'].includes(key)) {
+        if (['appKey', 'pageKey'].includes(key)) {
           scene[key] = value;
         }
       }
       // #endif
       const appKey = options.appKey ?? scene.appKey;
       const pageKey = options.pageKey ?? scene.pageKey;
-      if (
-        storefrontFailed.value ||
-        (binding && appKey != null && appKey !== binding.appKey) ||
-        (!binding && (appKey != null || pageKey != null)) ||
-        (binding && !pageKeyValid(pageKey))
-      ) {
+      if (!binding) {
+        await waitForMallLocale();
+      }
+      const params = publishedPageParams(
+        binding,
+        sheep.$store('app').defaultDecorationTenant,
+        appKey,
+        pageKey,
+      );
+      if (storefrontFailed.value || !params) {
         status.value = 'error';
         return;
       }
-      const reply = binding
-        ? await DiyApi.getStorefrontPage(binding.appKey, pageKey)
-        : await DiyApi.getDiyPage(options.id ?? scene.id);
+      const reply = await DiyApi.getStorefrontPage(params);
       if (reply?.code !== 0 || !reply.data) {
         status.value = 'error';
         return;
@@ -125,7 +125,8 @@
       state.components = Array.isArray(property?.components) ? property.components : [];
       state.navigationBar = property?.navigationBar;
       state.page = property?.page;
-      activePageKey.value = pageKey || '';
+      activeAppKey.value = params.appKey || '';
+      activePageKey.value = pageKey;
       status.value = 'ready';
     } catch {
       status.value = 'error';

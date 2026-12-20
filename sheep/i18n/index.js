@@ -18,7 +18,6 @@ export const LOCALES = [
 
 const locale = shallowRef(DEFAULT_LOCALE);
 let mallLocale = DEFAULT_LOCALE;
-let previewLocale;
 let pendingMallLocale;
 
 const isSupported = (value) => LOCALES.some((language) => language.value === value);
@@ -29,7 +28,7 @@ export function preferredLocale() {
 }
 
 function applyPreferredLocale() {
-  applyLocale(previewLocale || preferredLocale() || mallLocale);
+  applyLocale(preferredLocale() || mallLocale);
 }
 
 export function loadMallLocale(load) {
@@ -55,7 +54,7 @@ export function waitForMallLocale() {
 
 export function getLocaleHeaders() {
   const headers = { 'Accept-Language': getLocale() };
-  const override = previewLocale || preferredLocale();
+  const override = preferredLocale();
   if (override) {
     headers['X-Mall-Language'] = override;
   }
@@ -76,11 +75,7 @@ function applyLocale(value) {
   dayjs.locale(value === 'zh-CN' ? 'zh-cn' : value);
 }
 
-export function initializeLocale(query = {}) {
-  const pagePreview = query.diyPagePreviewId && String(query.id) === String(query.diyPagePreviewId);
-  previewLocale = (query.templateId || pagePreview) && isSupported(query.locale)
-    ? query.locale
-    : undefined;
+export function initializeLocale() {
   applyPreferredLocale();
 }
 
@@ -90,7 +85,6 @@ export function setLocale(value) {
   }
   const previousLocale = getLocale();
   const previousPreference = preferredLocale();
-  previewLocale = undefined;
   if (value === null) {
     uni.removeStorageSync(LOCALE_STORAGE_KEY);
   } else {

@@ -24,11 +24,36 @@ export function normalizeDecoration(input) {
     : null;
 }
 
+/** 每次发布都是完整快照；空响应、被删除的区块均不得从历史装修补齐。 */
+export function publishedTemplate(snapshot) {
+  const diyTemplate = normalizeDecoration(snapshot);
+  const tabbar = diyTemplate?.property?.tabBar;
+  if (!tabbar && !diyTemplate?.home?.components?.length && !diyTemplate?.user?.components?.length) {
+    return null;
+  }
+  return {
+    basic: { tabbar, theme: tabbar?.theme },
+    home: diyTemplate?.home || {},
+    user: diyTemplate?.user || {},
+  };
+}
+
 export const storefrontValid = (value) =>
   !!value &&
   pageKeyValid(value.appKey) &&
   /^[1-9][0-9]{0,18}$/.test(String(value.tenantId)) &&
   (value.decoration == null || !!jsonObject(value.decoration));
+
+// 页面素材不是公开页面；只能读取当前应用中该标识对应的发布记录。
+export function publishedPageParams(binding, defaultTenant, requestedAppKey, pageKey) {
+  if (!pageKeyValid(pageKey) || (requestedAppKey != null && requestedAppKey !== binding?.appKey)) {
+    return null;
+  }
+  if (binding) {
+    return { appKey: binding.appKey, pageKey };
+  }
+  return /^[1-9]\d{0,18}$/.test(String(defaultTenant)) ? { pageKey } : null;
+}
 
 export function storefrontScope(tenant, appKey, environment, locale, template) {
   return JSON.stringify([String(tenant), appKey || '', environment, locale, template ?? null]);

@@ -1,4 +1,4 @@
-<!-- 首页保留装修组件和排序；无装修时使用主题化的商品发现页。 -->
+<!-- 首页保留装修组件和排序；未发布时不展示替代装修。 -->
 <template>
   <s-layout
     :title="t('首页')"
@@ -9,11 +9,11 @@
     tools="title"
     onShareAppMessage
   >
-    <view v-if="storefrontFailed" class="discover">
+    <view v-if="storefrontFailed || appStore.decorationStatus === 'unavailable'" class="discover">
       <s-shop-state
         error
         :title="t('暂时无法刷新商城内容')"
-        :action="canRetryStorefront ? t('重试') : ''"
+        :action="!storefrontFailed || canRetryStorefront ? t('重试') : ''"
         @action="refreshHome"
       />
     </view>
@@ -275,7 +275,8 @@
   const fallbackStatus = ref('loading');
   const fallbackLocale = computed(() => {
     const locale = getLocale();
-    return !storefrontFailed.value && appStore.templateLocale === locale && needsCatalog.value
+    return !storefrontFailed.value && appStore.decorationStatus === 'ready' &&
+      appStore.templateLocale === locale && needsCatalog.value
       ? locale
       : '';
   });
@@ -333,18 +334,11 @@
     }
     // #endif
 
-    // #ifndef H5
-    // 小程序二维码的 scene 参数需要在页面加载时解析。
-    if (options.templateId) {
-      sheep.$store('app').init(options.templateId);
-    }
-    // #endif
-
     const binding = await prepareStorefront();
     if (storefrontFailed.value) {
       return;
     }
-    if (binding && options.appKey != null && options.appKey !== binding.appKey) {
+    if (options.appKey != null && options.appKey !== binding?.appKey) {
       failStorefront(403);
       return;
     }

@@ -2,14 +2,15 @@ import { APP_PAGE } from '@/sheep/helper/storefront-contract.mjs';
 import request from '@/sheep/request';
 
 const DiyApi = {
-  getStorefrontPage: (appKey, pageKey) =>
+  getStorefrontPage: (params) =>
     request({
       url: APP_PAGE,
       method: 'GET',
-      params: { appKey, pageKey },
+      params,
       custom: { isToken: false, showError: false, showLoading: false },
     }),
-  getUsedDiyTemplate: () => {
+  // 兼容旧地址，响应只包含当前租户默认商城应用的发布快照。
+  getDefaultAppDecoration: () => {
     return request({
       url: '/promotion/diy-template/used',
       method: 'GET',
@@ -17,28 +18,6 @@ const DiyApi = {
         showError: false,
         showLoading: false,
       },
-    });
-  },
-  getDiyTemplate: (id) => {
-    return request({
-      url: '/promotion/diy-template/get',
-      method: 'GET',
-      params: {
-        id
-      },
-      custom: {
-        showError: false,
-        showLoading: false,
-      },
-    });
-  },
-  getDiyPage: (id) => {
-    return request({
-      url: '/promotion/diy-page/get',
-      method: 'GET',
-      params: {
-        id
-      }
     });
   },
 };

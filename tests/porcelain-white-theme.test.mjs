@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { getThemeStyles, themePage } from '../sheep/theme/index.js';
-import { normalizeDecoration } from '../sheep/helper/storefront-contract.mjs';
-import { decoratePage, mergeLocaleTemplate } from '../sheep/i18n/decoration.js';
+import { publishedTemplate } from '../sheep/helper/storefront-contract.mjs';
+import { decoratePage } from '../sheep/i18n/decoration.js';
 
 function contrast(first, second) {
   assert.match(first, /^#[0-9a-f]{6}$/i);
@@ -37,16 +37,11 @@ test('published Porcelain White decoration keeps the layout, asset links and lan
     ],
   };
   const tabBar = { theme: 'porcelainWhite', themeConfig: { mode: 'auto', followTheme: true } };
-  const published = normalizeDecoration({
+  const en = publishedTemplate({
     property: JSON.stringify({ tabBar }),
     home: JSON.stringify(canvas),
     user: '{}',
   });
-  const normalized = {
-    home: published.home,
-    basic: { theme: published.property.tabBar.theme, tabbar: published.property.tabBar },
-  };
-  const en = mergeLocaleTemplate({ basic: {}, home: {}, user: {} }, normalized);
   assert.equal(en.basic.theme, tabBar.theme);
   const palette = getThemeStyles(
     en.basic.theme,
@@ -70,8 +65,8 @@ test('published Porcelain White decoration keeps the layout, asset links and lan
     marginRight: 16,
     marginTop: 12,
   });
-  assert.deepEqual(published.home, canvas);
-  assert.strictEqual(themePage(published.home, false), published.home);
+  assert.deepEqual(en.home, canvas);
+  assert.strictEqual(themePage(en.home, false), en.home);
 });
 
 test('white and near-white remain legible on all neutral surfaces', () => {

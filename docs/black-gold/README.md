@@ -57,6 +57,6 @@ powershell -ExecutionPolicy Bypass -File scripts/build-h5.ps1 -Platform mp-weixi
 
 默认编译器路径 D:/HBuilderX，可通过 -HBuilderPath 指定。脚本统一使用编译器的匹配 Vue 运行库，并检查对应平台入口产物。输出在 unpackage/dist/build/h5、unpackage/dist/build/mp-weixin。
 
-开发 H5 示例：http://localhost:3000/?themePreview=blackGold 。示例 JSON 为 static/theme/black-gold-demo.json，仅 DEV + H5 + 显式参数生效，不替代数据库模板。示例关联原测试/数码商品，不代表正式成人用品商品目录。
+示例 JSON 位于 static/theme/black-gold-demo.json，仅用于编辑器素材和离线测试，不会覆盖商城入口。请在管理后台编辑模板，再从「商城应用 → 装修发布」发布到指定应用。
 
 最新实际截图：[修正后的商品卡片](products-fixed.jpg)。此前 home-390.png / user-final.png 为历史过程截图。

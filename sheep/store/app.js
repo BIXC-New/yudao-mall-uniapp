@@ -1,5 +1,5 @@
 import { privateSession } from '@/sheep/helper/private-session.mjs';
-import { decoratePage, mergeLocaleTemplate } from '@/sheep/i18n/decoration';
+import { decoratePage } from '@/sheep/i18n/decoration';
 import { getLocale, loadMallLocale, t } from '@/sheep/i18n';
 import TradeConfigApi from '@/sheep/api/trade/config';
 import DiyApi from '@/sheep/api/promotion/diy';
@@ -18,18 +18,18 @@ import {
   storefrontShareBase,
 } from '@/sheep/helper/storefront';
 import {
-  normalizeDecoration,
+  publishedTemplate,
   storefrontScope,
   storefrontValid,
 } from '@/sheep/helper/storefront-contract.mjs';
-import { baseUrl, h5Url } from '@/sheep/config';
+import { baseUrl, h5Url, tenantId as configuredTenantId } from '@/sheep/config';
 
-let activeTemplateId;
+const emptyTemplate = () => ({ basic: {}, home: {}, user: {} });
 let templateRequestId = 0;
-// 切换语言时只保留同一会话、同一租户的预览。
+// 只展示当前租户、应用、环境和语言的发布快照。
 let liveScope;
-const templateScope = (id, locale = getLocale()) =>
-  storefrontScope(getTenantId(), storefront.value?.appKey, storefrontEnvironment(), locale, id);
+const templateScope = () =>
+  storefrontScope(getTenantId(), storefront.value?.appKey, storefrontEnvironment(), getLocale());
 
 const app = defineStore('app', {
   state: () => ({
@@ -54,11 +54,9 @@ const app = defineStore('app', {
       },
       bind_mobile: 0, // 登陆后绑定手机号提醒 (弱提醒，可手动关闭)
     },
-    template: {
-      basic: {},
-      home: {},
-      user: {},
-    },
+    template: emptyTemplate(),
+    decorationStatus: 'loading',
+    defaultDecorationTenant: '',
     templateLocale: '',
     shareInfo: {}, // 全局分享信息
     has_wechat_trade_managed: 0, // 小程序发货信息管理  0 没有 || 1 有
@@ -66,7 +64,11 @@ const app = defineStore('app', {
   getters: {
     localizedTemplate(state) {
       const locale = getLocale();
-      if (state.templateLocale !== locale && liveScope !== templateScope(activeTemplateId)) {
+      if (
+        storefrontFailed.value ||
+        state.templateLocale !== locale ||
+        liveScope !== templateScope()
+      ) {
         return {};
       }
       return {
@@ -77,32 +79,32 @@ const app = defineStore('app', {
     },
   },
   actions: {
-    async refreshTemplate(templateId = activeTemplateId) {
-      await prepareStorefront();
-      if (storefront.value) {
-        templateId = undefined;
-      }
-      activeTemplateId = templateId;
+    async refreshTemplate() {
       const requestId = ++templateRequestId;
+      await prepareStorefront();
+      if (requestId !== templateRequestId) {
+        return;
+      }
       const requestedLocale = getLocale();
-      const scope = templateScope(templateId);
-      const template = await adaptTemplate(templateId);
-      if (requestId !== templateRequestId || requestedLocale !== getLocale()) {
+      const scope = templateScope();
+      if (scope !== liveScope) {
+        this.template = emptyTemplate();
+        this.templateLocale = '';
+        this.decorationStatus = 'loading';
+      }
+      const template =
+        storefront.value || this.defaultDecorationTenant ? await adaptTemplate() : null;
+      if (requestId !== templateRequestId || scope !== templateScope()) {
         return;
       }
-      if (scope !== templateScope(templateId)) {
-        return;
-      }
-      const previous =
-        !storefront.value && liveScope === templateScope(templateId, this.templateLocale)
-          ? this.template
-          : undefined;
       liveScope = scope;
-      this.template = mergeLocaleTemplate(template, previous);
+      // 已撤下或为空的快照应立即清除，不应拼回上一次发布的组件。
+      this.template = template || emptyTemplate();
       this.templateLocale = requestedLocale;
+      this.decorationStatus = template ? 'ready' : 'unavailable';
     },
     // 获取Shopro应用配置和模板
-    async init(templateId) {
+    async init() {
       // 在加载商城数据前，先确定当前租户和其默认语言。
       const localeReady = loadMallLocale(async () => {
         await prepareStorefront();
@@ -110,7 +112,10 @@ const app = defineStore('app', {
           return;
         }
         if (!storefront.value) {
-          await adaptTenant();
+          this.defaultDecorationTenant = await adaptTenant();
+          if (!this.defaultDecorationTenant) {
+            return;
+          }
         }
         const result = await TradeConfigApi.getMallLanguage();
         return result?.code === 0 ? result.data : undefined;
@@ -130,7 +135,7 @@ const app = defineStore('app', {
       await localeReady;
 
       // 加载装修配置
-      await this.refreshTemplate(templateId);
+      await this.refreshTemplate();
 
       // TODO 芋艿：【初始化优化】未来支持管理后台可配；对应 https://api.shopro.sheepjs.com/shop/api/init
       if (true) {
@@ -210,8 +215,11 @@ const adaptTenant = async () => {
 
       // 如果 URL 参数中没有，则通过 host 获取
       if (!newTenantId && window.location.host) {
-        const { data } = await getTenantByWebsite(window.location.host);
-        newTenantId = data?.id;
+        const reply = await getTenantByWebsite(window.location.host);
+        if (reply?.code !== 0) {
+          return '';
+        }
+        newTenantId = reply.data?.id;
       }
     }
     // #endif
@@ -225,6 +233,11 @@ const adaptTenant = async () => {
     }
     // #endif
 
+    // 无域名映射的默认入口使用部署配置，不沿用上一次显式应用写入的租户。
+    newTenantId ||= configuredTenantId;
+    if (!/^[1-9]\d{0,18}$/.test(String(newTenantId))) {
+      return '';
+    }
     // 3. 如果是新租户（不相等），则进行切换
     // noinspection EqualityComparisonWithCoercionJS
     if (newTenantId && newTenantId != oldTenantId) {
@@ -236,14 +249,16 @@ const adaptTenant = async () => {
       privateSession().activate(newTenantId);
       console.log('租户 ID 已更新:', `${oldTenantId} -> ${newTenantId}`);
     }
+    return String(newTenantId);
   } catch (error) {
     console.error('adaptTenant 执行失败:', error);
+    return '';
   }
 };
 
 /** 初始化装修模版 */
 let consumedSnapshot;
-const adaptTemplate = async (templateId) => {
+const adaptTemplate = async () => {
   if (storefrontFailed.value) {
     return null;
   }
@@ -254,10 +269,8 @@ const adaptTemplate = async (templateId) => {
   const result = first
     ? { code: 0, data: selected }
     : selected
-    ? await refreshStorefrontDecoration().catch(() => null)
-    : templateId
-    ? await DiyApi.getDiyTemplate(templateId)
-    : await DiyApi.getUsedDiyTemplate();
+      ? await refreshStorefrontDecoration().catch(() => null)
+      : await DiyApi.getDefaultAppDecoration().catch(() => null);
   if (selected && result?.code !== 0) {
     failStorefront(result?.code);
     return null;
@@ -271,29 +284,10 @@ const adaptTemplate = async (templateId) => {
     failStorefront(403);
     return null;
   }
-  let diyTemplate = selected ? result.data.decoration : result?.data;
-  // #ifdef H5
-  // Development-only, opt-in fixture. Normal visits always load the server template.
-  if (
-    !selected &&
-    import.meta.env.DEV &&
-    new URLSearchParams(window.location.search).get('themePreview') === 'blackGold'
-  ) {
-    diyTemplate = await fetch('/static/theme/black-gold-demo.json').then((response) =>
-      response.json(),
-    );
-  }
-  // #endif
-  diyTemplate = normalizeDecoration(diyTemplate);
-  const tabbar = diyTemplate?.property?.tabBar;
-  if (!tabbar && !diyTemplate?.home?.components?.length && !diyTemplate?.user?.components?.length) {
+  if (result?.code !== 0) {
     return null;
   }
-  return {
-    basic: { tabbar, theme: tabbar?.theme },
-    home: diyTemplate?.home || {},
-    user: diyTemplate?.user || {},
-  };
+  return publishedTemplate(selected ? result.data.decoration : result.data);
 };
 
 export default app;

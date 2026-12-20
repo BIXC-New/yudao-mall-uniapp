@@ -2,24 +2,18 @@
   import { onLaunch, onShow } from '@dcloudio/uni-app';
   import { ShoproInit } from './sheep';
   import { initializeLocale } from './sheep/i18n';
+  import { selectStorefrontEntry } from './sheep/helper/storefront';
 
   onLaunch((options) => {
-    const query = { ...(options?.query || {}) };
-    // #ifdef H5
-    const urlQuery = new URLSearchParams(window.location.search);
-    query.templateId ||= urlQuery.get('templateId');
-    query.locale ||= urlQuery.get('locale');
-    query.id ||= urlQuery.get('id');
-    query.diyPagePreviewId ||= urlQuery.get('diyPagePreviewId');
-    // #endif
-    initializeLocale(query);
+    selectStorefrontEntry(options?.query);
+    initializeLocale();
     // 隐藏原生导航栏 使用自定义底部导航
     uni.hideTabBar({
       fail: () => {},
     });
 
     // 加载Shopro底层依赖
-    ShoproInit(query.templateId);
+    ShoproInit();
   });
 
   onShow(() => {

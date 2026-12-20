@@ -177,25 +177,3 @@ export function accountOverview(page, locale, t) {
   }
   return result;
 }
-
-// 仅在同一租户、同一模板内切换语言时才传入上次快照。
-// 旧接口可能省略整个区块，不能按数组下标逐项拼接新旧数据。
-export function mergeLocaleTemplate(next, previous) {
-  const empty = { basic: {}, home: {}, user: {} };
-  if (!next) {
-    return previous || empty;
-  }
-  if (!previous) {
-    return next;
-  }
-  const result = { ...next };
-  if (!next.basic?.tabbar) {
-    result.basic = previous.basic;
-  }
-  for (const key of ['home', 'user']) {
-    if (!next[key] || !Object.keys(next[key]).length) {
-      result[key] = previous[key];
-    }
-  }
-  return result;
-}
