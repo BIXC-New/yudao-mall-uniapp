@@ -337,6 +337,7 @@
   import User from '@/sheep/api/member/user';
   import { checkoutRequests } from '@/sheep/helper/checkout-request.mjs';
   import { validCampaignOrder } from '@/sheep/helper/newcomer-activity.mjs';
+  import { parseCheckoutRouteData } from '@/sheep/helper/newcomer-selection.mjs';
   import { quoteBreakdown } from '@/sheep/helper/money.mjs';
   import { getTenantId } from '@/sheep/request';
   import { storefront as registeredStorefront } from '@/sheep/helper/storefront';
@@ -790,7 +791,7 @@
   onLoad(async (options) => {
     let payload;
     try {
-      payload = JSON.parse(options.data);
+      payload = parseCheckoutRouteData(options.data);
     } catch {
       // 无效的结算链接不能转入普通下单流程。
     }

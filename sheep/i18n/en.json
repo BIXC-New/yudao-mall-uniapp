@@ -931,5 +931,6 @@
   "新人任选券": "First-purchase coupon",
   "新人活动仅限单独选购一件商品，不可叠加其他优惠": "Choose one item for this first-purchase offer. Other discounts cannot be combined.",
   "新人资格已使用，或已有待付款的新人活动订单": "You have already used this offer or have a first-purchase order awaiting payment.",
-  "当前商城的活动或商品已变更，请重新选择": "This shop’s offer or item changed. Please choose again."
+  "当前商城的活动或商品已变更，请重新选择": "This shop’s offer or item changed. Please choose again.",
+  "暂不可参与": "Not available to you"
 }

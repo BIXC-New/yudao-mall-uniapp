@@ -70,7 +70,8 @@
             class="ss-reset-button offer-buy"
             hover-class="campaign-pressed"
             :aria-label="buyLabel(item)"
-            :disabled="item.stock < 1 || resuming"
+            :disabled="item.stock < 1 || checking || noticeOpen"
+            :aria-disabled="item.stock < 1 || checking || noticeOpen"
             @tap="choose(item)"
           >
             {{ t(item.stock > 0 ? '选购' : '已售罄') }}
@@ -110,8 +111,11 @@
     campaignPreview,
     validCampaign,
   } from '@/sheep/helper/newcomer-activity.mjs';
+  import { newcomerSelectionResult } from '@/sheep/helper/newcomer-selection.mjs';
+  import { privateSession } from '@/sheep/helper/private-session.mjs';
   import { pageKeyValid } from '@/sheep/helper/storefront-contract.mjs';
   import { storefront, storefrontFailed } from '@/sheep/helper/storefront';
+  import { showThemedModal } from '@/sheep/helper/themed-modal.mjs';
   import { showAuthModal } from '@/sheep/hooks/useModal';
 
   const props = defineProps({
@@ -138,8 +142,10 @@
   const shopper = sheep.$store('user');
   const modal = sheep.$store('modal');
   const pending = ref(null);
-  const resuming = ref(false);
+  const checking = ref(false);
+  const noticeOpen = ref(false);
   let revision = 0;
+  let selectionRevision = 0;
   let cancelTimer;
   let disposed = false;
 
@@ -214,36 +220,146 @@
       sheep.$router.go('/pages/index/page', params);
     }
   }
-  function confirmChoice(data, skuId) {
-    const payload = campaignCheckout(data, skuId);
-    if (payload) {
-      sheep.$router.go('/pages/order/confirm', { data: JSON.stringify(payload) });
+  function isCurrentPage(choice) {
+    return (
+      !disposed &&
+      props.pageActive &&
+      listMode.value &&
+      !storefrontFailed.value &&
+      props.pageKey === choice.pageKey &&
+      storefront.value?.appKey === choice.appKey &&
+      storefront.value?.tenantId === choice.tenantId
+    );
+  }
+
+  function cancelSelection() {
+    selectionRevision++;
+    pending.value = null;
+    checking.value = false;
+    noticeOpen.value = false;
+    clearTimeout(cancelTimer);
+  }
+
+  watch(
+    () => [
+      props.pageKey,
+      props.activityId,
+      props.pageActive,
+      listMode.value,
+      storefront.value?.appKey,
+      storefront.value?.tenantId,
+      storefrontFailed.value,
+    ],
+    cancelSelection,
+    { flush: 'sync' },
+  );
+
+  function showSelectionNotice(outcome) {
+    const message = {
+      ineligible: '新人资格已使用，或已有待付款的新人活动订单',
+      changed: '活动或商品已变更，请重新选择',
+      unavailable: '活动暂时加载不出来',
+    }[outcome];
+    if (!message || noticeOpen.value) {
+      return;
+    }
+    noticeOpen.value = true;
+    showThemedModal({
+      title: t('暂不可参与'),
+      content: t(message),
+      showCancel: false,
+      confirmText: t('知道了'),
+      complete: () => {
+        noticeOpen.value = false;
+      },
+    });
+  }
+
+  async function confirmChoice(choice) {
+    if (checking.value || noticeOpen.value || !isCurrentPage(choice) || !shopper.isLogin) {
+      return;
+    }
+    const session = privateSession();
+    const epoch = session.epoch();
+    const serial = ++selectionRevision;
+    checking.value = true;
+    let reply;
+    try {
+      reply = await ActivityApi.checkEligibility(choice.activityId, choice.skuId, epoch);
+    } catch {
+      // 请求失败时仍留在活动页；由当前页面给出唯一提示。
+      reply = null;
+    } finally {
+      if (serial === selectionRevision) {
+        checking.value = false;
+      }
+    }
+    if (
+      serial !== selectionRevision ||
+      !isCurrentPage(choice) ||
+      !shopper.isLogin ||
+      !session.valid(epoch)
+    ) {
+      return;
+    }
+    const outcome = newcomerSelectionResult(reply);
+    if (outcome === 'eligible') {
+      const payload = campaignCheckout(campaign.value, choice.skuId);
+      if (payload && String(payload.newcomerActivityId) === String(choice.activityId)) {
+        // 已通过本组件的身份、页面与单飞检查，避免首页跳转的 500ms 全局节流吞掉快速选购。
+        checking.value = true;
+        uni.navigateTo({
+          url: '/pages/order/confirm?data=' + encodeURIComponent(JSON.stringify(payload)),
+          complete: () => {
+            if (serial === selectionRevision) {
+              checking.value = false;
+            }
+          },
+        });
+      }
+      return;
+    }
+    showSelectionNotice(outcome);
+    if (outcome === 'changed') {
+      await loadCampaign();
     }
   }
+
   function buyLabel(item) {
     return t('选购{product}', { product: [item.name, item.specName].filter(Boolean).join(' ') });
   }
+
   function choose(item) {
-    if (!listMode.value || !props.pageActive || !campaignCheckout(campaign.value, item.skuId)) {
+    if (
+      checking.value ||
+      noticeOpen.value ||
+      !listMode.value ||
+      !props.pageActive ||
+      !campaignCheckout(campaign.value, item.skuId)
+    ) {
       return;
     }
+    const choice = {
+      activityId: campaign.value.id,
+      skuId: item.skuId,
+      pageKey: props.pageKey,
+      appKey: storefront.value?.appKey,
+      tenantId: storefront.value?.tenantId,
+    };
     if (shopper.isLogin) {
-      confirmChoice(campaign.value, item.skuId);
+      void confirmChoice(choice);
       return;
     }
-    // 只在当前页面内暂存此次选择；取消或离开即清除，不将购买意向持久化。
-    pending.value = { activityId: campaign.value.id, skuId: item.skuId, pageKey: props.pageKey };
+    // 只在当前页面内暂存此次选择；取消或离开即清除。
+    pending.value = choice;
     showAuthModal();
   }
+
   watch(
-    () => [shopper.isLogin, modal.auth, props.pageActive],
-    async ([loggedIn, auth, active]) => {
+    () => [shopper.isLogin, modal.auth],
+    ([loggedIn, auth]) => {
       clearTimeout(cancelTimer);
-      if (!active) {
-        pending.value = null;
-        return;
-      }
-      if (!pending.value || auth) {
+      if (!pending.value || auth || !props.pageActive) {
         return;
       }
       if (!loggedIn) {
@@ -257,34 +373,14 @@
       }
       const choice = pending.value;
       pending.value = null;
-      resuming.value = true;
-      try {
-        const reply = await ActivityApi.getPage(choice.pageKey, choice.activityId);
-        const fresh =
-          reply?.code === 0 ? validCampaign(reply.data, choice.pageKey, choice.activityId) : null;
-        if (disposed || !props.pageActive || props.pageKey !== choice.pageKey || !shopper.isLogin) {
-          return;
-        }
-        if (campaignCheckout(fresh, choice.skuId)) {
-          confirmChoice(fresh, choice.skuId);
-        } else {
-          sheep.$helper.toast(t('活动或商品已变更，请重新选择'));
-          await loadCampaign();
-        }
-      } catch {
-        if (!disposed && props.pageActive) {
-          sheep.$helper.toast(t('活动暂时加载不出来'));
-        }
-      } finally {
-        resuming.value = false;
-      }
+      void confirmChoice(choice);
     },
   );
   onBeforeUnmount(() => {
     setBlockVisible?.(true);
     disposed = true;
     revision++;
-    clearTimeout(cancelTimer);
+    cancelSelection();
   });
 </script>
 

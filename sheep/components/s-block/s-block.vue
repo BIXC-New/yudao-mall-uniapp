@@ -1,6 +1,6 @@
 <!-- 装修组件容器 -->
 <template>
-  <view v-show="visible" :style="[elStyles, elBackground]"><slot /></view>
+  <view v-show="show && visible" :style="[elStyles, elBackground]"><slot /></view>
 </template>
 
 <script setup>
@@ -11,6 +11,7 @@
   import sheep from '@/sheep';
 
   const props = defineProps({
+    show: { type: Boolean, default: true },
     styles: {
       type: Object,
       default() {},

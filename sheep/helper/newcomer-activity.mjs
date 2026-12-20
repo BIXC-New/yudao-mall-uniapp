@@ -1,6 +1,26 @@
 import { isQuoteCents } from './money.mjs';
 import { pageKeyValid } from './storefront-contract.mjs';
 
+const campaignBlockId = 'PromotionDiscountActivity';
+const campaignGutter = 16;
+
+export function isCampaignLanding(components) {
+  return components.some((item) => item?.id === campaignBlockId && item.property?.mode === 'list');
+}
+
+export function campaignBlockStyle(item) {
+  const style = item?.property?.style;
+  if (item?.id !== campaignBlockId) {
+    return style;
+  }
+  const side = (value) => {
+    const margin = Number(value);
+    return Number.isFinite(margin) ? Math.max(campaignGutter, margin) : campaignGutter;
+  };
+  // 与首页轮播及导航的留白对齐；装修已配较大的间距时不再叠加默认值。
+  return { ...style, marginLeft: side(style?.marginLeft), marginRight: side(style?.marginRight) };
+}
+
 // 门店、SKU 和价格均来自当前应用的公开活动。装修 JSON 不能指定活动或改写价格。
 export function activityIdValid(value) {
   return (

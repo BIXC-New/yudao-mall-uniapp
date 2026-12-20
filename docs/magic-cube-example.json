@@ -1,0 +1,25 @@
+{
+  "id": "MagicCube",
+  "property": {
+    "borderRadiusTop": 12,
+    "borderRadiusBottom": 12,
+    "space": 8,
+    "style": {
+      "bgType": "color",
+      "bgColor": "transparent",
+      "marginLeft": 16,
+      "marginRight": 16,
+      "marginTop": 0,
+      "marginBottom": 16,
+      "paddingTop": 0,
+      "paddingRight": 0,
+      "paddingBottom": 0,
+      "paddingLeft": 0
+    },
+    "list": [
+      { "imgUrl": "@PHOTO_MAIN@", "url": "/pages/goods/index?id=@SPU_MAIN@", "alt": "@NAME_MAIN@", "left": 0, "top": 0, "width": 2, "height": 2 },
+      { "imgUrl": "@PHOTO_TOP@", "url": "/pages/goods/index?id=@SPU_TOP@", "alt": "@NAME_TOP@", "left": 2, "top": 0, "width": 2, "height": 1 },
+      { "imgUrl": "@PHOTO_BOTTOM@", "url": "/pages/goods/index?id=@SPU_BOTTOM@", "alt": "@NAME_BOTTOM@", "left": 2, "top": 1, "width": 2, "height": 1 }
+    ]
+  }
+}

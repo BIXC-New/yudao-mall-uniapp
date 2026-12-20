@@ -9,6 +9,13 @@ const publicGet = (url, params) =>
   });
 
 export default {
+  checkEligibility: (activityId, skuId, sessionEpoch) =>
+    request({
+      url: '/trade/order/newcomer-eligibility',
+      method: 'GET',
+      params: { activityId, skuId },
+      custom: { auth: true, sessionEpoch, showLoading: false, showError: false },
+    }),
   getHome: () => publicGet('/promotion/discount-activity/newcomer-home'),
   getPage: (pageKey, activityId) =>
     publicGet('/promotion/discount-activity/newcomer-page', {

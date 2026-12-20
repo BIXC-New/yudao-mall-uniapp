@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   validCampaign,
+  campaignBlockStyle,
+  isCampaignLanding,
   campaignCheckout,
   campaignPreview,
   campaignPageRoute,
@@ -84,4 +86,17 @@ test('只买所点的一件 SKU，报价和订单指纹区分活动，不提交�
     checkoutRequestKey({ ...intent, newcomerActivityId: 8 }),
   );
   assert.notEqual(checkoutRequestKey(intent), checkoutRequestKey({ items: intent.items }));
+});
+
+test('仅活动区块保留最少左右留白，不覆盖运营已配的边距或其他区块样式', () => {
+  const style = { marginLeft: 0, marginRight: 24, marginBottom: 10, paddingRight: 3 };
+  const entry = { id: 'PromotionDiscountActivity', property: { mode: 'strip', style } };
+  const landing = { id: 'PromotionDiscountActivity', property: { mode: 'list', style: {} } };
+  const other = { id: 'Carousel', property: { style } };
+  assert.deepEqual(campaignBlockStyle(entry), { ...style, marginLeft: 16 });
+  assert.deepEqual(campaignBlockStyle(landing), { marginLeft: 16, marginRight: 16 });
+  assert.equal(style.marginLeft, 0);
+  assert.equal(campaignBlockStyle(other), style);
+  assert.equal(isCampaignLanding([other, entry]), false);
+  assert.equal(isCampaignLanding([other, landing]), true);
 });

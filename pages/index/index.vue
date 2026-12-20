@@ -96,7 +96,11 @@
             >
           </view>
         </template>
-        <s-block v-else :styles="item.property?.style">
+        <s-block
+          v-else
+          :styles="campaignBlockStyle(item)"
+          :show="fallbackHeading?.index !== index && !supersededCatalogBlock(index)"
+        >
           <s-block-item
             :type="item.id"
             :data="item.property || {}"
@@ -108,10 +112,16 @@
         </s-block>
       </template>
     </view>
-    <view v-if="fallbackLocale" class="discover discover__section">
+    <view
+      v-if="fallbackLocale"
+      class="discover discover__section"
+      :class="{ 'discover__section--compact': !!fallbackHeading }"
+    >
       <view class="discover__heading">
         <view class="discover__heading-text">
-          <text class="discover__heading-title">{{ t('逛逛商品') }}</text>
+          <text class="discover__heading-title" :style="fallbackHeading?.style">
+            {{ fallbackHeading?.title || t('逛逛商品') }}
+          </text>
         </view>
         <button class="ss-reset-button discover__link" hover-class="discover__press" @tap="goGoods">
           {{ t('查看全部') }} <text class="cicon-forward" aria-hidden="true" />
@@ -178,6 +188,7 @@
   import { isWebStorefront, useWebDesktop } from '@/sheep/helper/use-web-storefront';
   import { computed, ref, watch } from 'vue';
   import { getLocale, t } from '@/sheep/i18n';
+  import { campaignBlockStyle } from '@/sheep/helper/newcomer-activity.mjs';
   import SpuApi from '@/sheep/api/product/spu';
   import { fen2yuan } from '@/sheep/hooks/useGoods';
   import { onLoad, onShow, onPageScroll, onPullDownRefresh } from '@dcloudio/uni-app';
@@ -282,6 +293,51 @@
       ? locale
       : '';
   });
+  // 后备商品已经接手时，空商品装修块不再占位。继续挂载以便商品恢复后回到装修配置。
+  function supersededCatalogBlock(index) {
+    return (
+      !!fallbackLocale.value &&
+      productBlocks.value.includes(index) &&
+      ['empty', 'error'].includes(catalogStatus.value[index])
+    );
+  }
+
+  // 新人入口后只有普通标题和未选商品卡时，将配置标题并入动态商品区。
+  // 带子标题、跳转、背景图的标题仍按原装修渲染，避免隐藏运营内容。
+  const fallbackHeading = computed(() => {
+    const cardIndex = blocks.value.length - 1;
+    if (!supersededCatalogBlock(cardIndex)) {
+      return null;
+    }
+    const [entry, heading, card] = blocks.value.slice(-3);
+    const data = heading?.property;
+    if (
+      entry?.id !== 'PromotionDiscountActivity' ||
+      entry.property?.mode !== 'strip' ||
+      heading?.id !== 'TitleBar' ||
+      !data?.title ||
+      data.description ||
+      data.more?.show ||
+      data.bgImgUrl ||
+      data.style?.bgType === 'img' ||
+      (data.textAlign && data.textAlign !== 'left') ||
+      Number(data.marginLeft) > 0 ||
+      card?.id !== 'ProductCard' ||
+      card.property?.spuIds?.length
+    ) {
+      return null;
+    }
+    return {
+      index: cardIndex - 1,
+      title: data.title,
+      style: {
+        color: data.titleColor,
+        fontSize: data.titleSize ? data.titleSize + 'px' : undefined,
+        fontWeight: data.titleWeight,
+      },
+    };
+  });
+
   let requestId = 0;
 
   async function loadFallbackProducts(locale) {
@@ -516,6 +572,10 @@
   }
   .discover__section {
     margin-top: 28rpx;
+  }
+  .discover__section.discover__section--compact {
+    margin-top: 0;
+    padding-top: 0;
   }
   .discover__heading {
     display: flex;

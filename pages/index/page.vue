@@ -6,7 +6,7 @@
     :bgStyle="template.page"
     :navbarStyle="template.navigationBar"
     :onShareAppMessage="shareInfo"
-    showLeftButton
+    :showLeftButton="!campaignLanding"
   >
     <s-shop-state
       v-if="status !== 'ready'"
@@ -15,21 +15,21 @@
       :title="t(status === 'error' ? '暂时无法刷新商城内容' : '加载中')"
     />
     <template v-else>
-    <s-block
-      v-for="(item, index) in template.components"
-      :key="index"
-      :styles="item.property.style"
-    >
-      <s-block-item
-        :type="item.id"
-        :data="item.property"
-        :styles="item.property.style"
-        :page-key="activePageKey"
-        :activity-id="selectedActivityId"
-        :refresh-key="activityRevision"
-        :page-active="pageActive"
-      />
-    </s-block>
+      <s-block
+        v-for="(item, index) in template.components"
+        :key="index"
+        :styles="campaignBlockStyle(item)"
+      >
+        <s-block-item
+          :type="item.id"
+          :data="item.property"
+          :styles="item.property.style"
+          :page-key="activePageKey"
+          :activity-id="selectedActivityId"
+          :refresh-key="activityRevision"
+          :page-active="pageActive"
+        />
+      </s-block>
     </template>
   </s-layout>
 </template>
@@ -49,6 +49,7 @@
     storefrontShareUrl,
   } from '@/sheep/helper/storefront-contract.mjs';
   import { h5Url } from '@/sheep/config';
+  import { campaignBlockStyle, isCampaignLanding } from '@/sheep/helper/newcomer-activity.mjs';
   import DiyApi from '@/sheep/api/promotion/diy';
 
   const status = ref('loading');
@@ -99,6 +100,7 @@
     navigationBar: {},
     page: {},
   });
+  const campaignLanding = computed(() => isCampaignLanding(state.components));
   const template = computed(() =>
     themePage(
       decoratePage(state, getLocale(), t),
