@@ -10,7 +10,7 @@ const cart = defineStore('cart', {
     confirmedAdds: [], // 已加购但尚未被列表确认的购物项，不计入金额和勾选状态
     selectedIds: [], // 已选列表
     isAllSelected: false, // 是否全选
-    totalPriceSelected: 0, // 选中项总金额
+    totalPriceSelected: null, // 服务端计算的已选商品小计（分）
     newList: [], // 除去已下架的购物车列表（validList）
     editMode: false, // 是否是编辑模式
   }),
@@ -33,24 +33,26 @@ const cart = defineStore('cart', {
     async getList() {
       const stamp = privateSession().epoch();
       const request = ++listRequest;
+      this.totalPriceSelected = null;
       const { data, code } = await CartApi.getCartList();
       if (request === listRequest && privateSession().valid(stamp) && code === 0) {
         this.confirmedAdds = [];
-        this.setList([...data.validList, ...data.invalidList], data.validList);
+        this.setList([...data.validList, ...data.invalidList], data.validList, data.selectedTotalPrice);
       }
     },
 
-    setList(list, validList) {
+    setList(list, validList, selectedTotalPrice) {
       this.list = list;
       this.newList = validList;
       // 计算各种关联属性
       this.selectedIds = [];
       this.isAllSelected = true;
-      this.totalPriceSelected = 0;
+      const validTotal = (Number.isSafeInteger(selectedTotalPrice) && selectedTotalPrice >= 0) ||
+        (typeof selectedTotalPrice === 'string' && /^(0|[1-9]\d*)$/.test(selectedTotalPrice));
+      this.totalPriceSelected = !this.editMode && validTotal ? selectedTotalPrice : null;
       (this.editMode ? this.list : this.newList).forEach((item) => {
         if (item.selected) {
           this.selectedIds.push(item.id);
-          this.totalPriceSelected += item.count * item.sku?.price;
         } else {
           this.isAllSelected = false;
         }
@@ -85,6 +87,8 @@ const cart = defineStore('cart', {
 
     // 更新购物车
     async update(goodsInfo) {
+      listRequest++;
+      this.totalPriceSelected = null;
       const { code } = await CartApi.updateCartCount({
         id: goodsInfo.goods_id,
         count: goodsInfo.goods_num,
@@ -96,6 +100,8 @@ const cart = defineStore('cart', {
 
     // 移除购物车
     async delete(ids) {
+      listRequest++;
+      this.totalPriceSelected = null;
       const stamp = privateSession().epoch();
       let idsTemp = '';
       if (Array.isArray(ids)) {
@@ -115,6 +121,8 @@ const cart = defineStore('cart', {
 
     // 单选购物车商品
     async selectSingle(goodsId) {
+      listRequest++;
+      this.totalPriceSelected = null;
       const { code } = await CartApi.updateCartSelected({
         ids: [goodsId],
         selected: !this.selectedIds.includes(goodsId), // 取反
@@ -126,6 +134,8 @@ const cart = defineStore('cart', {
 
     // 全选购物车商品
     async selectAll(flag) {
+      listRequest++;
+      this.totalPriceSelected = null;
       const { code } = await CartApi.updateCartSelected({
         ids: this.list.map((item) => item.id),
         selected: flag,
@@ -143,7 +153,7 @@ const cart = defineStore('cart', {
       this.editMode = false;
       this.selectedIds = [];
       this.isAllSelected = false;
-      this.totalPriceSelected = 0;
+      this.totalPriceSelected = null;
     },
   },
   // 私有数据重新向已认证的服务端查询，不从共享存储恢复。

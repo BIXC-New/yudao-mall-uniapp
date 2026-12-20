@@ -58,7 +58,8 @@
   import CouponApi from '@/sheep/api/promotion/coupon';
   import { ref, onMounted, computed } from 'vue';
   import { CouponTemplateValidityTypeEnum, PromotionDiscountTypeEnum } from '@/sheep/helper/const';
-  import { floatToFixed2, formatDate } from '@/sheep/helper/utils';
+  import { formatDate } from '@/sheep/helper/utils';
+  import { formatCents } from '@/sheep/helper/money.mjs';
   import { formatCouponCondition, formatDiscountPercent } from '@/sheep/hooks/useGoods';
 
   const props = defineProps({
@@ -114,7 +115,7 @@
   // 格式化【折扣】
   const formatCouponDiscountValue = (coupon) => {
     if (coupon.discountType === PromotionDiscountTypeEnum.PRICE.type) {
-      return floatToFixed2(coupon.discountPrice);
+      return formatCents(coupon.discountPrice);
     }
     if (coupon.discountType === PromotionDiscountTypeEnum.PERCENT.type) {
       return formatDiscountPercent(coupon.discountPercent);

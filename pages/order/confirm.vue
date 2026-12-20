@@ -36,9 +36,20 @@
     <!-- 头部地址选择【配送地址】【自提地址】 -->
     <view class="web-address-card">
       <view v-if="storefront" class="web-checkout-heading">{{ t('收货地址') }}</view>
-      <AddressSelection v-model="addressState" />
+      <AddressSelection v-model="addressState" :disabled="checkoutLocked" />
     </view>
-    <view v-if="addressState.deliveryType === DeliveryTypeEnum.LOCAL.type" class="ss-p-20">
+    <view v-if="state.quoteError || state.checkoutNotice" class="checkout-quote-alert" aria-live="polite">
+      <text class="checkout-quote-alert__message">
+        {{ localizeServerMessage(state.quoteError || state.checkoutNotice, '操作失败，请稍后再试') }}
+      </text>
+      <button
+        v-if="state.quoteError"
+        class="ss-reset-button checkout-payment__retry"
+        :disabled="state.loading || checkoutLocked"
+        @tap="retryQuote"
+      >{{ t('重试') }}</button>
+    </view>
+    <view v-if="addressState.deliveryType === DeliveryTypeEnum.LOCAL.type && !state.loading && !state.quoteError" class="ss-p-20">
       <text v-if="state.orderInfo.localDeliveryUnavailableReason">
         {{ localizeServerMessage(state.orderInfo.localDeliveryUnavailableReason, '同城配送暂不可用') }}
       </text>
@@ -62,7 +73,7 @@
         :img="item.picUrl"
         :title="item.spuName"
         :skuText="(item.properties || []).map((property) => property.valueName).join(' ')"
-        :price="item.price"
+        :price="state.quotePrice ? item.price : undefined"
         :num="item.count"
         marginBottom="10"
       />
@@ -92,7 +103,7 @@
           <view class="item-title">{{ t('商品金额') }}</view>
           <view class="ss-flex ss-col-center">
             <text class="item-value price-emphasis ss-m-r-24">
-              ￥{{ fen2yuan(state.orderInfo.price.totalPrice) }}
+              {{ state.quotePrice ? '￥' + fen2yuan(state.quotePrice.totalPrice) : '—' }}
             </text>
           </view>
         </view>
@@ -133,22 +144,22 @@
               <checkbox
                 class="integral-checkbox"
                 :checked="state.pointStatus"
-                :disabled="!state.orderInfo.totalPoint || state.orderInfo.totalPoint <= 0"
+                :disabled="checkoutLocked || !state.orderInfo.totalPoint || state.orderInfo.totalPoint <= 0"
                 color="var(--shop-accent-text, var(--ui-BG-Main))"
                 style="transform: scale(0.78)"
               />
             </checkbox-group>
           </view>
         </view>
-        <!-- 快递配置时，信息的展示 -->
+        <!-- 只有当前地址报价成功，才展示实际运费（包括零元）。 -->
         <view
           class="order-item ss-flex ss-col-center ss-row-between"
-          v-if="addressState.deliveryType === 1 || (addressState.deliveryType === 3 && state.quoteReady)"
+          v-if="deliveryFee !== null"
         >
           <view class="item-title">{{ addressState.deliveryType === 3 ? t('配送费') : t('运费') }}</view>
           <view class="ss-flex ss-col-center">
-            <text class="item-value price-emphasis ss-m-r-24" v-if="state.orderInfo.price.deliveryPrice > 0">
-              +￥{{ fen2yuan(state.orderInfo.price.deliveryPrice) }}
+            <text class="item-value price-emphasis ss-m-r-24" v-if="deliveryFee > 0">
+              +￥{{ fen2yuan(deliveryFee) }}
             </text>
             <view class="item-value price-emphasis ss-m-r-24" v-else>{{ t('免运费') }}</view>
           </view>
@@ -190,48 +201,44 @@
           v-if="state.orderInfo.type === 0"
         >
           <view class="item-title">{{ t('优惠券') }}</view>
-          <view class="ss-flex ss-col-center" @tap="state.showCoupon = true">
-            <text class="item-value price-emphasis" v-if="state.orderPayload.couponId > 0">
-              -￥{{ fen2yuan(state.orderInfo.price.couponPrice) }}
-            </text>
-            <text
-              class="item-value"
-              :class="
-                state.couponInfo.filter((coupon) => coupon.match).length > 0
-                  ? 'price-emphasis'
-                  : 'text-disabled'
-              "
-              v-else
-            >
-              {{
-                state.couponInfo.filter((coupon) => coupon.match).length > 0
-                  ? state.couponInfo.filter((coupon) => coupon.match).length + t(' 张可用')
-                  : t('暂无可用优惠券')
-              }}
+          <button
+            class="ss-reset-button checkout-coupon-choice ss-flex ss-col-center"
+            :disabled="checkoutLocked"
+            @tap="state.showCoupon = true"
+          >
+            <text class="item-value" :class="{ 'price-emphasis': couponAvailable || state.orderPayload.couponId }">
+              {{ couponText }}
             </text>
             <text class="_icon-forward item-icon" />
-          </view>
+          </button>
+        </view>
+        <view
+          v-if="state.quotePrice?.pointPrice > 0"
+          class="order-item ss-flex ss-col-center ss-row-between"
+        >
+          <view class="item-title">{{ t('积分优惠') }}</view>
+          <text class="item-value price-emphasis">-￥{{ fen2yuan(state.quotePrice.pointPrice) }}</text>
         </view>
         <view
           class="order-item ss-flex ss-col-center ss-row-between"
-          v-if="state.orderInfo.price.discountPrice > 0"
+          v-if="state.quotePrice?.discountPrice > 0"
         >
           <view class="item-title">{{ t('活动优惠') }}</view>
           <view class="ss-flex ss-col-center" @tap="state.showDiscount = true">
             <text class="item-value price-emphasis">
-              -￥{{ fen2yuan(state.orderInfo.price.discountPrice) }}
+              -￥{{ fen2yuan(state.quotePrice?.discountPrice) }}
             </text>
             <text class="_icon-forward item-icon" />
           </view>
         </view>
         <view
           class="order-item ss-flex ss-col-center ss-row-between"
-          v-if="state.orderInfo.price.vipPrice > 0"
+          v-if="state.quotePrice?.vipPrice > 0"
         >
           <view class="item-title">{{ t('会员优惠') }}</view>
           <view class="ss-flex ss-col-center">
             <text class="item-value price-emphasis">
-              -￥{{ fen2yuan(state.orderInfo.price.vipPrice) }}
+              -￥{{ fen2yuan(state.quotePrice?.vipPrice) }}
             </text>
           </view>
         </view>
@@ -241,12 +248,12 @@
           {{ t('共') }}{{ state.orderInfo.items.reduce((acc, item) => acc + item.count, 0) }}{{ t('件') }}
         </view>
         <view>{{ t('合计：') }}</view>
-        <view class="total-num price-emphasis"> ￥{{ fen2yuan(state.orderInfo.price.payPrice) }}</view>
+        <view class="total-num price-emphasis checkout-payable">{{ payableText }}</view>
       </view>
     </view>
 
     <view
-      v-if="state.orderInfo.price.payPrice > 0 && (state.paymentPolicy?.scoped || state.paymentError)"
+      v-if="state.quotePrice?.payPrice > 0 && (state.paymentPolicy?.scoped || state.paymentError)"
       class="checkout-payment"
     >
       <view class="checkout-payment__title">{{ t('选择支付方式') }}</view>
@@ -273,7 +280,7 @@
     <!-- #ifdef H5 -->
     <view v-if="storefront" class="web-checkout-actions">
       <button class="ss-reset-button web-submit" @tap="onConfirm"
-        :disabled="state.loading || state.submitting || state.submitted || !state.quoteReady || !paymentChoice.ready || webNeedsAddress">{{ t('提交订单') }}</button>
+        :disabled="state.loading || state.submitting || state.submitted || !quoteReady || !paymentChoice.ready || webNeedsAddress">{{ t('提交订单') }}</button>
       <view v-if="webNeedsAddress" class="web-checkout-hint">{{ t('请选择收货地址') }}</view>
     </view>
     <!-- #endif -->
@@ -282,7 +289,8 @@
 
     <!-- 选择优惠券弹框 -->
     <s-coupon-select
-      v-model="state.couponInfo"
+      :model-value="state.couponInfo"
+      :selected-id="state.orderPayload.couponId"
       :show="state.showCoupon"
       @confirm="onSelectCoupon"
       @close="state.showCoupon = false"
@@ -291,7 +299,7 @@
     <!-- 满额折扣弹框 -->
     <s-discount-list
       v-model="state.orderInfo"
-      :show="state.showDiscount"
+      :show="state.showDiscount && !!state.quotePrice"
       @close="state.showDiscount = false"
     />
 
@@ -299,14 +307,14 @@
     <su-fixed class="web-checkout-mobile-footer" bottom :opacity="false" bg="bg-white" placeholder :noFixed="false" :index="200">
       <view class="footer-box border-top ss-flex ss-row-between ss-p-x-20 ss-col-center">
         <view class="total-box-footer ss-flex ss-col-center">
-          <view class="total-num ss-font-30 price-emphasis">
-            ￥{{ fen2yuan(state.orderInfo.price.payPrice) }}
+          <view class="total-num ss-font-30 price-emphasis checkout-payable">
+            {{ payableText }}
           </view>
         </view>
         <button
           class="ss-reset-button ui-BG-Main-Gradient ss-r-40 submit-btn ui-Shadow-Main"
           @tap="onConfirm"
-          :disabled="state.loading || state.submitting || state.submitted || !state.quoteReady || !paymentChoice.ready || (storefront && webNeedsAddress)"
+          :disabled="state.loading || state.submitting || state.submitted || !quoteReady || !paymentChoice.ready || (storefront && webNeedsAddress)"
         >
           {{ t('提交订单') }}
         </button>
@@ -321,6 +329,7 @@
   import { computed, reactive, ref, watch } from 'vue';
   import User from '@/sheep/api/member/user';
   import { checkoutRequests } from '@/sheep/helper/checkout-request.mjs';
+  import { quoteBreakdown } from '@/sheep/helper/money.mjs';
   import { getTenantId } from '@/sheep/request';
   import { storefront as registeredStorefront } from '@/sheep/helper/storefront';
   import { paymentPolicy, paymentTitle, checkoutChoice } from '@/sheep/helper/storefront-payment.mjs';
@@ -341,14 +350,15 @@
     loading: true,
     submitting: false,
     submitted: false,
-    quoteReady: false,
+    quotePrice: null, // 仅当前完整报价的整数分数据
+    quoteError: '',
+    checkoutNotice: '',
     paymentPolicy: null,
     paymentError: false,
     selectedChannel: '',
     walletBalance: null,
     orderInfo: {
       items: [], // 商品项列表
-      price: {}, // 价格信息
     },
     showCoupon: false, // 是否展示优惠劵
     couponInfo: [], // 优惠劵列表
@@ -357,10 +367,28 @@
     pointStatus: false, //是否使用积分
   });
 
+  const quoteReady = computed(() => !!state.quotePrice);
+  const checkoutLocked = computed(() => state.submitting || state.submitted);
+  const payableText = computed(() =>
+    state.quotePrice ? '￥' + fen2yuan(state.quotePrice.payPrice) : '—',
+  );
+  const couponAvailable = computed(() => state.couponInfo.filter((coupon) => coupon.match).length);
+  const couponText = computed(() => {
+    if (state.quotePrice?.couponPrice > 0) {
+      return '-￥' + fen2yuan(state.quotePrice.couponPrice);
+    }
+    if (state.orderPayload.couponId) {
+      return t(state.quotePrice ? '优惠券未抵扣' : '优惠券待结算');
+    }
+    return couponAvailable.value > 0
+      ? couponAvailable.value + t(' 张可用')
+      : t('暂无可用优惠券');
+  });
+
   const paymentChoice = computed(() => checkoutChoice(
     state.paymentPolicy,
     state.walletBalance,
-    state.orderInfo.price.payPrice,
+    state.quotePrice?.payPrice,
     state.selectedChannel,
   ));
   const paymentErrorText = computed(() => {
@@ -368,11 +396,13 @@
       return '无法获取支付方式';
     }
     return state.paymentPolicy?.channelCodes.includes('wallet') &&
-      Number.isSafeInteger(state.walletBalance) && state.walletBalance < state.orderInfo.price.payPrice
+      Number.isSafeInteger(state.walletBalance) && state.walletBalance < state.quotePrice?.payPrice
       ? '钱包余额不足'
       : '当前没有可用支付方式';
   });
   const PAYMENT_CHANNEL_UNAVAILABLE = 1011000099;
+  const PRICE_CHANGED = 1011000049;
+  const FREIGHT_UNAVAILABLE = 1011003001;
   let policyRequest = 0;
   // 响应异常不等于未绑定；即使从默认首页进入，也必须由服务端决定支付范围。
   async function loadPaymentPolicy() {
@@ -407,7 +437,7 @@
     }
   }
   watch(() => paymentChoice.value.codes, (codes) => {
-    if (state.selectedChannel && !codes.includes(state.selectedChannel)) {
+    if (quoteReady.value && state.selectedChannel && !codes.includes(state.selectedChannel)) {
       state.selectedChannel = '';
     }
   });
@@ -423,20 +453,36 @@
     receiverMobile: '', // 收件人手机
   });
 
+  const deliveryFee = computed(() => {
+    if (!state.quotePrice || !needsDeliveryAddress(addressState.value.deliveryType)) {
+      return null;
+    }
+    return state.quotePrice.deliveryPrice;
+  });
+
   // ========== 积分 ==========
   /**
    * 使用积分抵扣
    */
   const changeIntegral = async () => {
+    if (checkoutLocked.value) {
+      return;
+    }
     state.pointStatus = !state.pointStatus;
     await getOrderInfo();
   };
 
   // 选择优惠券
   async function onSelectCoupon(couponId) {
+    if (checkoutLocked.value) {
+      return;
+    }
+    state.showCoupon = false;
+    if (state.orderPayload.couponId === couponId) {
+      return;
+    }
     state.orderPayload.couponId = couponId;
     await getOrderInfo();
-    state.showCoupon = false;
   }
 
   const decision = ref({ status: 'CHECKING' });
@@ -491,7 +537,7 @@
       return false;
     }
     initialized = false;
-    state.quoteReady = false;
+    state.quotePrice = null;
     decision.value =
       code === 1004001006
         ? { ...decision.value, status: 'UNDERAGE' }
@@ -503,7 +549,7 @@
   function onConfirm() {
     if (
       decision.value.status !== 'VERIFIED' ||
-      !state.quoteReady ||
+      !quoteReady.value ||
       !paymentChoice.value.ready ||
       state.loading ||
       state.submitting ||
@@ -539,6 +585,7 @@
   // 创建订单&跳转
   async function submitOrder() {
     state.submitting = true;
+    state.checkoutNotice = '';
     try {
       await createOrder();
     } finally {
@@ -547,14 +594,14 @@
   }
 
   async function createOrder() {
+    const price = state.quotePrice;
+    if (!price) {
+      return;
+    }
     const payload = {
-      items: state.orderPayload.items,
-      ...(paymentChoice.value.code && { paymentChannelCode: paymentChoice.value.code }),
+      items: state.orderPayload.items.map(({ skuId, count, cartId }) => ({ skuId, count, cartId })),
       couponId: state.orderPayload.couponId,
       remark: state.orderPayload.remark,
-      expectedLocalDeliveryFee: addressState.value.deliveryType === DeliveryTypeEnum.LOCAL.type
-        ? state.orderInfo.price.deliveryPrice
-        : undefined,
       deliveryType: addressState.value.deliveryType,
       addressId: addressState.value.addressInfo.id, // 收件地址编号
       pickUpStoreId: addressState.value.pickUpInfo.id, //自提门店编号
@@ -570,6 +617,9 @@
     const shopper = sheep.$store('user');
     // 提交前先补齐用户资料；访问令牌轮换不能改变同一次下单的重试标识。
     const memberId = shopper.userInfo?.id || (await shopper.getInfo().catch(() => null))?.id;
+    if (disposed || state.quotePrice !== price) {
+      return;
+    }
     if (!memberId) {
       sheep.$helper.toast(t('请重新登录'));
       return;
@@ -577,20 +627,45 @@
     // 不同商城应用独立重试；仅换支付意向不生成第二笔可能重复的订单。
     const key = registeredStorefront.value?.appKey;
     const scope = `${getTenantId()}:${memberId}${key ? ':' + key : ''}`;
-    const request = checkoutRequests.claim(scope, payload, memberId);
-    const response = await OrderApi.createOrder({ ...payload, clientRequestId: request.id });
-    const { code, data } = response || {};
+    // 期望金额只用于后端比对。结果未知时仍用同一比较金额和支付意向。
+    const request = checkoutRequests.claim(scope, payload, memberId, {
+      expectedPayPrice: price.payPrice,
+      expectedLocalDeliveryFee:
+        payload.deliveryType === DeliveryTypeEnum.LOCAL.type ? price.deliveryPrice : undefined,
+      paymentChannelCode: paymentChoice.value.code,
+    });
+    const response = await OrderApi.createOrder(
+      { ...payload, ...request.assertions, clientRequestId: request.id },
+      { quiet: true },
+    ).catch(() => null);
+    if (disposed) {
+      return;
+    }
+    const { code, data, msg } = response || {};
     if (expired(code)) {
       return;
     }
     if (code !== 0) {
+      if (code === PRICE_CHANGED || code === PAYMENT_CHANNEL_UNAVAILABLE) {
+        // 这两种明确拒绝都没有建单；未知响应保留原编号和原比较金额供重试。
+        request.complete();
+      }
+      state.checkoutNotice = code === PRICE_CHANGED
+        ? '订单金额已更新，请重新确认后提交'
+        : msg || '操作失败，请稍后再试';
       if (code === PAYMENT_CHANNEL_UNAVAILABLE) {
         await loadPaymentPolicy();
       }
-      if (addressState.value.deliveryType === DeliveryTypeEnum.LOCAL.type) await getOrderInfo();
+      if (
+        code === PRICE_CHANGED || code === FREIGHT_UNAVAILABLE ||
+        addressState.value.deliveryType === DeliveryTypeEnum.LOCAL.type
+      ) {
+        await getOrderInfo();
+      }
       return;
     }
     if (!data?.id) {
+      state.checkoutNotice = '操作失败，请稍后再试';
       return;
     }
     state.submitted = true;
@@ -616,18 +691,31 @@
   let updatingAddress = false;
   let initialized = false;
 
-  // 地址、运费和提交条件始终使用最后一次结算的结果。
+  function needsDeliveryAddress(deliveryType) {
+    return [DeliveryTypeEnum.EXPRESS.type, DeliveryTypeEnum.LOCAL.type].includes(deliveryType);
+  }
+
+  function retryQuote() {
+    if (disposed || state.loading || state.submitting || state.submitted) {
+      return;
+    }
+    return initialized ? getOrderInfo() : initializeQuote();
+  }
+
+  // 自动报价不弹全局提示；只有当前请求能更新收货地址、运费或页面内的错误。
   async function getOrderInfo() {
     const request = ++settlementRequest;
     state.loading = true;
-    state.quoteReady = false;
+    state.quotePrice = null;
+    state.quoteError = '';
     const deliveryType = addressState.value.deliveryType;
+    const addressId = addressState.value.addressInfo.id;
     try {
-      const { data, code } = await OrderApi.settlementOrder({
+      const response = await OrderApi.settlementOrder({
         items: state.orderPayload.items,
         couponId: state.orderPayload.couponId,
         deliveryType,
-        addressId: addressState.value.addressInfo.id,
+        addressId,
         pickUpStoreId: addressState.value.pickUpInfo.id,
         receiverName: addressState.value.receiverName,
         receiverMobile: addressState.value.receiverMobile,
@@ -637,13 +725,29 @@
         seckillActivityId: state.orderPayload.seckillActivityId,
         bargainRecordId: state.orderPayload.bargainRecordId,
         pointActivityId: state.orderPayload.pointActivityId,
-      });
-      if (request !== settlementRequest || expired(code) || code !== 0) {
+      }, { quiet: true }).catch(() => null);
+      if (disposed || request !== settlementRequest) {
+        return;
+      }
+      const { data, code, msg } = response || {};
+      if (expired(code)) {
         return code;
       }
+      const price = quoteBreakdown(data?.price);
+      if (code !== 0 || !price || !Array.isArray(data.items) || !data.items.length) {
+        state.quoteError = msg || '操作失败，请稍后再试';
+        return code === 0 ? undefined : code;
+      }
+      const requiresAddress = needsDeliveryAddress(deliveryType);
+      if (requiresAddress && addressId && String(addressId) !== String(data.address?.id)) {
+        state.quoteError = '请选择收货地址';
+        return;
+      }
       state.orderInfo = data;
-      state.couponInfo = data.coupons || [];
-      state.quoteReady = Boolean(deliveryType) && !data.localDeliveryUnavailableReason;
+      state.couponInfo = Array.isArray(data.coupons) ? data.coupons : [];
+      if (deliveryType && !data.localDeliveryUnavailableReason && (!requiresAddress || data.address?.id)) {
+        state.quotePrice = price;
+      }
       if (data.address && data.address.id !== addressState.value.addressInfo.id) {
         updatingAddress = true;
         addressState.value.addressInfo = data.address;
@@ -651,23 +755,27 @@
       }
       return code;
     } finally {
-      if (request === settlementRequest) state.loading = false;
+      if (request === settlementRequest) {
+        state.loading = false;
+      }
     }
   }
 
   const storefront = isWebStorefront();
   const webNeedsAddress = computed(
     () =>
-      [DeliveryTypeEnum.EXPRESS.type, DeliveryTypeEnum.LOCAL.type].includes(
-        addressState.value.deliveryType,
-      ) && !addressState.value.addressInfo?.id,
+      needsDeliveryAddress(addressState.value.deliveryType) && !addressState.value.addressInfo?.id,
   );
   onPaymentViewportChange(() => {
     if (initialized && !disposed && !state.submitting && !state.submitted) {
       loadPaymentPolicy();
     }
   });
-  onWebLocaleRefresh(() => initialized && getOrderInfo());
+  onWebLocaleRefresh(() => {
+    if (initialized && !disposed && !state.submitting && !state.submitted) {
+      return getOrderInfo();
+    }
+  });
 
   onLoad(async (options) => {
     if (!options.data) {
@@ -680,7 +788,9 @@
   });
 
   async function initializeQuote() {
-    if ((await getOrderInfo()) !== 0) return;
+    if ((await getOrderInfo()) !== 0) {
+      return;
+    }
     const express = DeliveryTypeEnum.EXPRESS;
     const supportsExpress = state.orderInfo.items.length > 0 &&
       state.orderInfo.items.every((item) => item.deliveryTypes?.includes(express.type));
@@ -701,13 +811,45 @@
       () => addressState.value.deliveryType,
     ],
     () => {
-      if (initialized && !updatingAddress) getOrderInfo();
+      if (initialized && !updatingAddress && !disposed && !state.submitting && !state.submitted) {
+        getOrderInfo();
+      }
     },
     { flush: 'sync' },
   );
 </script>
 
 <style lang="scss" scoped>
+  .checkout-coupon-choice {
+    flex: 0 1 auto;
+    min-height: 44px;
+    min-width: 0;
+    margin: 0;
+    color: var(--ui-TC);
+    text-align: end;
+    white-space: normal;
+    line-height: 1.35;
+  }
+
+  .checkout-quote-alert {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    margin: 12px 0;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: var(--shop-surface, var(--ui-BG));
+    color: var(--shop-accent-text, var(--ui-BG-Main));
+  }
+
+  .checkout-quote-alert__message {
+    flex: 1 1 220px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
   .checkout-note {
     display: flex;
     align-items: center;

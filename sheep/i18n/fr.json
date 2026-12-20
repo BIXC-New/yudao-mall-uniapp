@@ -1,4 +1,9 @@
 {
+  "不使用优惠券": "Ne pas utiliser de coupon",
+  "优惠券待结算": "Coupon en attente du calcul",
+  "优惠券未抵扣": "Coupon non appliqué",
+  "积分优惠": "Remise en points",
+  "订单金额已更新，请重新确认后提交": "Le total a changé. Vérifiez-le avant de confirmer à nouveau.",
   "发送商品": "Envoyer le produit",
   "发送订单": "Envoyer la commande",
   "当前位置": "Fil d’Ariane",
@@ -37,6 +42,7 @@
   "女": "Femme",
   "请求编号：{id}": "Identifiant de requête : {id}",
   "复制编号": "Copier l’ID",
+  "部分商品无法配送至该地区或运费配置有误，请更换地址或联系商家": "Certains articles ne peuvent pas être livrés à cette adresse ou la livraison n’est pas configurée. Choisissez une autre adresse ou contactez la boutique.",
   "操作失败，请稍后再试": "Échec de l’opération. Veuillez réessayer plus tard.",
   "请使用安全连接": "Utilisez une connexion sécurisée.",
   "请重新登录": "Veuillez vous reconnecter.",

@@ -1,4 +1,9 @@
 {
+  "不使用优惠券": "Do not use a coupon",
+  "优惠券待结算": "Coupon pending quote",
+  "优惠券未抵扣": "Coupon not applied",
+  "积分优惠": "Points discount",
+  "订单金额已更新，请重新确认后提交": "The total changed. Review it before placing the order again.",
   "发送商品": "Send product",
   "发送订单": "Send order",
   "当前位置": "Breadcrumb",
@@ -404,6 +409,7 @@
   "搜索关键字": "Search by keyword",
   "搜索内容": "Search products",
   "搜索历史": "Search history",
+  "部分商品无法配送至该地区或运费配置有误，请更换地址或联系商家": "Some items can’t be shipped to this address, or shipping hasn’t been configured. Choose a different address or contact the store.",
   "操作失败，请稍后再试": "Something went wrong. Please try again.",
   "操作已取消": "Action canceled",
   "操作成功": "Done",

@@ -21,6 +21,7 @@
           <view class="unit">￥</view>
           <uni-easyinput
             v-model="state.recharge_money"
+            @input="onManualInput"
             type="digit"
             :placeholder="t('请输入充值金额')"
             :inputBorder="false"
@@ -30,9 +31,9 @@
           <button
             class="ss-reset-button face-value-btn"
             v-for="item in state.packageList"
-            :key="item.money"
-            :class="[{ 'btn-active': state.recharge_money === fen2yuan(item.payPrice) }]"
-            @tap="onCard(item.payPrice)"
+            :key="item.id"
+            :class="[{ 'btn-active': state.selectedPackageId === item.id }]"
+            @tap="onCard(item)"
           >
             <text class="face-value-title"
               >{{ fen2yuan(item.payPrice) }}<text class="face-value-unit">{{ t('元') }}</text></text
@@ -70,11 +71,17 @@
     ready: false,
     recharge_money: '', // 输入的充值金额
     packageList: [],
+    selectedPackageId: null,
   });
 
   // 点击卡片，选择充值金额
-  function onCard(e) {
-    state.recharge_money = fen2yuan(e);
+  function onCard(item) {
+    state.selectedPackageId = item.id;
+    state.recharge_money = fen2yuan(item.payPrice);
+  }
+
+  function onManualInput() {
+    state.selectedPackageId = null;
   }
 
   // 获得钱包充值套餐列表
@@ -91,11 +98,15 @@
     if (!state.ready || storefront.value || storefrontFailed.value) {
       return;
     }
-    const { code, data } = await PayWalletApi.createWalletRecharge({
-      packageId: state.packageList.find((item) => fen2yuan(item.payPrice) === state.recharge_money)
-        ?.id,
-      payPrice: state.recharge_money * 100,
-    });
+    const amountYuan = String(state.recharge_money ?? '').trim();
+    if (state.selectedPackageId == null && !amountYuan) {
+      sheep.$helper.toast(t('请输入充值金额'));
+      return;
+    }
+    const payload = state.selectedPackageId == null
+      ? { amountYuan }
+      : { packageId: state.selectedPackageId };
+    const { code, data } = await PayWalletApi.createWalletRecharge(payload);
     if (code !== 0) {
       return;
     }

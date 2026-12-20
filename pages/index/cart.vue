@@ -37,9 +37,9 @@
             @tap="onSelectAll"
             >{{ t(state.isAllSelected ? '取消全选' : '全选') }}</button
           >
-          <div class="web-cart-summary__row"
+          <div v-if="!state.editMode" class="web-cart-summary__row"
             ><span>{{ t('合计：') }}</span>
-            <strong>￥{{ fen2yuan(state.totalPriceSelected) }}</strong></div
+            <strong>{{ state.totalPriceSelected == null ? '—' : '￥' + fen2yuan(state.totalPriceSelected) }}</strong></div
           >
           <button
             v-if="!state.editMode"
@@ -158,7 +158,7 @@
               />
               <view class="ss-m-l-8"> {{ t('全选') }}</view>
             </label>
-            <view class="cart-sum">
+            <view v-if="!state.editMode" class="cart-sum">
               <text>{{ t('合计：') }}</text>
               <text class="text-price price-text">{{ fen2yuan(state.totalPriceSelected) }}</text>
             </view>
@@ -282,7 +282,7 @@
 
   // 售罄商品仍可查看，但不能勾选结算。
   function canSelectProduct(item) {
-    return state.editMode || (item.spu?.status === 1 && item.spu.stock > 0);
+    return state.editMode || cart.newList.some((row) => row.id === item.id);
   }
 
   function onSelectProduct(item) {

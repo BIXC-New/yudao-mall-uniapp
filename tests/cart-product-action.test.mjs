@@ -104,3 +104,17 @@ test('logout or a tenant/account switch never carries a confirmed or late add to
   assert.equal(await add, false);
   assert.equal(cart.containsProduct(17), false);
 });
+
+test('cart displays the service subtotal, never a front-end unit-price product or an old reply', async () => {
+  const selected = { ...line(91, 17, 23), count: 2, selected: true };
+  let reply = { code: 0, data: { validList: [selected], invalidList: [], selectedTotalPrice: 1234 } };
+  const { cart } = fixture({ getCartList: () => reply });
+  await cart.getList();
+  assert.equal(cart.totalPriceSelected, 1234);
+  reply = { code: 0, data: { validList: [selected], invalidList: [] } };
+  await cart.getList();
+  assert.equal(cart.totalPriceSelected, null);
+  reply = { code: 0, data: { validList: [selected], invalidList: [], selectedTotalPrice: '9223372036854775807' } };
+  await cart.getList();
+  assert.equal(cart.totalPriceSelected, '9223372036854775807');
+});

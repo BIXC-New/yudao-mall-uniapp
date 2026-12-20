@@ -3,13 +3,13 @@ import { buildSettlementQuery } from './settlement-query.mjs';
 
 const OrderApi = {
   // 计算订单信息
-  settlementOrder: (data) => {
+  settlementOrder: (data, { quiet = false } = {}) => {
     const queryString = buildSettlementQuery(data);
     return request({
       url: `/trade/order/settlement?${queryString}`,
       method: 'GET',
       custom: {
-        showError: true,
+        showError: !quiet,
         showLoading: true,
       },
     });
@@ -34,11 +34,12 @@ const OrderApi = {
       custom: { auth: true, showLoading: false, showError: false },
     }),
   // 创建订单
-  createOrder: (data) => {
+  createOrder: (data, { quiet = false } = {}) => {
     return request({
       url: `/trade/order/create`,
       method: 'POST',
       data,
+      custom: { showError: !quiet },
     });
   },
   // 获得订单详细：sync 是可选参数

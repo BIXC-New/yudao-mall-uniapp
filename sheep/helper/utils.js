@@ -174,46 +174,6 @@ export function range(min = 0, max = 0, value = 0) {
 import dayjs from 'dayjs';
 
 /**
- * 将一个整数转换为分数保留两位小数
- * @param {number | string | undefined} num 整数
- * @return {number} 分数
- */
-export const formatToFraction = (num) => {
-  if (typeof num === 'undefined') return 0;
-  const parsedNumber = typeof num === 'string' ? parseFloat(num) : num;
-  return parseFloat((parsedNumber / 100).toFixed(2));
-};
-
-/**
- * 将一个数转换为 1.00 这样
- * 数据呈现的时候使用
- *
- * @param {number | string | undefined} num 整数
- * @return {string} 分数
- */
-export const floatToFixed2 = (num) => {
-  let str = '0.00';
-  if (typeof num === 'undefined') {
-    return str;
-  }
-  const f = formatToFraction(num);
-  const decimalPart = f.toString().split('.')[1];
-  const len = decimalPart ? decimalPart.length : 0;
-  switch (len) {
-    case 0:
-      str = f.toString() + '.00';
-      break;
-    case 1:
-      str = f.toString() + '.0';
-      break;
-    case 2:
-      str = f.toString();
-      break;
-  }
-  return str;
-};
-
-/**
  * 时间日期转换
  * @param {dayjs.ConfigType} date 当前时间，new Date() 格式
  * @param {string} format 需要转换的时间格式字符串

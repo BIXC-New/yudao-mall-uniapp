@@ -1,3 +1,4 @@
+import { formatCents } from '@/sheep/helper/money.mjs';
 import { getLocale, t } from '@/sheep/i18n';
 import { ref } from 'vue';
 import { LocalDeliveryStatusText } from '@/sheep/helper/const';
@@ -366,19 +367,7 @@ function getDayjsTime(time) {
  * @returns {string} 元，例如说 1.00 元
  */
 export function fen2yuan(price) {
-  return (price / 100.0).toFixed(2);
-}
-
-/**
- * 将分转成元
- *
- * 如果没有小数点，则不展示小数点部分
- *
- * @param price 分，例如说 100 分
- * @returns {string} 元，例如说 1 元
- */
-export function fen2yuanSimple(price) {
-  return fen2yuan(price).replace(/\.?0+$/, '');
+  return formatCents(price);
 }
 
 /**
@@ -391,11 +380,11 @@ export function formatDiscountPercent(discountPercent) {
 }
 
 export function formatCouponCondition(coupon) {
-  const amount = fen2yuanSimple(coupon.usePrice);
+  const amount = fen2yuan(coupon.usePrice);
   if (coupon.discountType === 1) {
     return t('满{amount}元减{discount}元', {
       amount,
-      discount: fen2yuanSimple(coupon.discountPrice),
+      discount: fen2yuan(coupon.discountPrice),
     });
   }
   return t('满{amount}元打{rate}折', {
@@ -486,14 +475,14 @@ export function getRewardActivityRuleGroupDescriptions(activity) {
   activity.rules.forEach((rule) => {
     const conditionTypeStr =
       activity.conditionType === 10
-        ? t('满 {amount} 元', { amount: fen2yuanSimple(rule.limit) })
+        ? t('满 {amount} 元', { amount: fen2yuan(rule.limit) })
         : t('满 {count} 件', { count: rule.limit });
     // 满减
     if (rule.limit) {
       result[0].values.push(
         t('{condition}，减 {amount} 元', {
           condition: conditionTypeStr,
-          amount: fen2yuanSimple(rule.discountPrice),
+          amount: fen2yuan(rule.discountPrice),
         }),
       );
     }
@@ -530,14 +519,14 @@ export function getRewardActivityRuleItemDescriptions(activity) {
   activity.rules.forEach((rule) => {
     const conditionTypeStr =
       activity.conditionType === 10
-        ? t('满 {amount} 元', { amount: fen2yuanSimple(rule.limit) })
+        ? t('满 {amount} 元', { amount: fen2yuan(rule.limit) })
         : t('满 {count} 件', { count: rule.limit });
     // 满减
     if (rule.limit) {
       result.push(
         t('{condition}，减 {amount} 元', {
           condition: conditionTypeStr,
-          amount: fen2yuanSimple(rule.discountPrice),
+          amount: fen2yuan(rule.discountPrice),
         }),
       );
     }

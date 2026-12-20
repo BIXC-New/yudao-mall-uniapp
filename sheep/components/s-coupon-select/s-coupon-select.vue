@@ -10,36 +10,42 @@
   >
     <view class="model-box">
       <view class="title ss-m-t-16 ss-m-l-20 ss-flex">{{ t('优惠券') }}</view>
-      <view
-        class="model-content"
-      >
-        <!--可使用的优惠券区域-->
-        <view class="subtitle ss-m-l-20">{{ t('可使用优惠券') }}</view>
-        <view
-          v-for="(item, index) in state.couponInfo.filter((coupon) => coupon.match)"
-          :key="index"
-        >
-          <s-coupon-list :data="item" type="user" :disabled="false">
-            <template #default>
-              <label class="ss-flex ss-col-center" @tap="radioChange(item.id)">
-                <radio
-                  color="var(--ui-BG-Main)"
-                  style="transform: scale(0.8)"
-                  :checked="state.couponId === item.id"
-                  @tap.stop="radioChange(item.id)"
-                />
-              </label>
-            </template>
-          </s-coupon-list>
+      <view class="model-content">
+        <radio-group @change="selectCoupon">
+          <label class="coupon-clear ss-flex ss-row-between ss-col-center">
+            <text>{{ t('不使用优惠券') }}</text>
+            <radio
+              :value="NO_COUPON"
+              :checked="draftId === NO_COUPON"
+              color="var(--ui-BG-Main)"
+            />
+          </label>
+          <view v-if="available.length" class="subtitle ss-m-l-20">{{ t('可使用优惠券') }}</view>
+          <view v-for="item in available" :key="item.id">
+            <s-coupon-list :data="item" type="user">
+              <template #default>
+                <label class="ss-flex ss-col-center" :aria-label="item.name">
+                  <radio
+                    :value="String(item.id)"
+                    :checked="draftId === String(item.id)"
+                    color="var(--ui-BG-Main)"
+                  />
+                </label>
+              </template>
+            </s-coupon-list>
+          </view>
+        </radio-group>
+        <view v-if="unavailable.length" class="subtitle ss-m-t-40 ss-m-l-20">
+          {{ t('不可使用优惠券') }}
         </view>
-        <!--不可使用的优惠券区域-->
-        <view class="subtitle ss-m-t-40 ss-m-l-20">{{ t('不可使用优惠券') }}</view>
-        <view v-for="item in state.couponInfo.filter((coupon) => !coupon.match)" :key="item.id">
+        <view v-for="item in unavailable" :key="item.id">
           <s-coupon-list :data="item" type="user" :disabled="true">
-            <template v-slot:reason>
+            <template #reason>
               <view class="ss-flex ss-m-t-24">
-                <view class="reason-title"> {{ t('不可用原因：') }}</view>
-                <view class="reason-desc">{{ item.mismatchReason || t('未达到使用门槛') }}</view>
+                <view class="reason-title">{{ t('不可用原因：') }}</view>
+                <view class="reason-desc">
+                  {{ localizeServerMessage(item.mismatchReason, '未达到使用门槛') }}
+                </view>
               </view>
             </template>
           </s-coupon-list>
@@ -52,50 +58,54 @@
   </su-popup>
 </template>
 <script setup>
-  import { t } from '@/sheep/i18n';
-  import { computed, reactive } from 'vue';
+  import { localizeServerMessage, t } from '@/sheep/i18n';
+  import { computed, ref, watch } from 'vue';
 
   const props = defineProps({
     modelValue: {
-      // 优惠劵列表
-      type: Object,
-      default() {},
+      type: Array,
+      default: () => [],
+    },
+    selectedId: {
+      type: [Number, String],
+      default: undefined,
     },
     show: {
       type: Boolean,
       default: false,
     },
   });
-
   const emits = defineEmits(['confirm', 'close']);
 
-  const state = reactive({
-    couponInfo: computed(() => props.modelValue), // 优惠劵列表
-    couponId: undefined, // 选中的优惠劵编号
+  const NO_COUPON = 'none';
+  const draftId = ref(NO_COUPON);
+  const available = computed(() => props.modelValue.filter((coupon) => coupon.match));
+  const unavailable = computed(() => props.modelValue.filter((coupon) => !coupon.match));
+  watch(() => props.show, (show) => {
+    if (show) {
+      draftId.value = props.selectedId == null ? NO_COUPON : String(props.selectedId);
+    }
   });
 
-  // 选中优惠劵
-  function radioChange(couponId) {
-    if (state.couponId === couponId) {
-      state.couponId = undefined;
-    } else {
-      state.couponId = couponId;
-    }
+  function selectCoupon(event) {
+    draftId.value = event.detail.value;
   }
 
-  // 确认优惠劵
-  const onConfirm = () => {
-    emits('confirm', state.couponId);
-  };
+  function onConfirm() {
+    if (draftId.value === NO_COUPON) {
+      emits('confirm', undefined);
+      return;
+    }
+    const selected = available.value.find((item) => String(item.id) === draftId.value);
+    // 打开抽屉后券失效时，不自动换券；仍可显式取消。
+    emits('confirm', selected ? selected.id : props.selectedId);
+  }
 </script>
 <style lang="scss" scoped>
   :deep() {
     .uni-checkbox-input {
       background-color: var(--ui-BG-Main);
     }
-  }
-
-  .model-box {
   }
 
   .title {
@@ -112,6 +122,17 @@
   }
 
   .model-content {
+    max-height: 55vh;
+    overflow-y: auto;
+  }
+
+  .coupon-clear {
+    min-height: 44px;
+    margin: 0 20rpx 16rpx;
+    padding: 0 20rpx;
+    border: 1px solid var(--ui-Line);
+    border-radius: 12rpx;
+    color: var(--ui-TC);
   }
 
   .modal-footer {

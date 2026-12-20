@@ -1,3 +1,5 @@
+import { isQuoteCents } from './money.mjs';
+
 // 下单 UUID 用于关联同一次请求，不是认证凭据。
 export function checkoutUuid(source = globalThis.crypto) {
   const bytes = new Uint8Array(16);
@@ -39,6 +41,20 @@ export function checkoutRequestKey(payload) {
   ]);
 }
 
+function retryAssertions(value) {
+  const expected = {};
+  if (isQuoteCents(value?.expectedPayPrice)) {
+    expected.expectedPayPrice = value.expectedPayPrice;
+  }
+  if (isQuoteCents(value?.expectedLocalDeliveryFee)) {
+    expected.expectedLocalDeliveryFee = value.expectedLocalDeliveryFee;
+  }
+  if (typeof value?.paymentChannelCode === 'string' && /^[a-z0-9_]{1,32}$/.test(value.paymentChannelCode)) {
+    expected.paymentChannelCode = value.paymentChannelCode;
+  }
+  return expected;
+}
+
 export function createCheckoutRequests({ read, write, uuid = checkoutUuid }) {
   const cache = new Map();
   const limit = 24;
@@ -56,7 +72,7 @@ export function createCheckoutRequests({ read, write, uuid = checkoutUuid }) {
               .slice(-limit)
               .filter(
                 (item) =>
-                  Array.isArray(item) && typeof item[0] === 'string' && validUUID.test(item[1]),
+                  Array.isArray(item) && typeof item[0] === 'string' && validUUID.test(item[1]?.id ?? item[1]),
               );
           }
         } catch {
@@ -81,23 +97,29 @@ export function createCheckoutRequests({ read, write, uuid = checkoutUuid }) {
     };
   }
   return {
-    claim(scope, payload, stableAccount) {
+    claim(scope, payload, stableAccount, expected) {
       const persist = Boolean(
         stableAccount && !payload.remark && Number(payload.deliveryType) !== 2,
       );
       const fingerprint = checkoutRequestKey(payload);
       const { records, save } = ledger(scope, persist);
-      const id = records.get(fingerprint) ?? uuid();
+      const previous = records.get(fingerprint);
+      const current = retryAssertions(expected);
+      // 升级前可能有结果未明的下单，只保留旧契约，不给旧编号补写金额。
+      const entry = typeof previous === 'string'
+        ? { id: previous, assertions: retryAssertions({ paymentChannelCode: current.paymentChannelCode }) }
+        : previous ?? { id: uuid(), assertions: current };
       records.delete(fingerprint);
-      records.set(fingerprint, id);
+      records.set(fingerprint, entry);
       if (records.size > limit) {
         records.delete(records.keys().next().value);
       }
       save();
       return {
-        id,
+        id: entry.id,
+        assertions: retryAssertions(entry.assertions),
         complete() {
-          if (records.get(fingerprint) !== id) {
+          if (records.get(fingerprint)?.id !== entry.id) {
             return;
           }
           records.delete(fingerprint);

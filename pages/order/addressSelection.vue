@@ -101,6 +101,7 @@
       type: Object,
       default() {},
     },
+    disabled: { type: Boolean, default: false },
   });
   const emits = defineEmits(['update:modelValue']);
 
@@ -124,6 +125,9 @@
 
   // 选择地址
   function onSelectAddress() {
+    if (props.disabled) {
+      return;
+    }
     let emitName = 'SELECT_ADDRESS';
     let addressPage = '/pages/user/address/list?type=select';
     if (state.value.deliveryType === 2) {
@@ -150,7 +154,9 @@
 
   // 收货方式切换
   const switchDeliveryType = (type) => {
-    state.value.deliveryType = type;
+    if (!props.disabled) {
+      state.value.deliveryType = type;
+    }
   };
 </script>
 
