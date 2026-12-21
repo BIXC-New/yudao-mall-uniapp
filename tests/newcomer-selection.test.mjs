@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { newcomerSelectionResult, parseCheckoutRouteData } from '../sheep/helper/newcomer-selection.mjs';
+import {
+  newcomerSelectionResult,
+  parseCheckoutRouteData,
+} from '../sheep/helper/newcomer-selection.mjs';
 
 test('only an explicit authenticated eligibility success can enter checkout', () => {
   assert.equal(newcomerSelectionResult({ code: 0, data: true }), 'eligible');
@@ -15,7 +18,10 @@ test('only an explicit authenticated eligibility success can enter checkout', ()
   ]) {
     assert.equal(newcomerSelectionResult(reply), 'unavailable');
   }
-  assert.equal(newcomerSelectionResult({ code: 0, data: true, sessionChanged: true }), 'stale-session');
+  assert.equal(
+    newcomerSelectionResult({ code: 0, data: true, sessionChanged: true }),
+    'stale-session',
+  );
 });
 
 test('audience mismatch, consumed eligibility or changed activity never opens checkout', () => {

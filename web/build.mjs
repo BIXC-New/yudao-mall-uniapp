@@ -1,5 +1,13 @@
 import { spawn, spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -59,8 +67,15 @@ if (serve) {
   watcher.on('error', (error) => console.error('Web source watcher:', error));
   watcher.on('all', (event, path, stats) => {
     const name = relative(app, path);
-    if (!name || name === 'package.json' || name === 'vite.web.config.js' ||
-        name.startsWith('..') || isAbsolute(name) || stats?.isSymbolicLink()) return;
+    if (
+      !name ||
+      name === 'package.json' ||
+      name === 'vite.web.config.js' ||
+      name.startsWith('..') ||
+      isAbsolute(name) ||
+      stats?.isSymbolicLink()
+    )
+      return;
     const target = join(src, name);
     try {
       if (event === 'unlink' || event === 'unlinkDir') {

@@ -198,11 +198,11 @@ async function run(width, key, mosaic, locale) {
               },
             }
           : u.searchParams.get('pageKey') === 'general'
-            ? {
-                name: '普通装修页',
-                property: { page: {}, navigationBar, components: [sectionTitle] },
-              }
-            : null;
+          ? {
+              name: '普通装修页',
+              property: { page: {}, navigationBar, components: [sectionTitle] },
+            }
+          : null;
     else if (endpoint.endsWith('/activity-page'))
       data =
         active &&

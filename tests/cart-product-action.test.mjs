@@ -20,14 +20,22 @@ function fixture(api) {
   });
   session.activate(1);
   session.replace('fixture-member', '');
-  const options = cartOptions((_, value) => value, () => session, api);
+  const options = cartOptions(
+    (_, value) => value,
+    () => session,
+    api,
+  );
   const cart = Object.assign(options.state(), options.actions);
   cart.containsProduct = options.getters.containsProduct(cart);
   return { cart, session };
 }
 
 const line = (id, spuId, skuId, count = 1) => ({
-  id, spu: { id: spuId }, sku: { id: skuId, price: 100 }, count, selected: false,
+  id,
+  spu: { id: spuId },
+  sku: { id: skuId, price: 100 },
+  count,
+  selected: false,
 });
 const listed = (...validList) => ({ code: 0, data: { validList, invalidList: [] } });
 
@@ -45,7 +53,10 @@ test('an unchecked cart line matches its product and its variant, not another va
 
 test('a confirmed add survives a list read failure, but a rejected add never changes the action', async () => {
   let next = Promise.resolve({ code: 403 });
-  const { cart } = fixture({ addCart: () => next, getCartList: () => Promise.reject(new Error('offline')) });
+  const { cart } = fixture({
+    addCart: () => next,
+    getCartList: () => Promise.reject(new Error('offline')),
+  });
   const selection = { id: 23, goods_num: 1 };
   assert.equal(await cart.add(selection, 17), false);
   assert.equal(cart.containsProduct(17), false);
@@ -62,7 +73,8 @@ test('removal clears the cart action immediately, even when the following read f
   const { cart } = fixture({
     addCart: () => ({ code: 0, data: 93 }),
     deleteCart: () => ({ code: 0 }),
-    getCartList: () => fail ? Promise.reject(new Error('offline')) : listed(line(91, 17, 23), line(92, 17, 24)),
+    getCartList: () =>
+      fail ? Promise.reject(new Error('offline')) : listed(line(91, 17, 23), line(92, 17, 24)),
   });
   await cart.getList();
   fail = true;
@@ -91,7 +103,10 @@ test('a slow read from before adding or removing cannot undo the newer list', as
 test('logout or a tenant/account switch never carries a confirmed or late add to the new session', async () => {
   const pending = Promise.withResolvers();
   let result = { code: 0, data: 91 };
-  const { cart, session } = fixture({ addCart: () => result, getCartList: () => listed(line(91, 17, 23)) });
+  const { cart, session } = fixture({
+    addCart: () => result,
+    getCartList: () => listed(line(91, 17, 23)),
+  });
   await cart.add({ id: 23, goods_num: 1 }, 17);
   assert.ok(cart.containsProduct(17));
   result = pending.promise;
@@ -107,14 +122,20 @@ test('logout or a tenant/account switch never carries a confirmed or late add to
 
 test('cart displays the service subtotal, never a front-end unit-price product or an old reply', async () => {
   const selected = { ...line(91, 17, 23), count: 2, selected: true };
-  let reply = { code: 0, data: { validList: [selected], invalidList: [], selectedTotalPrice: 1234 } };
+  let reply = {
+    code: 0,
+    data: { validList: [selected], invalidList: [], selectedTotalPrice: 1234 },
+  };
   const { cart } = fixture({ getCartList: () => reply });
   await cart.getList();
   assert.equal(cart.totalPriceSelected, 1234);
   reply = { code: 0, data: { validList: [selected], invalidList: [] } };
   await cart.getList();
   assert.equal(cart.totalPriceSelected, null);
-  reply = { code: 0, data: { validList: [selected], invalidList: [], selectedTotalPrice: '9223372036854775807' } };
+  reply = {
+    code: 0,
+    data: { validList: [selected], invalidList: [], selectedTotalPrice: '9223372036854775807' },
+  };
   await cart.getList();
   assert.equal(cart.totalPriceSelected, '9223372036854775807');
 });

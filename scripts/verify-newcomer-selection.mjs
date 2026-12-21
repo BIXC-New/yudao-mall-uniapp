@@ -28,7 +28,10 @@ const block = (mode) => ({
   property: { mode, previewCount: 2, style: { marginLeft: 16, marginRight: 16 } },
 });
 const theme = JSON.parse(
-  readFileSync(path.join(source, 'static/theme/black-gold-demo.json'), 'utf8').replace(/^\uFEFF/, ''),
+  readFileSync(path.join(source, 'static/theme/black-gold-demo.json'), 'utf8').replace(
+    /^\uFEFF/,
+    '',
+  ),
 );
 theme.home = { page: {}, components: [block('strip')] };
 theme.property.tabBar.themeConfig = {
@@ -58,7 +61,8 @@ let membersOnly = false;
 let eligibility = 'paid';
 let releaseHeldResponse;
 let hold;
-const noCheckout = () => assert.equal(calls.filter((entry) => entry.endpoint === quotePath).length, 0);
+const noCheckout = () =>
+  assert.equal(calls.filter((entry) => entry.endpoint === quotePath).length, 0);
 await ctx.route('**/*', async (route) => {
   const req = route.request();
   const u = new URL(req.url());
@@ -67,7 +71,8 @@ await ctx.route('**/*', async (route) => {
   }
   if (!u.pathname.startsWith('/app-api/')) {
     const file = path.join(dist, decodeURIComponent(u.pathname));
-    const asset = existsSync(file) && statSync(file).isFile() ? file : path.join(dist, 'index.html');
+    const asset =
+      existsSync(file) && statSync(file).isFile() ? file : path.join(dist, 'index.html');
     return route.fulfill({ path: asset });
   }
 
@@ -83,8 +88,12 @@ await ctx.route('**/*', async (route) => {
   } else if (endpoint === '/promotion/mall-storefront/page') {
     data = { name: '新人活动', property: { page: {}, components: [block('list')] } };
   } else if (endpoint.endsWith('/activity-home') || endpoint.endsWith('/activity-page')) {
-    data = active && (!membersOnly || authenticated) &&
-      (!params.activityId || active.id === Number(params.activityId)) ? active : null;
+    data =
+      active &&
+      (!membersOnly || authenticated) &&
+      (!params.activityId || active.id === Number(params.activityId))
+        ? active
+        : null;
   } else if (endpoint === eligibilityPath) {
     if (hold) {
       await hold;
@@ -106,7 +115,13 @@ await ctx.route('**/*', async (route) => {
     data = {
       type: 5,
       items: [{ skuId: 202, spuName: '陶瓷随行杯', count: 1, price: 3900, deliveryTypes: [1] }],
-      price: { totalPrice: 3900, couponPrice: 3800, discountPrice: 0, deliveryPrice: 600, payPrice: 700 },
+      price: {
+        totalPrice: 3900,
+        couponPrice: 3800,
+        discountPrice: 0,
+        deliveryPrice: 600,
+        payPrice: 700,
+      },
       address: { id: 5 },
       coupons: [],
     };
@@ -121,7 +136,13 @@ await ctx.route('**/*', async (route) => {
   } else if (endpoint.endsWith('/member/user/get')) {
     data = { id: 901, nickname: 'Demo', mobile: '13800000000' };
   } else if (endpoint.endsWith('/member/address/get-default')) {
-    data = { id: 5, name: 'Demo', detailAddress: 'Demo', mobile: '13800000000', areaName: '测试区' };
+    data = {
+      id: 5,
+      name: 'Demo',
+      detailAddress: 'Demo',
+      mobile: '13800000000',
+      areaName: '测试区',
+    };
   } else if (endpoint.endsWith('/member/auth/wechat-profile-pending')) {
     data = false;
   } else if (endpoint.endsWith('/mall-language')) {
@@ -164,8 +185,10 @@ try {
   assert.equal(await dialog.locator('.themed-dialog__cancel').count(), 0);
   assert.equal(p.url(), landing);
   noCheckout();
-  assert.deepEqual(calls.filter((entry) => entry.endpoint === eligibilityPath).map((entry) => entry.params),
-    [{ activityId: '17', skuId: '202' }]);
+  assert.deepEqual(
+    calls.filter((entry) => entry.endpoint === eligibilityPath).map((entry) => entry.params),
+    [{ activityId: '17', skuId: '202' }],
+  );
   await dialog.locator('.themed-dialog__confirm').tap();
 
   eligibility = 'pending';
@@ -184,11 +207,15 @@ try {
   noCheckout();
 
   eligibility = 'eligible';
-  hold = new Promise((release) => { releaseHeldResponse = release; });
+  hold = new Promise((release) => {
+    releaseHeldResponse = release;
+  });
   const seen = p.waitForRequest((req) => new URL(req.url()).pathname.endsWith(eligibilityPath));
   await choices.first().tap();
   await seen;
-  await p.waitForFunction(() => document.querySelector('.offer-buy')?.getAttribute('aria-disabled') === 'true');
+  await p.waitForFunction(
+    () => document.querySelector('.offer-buy')?.getAttribute('aria-disabled') === 'true',
+  );
   const inFlightCount = calls.filter((entry) => entry.endpoint === eligibilityPath).length;
   await choices.first().evaluate((element) => element.click());
   await p.waitForTimeout(110);
@@ -209,7 +236,10 @@ try {
   assert.match(await dialog.innerText(), /活动或商品已变更/);
   await dialog.locator('.themed-dialog__confirm').tap();
   noCheckout();
-  await p.locator('.shop-state__title').filter({ hasText: /活动已结束/ }).waitFor();
+  await p
+    .locator('.shop-state__title')
+    .filter({ hasText: /活动已结束/ })
+    .waitFor();
 
   active = { ...campaign, id: 18 };
   await p.goto(origin + home + '?appKey=' + storefront);
@@ -237,7 +267,9 @@ try {
   await p.goto(origin + home + '?appKey=' + storefront);
   await p.getByText('会员限时示例', { exact: true }).waitFor();
   assert.match(await p.locator('.campaign-entry').innerText(), /¥23.00/);
-  assert.ok(calls.filter((entry) => entry.endpoint.endsWith('/activity-home')).at(-1).authenticated);
+  assert.ok(
+    calls.filter((entry) => entry.endpoint.endsWith('/activity-home')).at(-1).authenticated,
+  );
   await p.locator('.campaign-entry').tap();
   await p.locator('.offer-row').first().waitFor();
   assert.equal(await p.locator('.hero-price').count(), 0);
@@ -247,17 +279,25 @@ try {
   const previousEligibility = calls.filter((entry) => entry.endpoint === eligibilityPath).length;
   await p.waitForTimeout(510);
   await choices.nth(1).tap();
-  await p.waitForURL((u) => u.pathname === '/pages/goods/index' && u.searchParams.get('id') === '102');
+  await p.waitForURL(
+    (u) => u.pathname === '/pages/goods/index' && u.searchParams.get('id') === '102',
+  );
   assert.equal(new URL(p.url()).searchParams.has('newcomerActivityId'), false);
-  assert.equal(calls.filter((entry) => entry.endpoint === eligibilityPath).length, previousEligibility);
+  assert.equal(
+    calls.filter((entry) => entry.endpoint === eligibilityPath).length,
+    previousEligibility,
+  );
 
   // 同一浏览器标签页已显示受众限定活动时，另页登出会触发已有的 storage 会话失效。
   await p.goto(memberLanding);
   await p.getByText('会员限时示例', { exact: true }).waitFor();
-  const anonymousRefresh = p.waitForRequest((req) =>
-    new URL(req.url()).pathname.endsWith('/activity-page') && !req.headers().authorization);
+  const anonymousRefresh = p.waitForRequest(
+    (req) => new URL(req.url()).pathname.endsWith('/activity-page') && !req.headers().authorization,
+  );
   await p.evaluate(() => {
-    const tokens = Object.keys(localStorage).filter((key) => key === 'token' || /[-_:]token$/.test(key));
+    const tokens = Object.keys(localStorage).filter(
+      (key) => key === 'token' || /[-_:]token$/.test(key),
+    );
     if (!tokens.length) {
       throw new Error('合成登录未产生本地会话');
     }
@@ -268,14 +308,21 @@ try {
   });
   await anonymousRefresh;
   await p.locator('.campaign-landing').waitFor({ state: 'hidden' });
-  await p.locator('.shop-state__title').filter({ hasText: /活动已结束/ }).waitFor();
-  const homeRefresh = p.waitForResponse((res) => new URL(res.url()).pathname.endsWith('/activity-home'));
+  await p
+    .locator('.shop-state__title')
+    .filter({ hasText: /活动已结束/ })
+    .waitFor();
+  const homeRefresh = p.waitForResponse((res) =>
+    new URL(res.url()).pathname.endsWith('/activity-home'),
+  );
   await p.goto(origin + home + '?appKey=' + storefront);
   await homeRefresh;
   assert.equal(await p.locator('.campaign-entry').count(), 0);
   assert.equal(calls.filter((entry) => entry.endpoint.endsWith('/trade/order/create')).length, 0);
   assert.deepEqual(errors, []);
-  console.log('PASS 390px H5: guest, login resume, denied modal, pending, left-page reply, changed offer, eligible');
+  console.log(
+    'PASS 390px H5: guest, login resume, denied modal, pending, left-page reply, changed offer, eligible',
+  );
 } catch (error) {
   console.error(p.url(), calls.slice(-16), (await p.locator('body').innerText()).slice(-900));
   throw error;

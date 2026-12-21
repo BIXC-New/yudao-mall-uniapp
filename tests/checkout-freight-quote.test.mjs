@@ -34,11 +34,16 @@ function checkout() {
     settlementRequest: 0,
     quoteBreakdown,
     expired: (code) => code === 1004001006,
-    computed: (getter) => ({ get value() { return getter(); } }),
+    computed: (getter) => ({
+      get value() {
+        return getter();
+      },
+    }),
     OrderApi: {
-      settlementOrder: (data, options) => new Promise((resolve, reject) => {
-        requests.push({ data, options, resolve, reject });
-      }),
+      settlementOrder: (data, options) =>
+        new Promise((resolve, reject) => {
+          requests.push({ data, options, resolve, reject });
+        }),
     },
   };
   const { getOrderInfo, retryQuote, deliveryFee } = vm.runInNewContext(
@@ -52,7 +57,13 @@ function quote(fee, address = { id: 9 }, adjust = {}) {
   return {
     code: 0,
     data: {
-      price: { totalPrice: 9900, deliveryPrice: fee, couponPrice: 0, payPrice: 9900 + (fee || 0), ...adjust },
+      price: {
+        totalPrice: 9900,
+        deliveryPrice: fee,
+        couponPrice: 0,
+        payPrice: 9900 + (fee || 0),
+        ...adjust,
+      },
       items: [{ skuId: 42, count: 1 }],
       address,
     },
@@ -132,7 +143,10 @@ test('an invalid-amount response and a rejected request both remain unavailable'
 });
 
 test('request started by checkout can silence the shared toast without changing other callers', () => {
-  const adapterCode = api.slice(api.indexOf('  settlementOrder:'), api.indexOf('  // 获得商品结算信息'));
+  const adapterCode = api.slice(
+    api.indexOf('  settlementOrder:'),
+    api.indexOf('  // 获得商品结算信息'),
+  );
   const adapter = vm.runInNewContext('({' + adapterCode + '}).settlementOrder', {
     request: (config) => config,
     buildSettlementQuery: () => 'items%5B0%5D.skuId=42',

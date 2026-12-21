@@ -95,7 +95,10 @@ test('registered checkout only offers supported channels from the current order 
     assert.deepEqual(storefrontPaymentChannels(response, 'goods'), []);
   }
   assert.deepEqual(
-    storefrontPaymentChannels({ code: 0, data: { scoped: true, channelCodes: ['wallet'] } }, 'recharge'),
+    storefrontPaymentChannels(
+      { code: 0, data: { scoped: true, channelCodes: ['wallet'] } },
+      'recharge',
+    ),
     [],
   );
 });

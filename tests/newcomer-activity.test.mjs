@@ -94,9 +94,15 @@ test('普通折扣使用每个 SKU 的活动价，不进入任选结算；未知
     ...source,
     fixedPrice: null,
     newcomerEnabled: false,
-    products: [{ ...sku(109), price: 1837 }, { ...sku(110), price: 932 }],
+    products: [
+      { ...sku(109), price: 1837 },
+      { ...sku(110), price: 932 },
+    ],
   };
-  assert.deepEqual(validCampaign(standard).products.map((item) => item.price), [1837, 932]);
+  assert.deepEqual(
+    validCampaign(standard).products.map((item) => item.price),
+    [1837, 932],
+  );
   assert.equal(campaignCheckout(standard, 109), null);
   assert.equal(validCampaign({ ...standard, fixedPrice: 100 }), null);
   assert.equal(validCampaign({ ...source, newcomerEnabled: 'false' }), null);

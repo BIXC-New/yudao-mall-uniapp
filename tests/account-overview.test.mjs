@@ -57,11 +57,19 @@ test('native nav cells are filtered independently without removing other merchan
   const text = { type: 'text', text: '本店会员', url: '/pages/index/page?id=7' };
   const source = {
     navigationBar: { mpCells: [profile, search, linked], otherCells: [text, search, profile] },
-    components: [titleBar('会员专属'), titleBar('我的'), titleBar('我的账户'), titleBar('我的订单')],
+    components: [
+      titleBar('会员专属'),
+      titleBar('我的'),
+      titleBar('我的账户'),
+      titleBar('我的订单'),
+    ],
   };
   const actual = accountOverview(source, 'zh-CN', (key) => key);
   assert.deepEqual(actual.navigationBar, { mpCells: [linked], otherCells: [text] });
   assert.deepEqual(actual.components, [titleBar('会员专属'), titleBar('我的订单')]);
   assert.equal(source.navigationBar.mpCells.length, 3);
-  assert.deepEqual(accountOverview({}, 'zh-CN', (key) => key), {});
+  assert.deepEqual(
+    accountOverview({}, 'zh-CN', (key) => key),
+    {},
+  );
 });

@@ -45,5 +45,5 @@ test('decoration images do not depend on a static server and real member avatars
   assert.match(info, /sheep\.\$url\.cdn\(userInfo\.value\.avatar\)/);
   assert.match(info, /v-if="avatarUrl && !avatarFailed"/);
   assert.match(info, /@error="avatarFailed = true"/);
-  assert.match(info, /v-else type="person"/);
+  assert.match(info, /<uni-icons\s+v-else\s+type="person"/);
 });
