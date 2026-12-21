@@ -99,7 +99,12 @@ export function campaignPageRoute(campaign, appKey) {
 // 不传报价、优惠金额或优惠券编号。结算和建单均由后端复核资格、金额、运费及库存。
 export function campaignCheckout(campaign, skuId) {
   const item = campaign?.products.find((product) => String(product.skuId) === String(skuId));
-  if (campaign?.newcomerEnabled !== true || !activityIdValid(campaign.id) || !item || item.stock < 1) {
+  if (
+    campaign?.newcomerEnabled !== true ||
+    !activityIdValid(campaign.id) ||
+    !item ||
+    item.stock < 1
+  ) {
     return null;
   }
   return { newcomerActivityId: campaign.id, items: [{ skuId: item.skuId, count: 1 }] };

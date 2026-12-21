@@ -19,7 +19,7 @@ const AddressApi = {
   getAddressList: () => {
     return request({
       url: '/member/address/list',
-      method: 'GET'
+      method: 'GET',
     });
   },
   // 创建用户收件地址
@@ -51,7 +51,7 @@ const AddressApi = {
     return request({
       url: '/member/address/get',
       method: 'GET',
-      params: { id }
+      params: { id },
     });
   },
   // 删除用户收件地址
@@ -59,7 +59,7 @@ const AddressApi = {
     return request({
       url: '/member/address/delete',
       method: 'DELETE',
-      params: { id }
+      params: { id },
     });
   },
 };

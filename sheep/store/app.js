@@ -269,8 +269,8 @@ const adaptTemplate = async () => {
   const result = first
     ? { code: 0, data: selected }
     : selected
-      ? await refreshStorefrontDecoration().catch(() => null)
-      : await DiyApi.getDefaultAppDecoration().catch(() => null);
+    ? await refreshStorefrontDecoration().catch(() => null)
+    : await DiyApi.getDefaultAppDecoration().catch(() => null);
   if (selected && result?.code !== 0) {
     failStorefront(result?.code);
     return null;

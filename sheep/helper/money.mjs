@@ -20,7 +20,9 @@ export function isQuoteCents(value) {
 export function quoteBreakdown(price) {
   if (
     !price ||
-    !['totalPrice', 'deliveryPrice', 'couponPrice', 'payPrice'].every((key) => isQuoteCents(price[key]))
+    !['totalPrice', 'deliveryPrice', 'couponPrice', 'payPrice'].every((key) =>
+      isQuoteCents(price[key]),
+    )
   ) {
     return null;
   }

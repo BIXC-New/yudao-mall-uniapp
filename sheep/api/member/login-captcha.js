@@ -11,11 +11,14 @@ function submit(type, data = {}) {
   });
 }
 
-export const getLoginCaptchaRequired = () => readLoginCaptchaRequired(() => request({
-  url: '/member/auth/login-captcha/policy',
-  method: 'GET',
-  custom: { credential: true, isToken: false, showError: false, showLoading: false },
-}));
+export const getLoginCaptchaRequired = () =>
+  readLoginCaptchaRequired(() =>
+    request({
+      url: '/member/auth/login-captcha/policy',
+      method: 'GET',
+      custom: { credential: true, isToken: false, showError: false, showLoading: false },
+    }),
+  );
 
 export const loadLoginCaptcha = () => submit('get');
 export const checkLoginCaptcha = (token, pointJson) => submit('check', { token, pointJson });

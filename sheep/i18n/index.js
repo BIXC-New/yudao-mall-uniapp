@@ -96,9 +96,8 @@ export function setLocale(value) {
 
 export function t(source, params = {}) {
   const messages = LOCALES.find(({ value }) => value === getLocale())?.messages;
-  const text = messages && Object.prototype.hasOwnProperty.call(messages, source)
-    ? messages[source]
-    : source;
+  const text =
+    messages && Object.prototype.hasOwnProperty.call(messages, source) ? messages[source] : source;
   return typeof text === 'string'
     ? text.replace(/\{(\w+)\}/g, (marker, key) => String(params[key] ?? marker))
     : text;

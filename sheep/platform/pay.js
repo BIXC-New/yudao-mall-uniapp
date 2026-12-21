@@ -2,7 +2,11 @@ import { showThemedModal } from '@/sheep/helper/themed-modal.mjs';
 import { currentStorefrontLocator, storefront, storefrontFailed } from '@/sheep/helper/storefront';
 import { getAccessToken, prepareStorefront } from '@/sheep/request';
 import { payStorefrontWeixin } from '@/sheep/helper/storefront-wx-pay.mjs';
-import { payStorefrontAlipay, paymentTitle, supportedChannels } from '@/sheep/helper/storefront-payment.mjs';
+import {
+  payStorefrontAlipay,
+  paymentTitle,
+  supportedChannels,
+} from '@/sheep/helper/storefront-payment.mjs';
 import { t } from '@/sheep/i18n';
 import sheep from '@/sheep';
 import { isWebStorefront } from '@/sheep/helper/use-web-storefront';
@@ -49,8 +53,10 @@ export default class SheepPay {
         return this.storefrontWeixinPay();
       }
       // #endif
-      if (supportedChannels(sheep.$platform.name, isPaymentDesktop()).includes(this.payment) &&
-          this.payment.startsWith('alipay_')) {
+      if (
+        supportedChannels(sheep.$platform.name, isPaymentDesktop()).includes(this.payment) &&
+        this.payment.startsWith('alipay_')
+      ) {
         return this.storefrontAlipay();
       }
       return this.payResult('fail');
@@ -194,7 +200,11 @@ export default class SheepPay {
     const result = await payStorefrontAlipay({
       id: this.id,
       channel: this.payment,
-      isCurrent: () => !!token && token === getAccessToken() && app === storefront.value && !storefrontFailed.value,
+      isCurrent: () =>
+        !!token &&
+        token === getAccessToken() &&
+        app === storefront.value &&
+        !storefrontFailed.value,
       submit: PayOrderApi.submitOrder,
       // #ifdef H5
       openWeb: (url) => window.location.assign(url),
@@ -351,7 +361,9 @@ export default class SheepPay {
 // 网页版和 HBuilderX 原生 H5 均依据当前视口选择支付宝网页产品。
 export function isPaymentDesktop() {
   // #ifdef H5
-  return typeof window !== 'undefined' && window.matchMedia?.('(min-width: 920px)').matches === true;
+  return (
+    typeof window !== 'undefined' && window.matchMedia?.('(min-width: 920px)').matches === true
+  );
   // #endif
   // #ifndef H5
   return false;

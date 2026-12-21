@@ -39,7 +39,9 @@ export function checkoutRequestKey(payload) {
     deliveryType === 2 ? payload.receiverName || '' : '',
     deliveryType === 2 ? payload.receiverMobile || '' : '',
     // 不改变旧订单指纹；同一 SKU 的不同活动意向不能沿用普通单的重试编号。
-    ...(payload.newcomerActivityId != null ? [{ newcomerActivityId: String(payload.newcomerActivityId) }] : []),
+    ...(payload.newcomerActivityId != null
+      ? [{ newcomerActivityId: String(payload.newcomerActivityId) }]
+      : []),
   ]);
 }
 
@@ -51,7 +53,10 @@ function retryAssertions(value) {
   if (isQuoteCents(value?.expectedLocalDeliveryFee)) {
     expected.expectedLocalDeliveryFee = value.expectedLocalDeliveryFee;
   }
-  if (typeof value?.paymentChannelCode === 'string' && /^[a-z0-9_]{1,32}$/.test(value.paymentChannelCode)) {
+  if (
+    typeof value?.paymentChannelCode === 'string' &&
+    /^[a-z0-9_]{1,32}$/.test(value.paymentChannelCode)
+  ) {
     expected.paymentChannelCode = value.paymentChannelCode;
   }
   return expected;
@@ -74,7 +79,9 @@ export function createCheckoutRequests({ read, write, uuid = checkoutUuid }) {
               .slice(-limit)
               .filter(
                 (item) =>
-                  Array.isArray(item) && typeof item[0] === 'string' && validUUID.test(item[1]?.id ?? item[1]),
+                  Array.isArray(item) &&
+                  typeof item[0] === 'string' &&
+                  validUUID.test(item[1]?.id ?? item[1]),
               );
           }
         } catch {
@@ -108,9 +115,13 @@ export function createCheckoutRequests({ read, write, uuid = checkoutUuid }) {
       const previous = records.get(fingerprint);
       const current = retryAssertions(expected);
       // 升级前可能有结果未明的下单，只保留旧契约，不给旧编号补写金额。
-      const entry = typeof previous === 'string'
-        ? { id: previous, assertions: retryAssertions({ paymentChannelCode: current.paymentChannelCode }) }
-        : previous ?? { id: uuid(), assertions: current };
+      const entry =
+        typeof previous === 'string'
+          ? {
+              id: previous,
+              assertions: retryAssertions({ paymentChannelCode: current.paymentChannelCode }),
+            }
+          : previous ?? { id: uuid(), assertions: current };
       records.delete(fingerprint);
       records.set(fingerprint, entry);
       if (records.size > limit) {

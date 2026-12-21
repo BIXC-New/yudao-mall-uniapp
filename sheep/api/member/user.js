@@ -59,7 +59,7 @@ const UserApi = {
       url: '/member/user/update-mobile-by-weixin',
       method: 'PUT',
       data: {
-        code
+        code,
       },
       custom: {
         showSuccess: true,
@@ -88,11 +88,10 @@ const UserApi = {
       custom: {
         loadingMsg: t('验证中'),
         showSuccess: true,
-        successMsg: t('修改成功')
-      }
+        successMsg: t('修改成功'),
+      },
     });
   },
-
 };
 
 export default UserApi;

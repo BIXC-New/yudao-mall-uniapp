@@ -12,8 +12,14 @@ export function getPaymentResult(response) {
     case 20: {
       const refundPrice = Number(order.refundPrice);
       const price = Number(order.price);
-      if (!Number.isSafeInteger(refundPrice) || !Number.isSafeInteger(price) ||
-        refundPrice <= 0 || price <= 0 || refundPrice > price) return 'refund';
+      if (
+        !Number.isSafeInteger(refundPrice) ||
+        !Number.isSafeInteger(price) ||
+        refundPrice <= 0 ||
+        price <= 0 ||
+        refundPrice > price
+      )
+        return 'refund';
       return refundPrice < price ? 'partialRefund' : 'refunded';
     }
     case 30:

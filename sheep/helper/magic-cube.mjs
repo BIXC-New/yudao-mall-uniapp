@@ -44,7 +44,10 @@ export function magicCubeLayout(data) {
       imgUrl: text(tile.imgUrl),
       url: text(tile.url),
       alt: text(tile.alt),
-      position: { gridColumn: `${left + 1} / span ${width}`, gridRow: `${top + 1} / span ${height}` },
+      position: {
+        gridColumn: `${left + 1} / span ${width}`,
+        gridRow: `${top + 1} / span ${height}`,
+      },
     });
   }
   const rows = Math.max(1, ...items.map((item) => item.end));
@@ -56,9 +59,12 @@ export function magicCubeLayout(data) {
   return {
     items,
     spacer: {
-      paddingTop: correction && gap
-        ? `calc(${fraction * 100}% - min(${gap * correction}px, ${MAX_GAP_FRACTION * correction * 100}%))`
-        : `${fraction * 100}%`,
+      paddingTop:
+        correction && gap
+          ? `calc(${fraction * 100}% - min(${gap * correction}px, ${
+              MAX_GAP_FRACTION * correction * 100
+            }%))`
+          : `${fraction * 100}%`,
     },
     grid: {
       gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))`,

@@ -37,7 +37,11 @@ const cart = defineStore('cart', {
       const { data, code } = await CartApi.getCartList();
       if (request === listRequest && privateSession().valid(stamp) && code === 0) {
         this.confirmedAdds = [];
-        this.setList([...data.validList, ...data.invalidList], data.validList, data.selectedTotalPrice);
+        this.setList(
+          [...data.validList, ...data.invalidList],
+          data.validList,
+          data.selectedTotalPrice,
+        );
       }
     },
 
@@ -47,7 +51,8 @@ const cart = defineStore('cart', {
       // 计算各种关联属性
       this.selectedIds = [];
       this.isAllSelected = true;
-      const validTotal = (Number.isSafeInteger(selectedTotalPrice) && selectedTotalPrice >= 0) ||
+      const validTotal =
+        (Number.isSafeInteger(selectedTotalPrice) && selectedTotalPrice >= 0) ||
         (typeof selectedTotalPrice === 'string' && /^(0|[1-9]\d*)$/.test(selectedTotalPrice));
       this.totalPriceSelected = !this.editMode && validTotal ? selectedTotalPrice : null;
       (this.editMode ? this.list : this.newList).forEach((item) => {
