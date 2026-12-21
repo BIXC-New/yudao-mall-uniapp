@@ -3,6 +3,7 @@
  */
 
 import { isRichTextLink } from '../../../../sheep/helper/safe-navigation.mjs';
+import { appVideoHtml } from './app-video-html.mjs';
 
 // 配置
 const config = {
@@ -380,6 +381,8 @@ Parser.prototype.onAttrVal = function (val) {
   } else if (name.includes('src')) {
     // 拼接主域名
     this.attrs[name] = this.getUrl(decodeEntity(val, true))
+  } else if (this.tagName === 'video' && ['poster', 'title', 'aria-label'].includes(name)) {
+    this.attrs[name] = decodeEntity(val, true)
   } else if (name) {
     this.attrs[name] = val
   }
@@ -826,21 +829,7 @@ Parser.prototype.popNode = function () {
       styleObj.height = undefined
     }
     /* #ifdef APP-PLUS */
-    let str = '<video style="width:100%;height:100%"'
-    for (const item in attrs) {
-      if (attrs[item]) {
-        str += ' ' + item + '="' + attrs[item] + '"'
-      }
-    }
-    if (this.options.pauseVideo) {
-      str += ' onplay="this.dispatchEvent(new CustomEvent(\'vplay\',{bubbles:!0}));for(var e=document.getElementsByTagName(\'video\'),t=0;t<e.length;t++)e[t]!=this&&e[t].pause()"'
-    }
-    str += '>'
-    for (let i = 0; i < node.src.length; i++) {
-      str += '<source src="' + node.src[i] + '">'
-    }
-    str += '</video>'
-    node.html = str
+    node.html = appVideoHtml(attrs, node.src, this.options.pauseVideo)
     /* #endif */
   } else if ((node.name === 'ul' || node.name === 'ol') && node.c) {
     // 列表处理

@@ -60,10 +60,9 @@ test('refresh token uses JSON request body and disables the stale access header'
 test('mall rich-text parser omits third-party frames and preserves benign markup', async () => {
   const parser = new URL('../uni_modules/mp-html/components/mp-html/parser.js', import.meta.url);
   const helper = new URL('../sheep/helper/safe-navigation.mjs', import.meta.url);
-  const src = readFileSync(parser, 'utf8').replace(
-    '../../../../sheep/helper/safe-navigation.mjs',
-    helper.href,
-  );
+  const src = readFileSync(parser, 'utf8')
+    .replace('../../../../sheep/helper/safe-navigation.mjs', helper.href)
+    .replace('./app-video-html.mjs', new URL('./app-video-html.mjs', parser).href);
   globalThis.uni = { getDeviceInfo: () => ({}), getWindowInfo: () => ({ windowWidth: 390 }) };
   try {
     const { default: Parser } = await import(

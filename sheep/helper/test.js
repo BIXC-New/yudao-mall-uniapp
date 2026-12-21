@@ -1,8 +1,24 @@
+import { isHttpsDestination } from './safe-navigation.mjs';
+
 /**
  * 验证电子邮箱格式
  */
 function email(value) {
-  return /^\w+((-\w+)|(\.\w+))*\@[A-Za-z0-9]+((\.|-)[A-Za-z0-9]+)*\.[A-Za-z0-9]+$/.test(value);
+  if (typeof value !== 'string' || value.length > 254) {
+    return false;
+  }
+  const [name, domain, extra] = value.split('@', 3);
+  if (!name || name.length > 64 || extra !== undefined || !domain) {
+    return false;
+  }
+  const separator = domain.lastIndexOf('.');
+  if (separator < 1 || !/^[a-z0-9]+$/i.test(domain.slice(separator + 1))) {
+    return false;
+  }
+  return (
+    name.split(/[.-]/).every((part) => /^\w+$/.test(part)) &&
+    domain.split(/[.-]/).every((part) => /^[a-z0-9]+$/i.test(part))
+  );
 }
 
 /**
@@ -16,9 +32,18 @@ function mobile(value) {
  * 验证URL格式
  */
 function url(value) {
-  return /^((https|http|ftp|rtsp|mms):\/\/)(([0-9a-zA-Z_!~*'().&=+$%-]+: )?[0-9a-zA-Z_!~*'().&=+$%-]+@)?(([0-9]{1,3}.){3}[0-9]{1,3}|([0-9a-zA-Z_!~*'()-]+.)*([0-9a-zA-Z][0-9a-zA-Z-]{0,61})?[0-9a-zA-Z].[a-zA-Z]{2,6})(:[0-9]{1,4})?((\/?)|(\/[0-9a-zA-Z_!~*'().;?:@&=+$,%#-]+)+\/?)$/.test(
-    value,
-  );
+  if (typeof value !== 'string') {
+    return false;
+  }
+  const separator = value.indexOf('://');
+  if (
+    separator < 0 ||
+    !['https', 'http', 'ftp', 'rtsp', 'mms'].includes(value.slice(0, separator))
+  ) {
+    return false;
+  }
+  // 校验主机、端口及路径，不把登录凭据当作链接的一部分；此函数不用于外链导航。
+  return isHttpsDestination('https' + value.slice(separator));
 }
 
 /**
@@ -211,7 +236,11 @@ function object(value) {
  * 是否短信验证码
  */
 function code(value, len = 6) {
-  return new RegExp(`^\\d{${len}}$`).test(value);
+  if (!Number.isSafeInteger(len) || len < 1 || !['string', 'number'].includes(typeof value)) {
+    return false;
+  }
+  const text = String(value);
+  return text.length === len && /^[0-9]+$/.test(text);
 }
 
 /**

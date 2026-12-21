@@ -813,6 +813,7 @@
   "需包含字母和数字,长度在6-12之间": "Use 6 to 12 characters with both letters and numbers.",
   "预计 {time} 送达": "Estimated arrival: {time}",
   "预计佣金：": "Estimated commission:",
+  "佣金暂不可用": "Commission unavailable",
   "预计佣金：计算中": "Estimating commission…",
   "领券": "Claim coupon",
   "领券中心": "Coupons",

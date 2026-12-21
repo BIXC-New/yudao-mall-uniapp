@@ -88,7 +88,15 @@ export default class SheepPay {
         mock: () => this.mockPay(),
       },
     };
-    return payAction[sheep.$platform.name][this.payment]();
+    const platform = sheep.$platform.name;
+    const handlers = Object.prototype.hasOwnProperty.call(payAction, platform)
+      ? payAction[platform]
+      : undefined;
+    const action =
+      handlers && Object.prototype.hasOwnProperty.call(handlers, this.payment)
+        ? handlers[this.payment]
+        : undefined;
+    return action ? action() : this.payResult('fail');
   }
 
   // 预支付

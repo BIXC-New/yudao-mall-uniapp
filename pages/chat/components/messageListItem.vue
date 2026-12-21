@@ -44,8 +44,21 @@
         />
         <!-- 内容 -->
         <template v-if="message.contentType === KeFuMessageContentTypeEnum.TEXT">
-          <view class="message-box" :class="{ admin: message.senderType === UserTypeEnum.ADMIN }">
-            <mp-html :content="processedContent" :domain="sheep.$url.cdn('')" lazy-load />
+          <view
+            class="message-box message-text"
+            :class="{ admin: message.senderType === UserTypeEnum.ADMIN }"
+          >
+            <template v-for="(part, index) in textParts" :key="index">
+              <image
+                v-if="part.type === 'emoji'"
+                class="message-emoji"
+                :src="sheep.$url.cdn(part.path)"
+                :aria-label="part.text"
+                mode="aspectFit"
+                lazy-load
+              />
+              <text v-else>{{ part.text }}</text>
+            </template>
           </view>
         </template>
         <template v-if="message.contentType === KeFuMessageContentTypeEnum.IMAGE">
@@ -102,7 +115,7 @@
   import { computed, unref } from 'vue';
   import dayjs from 'dayjs';
   import { KeFuMessageContentTypeEnum, UserTypeEnum } from '@/pages/chat/util/constants';
-  import { emojiList } from '@/pages/chat/util/emoji';
+  import { chatTextParts } from '@/pages/chat/util/message-text.mjs';
   import sheep from '@/sheep';
   import { formatDate, jsonParse } from '@/sheep/helper/utils';
   import GoodsItem from '@/pages/chat/components/goods.vue';
@@ -139,45 +152,7 @@
     return false;
   });
 
-  // 缓存表情映射
-  const emojiMap = computed(() => {
-    const map = new Map();
-    emojiList.forEach((emoji) => {
-      map.set(emoji.name, emoji.file);
-    });
-    return map;
-  });
-
-  // 处理表情 - 进行缓存优化
-  function replaceEmoji(data) {
-    let newData = data;
-    if (typeof newData !== 'object') {
-      let reg = /\[(.+?)]/g; // [] 中括号
-      let zhEmojiName = newData.match(reg);
-      if (zhEmojiName) {
-        zhEmojiName.forEach((item) => {
-          const emojiFile = emojiMap.value.get(item) || '';
-          if (emojiFile) {
-            newData = newData.replace(
-              item,
-              `<img class="chat-img" style="width: 24px;height: 24px;margin: 0 3px;vertical-align: middle;" src="${sheep.$url.cdn(
-                '/static/img/chat/emoji/' + emojiFile,
-              )}"/>`,
-            );
-          }
-        });
-      }
-    }
-    return newData;
-  }
-
-  // 预处理内容，避免重复计算
-  const processedContent = computed(() => {
-    if (props.message.contentType === KeFuMessageContentTypeEnum.TEXT) {
-      return replaceEmoji(getMessageContent.value(props.message).text || props.message.content);
-    }
-    return props.message.content;
-  });
+  const textParts = computed(() => chatTextParts(props.message.content));
 </script>
 
 <style scoped lang="scss">
@@ -282,6 +257,19 @@
     .order {
       max-width: 500rpx;
     }
+  }
+
+  .message-text {
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .message-emoji {
+    display: inline-block;
+    width: 24px;
+    height: 24px;
+    margin: 0 3px;
+    vertical-align: middle;
   }
 
   .message-img {

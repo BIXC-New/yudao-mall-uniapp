@@ -101,6 +101,18 @@
    */
   import sheep from '@/sheep';
 
+  // 常见业务别名使用同一套方位布局，不根据传入值直接调用实例方法。
+  const popupLayouts = new Map([
+    ['top', 'top'],
+    ['bottom', 'bottom'],
+    ['center', 'center'],
+    ['left', 'left'],
+    ['right', 'right'],
+    ['message', 'top'],
+    ['dialog', 'center'],
+    ['share', 'bottom'],
+  ]);
+
   // #ifdef H5
   const openPopups = new Set();
   let bodyOverflow;
@@ -209,15 +221,13 @@
        */
       type: {
         handler: function (type) {
-          if (!this.config[type]) return;
-          this[this.config[type]](true);
+          this.applyPopupLayout(type, true);
         },
         immediate: true,
       },
       isDesktop: {
-        handler: function (newVal) {
-          if (!this.config[newVal]) return;
-          this[this.config[this.type]](true);
+        handler: function () {
+          this.applyPopupLayout(this.type, true);
         },
         immediate: true,
       },
@@ -252,16 +262,6 @@
         showTrans: false,
         popupWidth: 0,
         popupHeight: 0,
-        config: {
-          top: 'top',
-          bottom: 'bottom',
-          center: 'center',
-          left: 'left',
-          right: 'right',
-          message: 'top',
-          dialog: 'center',
-          share: 'bottom',
-        },
         maskClass: {
           position: 'fixed',
           bottom: 0,
@@ -384,6 +384,28 @@
       this.maskClass.backgroundColor = this.maskBackgroundColor;
     },
     methods: {
+      applyPopupLayout(type, refresh = false) {
+        switch (popupLayouts.get(type)) {
+          case 'top':
+            this.top(refresh);
+            break;
+          case 'bottom':
+            this.bottom(refresh);
+            break;
+          case 'center':
+            this.center(refresh);
+            break;
+          case 'left':
+            this.left(refresh);
+            break;
+          case 'right':
+            this.right(refresh);
+            break;
+          default:
+            return false;
+        }
+        return true;
+      },
       setH5Visible(open = false) {
         // #ifdef H5
         const body = document.body;
@@ -435,18 +457,13 @@
           clearTimeout(this.timer);
           this.showPopup = false;
         }
-        let innerType = ['top', 'center', 'bottom', 'left', 'right', 'message', 'dialog', 'share'];
-        if (!(direction && innerType.indexOf(direction) !== -1)) {
-          direction = this.type;
-        }
-        if (!this.config[direction]) {
-          console.error('缺少类型：', direction);
+        const popupType = popupLayouts.has(direction) ? direction : this.type;
+        if (!this.applyPopupLayout(popupType)) {
           return;
         }
-        this[this.config[direction]]();
         this.$emit('change', {
           show: true,
-          type: direction,
+          type: popupType,
         });
       },
       close(type) {

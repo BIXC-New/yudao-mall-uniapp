@@ -14,7 +14,10 @@
       >
         <template #rightBottom>
           <view class="ss-flex ss-row-between">
-            <view class="commission-num" v-if="item.brokerageMinPrice === undefined">
+            <view class="commission-num" v-if="item.brokerageUnavailable">
+              {{ t('佣金暂不可用') }}
+            </view>
+            <view class="commission-num" v-else-if="item.brokerageMinPrice === undefined">
               {{ t('预计佣金：计算中') }}
             </view>
             <view
@@ -115,11 +118,21 @@
     await Promise.all(
       data.list.map(async (item) => {
         try {
-          const res = await BrokerageApi.getProductBrokeragePrice(item.id);
-          item.brokerageMinPrice = res.data.brokerageMinPrice;
-          item.brokerageMaxPrice = res.data.brokerageMaxPrice;
-        } catch (error) {
-          console.error(`获取商品【${item.name}】的佣金时出错：`, error);
+          const result = await BrokerageApi.getProductBrokeragePrice(item.id);
+          const price = result?.data;
+          if (
+            result?.code !== 0 ||
+            price?.brokerageMinPrice == null ||
+            price?.brokerageMaxPrice == null
+          ) {
+            item.brokerageUnavailable = true;
+            return;
+          }
+          item.brokerageMinPrice = price.brokerageMinPrice;
+          item.brokerageMaxPrice = price.brokerageMaxPrice;
+        } catch {
+          // 请求错误对象可能含请求头；页面只显示业务状态。
+          item.brokerageUnavailable = true;
         }
       }),
     );

@@ -3,9 +3,9 @@ import piniaPersist from 'pinia-plugin-persist-uni';
 
 // 自动注入所有pinia模块
 const files = import.meta.glob('./*.js', { eager: true });
-const modules = {};
+const modules = new Map();
 Object.keys(files).forEach((key) => {
-  modules[key.replace(/(.*\/)*([^.]+).*/gi, '$2')] = files[key].default;
+  modules.set(key.replace(/(.*\/)*([^.]+).*/gi, '$2'), files[key].default);
 });
 
 export const setupPinia = (app) => {
@@ -16,5 +16,9 @@ export const setupPinia = (app) => {
 };
 
 export default (name) => {
-  return modules[name]();
+  const useStore = modules.get(name);
+  if (typeof useStore !== 'function') {
+    throw new Error('未知的商城状态模块');
+  }
+  return useStore();
 };
