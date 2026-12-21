@@ -153,7 +153,10 @@
   const refreshMessageList = async (message = undefined) => {
     if (typeof message !== 'undefined') {
       // 追加数据到列表开头（因为是倒置的，所以新消息在顶部/列表开头）
-      if (message?.id == null || messageList.value.some((row) => String(row.id) === String(message.id))) {
+      if (
+        message?.id == null ||
+        messageList.value.some((row) => String(row.id) === String(message.id))
+      ) {
         return;
       }
       messageList.value.unshift(message);

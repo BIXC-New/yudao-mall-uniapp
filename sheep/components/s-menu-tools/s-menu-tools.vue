@@ -17,7 +17,12 @@
               class="ss-reset-button list-image ss-flex ss-row-center ss-col-center"
               @tap="onClick(item)"
             >
-              <uni-icons class="list-icon" :type="item.icon" size="28" color="var(--shop-accent-text)" />
+              <uni-icons
+                class="list-icon"
+                :type="item.icon"
+                size="28"
+                color="var(--shop-accent-text)"
+              />
             </button>
             <view class="list-title ss-m-t-20">{{ item.title }}</view>
           </view>

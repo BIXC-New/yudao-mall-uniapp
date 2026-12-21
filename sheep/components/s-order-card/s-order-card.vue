@@ -1,9 +1,6 @@
 <!-- 装修用户组件：用户订单 -->
 <template>
-  <view
-    class="ss-order-menu-wrap"
-    :style="[style, { marginLeft: `${data.space}px` }]"
-  >
+  <view class="ss-order-menu-wrap" :style="[style, { marginLeft: `${data.space}px` }]">
     <view class="order-heading">
       <text class="order-heading__title">{{ copy.heading }}</text>
       <button

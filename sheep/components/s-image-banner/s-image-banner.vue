@@ -34,8 +34,8 @@
 
   function px2rpx(px) {
     //计算比例
-    let scale = uni.upx2px(100)/100;
-    return px/scale
+    let scale = uni.upx2px(100) / 100;
+    return px / scale;
   }
 
   const productShowcase = computed(() => props.data.productShowcase === true);

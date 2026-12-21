@@ -47,10 +47,7 @@
           class="tool-btn-box ss-flex ss-col-center ss-row-right ss-p-r-20"
         >
           <view>
-            <button
-              class="ss-reset-button tool-btn"
-              @tap.stop="onApply(order.id)"
-            >
+            <button class="ss-reset-button tool-btn" @tap.stop="onApply(order.id)">
               {{ t('取消申请') }}
             </button>
           </view>

@@ -109,11 +109,14 @@
       composer.clear();
     }
   });
-  watch(() => sheep.$store('user').isLogin, (loggedIn) => {
-    if (!loggedIn) {
-      composer.clear();
-    }
-  });
+  watch(
+    () => sheep.$store('user').isLogin,
+    (loggedIn) => {
+      if (!loggedIn) {
+        composer.clear();
+      }
+    },
+  );
   onUnload(composer.clear);
 
   async function sendDraft() {
@@ -251,6 +254,5 @@
       background-color: var(--ui-BG, #fff);
       z-index: 1;
     }
-
   }
 </style>

@@ -3,97 +3,152 @@
   <s-layout :title="t('用户信息')" class="set-userinfo-wrap">
     <!-- #ifdef H5 -->
     <s-web-account current="/pages/user/info">
-    <!-- #endif -->
-    <view v-if="state.ready" class="profile">
-      <view class="profile-card profile-hero">
-        <view class="profile-avatar">
-          <image v-if="state.model.avatar && !avatarError" :src="sheep.$url.cdn(state.model.avatar)"
-            mode="aspectFill" @error="avatarError = true" />
-          <uni-icons v-else type="person" size="34" color="var(--shop-accent-text)" aria-hidden="true" />
+      <!-- #endif -->
+      <view v-if="state.ready" class="profile">
+        <view class="profile-card profile-hero">
+          <view class="profile-avatar">
+            <image
+              v-if="state.model.avatar && !avatarError"
+              :src="sheep.$url.cdn(state.model.avatar)"
+              mode="aspectFill"
+              @error="avatarError = true"
+            />
+            <uni-icons
+              v-else
+              type="person"
+              size="34"
+              color="var(--shop-accent-text)"
+              aria-hidden="true"
+            />
+          </view>
+          <view class="profile-identity">
+            <text class="profile-name">{{ state.model.nickname || t('我的账户') }}</text>
+            <!-- #ifdef MP -->
+            <button
+              class="ss-reset-button profile-action"
+              open-type="chooseAvatar"
+              @chooseavatar="onChooseAvatar"
+              >{{ t('修改头像') }}</button
+            >
+            <!-- #endif -->
+            <!-- #ifndef MP -->
+            <button class="ss-reset-button profile-action" @tap="onChangeAvatar">{{
+              t('修改头像')
+            }}</button>
+            <!-- #endif -->
+          </view>
         </view>
-        <view class="profile-identity">
-          <text class="profile-name">{{ state.model.nickname || t('我的账户') }}</text>
-          <!-- #ifdef MP -->
-          <button class="ss-reset-button profile-action" open-type="chooseAvatar"
-            @chooseavatar="onChooseAvatar">{{ t('修改头像') }}</button>
-          <!-- #endif -->
-          <!-- #ifndef MP -->
-          <button class="ss-reset-button profile-action" @tap="onChangeAvatar">{{ t('修改头像') }}</button>
-          <!-- #endif -->
-        </view>
-      </view>
 
-      <view class="profile-card">
-        <text class="profile-title">{{ t('基本资料') }}</text>
-        <view class="profile-row">
-          <text class="profile-label">{{ t('昵称') }}</text>
-          <input v-model="state.model.nickname" type="nickname" class="profile-input"
-            :aria-label="t('昵称')" :placeholder="t('设置昵称')" placeholder-class="profile-placeholder" />
+        <view class="profile-card">
+          <text class="profile-title">{{ t('基本资料') }}</text>
+          <view class="profile-row">
+            <text class="profile-label">{{ t('昵称') }}</text>
+            <input
+              v-model="state.model.nickname"
+              type="nickname"
+              class="profile-input"
+              :aria-label="t('昵称')"
+              :placeholder="t('设置昵称')"
+              placeholder-class="profile-placeholder"
+            />
+          </view>
+          <view class="profile-row">
+            <text class="profile-label">{{ t('性别') }}</text>
+            <radio-group @change="onChangeGender" class="profile-choice" :aria-label="t('性别')">
+              <label v-for="item in sexRadioMap" :key="item.value" class="profile-option">
+                <radio
+                  :value="item.value"
+                  color="var(--ui-BG-Main)"
+                  :checked="Number(item.value) === Number(state.model.sex || 0)"
+                />
+                <text>{{ item.name }}</text>
+              </label>
+            </radio-group>
+          </view>
+          <view class="profile-row" id="profile-age">
+            <text class="profile-label">{{ t('出生日期') }}</text>
+            <picker
+              v-if="state.age.status === 'REQUIRED'"
+              mode="date"
+              start="1900-01-01"
+              :end="today"
+              :value="today"
+              :disabled="state.savingBirthday"
+              @change="registerBirthday"
+            >
+              <view class="profile-picker"
+                >{{ t('补充生日') }} <text aria-hidden="true">›</text></view
+              >
+            </picker>
+            <button
+              v-else-if="state.age.status === 'ERROR'"
+              class="ss-reset-button profile-retry"
+              @tap="refreshAge"
+              >{{ t('年龄状态暂不可用') }} · {{ t('重试') }}</button
+            >
+            <text
+              v-else
+              class="age-status"
+              :class="'age-status--' + state.age.status.toLowerCase()"
+            >
+              {{ ageStatusText }}
+            </text>
+          </view>
         </view>
-        <view class="profile-row">
-          <text class="profile-label">{{ t('性别') }}</text>
-          <radio-group @change="onChangeGender" class="profile-choice" :aria-label="t('性别')">
-            <label v-for="item in sexRadioMap" :key="item.value" class="profile-option">
-              <radio :value="item.value" color="var(--ui-BG-Main)"
-                :checked="Number(item.value) === Number(state.model.sex || 0)" />
-              <text>{{ item.name }}</text>
-            </label>
-          </radio-group>
-        </view>
-        <view class="profile-row" id="profile-age">
-          <text class="profile-label">{{ t('出生日期') }}</text>
-          <picker v-if="state.age.status === 'REQUIRED'"
-            mode="date" start="1900-01-01" :end="today" :value="today"
-            :disabled="state.savingBirthday" @change="registerBirthday">
-            <view class="profile-picker">{{ t('补充生日') }} <text aria-hidden="true">›</text></view>
-          </picker>
-          <button v-else-if="state.age.status === 'ERROR'" class="ss-reset-button profile-retry"
-            @tap="refreshAge">{{ t('年龄状态暂不可用') }} · {{ t('重试') }}</button>
-          <text v-else class="age-status" :class="'age-status--' + state.age.status.toLowerCase()">
-            {{ ageStatusText }}
-          </text>
-        </view>
-      </view>
 
-      <view class="profile-card">
-        <text class="profile-title">{{ t('账号安全') }}</text>
-        <button class="ss-reset-button profile-row profile-nav" @tap="onChangeMobile">
-          <text class="profile-label">{{ t('手机号') }}</text>
-          <text class="profile-value">{{ userInfo.mobile || t('请绑定手机号') }}</text>
-          <text class="profile-chevron" aria-hidden="true">›</text>
-        </button>
-        <button class="ss-reset-button profile-row profile-nav" @tap="onSetPassword">
-          <text class="profile-label">{{ t('登录密码') }}</text>
-          <text class="profile-value">{{ t('修改') }}</text>
-          <text class="profile-chevron" aria-hidden="true">›</text>
-        </button>
-        <button class="ss-reset-button profile-row profile-nav"
-          @tap="sheep.$router.go('/pages/user/address/list')">
-          <text class="profile-label">{{ t('地址管理') }}</text>
-          <text class="profile-value" />
-          <text class="profile-chevron" aria-hidden="true">›</text>
-        </button>
-      </view>
+        <view class="profile-card">
+          <text class="profile-title">{{ t('账号安全') }}</text>
+          <button class="ss-reset-button profile-row profile-nav" @tap="onChangeMobile">
+            <text class="profile-label">{{ t('手机号') }}</text>
+            <text class="profile-value">{{ userInfo.mobile || t('请绑定手机号') }}</text>
+            <text class="profile-chevron" aria-hidden="true">›</text>
+          </button>
+          <button class="ss-reset-button profile-row profile-nav" @tap="onSetPassword">
+            <text class="profile-label">{{ t('登录密码') }}</text>
+            <text class="profile-value">{{ t('修改') }}</text>
+            <text class="profile-chevron" aria-hidden="true">›</text>
+          </button>
+          <button
+            class="ss-reset-button profile-row profile-nav"
+            @tap="sheep.$router.go('/pages/user/address/list')"
+          >
+            <text class="profile-label">{{ t('地址管理') }}</text>
+            <text class="profile-value" />
+            <text class="profile-chevron" aria-hidden="true">›</text>
+          </button>
+        </view>
 
-      <view v-if="!storefront && sheep.$platform.name !== 'H5'" class="profile-card">
-        <text class="profile-title">{{ t('第三方账号绑定') }}</text>
-        <view class="profile-row profile-nav">
-          <text class="profile-label">{{ t('微信') }}</text>
-          <text class="profile-value">{{ state.thirdInfo.nickname || '' }}</text>
-          <button v-if="state.thirdInfo.openid" class="ss-reset-button profile-action"
-            @tap="unBindThirdOauth">{{ t('解绑') }}</button>
-          <button v-else class="ss-reset-button profile-action" @tap="bindThirdOauth">{{ t('绑定') }}</button>
+        <view v-if="!storefront && sheep.$platform.name !== 'H5'" class="profile-card">
+          <text class="profile-title">{{ t('第三方账号绑定') }}</text>
+          <view class="profile-row profile-nav">
+            <text class="profile-label">{{ t('微信') }}</text>
+            <text class="profile-value">{{ state.thirdInfo.nickname || '' }}</text>
+            <button
+              v-if="state.thirdInfo.openid"
+              class="ss-reset-button profile-action"
+              @tap="unBindThirdOauth"
+              >{{ t('解绑') }}</button
+            >
+            <button v-else class="ss-reset-button profile-action" @tap="bindThirdOauth">{{
+              t('绑定')
+            }}</button>
+          </view>
+        </view>
+        <view class="profile-footer">
+          <button class="ss-reset-button profile-save" :disabled="state.saving" @tap="onSubmit">{{
+            t('保存')
+          }}</button>
         </view>
       </view>
-      <view class="profile-footer">
-        <button class="ss-reset-button profile-save" :disabled="state.saving"
-          @tap="onSubmit">{{ t('保存') }}</button>
-      </view>
-    </view>
-    <s-shop-state v-else :loading="!state.loadFailed" :error="state.loadFailed"
-      :title="t(state.loadFailed ? '个人资料暂时加载不出来' : '加载中')"
-      :action="state.loadFailed ? t('重试') : ''" @action="getUserInfo" />
-    <!-- #ifdef H5 -->
+      <s-shop-state
+        v-else
+        :loading="!state.loadFailed"
+        :error="state.loadFailed"
+        :title="t(state.loadFailed ? '个人资料暂时加载不出来' : '加载中')"
+        :action="state.loadFailed ? t('重试') : ''"
+        @action="getUserInfo"
+      />
+      <!-- #ifdef H5 -->
     </s-web-account>
     <!-- #endif -->
   </s-layout>

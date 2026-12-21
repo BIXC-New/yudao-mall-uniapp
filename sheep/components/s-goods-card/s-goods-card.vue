@@ -20,54 +20,20 @@
       </template>
     </s-desktop-products>
     <template v-else>
-    <!-- 布局1. 单列大图（上图，下内容）-->
-    <view
-      v-if="layoutType === LayoutTypeEnum.ONE_COL_BIG_IMG && state.goodsList.length"
-      class="goods-sl-box"
-    >
+      <!-- 布局1. 单列大图（上图，下内容）-->
       <view
-        class="goods-box"
-        v-for="item in state.goodsList"
-        :key="item.id"
-        :style="[{ marginBottom: data.space * 2 + 'rpx' }]"
+        v-if="layoutType === LayoutTypeEnum.ONE_COL_BIG_IMG && state.goodsList.length"
+        class="goods-sl-box"
       >
-        <s-goods-column
-          class=""
-          size="sl"
-          :goodsFields="data.fields"
-          :tagStyle="data.badge"
-          :data="item"
-          :titleColor="data.fields?.name?.color"
-          :subTitleColor="data.fields?.introduction?.color"
-          :topRadius="data.borderRadiusTop"
-          :bottomRadius="data.borderRadiusBottom"
-          @click="sheep.$router.go('/pages/goods/index', { id: item.id })"
-        >
-          <!-- 购买按钮 -->
-          <template v-slot:cart>
-            <button class="ss-reset-button cart-btn" :style="[buyStyle]">
-              {{ btnBuy.type === 'text' ? btnBuy.text : '' }}
-            </button>
-          </template>
-        </s-goods-column>
-      </view>
-    </view>
-
-    <!-- 布局2. 双列（每一列：上图，下内容）-->
-    <view
-      v-if="layoutType === LayoutTypeEnum.TWO_COL && state.goodsList.length"
-      class="goods-md-wrap ss-flex ss-flex-wrap ss-col-top"
-    >
-      <view class="goods-list-box">
         <view
-          class="left-list"
-          :style="[{ paddingRight: data.space + 'rpx', marginBottom: data.space + 'px' }]"
-          v-for="item in leftGoodsList"
+          class="goods-box"
+          v-for="item in state.goodsList"
           :key="item.id"
+          :style="[{ marginBottom: data.space * 2 + 'rpx' }]"
         >
           <s-goods-column
-            class="goods-md-box"
-            size="md"
+            class=""
+            size="sl"
             :goodsFields="data.fields"
             :tagStyle="data.badge"
             :data="item"
@@ -75,7 +41,6 @@
             :subTitleColor="data.fields?.introduction?.color"
             :topRadius="data.borderRadiusTop"
             :bottomRadius="data.borderRadiusBottom"
-            :titleWidth="330 - marginLeft - marginRight"
             @click="sheep.$router.go('/pages/goods/index', { id: item.id })"
           >
             <!-- 购买按钮 -->
@@ -87,25 +52,94 @@
           </s-goods-column>
         </view>
       </view>
-      <view class="goods-list-box">
+
+      <!-- 布局2. 双列（每一列：上图，下内容）-->
+      <view
+        v-if="layoutType === LayoutTypeEnum.TWO_COL && state.goodsList.length"
+        class="goods-md-wrap ss-flex ss-flex-wrap ss-col-top"
+      >
+        <view class="goods-list-box">
+          <view
+            class="left-list"
+            :style="[{ paddingRight: data.space + 'rpx', marginBottom: data.space + 'px' }]"
+            v-for="item in leftGoodsList"
+            :key="item.id"
+          >
+            <s-goods-column
+              class="goods-md-box"
+              size="md"
+              :goodsFields="data.fields"
+              :tagStyle="data.badge"
+              :data="item"
+              :titleColor="data.fields?.name?.color"
+              :subTitleColor="data.fields?.introduction?.color"
+              :topRadius="data.borderRadiusTop"
+              :bottomRadius="data.borderRadiusBottom"
+              :titleWidth="330 - marginLeft - marginRight"
+              @click="sheep.$router.go('/pages/goods/index', { id: item.id })"
+            >
+              <!-- 购买按钮 -->
+              <template v-slot:cart>
+                <button class="ss-reset-button cart-btn" :style="[buyStyle]">
+                  {{ btnBuy.type === 'text' ? btnBuy.text : '' }}
+                </button>
+              </template>
+            </s-goods-column>
+          </view>
+        </view>
+        <view class="goods-list-box">
+          <view
+            class="right-list"
+            :style="[{ paddingLeft: data.space + 'rpx', marginBottom: data.space + 'px' }]"
+            v-for="item in rightGoodsList"
+            :key="item.id"
+          >
+            <s-goods-column
+              class="goods-md-box"
+              size="md"
+              :goodsFields="data.fields"
+              :tagStyle="data.badge"
+              :data="item"
+              :titleColor="data.fields?.name?.color"
+              :subTitleColor="data.fields?.introduction?.color"
+              :topRadius="data.borderRadiusTop"
+              :bottomRadius="data.borderRadiusBottom"
+              :titleWidth="330 - marginLeft - marginRight"
+              @click="sheep.$router.go('/pages/goods/index', { id: item.id })"
+            >
+              <!-- 购买按钮 -->
+              <template v-slot:cart>
+                <button class="ss-reset-button cart-btn" :style="[buyStyle]">
+                  {{ btnBuy.type === 'text' ? btnBuy.text : '' }}
+                </button>
+              </template>
+            </s-goods-column>
+          </view>
+        </view>
+      </view>
+
+      <!-- 布局3. 单列小图（左图，右内容） -->
+      <view
+        v-if="layoutType === LayoutTypeEnum.ONE_COL_SMALL_IMG && state.goodsList.length"
+        class="goods-lg-box"
+      >
         <view
-          class="right-list"
-          :style="[{ paddingLeft: data.space + 'rpx', marginBottom: data.space + 'px' }]"
-          v-for="item in rightGoodsList"
+          class="goods-box"
+          :style="[{ marginBottom: data.space + 'px' }]"
+          v-for="item in state.goodsList"
           :key="item.id"
         >
           <s-goods-column
-            class="goods-md-box"
-            size="md"
+            class="goods-card"
+            size="lg"
             :goodsFields="data.fields"
-            :tagStyle="data.badge"
             :data="item"
+            :tagStyle="data.badge"
             :titleColor="data.fields?.name?.color"
             :subTitleColor="data.fields?.introduction?.color"
             :topRadius="data.borderRadiusTop"
             :bottomRadius="data.borderRadiusBottom"
-            :titleWidth="330 - marginLeft - marginRight"
-            @click="sheep.$router.go('/pages/goods/index', { id: item.id })"
+            @tap="sheep.$router.go('/pages/goods/index', { id: item.id })"
           >
             <!-- 购买按钮 -->
             <template v-slot:cart>
@@ -116,40 +150,6 @@
           </s-goods-column>
         </view>
       </view>
-    </view>
-
-    <!-- 布局3. 单列小图（左图，右内容） -->
-    <view
-      v-if="layoutType === LayoutTypeEnum.ONE_COL_SMALL_IMG && state.goodsList.length"
-      class="goods-lg-box"
-    >
-      <view
-        class="goods-box"
-        :style="[{ marginBottom: data.space + 'px' }]"
-        v-for="item in state.goodsList"
-        :key="item.id"
-      >
-        <s-goods-column
-          class="goods-card"
-          size="lg"
-          :goodsFields="data.fields"
-          :data="item"
-          :tagStyle="data.badge"
-          :titleColor="data.fields?.name?.color"
-          :subTitleColor="data.fields?.introduction?.color"
-          :topRadius="data.borderRadiusTop"
-          :bottomRadius="data.borderRadiusBottom"
-          @tap="sheep.$router.go('/pages/goods/index', { id: item.id })"
-        >
-          <!-- 购买按钮 -->
-          <template v-slot:cart>
-            <button class="ss-reset-button cart-btn" :style="[buyStyle]">
-              {{ btnBuy.type === 'text' ? btnBuy.text : '' }}
-            </button>
-          </template>
-        </s-goods-column>
-      </view>
-    </view>
     </template>
   </view>
 </template>
@@ -230,45 +230,56 @@
     Array.isArray(props.data?.spuIds) ? props.data.spuIds.join(',') : '',
   );
   let requestId = 0;
-  onBeforeUnmount(() => { requestId++; });
-  watch([ids, getLocale, promotionScope], async ([spuIds, locale, scope]) => {
-    const request = ++requestId;
-    state.goodsList = [];
-    loaded.value = false;
-    if (!spuIds) {
-      loaded.value = true;
-      emit('catalog-status', 'empty');
-      return;
-    }
-    emit('catalog-status', 'loading');
-    try {
-      const result = await SpuApi.getSpuListByIds(spuIds);
-      if (request !== requestId || !isCurrentAudience(scope)) {
+  onBeforeUnmount(() => {
+    requestId++;
+  });
+  watch(
+    [ids, getLocale, promotionScope],
+    async ([spuIds, locale, scope]) => {
+      const request = ++requestId;
+      state.goodsList = [];
+      loaded.value = false;
+      if (!spuIds) {
+        loaded.value = true;
+        emit('catalog-status', 'empty');
         return;
       }
-      if (result?.code !== 0 || !Array.isArray(result.data)) {
-        throw new Error('catalog');
-      }
-      state.goodsList = result.data;
-      loaded.value = true;
-      emit('catalog-status', state.goodsList.length ? 'ready' : 'empty');
-      if (state.goodsList.length) {
-        // 优惠价是附加信息，不阻塞基础商品展示。
-        const offers = await OrderApi.getSettlementProduct(
-          state.goodsList.map((item) => item.id).join(','),
-          scope.sessionEpoch,
-        );
-        if (request === requestId && isCurrentAudience(scope) && offers?.code === 0 && Array.isArray(offers.data)) {
-          appendSettlementProduct(state.goodsList, offers.data);
+      emit('catalog-status', 'loading');
+      try {
+        const result = await SpuApi.getSpuListByIds(spuIds);
+        if (request !== requestId || !isCurrentAudience(scope)) {
+          return;
+        }
+        if (result?.code !== 0 || !Array.isArray(result.data)) {
+          throw new Error('catalog');
+        }
+        state.goodsList = result.data;
+        loaded.value = true;
+        emit('catalog-status', state.goodsList.length ? 'ready' : 'empty');
+        if (state.goodsList.length) {
+          // 优惠价是附加信息，不阻塞基础商品展示。
+          const offers = await OrderApi.getSettlementProduct(
+            state.goodsList.map((item) => item.id).join(','),
+            scope.sessionEpoch,
+          );
+          if (
+            request === requestId &&
+            isCurrentAudience(scope) &&
+            offers?.code === 0 &&
+            Array.isArray(offers.data)
+          ) {
+            appendSettlementProduct(state.goodsList, offers.data);
+          }
+        }
+      } catch {
+        if (request === requestId && !state.goodsList.length) {
+          loaded.value = true;
+          emit('catalog-status', 'error');
         }
       }
-    } catch {
-      if (request === requestId && !state.goodsList.length) {
-        loaded.value = true;
-        emit('catalog-status', 'error');
-      }
-    }
-  }, { immediate: true });
+    },
+    { immediate: true },
+  );
 </script>
 
 <style lang="scss" scoped>

@@ -3,7 +3,10 @@
   <view>
     <su-popup :show="state.showShareGuide" :showClose="false" @close="onCloseGuide" />
     <view v-if="state.showShareGuide" class="guide-wrap">
-      <image class="guide-image" :src="sheep.$url.static('/static/img/shop/share/share_guide.png')" />
+      <image
+        class="guide-image"
+        :src="sheep.$url.static('/static/img/shop/share/share_guide.png')"
+      />
     </view>
 
     <su-popup :show="show" round="10" :showClose="false" @close="closeShareModal">

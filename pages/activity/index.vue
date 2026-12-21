@@ -170,18 +170,22 @@
     loadMore();
   });
 
-  watch(promotionScope, () => {
-    state.pagination.pageNo = 1;
-    state.pagination.list = [];
-    state.leftGoodsList = [];
-    state.rightGoodsList = [];
-    count = 0;
-    leftHeight = 0;
-    rightHeight = 0;
-    if (initialized) {
-      void getList();
-    }
-  }, { flush: 'sync' });
+  watch(
+    promotionScope,
+    () => {
+      state.pagination.pageNo = 1;
+      state.pagination.list = [];
+      state.leftGoodsList = [];
+      state.rightGoodsList = [];
+      count = 0;
+      leftHeight = 0;
+      rightHeight = 0;
+      if (initialized) {
+        void getList();
+      }
+    },
+    { flush: 'sync' },
+  );
 
   onLoad(async (options) => {
     state.activityId = options.activityId;

@@ -269,7 +269,7 @@
       <image
         class="lg-img-box"
         @error="imageFailed = true"
-          :src="productImageSrc"
+        :src="productImageSrc"
         mode="aspectFill"
       />
       <view class="lg-goods-content ss-flex-1 ss-flex-col ss-row-between ss-p-b-10 ss-p-t-20">

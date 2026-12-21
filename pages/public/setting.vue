@@ -40,7 +40,7 @@
           class="list-border"
           @tap="
             sheep.$router.go('/pages/public/richtext', {
-              title: '关于我们'
+              title: '关于我们',
             })
           "
         />
@@ -64,7 +64,7 @@
             class="tcp-text"
             @tap="
               sheep.$router.go('/pages/public/richtext', {
-                title: '用户协议'
+                title: '用户协议',
               })
             "
           >
@@ -75,7 +75,7 @@
             class="tcp-text"
             @tap="
               sheep.$router.go('/pages/public/richtext', {
-                title: '隐私协议'
+                title: '隐私协议',
               })
             "
           >
@@ -98,10 +98,16 @@
     <su-popup :show="state.showModal" round="20" :showClose="true" @close="state.showModal = false">
       <view class="language-sheet">
         <view class="language-title">{{ t('语言') }}</view>
-        <view v-for="item in languageOptions" :key="item.value || 'default'"
-          class="language-row" :class="{ selected: state.preference === item.value }"
-          @tap="chooseLanguage(item.value)">
-          <text class="language-code">{{ item.value ? item.value.split('-')[0].toUpperCase() : '◎' }}</text>
+        <view
+          v-for="item in languageOptions"
+          :key="item.value || 'default'"
+          class="language-row"
+          :class="{ selected: state.preference === item.value }"
+          @tap="chooseLanguage(item.value)"
+        >
+          <text class="language-code">{{
+            item.value ? item.value.split('-')[0].toUpperCase() : '◎'
+          }}</text>
           <text class="language-label">{{ item.label }}</text>
           <text v-if="state.preference === item.value">✓</text>
         </view>
@@ -196,7 +202,11 @@
     padding: 40rpx 32rpx;
     background: var(--ui-BG, #fff);
     color: var(--ui-TC, #202634);
-    .language-title { font-size: 36rpx; font-weight: 600; margin-bottom: 30rpx; }
+    .language-title {
+      font-size: 36rpx;
+      font-weight: 600;
+      margin-bottom: 30rpx;
+    }
     .language-row {
       display: flex;
       align-items: center;
@@ -207,7 +217,10 @@
       font-size: 29rpx;
       border: 2rpx solid transparent;
     }
-    .language-label { flex: 1; margin: 0 20rpx; }
+    .language-label {
+      flex: 1;
+      margin: 0 20rpx;
+    }
     .language-code {
       width: 64rpx;
       line-height: 64rpx;

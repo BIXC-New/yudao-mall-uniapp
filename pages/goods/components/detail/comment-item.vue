@@ -64,9 +64,12 @@
     },
   });
   const avatarFailed = ref(false);
-  watch(() => props.item.userAvatar, () => {
-    avatarFailed.value = false;
-  });
+  watch(
+    () => props.item.userAvatar,
+    () => {
+      avatarFailed.value = false;
+    },
+  );
 </script>
 
 <style lang="scss" scoped>

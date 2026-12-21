@@ -112,7 +112,11 @@
   import PayWalletApi from '@/sheep/api/pay/wallet';
   import PayChannelApi from '@/sheep/api/pay/channel';
   import { getPayMethods, goPayResult, isPaymentDesktop } from '@/sheep/platform/pay';
-  import { isWebStorefront, onPaymentViewportChange, onWebLocaleRefresh } from '@/sheep/helper/use-web-storefront';
+  import {
+    isWebStorefront,
+    onPaymentViewportChange,
+    onWebLocaleRefresh,
+  } from '@/sheep/helper/use-web-storefront';
   const storefront = isWebStorefront();
 
   const userWallet = computed(() =>
@@ -177,7 +181,8 @@
       ) {
         return;
       }
-      await sheep.$platform.pay(payment, state.orderType, state.orderInfo.id, state.scoped).completion;
+      await sheep.$platform.pay(payment, state.orderType, state.orderInfo.id, state.scoped)
+        .completion;
     } finally {
       state.paying = false;
     }
@@ -263,7 +268,10 @@
       return;
     }
     const policy = paymentPolicy(
-      response, sheep.$platform.name, isPaymentDesktop(), !!registeredStorefront.value,
+      response,
+      sheep.$platform.name,
+      isPaymentDesktop(),
+      !!registeredStorefront.value,
     );
     if (!policy) {
       state.methodError = true;
@@ -275,7 +283,9 @@
     let channels = state.orderType === 'recharge' ? [] : policy.channelCodes;
     if (!scoped) {
       // 只有服务端确认该会员的原支付单未绑定商城应用时，才使用旧支付应用列表。
-      const legacy = await PayChannelApi.getEnableChannelCodeList(state.orderInfo.appId).catch(() => null);
+      const legacy = await PayChannelApi.getEnableChannelCodeList(state.orderInfo.appId).catch(
+        () => null,
+      );
       if (revision !== methodsRequest) {
         return;
       }

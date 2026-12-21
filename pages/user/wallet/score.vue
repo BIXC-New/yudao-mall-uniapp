@@ -20,7 +20,6 @@
             <text class="cicon-drop-down ss-seldate-icon"></text>
           </button>
         </uni-datetime-picker>
-
       </view>
       <su-tabs
         :list="tabMaps"

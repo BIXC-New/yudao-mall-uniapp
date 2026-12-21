@@ -39,7 +39,9 @@
           >
           <div v-if="!state.editMode" class="web-cart-summary__row"
             ><span>{{ t('合计：') }}</span>
-            <strong>{{ state.totalPriceSelected == null ? '—' : '￥' + fen2yuan(state.totalPriceSelected) }}</strong></div
+            <strong>{{
+              state.totalPriceSelected == null ? '—' : '￥' + fen2yuan(state.totalPriceSelected)
+            }}</strong></div
           >
           <button
             v-if="!state.editMode"
@@ -59,82 +61,118 @@
         <!-- #endif -->
         <!-- #ifdef H5 -->
         <view class="web-cart-table">
-        <!-- #endif -->
-      <!-- #ifdef H5 -->
-      <view v-if="storefront" class="web-cart-table__head">
-        <text>{{ t('商品') }}</text>
-        <text>{{ t('单价') }}</text>
-        <text>{{ t('购买数量') }}</text>
-      </view>
-      <!-- #endif -->
-        <view v-for="item in state.list" :key="item.id" class="goods-box ss-r-10 ss-m-b-14">
-          <view class="cart-line ss-flex ss-col-center">
-            <label class="check-box ss-flex ss-col-center ss-p-l-10" @tap="onSelectProduct(item)">
-              <radio
-                :checked="state.selectedIds.includes(item.id)"
-                :disabled="!canSelectProduct(item)"
-                color="var(--ui-BG-Main)"
-                style="transform: scale(0.8)"
-                @tap.stop="onSelectProduct(item)"
-              />
-            </label>
-            <view v-if="item.spu?.status !== 1 && !state.editMode" class="down-box">
-              {{ t('该商品已下架') }}
-            </view>
-            <s-goods-item
-              :img="item.spu?.picUrl || item.sku?.picUrl || item.goods?.image"
-              :price="item.sku?.price"
-              :skuText="item.sku?.properties?.map(({ valueName }) => valueName).join(' ')"
-              :title="item.spu?.name || t('该商品已下架')"
-              :titleWidth="400"
-              :clickable="!!productUrl(item)"
-              @product-tap="openCartProduct(item)"
-              priceColor="var(--shop-price, var(--shop-accent-text))"
-            >
-              <template v-if="productUrl(item)" #product-image>
-                <!-- #ifdef H5 -->
-                <a v-if="storefront" class="cart-product-link cart-product-link--image" :aria-label="item.spu.name" :href="productUrl(item)" @click.stop="followProductLink($event, item)">
-                  <image class="cart-product-image" :src="sheep.$url.cdn(item.spu?.picUrl || item.sku?.picUrl || item.goods?.image)" mode="aspectFill" />
-                </a>
-                <!-- #endif -->
-                <navigator v-if="!storefront" class="cart-product-link cart-product-link--image" :url="productUrl(item)" @tap.stop>
-                  <image class="cart-product-image" :src="sheep.$url.cdn(item.spu?.picUrl || item.sku?.picUrl || item.goods?.image)" mode="aspectFill" />
-                </navigator>
-              </template>
-              <template v-if="productUrl(item)" #product-title>
-                <!-- #ifdef H5 -->
-                <a v-if="storefront" class="cart-product-link cart-product-link--title" :href="productUrl(item)" @click.stop="followProductLink($event, item)">
-                  {{ item.spu.name }}
-                </a>
-                <!-- #endif -->
-                <navigator v-if="!storefront" class="cart-product-link cart-product-link--title" :url="productUrl(item)" @tap.stop>
-                  {{ item.spu.name }}
-                </navigator>
-              </template>
-              <template v-if="!state.editMode && item.spu?.status === 1 && item.spu.stock <= 0" #tool>
-                <text class="cart-stock-note">{{ t('该商品无库存') }}</text>
-              </template>
-              <template v-else-if="!state.editMode && item.sku" #tool>
-                <su-number-box
-                  v-model="item.count"
-                  :max="item.sku.stock"
-                  :min="1"
-                  request-zero
-                  :disabled="removalPending"
-                  @request-zero="confirmRemoveItem(item)"
-                  :step="1"
-                  @change="onNumberChange($event, item)"
-                />
-              </template>
-              <!-- #ifdef H5 -->
-              <template v-else-if="storefront" v-slot:tool>
-                <text class="web-cart-qty">{{ item.count }}</text>
-              </template>
-              <!-- #endif -->
-            </s-goods-item>
+          <!-- #endif -->
+          <!-- #ifdef H5 -->
+          <view v-if="storefront" class="web-cart-table__head">
+            <text>{{ t('商品') }}</text>
+            <text>{{ t('单价') }}</text>
+            <text>{{ t('购买数量') }}</text>
           </view>
-        </view>
-        <!-- #ifdef H5 -->
+          <!-- #endif -->
+          <view v-for="item in state.list" :key="item.id" class="goods-box ss-r-10 ss-m-b-14">
+            <view class="cart-line ss-flex ss-col-center">
+              <label class="check-box ss-flex ss-col-center ss-p-l-10" @tap="onSelectProduct(item)">
+                <radio
+                  :checked="state.selectedIds.includes(item.id)"
+                  :disabled="!canSelectProduct(item)"
+                  color="var(--ui-BG-Main)"
+                  style="transform: scale(0.8)"
+                  @tap.stop="onSelectProduct(item)"
+                />
+              </label>
+              <view v-if="item.spu?.status !== 1 && !state.editMode" class="down-box">
+                {{ t('该商品已下架') }}
+              </view>
+              <s-goods-item
+                :img="item.spu?.picUrl || item.sku?.picUrl || item.goods?.image"
+                :price="item.sku?.price"
+                :skuText="item.sku?.properties?.map(({ valueName }) => valueName).join(' ')"
+                :title="item.spu?.name || t('该商品已下架')"
+                :titleWidth="400"
+                :clickable="!!productUrl(item)"
+                @product-tap="openCartProduct(item)"
+                priceColor="var(--shop-price, var(--shop-accent-text))"
+              >
+                <template v-if="productUrl(item)" #product-image>
+                  <!-- #ifdef H5 -->
+                  <a
+                    v-if="storefront"
+                    class="cart-product-link cart-product-link--image"
+                    :aria-label="item.spu.name"
+                    :href="productUrl(item)"
+                    @click.stop="followProductLink($event, item)"
+                  >
+                    <image
+                      class="cart-product-image"
+                      :src="
+                        sheep.$url.cdn(item.spu?.picUrl || item.sku?.picUrl || item.goods?.image)
+                      "
+                      mode="aspectFill"
+                    />
+                  </a>
+                  <!-- #endif -->
+                  <navigator
+                    v-if="!storefront"
+                    class="cart-product-link cart-product-link--image"
+                    :url="productUrl(item)"
+                    @tap.stop
+                  >
+                    <image
+                      class="cart-product-image"
+                      :src="
+                        sheep.$url.cdn(item.spu?.picUrl || item.sku?.picUrl || item.goods?.image)
+                      "
+                      mode="aspectFill"
+                    />
+                  </navigator>
+                </template>
+                <template v-if="productUrl(item)" #product-title>
+                  <!-- #ifdef H5 -->
+                  <a
+                    v-if="storefront"
+                    class="cart-product-link cart-product-link--title"
+                    :href="productUrl(item)"
+                    @click.stop="followProductLink($event, item)"
+                  >
+                    {{ item.spu.name }}
+                  </a>
+                  <!-- #endif -->
+                  <navigator
+                    v-if="!storefront"
+                    class="cart-product-link cart-product-link--title"
+                    :url="productUrl(item)"
+                    @tap.stop
+                  >
+                    {{ item.spu.name }}
+                  </navigator>
+                </template>
+                <template
+                  v-if="!state.editMode && item.spu?.status === 1 && item.spu.stock <= 0"
+                  #tool
+                >
+                  <text class="cart-stock-note">{{ t('该商品无库存') }}</text>
+                </template>
+                <template v-else-if="!state.editMode && item.sku" #tool>
+                  <su-number-box
+                    v-model="item.count"
+                    :max="item.sku.stock"
+                    :min="1"
+                    request-zero
+                    :disabled="removalPending"
+                    @request-zero="confirmRemoveItem(item)"
+                    :step="1"
+                    @change="onNumberChange($event, item)"
+                  />
+                </template>
+                <!-- #ifdef H5 -->
+                <template v-else-if="storefront" v-slot:tool>
+                  <text class="web-cart-qty">{{ item.count }}</text>
+                </template>
+                <!-- #endif -->
+              </s-goods-item>
+            </view>
+          </view>
+          <!-- #ifdef H5 -->
         </view>
         <!-- #endif -->
       </view>

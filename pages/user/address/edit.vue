@@ -42,12 +42,7 @@
           >
           </uni-easyinput>
         </uni-forms-item>
-        <uni-forms-item
-          name="areaName"
-          :label="t('省市区')"
-          @tap="onOpenRegion"
-          class="form-item"
-        >
+        <uni-forms-item name="areaName" :label="t('省市区')" @tap="onOpenRegion" class="form-item">
           <uni-easyinput
             v-model="state.model.areaName"
             disabled
@@ -260,13 +255,18 @@
       return Promise.resolve(cached);
     }
     if (!areaRequest) {
-      areaRequest = AreaApi.getAreaTree().then((res) => {
-        if (res?.code === 0 && Array.isArray(res.data)) {
-          uni.setStorageSync('areaData', res.data);
-          return res.data;
-        }
-        return [];
-      }).catch(() => []).finally(() => { areaRequest = undefined; });
+      areaRequest = AreaApi.getAreaTree()
+        .then((res) => {
+          if (res?.code === 0 && Array.isArray(res.data)) {
+            uni.setStorageSync('areaData', res.data);
+            return res.data;
+          }
+          return [];
+        })
+        .catch(() => [])
+        .finally(() => {
+          areaRequest = undefined;
+        });
     }
     return areaRequest;
   };
@@ -400,9 +400,9 @@
       state.model = {
         ...state.model,
         areaId,
-        areaName: !areaId ? '' : [data.province_name, data.city_name, data.district_name]
-          .filter(Boolean)
-          .join(' '),
+        areaName: !areaId
+          ? ''
+          : [data.province_name, data.city_name, data.district_name].filter(Boolean).join(' '),
         defaultStatus: false,
         detailAddress: data.address,
         mobile: data.mobile,

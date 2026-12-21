@@ -32,7 +32,9 @@
           :key="index"
           :style="[parseImgStyle(item)]"
           :class="[
-            { 'ss-flex ss-col-center ss-row-center': item.type !== 'search' && item.type !== 'text' },
+            {
+              'ss-flex ss-col-center ss-row-center': item.type !== 'search' && item.type !== 'text',
+            },
             { 'nav-item-text': item.type === 'text' },
           ]"
         >

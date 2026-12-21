@@ -112,7 +112,6 @@
 
 <style lang="scss" scoped>
   .select-popup {
-
     .title {
       height: 100rpx;
       line-height: 100rpx;

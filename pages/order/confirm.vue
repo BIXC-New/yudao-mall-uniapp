@@ -31,302 +31,380 @@
       </view>
     </su-popup>
     <template v-if="decision.status === 'VERIFIED'">
-    <view class="web-checkout-grid">
-    <view class="web-checkout-main">
-    <!-- 头部地址选择【配送地址】【自提地址】 -->
-    <view class="web-address-card">
-      <view v-if="storefront" class="web-checkout-heading">{{ t('收货地址') }}</view>
-      <AddressSelection v-model="addressState" :disabled="checkoutLocked" />
-    </view>
-    <view v-if="state.quoteError || state.checkoutNotice" class="checkout-quote-alert" aria-live="polite">
-      <text class="checkout-quote-alert__message">
-        {{ localizeServerMessage(state.quoteError || state.checkoutNotice, '操作失败，请稍后再试') }}
-      </text>
-      <button
-        v-if="state.quoteError"
-        class="ss-reset-button checkout-payment__retry"
-        :disabled="state.loading || checkoutLocked"
-        @tap="retryQuote"
-      >{{ t('重试') }}</button>
-    </view>
-    <view v-if="addressState.deliveryType === DeliveryTypeEnum.LOCAL.type && !state.loading && !state.quoteError" class="ss-p-20">
-      <text v-if="state.orderInfo.localDeliveryUnavailableReason">
-        {{ localizeServerMessage(state.orderInfo.localDeliveryUnavailableReason, '同城配送暂不可用') }}
-      </text>
-      <text v-else-if="state.orderInfo.localDeliveryEstimatedArrival">
-        {{ t('预计 {time} 送达', { time: formatDate(state.orderInfo.localDeliveryEstimatedArrival, 'MM-DD HH:mm') }) }}
-      </text>
-    </view>
-
-    <!-- 商品信息 -->
-    <view class="order-card-box ss-m-b-14 web-checkout-table">
-      <!-- #ifdef H5 -->
-      <view v-if="storefront" class="web-checkout-table__head">
-        <text>{{ t('商品') }}</text>
-        <text>{{ t('单价') }}</text>
-        <text>{{ t('购买数量') }}</text>
-      </view>
-      <!-- #endif -->
-      <s-goods-item
-        v-for="item in state.orderInfo.items"
-        :key="item.skuId"
-        :img="item.picUrl"
-        :title="item.spuName"
-        :skuText="(item.properties || []).map((property) => property.valueName).join(' ')"
-        :price="state.quotePrice ? item.price : undefined"
-        :num="item.count"
-        marginBottom="10"
-      />
-      <view class="order-item checkout-note ss-p-x-20 bg-white ss-r-10">
-        <text class="item-title checkout-note__label">{{ t('订单备注') }}</text>
-        <view class="checkout-note__field">
-          <textarea
-            v-model="state.orderPayload.remark"
-            class="checkout-note__input"
-            placeholder-class="checkout-note__placeholder"
-            :maxlength="20"
-            auto-height
-            :aria-label="t('订单备注')"
-            :placeholder="t('选填')"
-          />
-        </view>
-      </view>
-    </view>
-
-    </view>
-    <view class="web-checkout-summary">
-    <view v-if="storefront" class="web-checkout-heading">{{ t('订单概览') }}</view>
-    <!-- 价格信息 -->
-    <view class="bg-white total-card-box ss-p-20 ss-m-b-14 ss-r-10">
-      <view class="total-box-content border-bottom">
-        <view class="order-item ss-flex ss-col-center ss-row-between">
-          <view class="item-title">{{ t('商品金额') }}</view>
-          <view class="ss-flex ss-col-center">
-            <text class="item-value price-emphasis ss-m-r-24">
-              {{ state.quotePrice ? '￥' + fen2yuan(state.quotePrice.totalPrice) : '—' }}
-            </text>
+      <view class="web-checkout-grid">
+        <view class="web-checkout-main">
+          <!-- 头部地址选择【配送地址】【自提地址】 -->
+          <view class="web-address-card">
+            <view v-if="storefront" class="web-checkout-heading">{{ t('收货地址') }}</view>
+            <AddressSelection v-model="addressState" :disabled="checkoutLocked" />
           </view>
-        </view>
-        <view
-          v-if="state.orderPayload.pointActivityId"
-          class="order-item ss-flex ss-col-center ss-row-between"
-        >
-          <view class="item-title">{{ t('兑换积分') }}</view>
-          <view class="ss-flex ss-col-center">
-            <image
-              :src="sheep.$url.static('/static/img/shop/goods/score1.svg')"
-              class="score-img"
-            />
-            <text class="item-value ss-m-r-24">
-              {{ state.orderInfo.usePoint }}
-            </text>
-          </view>
-        </view>
-        <view
-          class="order-item ss-flex ss-col-center ss-row-between"
-          v-if="!state.orderPayload.newcomerActivityId && (state.orderInfo.type === 0 || state.orderPayload.pointActivityId)"
-        >
-          <view class="item-title">{{ t('积分抵扣') }}</view>
-          <view class="ss-flex ss-col-center">
-            {{ state.pointStatus || state.orderPayload.pointActivityId ? t('剩余积分') : t('当前积分') }}
-            <image
-              :src="sheep.$url.static('/static/img/shop/goods/score1.svg')"
-              class="score-img"
-            />
-            <text class="item-value ss-m-r-24">
+          <view
+            v-if="state.quoteError || state.checkoutNotice"
+            class="checkout-quote-alert"
+            aria-live="polite"
+          >
+            <text class="checkout-quote-alert__message">
               {{
-                state.pointStatus || state.orderPayload.pointActivityId
-                  ? state.orderInfo.totalPoint - state.orderInfo.usePoint
-                  : state.orderInfo.totalPoint || 0
+                localizeServerMessage(
+                  state.quoteError || state.checkoutNotice,
+                  '操作失败，请稍后再试',
+                )
               }}
             </text>
-            <checkbox-group @change="changeIntegral" v-if="!state.orderPayload.pointActivityId">
-              <checkbox
-                class="integral-checkbox"
-                :checked="state.pointStatus"
-                :disabled="checkoutLocked || !state.orderInfo.totalPoint || state.orderInfo.totalPoint <= 0"
-                color="var(--shop-accent-text, var(--ui-BG-Main))"
-                style="transform: scale(0.78)"
-              />
-            </checkbox-group>
+            <button
+              v-if="state.quoteError"
+              class="ss-reset-button checkout-payment__retry"
+              :disabled="state.loading || checkoutLocked"
+              @tap="retryQuote"
+              >{{ t('重试') }}</button
+            >
           </view>
-        </view>
-        <!-- 只有当前地址报价成功，才展示实际运费（包括零元）。 -->
-        <view
-          class="order-item ss-flex ss-col-center ss-row-between"
-          v-if="deliveryFee !== null"
-        >
-          <view class="item-title">{{ addressState.deliveryType === 3 ? t('配送费') : t('运费') }}</view>
-          <view class="ss-flex ss-col-center">
-            <text class="item-value price-emphasis ss-m-r-24" v-if="deliveryFee > 0">
-              +￥{{ fen2yuan(deliveryFee) }}
-            </text>
-            <view class="item-value price-emphasis ss-m-r-24" v-else>{{ t('免运费') }}</view>
-          </view>
-        </view>
-        <!-- 门店自提时，需要填写姓名和手机号 -->
-        <view
-          class="order-item ss-flex ss-col-center ss-row-between"
-          v-if="addressState.deliveryType === 2"
-        >
-          <view class="item-title">{{ t('联系人') }}</view>
-          <view class="ss-flex ss-col-center">
-            <uni-easyinput
-              maxlength="20"
-              :placeholder="t('请填写您的联系姓名')"
-              v-model="addressState.receiverName"
-              :inputBorder="false"
-              :clearable="false"
-            />
-          </view>
-        </view>
-        <view
-          class="order-item ss-flex ss-col-center ss-row-between"
-          v-if="addressState.deliveryType === 2"
-        >
-          <view class="item-title">{{ t('联系电话') }}</view>
-          <view class="ss-flex ss-col-center">
-            <uni-easyinput
-              maxlength="20"
-              :placeholder="t('请填写您的联系电话')"
-              v-model="addressState.receiverMobile"
-              :inputBorder="false"
-              :clearable="false"
-            />
-          </view>
-        </view>
-        <!-- 优惠劵：只有 type = 0 普通订单（非拼团、秒杀、砍价），才可以使用优惠劵 -->
-        <view
-          class="order-item ss-flex ss-col-center ss-row-between"
-          v-if="state.orderInfo.type === 0 && !state.orderPayload.newcomerActivityId"
-        >
-          <view class="item-title">{{ t('优惠券') }}</view>
-          <button
-            class="ss-reset-button checkout-coupon-choice ss-flex ss-col-center"
-            :disabled="checkoutLocked"
-            @tap="state.showCoupon = true"
+          <view
+            v-if="
+              addressState.deliveryType === DeliveryTypeEnum.LOCAL.type &&
+              !state.loading &&
+              !state.quoteError
+            "
+            class="ss-p-20"
           >
-            <text class="item-value" :class="{ 'price-emphasis': couponAvailable || state.orderPayload.couponId }">
-              {{ couponText }}
+            <text v-if="state.orderInfo.localDeliveryUnavailableReason">
+              {{
+                localizeServerMessage(
+                  state.orderInfo.localDeliveryUnavailableReason,
+                  '同城配送暂不可用',
+                )
+              }}
             </text>
-            <text class="_icon-forward item-icon" />
+            <text v-else-if="state.orderInfo.localDeliveryEstimatedArrival">
+              {{
+                t('预计 {time} 送达', {
+                  time: formatDate(state.orderInfo.localDeliveryEstimatedArrival, 'MM-DD HH:mm'),
+                })
+              }}
+            </text>
+          </view>
+
+          <!-- 商品信息 -->
+          <view class="order-card-box ss-m-b-14 web-checkout-table">
+            <!-- #ifdef H5 -->
+            <view v-if="storefront" class="web-checkout-table__head">
+              <text>{{ t('商品') }}</text>
+              <text>{{ t('单价') }}</text>
+              <text>{{ t('购买数量') }}</text>
+            </view>
+            <!-- #endif -->
+            <s-goods-item
+              v-for="item in state.orderInfo.items"
+              :key="item.skuId"
+              :img="item.picUrl"
+              :title="item.spuName"
+              :skuText="(item.properties || []).map((property) => property.valueName).join(' ')"
+              :price="state.quotePrice ? item.price : undefined"
+              :num="item.count"
+              marginBottom="10"
+            />
+            <view class="order-item checkout-note ss-p-x-20 bg-white ss-r-10">
+              <text class="item-title checkout-note__label">{{ t('订单备注') }}</text>
+              <view class="checkout-note__field">
+                <textarea
+                  v-model="state.orderPayload.remark"
+                  class="checkout-note__input"
+                  placeholder-class="checkout-note__placeholder"
+                  :maxlength="20"
+                  auto-height
+                  :aria-label="t('订单备注')"
+                  :placeholder="t('选填')"
+                />
+              </view>
+            </view>
+          </view>
+        </view>
+        <view class="web-checkout-summary">
+          <view v-if="storefront" class="web-checkout-heading">{{ t('订单概览') }}</view>
+          <!-- 价格信息 -->
+          <view class="bg-white total-card-box ss-p-20 ss-m-b-14 ss-r-10">
+            <view class="total-box-content border-bottom">
+              <view class="order-item ss-flex ss-col-center ss-row-between">
+                <view class="item-title">{{ t('商品金额') }}</view>
+                <view class="ss-flex ss-col-center">
+                  <text class="item-value price-emphasis ss-m-r-24">
+                    {{ state.quotePrice ? '￥' + fen2yuan(state.quotePrice.totalPrice) : '—' }}
+                  </text>
+                </view>
+              </view>
+              <view
+                v-if="state.orderPayload.pointActivityId"
+                class="order-item ss-flex ss-col-center ss-row-between"
+              >
+                <view class="item-title">{{ t('兑换积分') }}</view>
+                <view class="ss-flex ss-col-center">
+                  <image
+                    :src="sheep.$url.static('/static/img/shop/goods/score1.svg')"
+                    class="score-img"
+                  />
+                  <text class="item-value ss-m-r-24">
+                    {{ state.orderInfo.usePoint }}
+                  </text>
+                </view>
+              </view>
+              <view
+                class="order-item ss-flex ss-col-center ss-row-between"
+                v-if="
+                  !state.orderPayload.newcomerActivityId &&
+                  (state.orderInfo.type === 0 || state.orderPayload.pointActivityId)
+                "
+              >
+                <view class="item-title">{{ t('积分抵扣') }}</view>
+                <view class="ss-flex ss-col-center">
+                  {{
+                    state.pointStatus || state.orderPayload.pointActivityId
+                      ? t('剩余积分')
+                      : t('当前积分')
+                  }}
+                  <image
+                    :src="sheep.$url.static('/static/img/shop/goods/score1.svg')"
+                    class="score-img"
+                  />
+                  <text class="item-value ss-m-r-24">
+                    {{
+                      state.pointStatus || state.orderPayload.pointActivityId
+                        ? state.orderInfo.totalPoint - state.orderInfo.usePoint
+                        : state.orderInfo.totalPoint || 0
+                    }}
+                  </text>
+                  <checkbox-group
+                    @change="changeIntegral"
+                    v-if="!state.orderPayload.pointActivityId"
+                  >
+                    <checkbox
+                      class="integral-checkbox"
+                      :checked="state.pointStatus"
+                      :disabled="
+                        checkoutLocked ||
+                        !state.orderInfo.totalPoint ||
+                        state.orderInfo.totalPoint <= 0
+                      "
+                      color="var(--shop-accent-text, var(--ui-BG-Main))"
+                      style="transform: scale(0.78)"
+                    />
+                  </checkbox-group>
+                </view>
+              </view>
+              <!-- 只有当前地址报价成功，才展示实际运费（包括零元）。 -->
+              <view
+                class="order-item ss-flex ss-col-center ss-row-between"
+                v-if="deliveryFee !== null"
+              >
+                <view class="item-title">{{
+                  addressState.deliveryType === 3 ? t('配送费') : t('运费')
+                }}</view>
+                <view class="ss-flex ss-col-center">
+                  <text class="item-value price-emphasis ss-m-r-24" v-if="deliveryFee > 0">
+                    +￥{{ fen2yuan(deliveryFee) }}
+                  </text>
+                  <view class="item-value price-emphasis ss-m-r-24" v-else>{{ t('免运费') }}</view>
+                </view>
+              </view>
+              <!-- 门店自提时，需要填写姓名和手机号 -->
+              <view
+                class="order-item ss-flex ss-col-center ss-row-between"
+                v-if="addressState.deliveryType === 2"
+              >
+                <view class="item-title">{{ t('联系人') }}</view>
+                <view class="ss-flex ss-col-center">
+                  <uni-easyinput
+                    maxlength="20"
+                    :placeholder="t('请填写您的联系姓名')"
+                    v-model="addressState.receiverName"
+                    :inputBorder="false"
+                    :clearable="false"
+                  />
+                </view>
+              </view>
+              <view
+                class="order-item ss-flex ss-col-center ss-row-between"
+                v-if="addressState.deliveryType === 2"
+              >
+                <view class="item-title">{{ t('联系电话') }}</view>
+                <view class="ss-flex ss-col-center">
+                  <uni-easyinput
+                    maxlength="20"
+                    :placeholder="t('请填写您的联系电话')"
+                    v-model="addressState.receiverMobile"
+                    :inputBorder="false"
+                    :clearable="false"
+                  />
+                </view>
+              </view>
+              <!-- 优惠劵：只有 type = 0 普通订单（非拼团、秒杀、砍价），才可以使用优惠劵 -->
+              <view
+                class="order-item ss-flex ss-col-center ss-row-between"
+                v-if="state.orderInfo.type === 0 && !state.orderPayload.newcomerActivityId"
+              >
+                <view class="item-title">{{ t('优惠券') }}</view>
+                <button
+                  class="ss-reset-button checkout-coupon-choice ss-flex ss-col-center"
+                  :disabled="checkoutLocked"
+                  @tap="state.showCoupon = true"
+                >
+                  <text
+                    class="item-value"
+                    :class="{ 'price-emphasis': couponAvailable || state.orderPayload.couponId }"
+                  >
+                    {{ couponText }}
+                  </text>
+                  <text class="_icon-forward item-icon" />
+                </button>
+              </view>
+              <view
+                v-if="state.orderPayload.newcomerActivityId && state.quotePrice?.couponPrice > 0"
+                class="order-item ss-flex ss-col-center ss-row-between"
+              >
+                <text class="item-title">{{ t('任选优惠券') }}</text>
+                <text class="item-value price-emphasis"
+                  >-￥{{ fen2yuan(state.quotePrice.couponPrice) }}</text
+                >
+              </view>
+              <view
+                v-if="state.quotePrice?.pointPrice > 0"
+                class="order-item ss-flex ss-col-center ss-row-between"
+              >
+                <view class="item-title">{{ t('积分优惠') }}</view>
+                <text class="item-value price-emphasis"
+                  >-￥{{ fen2yuan(state.quotePrice.pointPrice) }}</text
+                >
+              </view>
+              <view
+                class="order-item ss-flex ss-col-center ss-row-between"
+                v-if="state.quotePrice?.discountPrice > 0"
+              >
+                <view class="item-title">{{ t('活动优惠') }}</view>
+                <view class="ss-flex ss-col-center" @tap="state.showDiscount = true">
+                  <text class="item-value price-emphasis">
+                    -￥{{ fen2yuan(state.quotePrice?.discountPrice) }}
+                  </text>
+                  <text class="_icon-forward item-icon" />
+                </view>
+              </view>
+              <view
+                class="order-item ss-flex ss-col-center ss-row-between"
+                v-if="state.quotePrice?.vipPrice > 0"
+              >
+                <view class="item-title">{{ t('会员优惠') }}</view>
+                <view class="ss-flex ss-col-center">
+                  <text class="item-value price-emphasis">
+                    -￥{{ fen2yuan(state.quotePrice?.vipPrice) }}
+                  </text>
+                </view>
+              </view>
+            </view>
+            <view class="total-box-footer ss-font-28 ss-flex ss-row-right ss-col-center ss-m-r-28">
+              <view class="total-num ss-m-r-20">
+                {{ t('共') }}{{ state.orderInfo.items.reduce((acc, item) => acc + item.count, 0)
+                }}{{ t('件') }}
+              </view>
+              <view>{{ t('合计：') }}</view>
+              <view class="total-num price-emphasis checkout-payable">{{ payableText }}</view>
+            </view>
+          </view>
+
+          <view
+            v-if="
+              state.quotePrice?.payPrice > 0 && (state.paymentPolicy?.scoped || state.paymentError)
+            "
+            class="checkout-payment"
+          >
+            <view class="checkout-payment__title">{{ t('选择支付方式') }}</view>
+            <radio-group v-if="paymentChoice.codes.length" @change="selectPayment">
+              <label v-for="code in paymentChoice.codes" :key="code" class="checkout-payment__row">
+                <text>{{ t(paymentTitle(code)) }}</text>
+                <radio
+                  :value="code"
+                  :checked="paymentChoice.code === code"
+                  :disabled="state.submitting || state.submitted"
+                  color="var(--shop-accent-text, var(--ui-BG-Main))"
+                />
+              </label>
+            </radio-group>
+            <template v-else>
+              <text>{{ t(paymentErrorText) }}</text>
+              <button
+                class="ss-reset-button checkout-payment__retry"
+                :disabled="state.submitting || state.submitted"
+                @tap="loadPaymentPolicy"
+                >{{ t('重新加载') }}</button
+              >
+            </template>
+          </view>
+          <!-- #ifdef H5 -->
+          <view v-if="storefront" class="web-checkout-actions">
+            <button
+              class="ss-reset-button web-submit"
+              @tap="onConfirm"
+              :disabled="
+                state.loading ||
+                state.submitting ||
+                state.submitted ||
+                !quoteReady ||
+                !paymentChoice.ready ||
+                webNeedsAddress
+              "
+              >{{ t('提交订单') }}</button
+            >
+            <view v-if="webNeedsAddress" class="web-checkout-hint">{{ t('请选择收货地址') }}</view>
+          </view>
+          <!-- #endif -->
+        </view>
+      </view>
+
+      <!-- 选择优惠券弹框 -->
+      <s-coupon-select
+        :model-value="state.couponInfo"
+        :selected-id="state.orderPayload.couponId"
+        :show="state.showCoupon"
+        @confirm="onSelectCoupon"
+        @close="state.showCoupon = false"
+      />
+
+      <!-- 满额折扣弹框 -->
+      <s-discount-list
+        v-model="state.orderInfo"
+        :show="state.showDiscount && !!state.quotePrice"
+        @close="state.showDiscount = false"
+      />
+
+      <!-- 底部 -->
+      <su-fixed
+        class="web-checkout-mobile-footer"
+        bottom
+        :opacity="false"
+        bg="bg-white"
+        placeholder
+        :noFixed="false"
+        :index="200"
+      >
+        <view class="footer-box border-top ss-flex ss-row-between ss-p-x-20 ss-col-center">
+          <view class="total-box-footer ss-flex ss-col-center">
+            <view class="total-num ss-font-30 price-emphasis checkout-payable">
+              {{ payableText }}
+            </view>
+          </view>
+          <button
+            class="ss-reset-button ui-BG-Main-Gradient ss-r-40 submit-btn ui-Shadow-Main"
+            @tap="onConfirm"
+            :disabled="
+              state.loading ||
+              state.submitting ||
+              state.submitted ||
+              !quoteReady ||
+              !paymentChoice.ready ||
+              (storefront && webNeedsAddress)
+            "
+          >
+            {{ t('提交订单') }}
           </button>
         </view>
-        <view
-          v-if="state.orderPayload.newcomerActivityId && state.quotePrice?.couponPrice > 0"
-          class="order-item ss-flex ss-col-center ss-row-between"
-        >
-          <text class="item-title">{{ t('任选优惠券') }}</text>
-          <text class="item-value price-emphasis">-￥{{ fen2yuan(state.quotePrice.couponPrice) }}</text>
-        </view>
-        <view
-          v-if="state.quotePrice?.pointPrice > 0"
-          class="order-item ss-flex ss-col-center ss-row-between"
-        >
-          <view class="item-title">{{ t('积分优惠') }}</view>
-          <text class="item-value price-emphasis">-￥{{ fen2yuan(state.quotePrice.pointPrice) }}</text>
-        </view>
-        <view
-          class="order-item ss-flex ss-col-center ss-row-between"
-          v-if="state.quotePrice?.discountPrice > 0"
-        >
-          <view class="item-title">{{ t('活动优惠') }}</view>
-          <view class="ss-flex ss-col-center" @tap="state.showDiscount = true">
-            <text class="item-value price-emphasis">
-              -￥{{ fen2yuan(state.quotePrice?.discountPrice) }}
-            </text>
-            <text class="_icon-forward item-icon" />
-          </view>
-        </view>
-        <view
-          class="order-item ss-flex ss-col-center ss-row-between"
-          v-if="state.quotePrice?.vipPrice > 0"
-        >
-          <view class="item-title">{{ t('会员优惠') }}</view>
-          <view class="ss-flex ss-col-center">
-            <text class="item-value price-emphasis">
-              -￥{{ fen2yuan(state.quotePrice?.vipPrice) }}
-            </text>
-          </view>
-        </view>
-      </view>
-      <view class="total-box-footer ss-font-28 ss-flex ss-row-right ss-col-center ss-m-r-28">
-        <view class="total-num ss-m-r-20">
-          {{ t('共') }}{{ state.orderInfo.items.reduce((acc, item) => acc + item.count, 0) }}{{ t('件') }}
-        </view>
-        <view>{{ t('合计：') }}</view>
-        <view class="total-num price-emphasis checkout-payable">{{ payableText }}</view>
-      </view>
-    </view>
-
-    <view
-      v-if="state.quotePrice?.payPrice > 0 && (state.paymentPolicy?.scoped || state.paymentError)"
-      class="checkout-payment"
-    >
-      <view class="checkout-payment__title">{{ t('选择支付方式') }}</view>
-      <radio-group v-if="paymentChoice.codes.length" @change="selectPayment">
-        <label v-for="code in paymentChoice.codes" :key="code" class="checkout-payment__row">
-          <text>{{ t(paymentTitle(code)) }}</text>
-          <radio
-            :value="code"
-            :checked="paymentChoice.code === code"
-            :disabled="state.submitting || state.submitted"
-            color="var(--shop-accent-text, var(--ui-BG-Main))"
-          />
-        </label>
-      </radio-group>
-      <template v-else>
-        <text>{{ t(paymentErrorText) }}</text>
-        <button
-          class="ss-reset-button checkout-payment__retry"
-          :disabled="state.submitting || state.submitted"
-          @tap="loadPaymentPolicy"
-        >{{ t('重新加载') }}</button>
-      </template>
-    </view>
-    <!-- #ifdef H5 -->
-    <view v-if="storefront" class="web-checkout-actions">
-      <button class="ss-reset-button web-submit" @tap="onConfirm"
-        :disabled="state.loading || state.submitting || state.submitted || !quoteReady || !paymentChoice.ready || webNeedsAddress">{{ t('提交订单') }}</button>
-      <view v-if="webNeedsAddress" class="web-checkout-hint">{{ t('请选择收货地址') }}</view>
-    </view>
-    <!-- #endif -->
-    </view>
-    </view>
-
-    <!-- 选择优惠券弹框 -->
-    <s-coupon-select
-      :model-value="state.couponInfo"
-      :selected-id="state.orderPayload.couponId"
-      :show="state.showCoupon"
-      @confirm="onSelectCoupon"
-      @close="state.showCoupon = false"
-    />
-
-    <!-- 满额折扣弹框 -->
-    <s-discount-list
-      v-model="state.orderInfo"
-      :show="state.showDiscount && !!state.quotePrice"
-      @close="state.showDiscount = false"
-    />
-
-    <!-- 底部 -->
-    <su-fixed class="web-checkout-mobile-footer" bottom :opacity="false" bg="bg-white" placeholder :noFixed="false" :index="200">
-      <view class="footer-box border-top ss-flex ss-row-between ss-p-x-20 ss-col-center">
-        <view class="total-box-footer ss-flex ss-col-center">
-          <view class="total-num ss-font-30 price-emphasis checkout-payable">
-            {{ payableText }}
-          </view>
-        </view>
-        <button
-          class="ss-reset-button ui-BG-Main-Gradient ss-r-40 submit-btn ui-Shadow-Main"
-          @tap="onConfirm"
-          :disabled="state.loading || state.submitting || state.submitted || !quoteReady || !paymentChoice.ready || (storefront && webNeedsAddress)"
-        >
-          {{ t('提交订单') }}
-        </button>
-      </view>
-    </su-fixed>
+      </su-fixed>
     </template>
   </s-layout>
 </template>
@@ -341,12 +419,20 @@
   import { quoteBreakdown } from '@/sheep/helper/money.mjs';
   import { getTenantId } from '@/sheep/request';
   import { storefront as registeredStorefront } from '@/sheep/helper/storefront';
-  import { paymentPolicy, paymentTitle, checkoutChoice } from '@/sheep/helper/storefront-payment.mjs';
+  import {
+    paymentPolicy,
+    paymentTitle,
+    checkoutChoice,
+  } from '@/sheep/helper/storefront-payment.mjs';
   import { isPaymentDesktop } from '@/sheep/platform/pay';
   import PayWalletApi from '@/sheep/api/pay/wallet';
   import { ageResult } from '@/sheep/helper/age-policy.mjs';
   import { onLoad, onUnload } from '@dcloudio/uni-app';
-  import { isWebStorefront, onPaymentViewportChange, onWebLocaleRefresh } from '@/sheep/helper/use-web-storefront';
+  import {
+    isWebStorefront,
+    onPaymentViewportChange,
+    onWebLocaleRefresh,
+  } from '@/sheep/helper/use-web-storefront';
   import AddressSelection from '@/pages/order/addressSelection.vue';
   import sheep from '@/sheep';
   import OrderApi from '@/sheep/api/trade/order';
@@ -389,23 +475,24 @@
     if (state.orderPayload.couponId) {
       return t(state.quotePrice ? '优惠券未抵扣' : '优惠券待结算');
     }
-    return couponAvailable.value > 0
-      ? couponAvailable.value + t(' 张可用')
-      : t('暂无可用优惠券');
+    return couponAvailable.value > 0 ? couponAvailable.value + t(' 张可用') : t('暂无可用优惠券');
   });
 
-  const paymentChoice = computed(() => checkoutChoice(
-    state.paymentPolicy,
-    state.walletBalance,
-    state.quotePrice?.payPrice,
-    state.selectedChannel,
-  ));
+  const paymentChoice = computed(() =>
+    checkoutChoice(
+      state.paymentPolicy,
+      state.walletBalance,
+      state.quotePrice?.payPrice,
+      state.selectedChannel,
+    ),
+  );
   const paymentErrorText = computed(() => {
     if (state.paymentError) {
       return '无法获取支付方式';
     }
     return state.paymentPolicy?.channelCodes.includes('wallet') &&
-      Number.isSafeInteger(state.walletBalance) && state.walletBalance < state.quotePrice?.payPrice
+      Number.isSafeInteger(state.walletBalance) &&
+      state.walletBalance < state.quotePrice?.payPrice
       ? '钱包余额不足'
       : '当前没有可用支付方式';
   });
@@ -422,7 +509,10 @@
       return;
     }
     const policy = paymentPolicy(
-      response, sheep.$platform.name, isPaymentDesktop(), !!registeredStorefront.value,
+      response,
+      sheep.$platform.name,
+      isPaymentDesktop(),
+      !!registeredStorefront.value,
     );
     let balance = null;
     if (policy?.channelCodes.includes('wallet')) {
@@ -445,11 +535,14 @@
       state.selectedChannel = code;
     }
   }
-  watch(() => paymentChoice.value.codes, (codes) => {
-    if (quoteReady.value && state.selectedChannel && !codes.includes(state.selectedChannel)) {
-      state.selectedChannel = '';
-    }
-  });
+  watch(
+    () => paymentChoice.value.codes,
+    (codes) => {
+      if (quoteReady.value && state.selectedChannel && !codes.includes(state.selectedChannel)) {
+        state.selectedChannel = '';
+      }
+    },
+  );
 
   const addressState = ref({
     addressInfo: {}, // 选择的收货地址
@@ -660,14 +753,14 @@
         // 这两种明确拒绝都没有建单；未知响应保留原编号和原比较金额供重试。
         request.complete();
       }
-      state.checkoutNotice = code === PRICE_CHANGED
-        ? '订单金额已更新，请重新确认后提交'
-        : msg || '操作失败，请稍后再试';
+      state.checkoutNotice =
+        code === PRICE_CHANGED ? '订单金额已更新，请重新确认后提交' : msg || '操作失败，请稍后再试';
       if (code === PAYMENT_CHANNEL_UNAVAILABLE) {
         await loadPaymentPolicy();
       }
       if (
-        code === PRICE_CHANGED || code === FREIGHT_UNAVAILABLE ||
+        code === PRICE_CHANGED ||
+        code === FREIGHT_UNAVAILABLE ||
         addressState.value.deliveryType === DeliveryTypeEnum.LOCAL.type
       ) {
         await getOrderInfo();
@@ -721,22 +814,25 @@
     const deliveryType = addressState.value.deliveryType;
     const addressId = addressState.value.addressInfo.id;
     try {
-      const response = await OrderApi.settlementOrder({
-        items: state.orderPayload.items,
-        couponId: state.orderPayload.couponId,
-        deliveryType,
-        addressId,
-        pickUpStoreId: addressState.value.pickUpInfo.id,
-        receiverName: addressState.value.receiverName,
-        receiverMobile: addressState.value.receiverMobile,
-        pointStatus: state.pointStatus,
-        combinationActivityId: state.orderPayload.combinationActivityId,
-        combinationHeadId: state.orderPayload.combinationHeadId,
-        seckillActivityId: state.orderPayload.seckillActivityId,
-        newcomerActivityId: state.orderPayload.newcomerActivityId,
-        bargainRecordId: state.orderPayload.bargainRecordId,
-        pointActivityId: state.orderPayload.pointActivityId,
-      }, { quiet: true }).catch(() => null);
+      const response = await OrderApi.settlementOrder(
+        {
+          items: state.orderPayload.items,
+          couponId: state.orderPayload.couponId,
+          deliveryType,
+          addressId,
+          pickUpStoreId: addressState.value.pickUpInfo.id,
+          receiverName: addressState.value.receiverName,
+          receiverMobile: addressState.value.receiverMobile,
+          pointStatus: state.pointStatus,
+          combinationActivityId: state.orderPayload.combinationActivityId,
+          combinationHeadId: state.orderPayload.combinationHeadId,
+          seckillActivityId: state.orderPayload.seckillActivityId,
+          newcomerActivityId: state.orderPayload.newcomerActivityId,
+          bargainRecordId: state.orderPayload.bargainRecordId,
+          pointActivityId: state.orderPayload.pointActivityId,
+        },
+        { quiet: true },
+      ).catch(() => null);
       if (disposed || request !== settlementRequest) {
         return;
       }
@@ -756,7 +852,11 @@
       }
       state.orderInfo = data;
       state.couponInfo = Array.isArray(data.coupons) ? data.coupons : [];
-      if (deliveryType && !data.localDeliveryUnavailableReason && (!requiresAddress || data.address?.id)) {
+      if (
+        deliveryType &&
+        !data.localDeliveryUnavailableReason &&
+        (!requiresAddress || data.address?.id)
+      ) {
         state.quotePrice = price;
       }
       if (data.address && data.address.id !== addressState.value.addressInfo.id) {
@@ -809,7 +909,8 @@
       return;
     }
     const express = DeliveryTypeEnum.EXPRESS;
-    const supportsExpress = state.orderInfo.items.length > 0 &&
+    const supportsExpress =
+      state.orderInfo.items.length > 0 &&
       state.orderInfo.items.every((item) => item.deliveryTypes?.includes(express.type));
     addressState.value.deliveryOptions = supportsExpress ? [express] : [];
     addressState.value.deliveryType = supportsExpress ? express.type : undefined;
@@ -1362,7 +1463,6 @@
         .order-item > .ss-flex {
           flex: 1;
         }
-
       }
       .web-checkout-summary {
         padding: 0 20px 20px !important;

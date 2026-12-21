@@ -130,8 +130,10 @@
         class="agreement-box ss-flex ss-flex-col ss-col-center"
         :class="{ shake: currentProtocol }"
       >
-        <view class="agreement-title ss-m-b-20">{{ t('请选择是否同意以下协议(请联网查看)：') }}</view>
-        
+        <view class="agreement-title ss-m-b-20">{{
+          t('请选择是否同意以下协议(请联网查看)：')
+        }}</view>
+
         <view class="agreement-options-container">
           <!-- 同意选项 -->
           <view class="agreement-option ss-m-b-20">
@@ -154,7 +156,7 @@
               </view>
             </view>
           </view>
-          
+
           <!-- 拒绝选项 -->
           <view class="agreement-option">
             <view class="radio ss-flex ss-col-center" @tap="onRefuse">
@@ -237,7 +239,7 @@
   function onAgree() {
     state.protocol = true;
   }
-  
+
   // 拒绝协议
   function onRefuse() {
     state.protocol = false;
@@ -266,7 +268,7 @@
       setTimeout(() => {
         currentProtocol.value = false;
       }, 1000);
-      
+
       if (state.protocol === false) {
         sheep.$helper.toast(t('您已拒绝协议，无法继续登录'));
       } else {

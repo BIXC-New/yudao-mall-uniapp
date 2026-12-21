@@ -15,7 +15,11 @@
         <button class="ss-reset-button more-btn">{{ t('查看全部') }}</button>
         <text class="cicon-forward" />
       </view>
-      <button v-else-if="state.status === 'failed'" class="ss-reset-button more-btn" @tap="getComment">
+      <button
+        v-else-if="state.status === 'failed'"
+        class="ss-reset-button more-btn"
+        @tap="getComment"
+      >
         {{ t('重试') }}
       </button>
     </view>

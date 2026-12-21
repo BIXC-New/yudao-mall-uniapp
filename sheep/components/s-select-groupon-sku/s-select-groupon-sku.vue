@@ -462,7 +462,6 @@
       padding: 0 20rpx;
 
       .modal-content-scroll {
-
         .label-text {
           font-size: 26rpx;
           font-weight: 500;

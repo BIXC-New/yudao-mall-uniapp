@@ -103,9 +103,8 @@
       sheep.$helper.toast(t('请输入充值金额'));
       return;
     }
-    const payload = state.selectedPackageId == null
-      ? { amountYuan }
-      : { packageId: state.selectedPackageId };
+    const payload =
+      state.selectedPackageId == null ? { amountYuan } : { packageId: state.selectedPackageId };
     const { code, data } = await PayWalletApi.createWalletRecharge(payload);
     if (code !== 0) {
       return;

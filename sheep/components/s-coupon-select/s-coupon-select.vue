@@ -14,11 +14,7 @@
         <radio-group @change="selectCoupon">
           <label class="coupon-clear ss-flex ss-row-between ss-col-center">
             <text>{{ t('不使用优惠券') }}</text>
-            <radio
-              :value="NO_COUPON"
-              :checked="draftId === NO_COUPON"
-              color="var(--ui-BG-Main)"
-            />
+            <radio :value="NO_COUPON" :checked="draftId === NO_COUPON" color="var(--ui-BG-Main)" />
           </label>
           <view v-if="available.length" class="subtitle ss-m-l-20">{{ t('可使用优惠券') }}</view>
           <view v-for="item in available" :key="item.id">
@@ -81,11 +77,14 @@
   const draftId = ref(NO_COUPON);
   const available = computed(() => props.modelValue.filter((coupon) => coupon.match));
   const unavailable = computed(() => props.modelValue.filter((coupon) => !coupon.match));
-  watch(() => props.show, (show) => {
-    if (show) {
-      draftId.value = props.selectedId == null ? NO_COUPON : String(props.selectedId);
-    }
-  });
+  watch(
+    () => props.show,
+    (show) => {
+      if (show) {
+        draftId.value = props.selectedId == null ? NO_COUPON : String(props.selectedId);
+      }
+    },
+  );
 
   function selectCoupon(event) {
     draftId.value = event.detail.value;

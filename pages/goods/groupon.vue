@@ -2,11 +2,7 @@
 <template>
   <s-layout :onShareAppMessage="shareInfo" navbar="goods">
     <!-- 标题栏 -->
-    <detailNavbar
-      :active="sections.active"
-      :opacity="sections.opacity"
-      @select="goToSection"
-    />
+    <detailNavbar :active="sections.active" :opacity="sections.opacity" @select="goToSection" />
     <!-- 骨架屏 -->
     <detailSkeleton v-if="state.skeletonLoading" />
     <!-- 下架/售罄提醒 -->
@@ -45,7 +41,11 @@
                 </view>
                 <view class="tig ss-flex ss-col-center">
                   <view class="tig-icon ss-flex ss-col-center ss-row-center">
-                    <uni-icons type="wallet" size="16" color="var(--shop-accent-text, var(--ui-BG-Main))" />
+                    <uni-icons
+                      type="wallet"
+                      size="16"
+                      color="var(--shop-accent-text, var(--ui-BG-Main))"
+                    />
                   </view>
                   <view class="tig-title">{{ t('拼团价') }}</view>
                 </view>
@@ -177,7 +177,6 @@
   import CombinationApi from '@/sheep/api/promotion/combination';
   import SpuApi from '@/sheep/api/product/spu';
   import { SharePageEnum } from '@/sheep/helper/const';
-
 
   const state = reactive({
     skeletonLoading: true, // 骨架屏

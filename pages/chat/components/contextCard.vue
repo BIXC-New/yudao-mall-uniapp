@@ -1,13 +1,22 @@
 <template>
   <view class="chat-card-draft">
-    <image v-if="card.image" class="chat-card-draft__image" :src="sheep.$url.cdn(card.image)" mode="aspectFill" />
+    <image
+      v-if="card.image"
+      class="chat-card-draft__image"
+      :src="sheep.$url.cdn(card.image)"
+      mode="aspectFill"
+    />
     <view v-else class="chat-card-draft__fallback" aria-hidden="true">
       <text :class="card.kind === 'goods' ? 'cicon-goods' : 'cicon-order'" />
     </view>
     <view class="chat-card-draft__body">
       <text class="chat-card-draft__title">{{ card.title || t('订单') }}</text>
-      <text v-if="card.kind === 'order'" class="chat-card-draft__meta">{{ t('订单号：') }}{{ card.no }}</text>
-      <text v-else-if="card.price != null" class="chat-card-draft__meta">￥{{ fen2yuan(card.price) }}</text>
+      <text v-if="card.kind === 'order'" class="chat-card-draft__meta"
+        >{{ t('订单号：') }}{{ card.no }}</text
+      >
+      <text v-else-if="card.price != null" class="chat-card-draft__meta"
+        >￥{{ fen2yuan(card.price) }}</text
+      >
     </view>
     <button
       class="ss-reset-button chat-card-draft__action"

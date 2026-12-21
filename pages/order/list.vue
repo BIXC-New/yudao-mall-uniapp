@@ -3,125 +3,129 @@
   <s-layout :title="t('我的订单')">
     <!-- #ifdef H5 -->
     <s-web-account current="/pages/order/list">
-    <!-- #endif -->
-    <su-sticky bgColor="var(--ui-BG)">
-      <su-tabs
-        :list="tabMaps"
-        :scrollable="longTabs"
-        @change="onTabsChange"
-        :current="state.currentTab"
+      <!-- #endif -->
+      <su-sticky bgColor="var(--ui-BG)">
+        <su-tabs
+          :list="tabMaps"
+          :scrollable="longTabs"
+          @change="onTabsChange"
+          :current="state.currentTab"
+        />
+      </su-sticky>
+      <s-empty
+        v-if="state.pagination.total === 0"
+        icon="/static/order-empty.png"
+        :text="t('暂无订单')"
       />
-    </su-sticky>
-    <s-empty v-if="state.pagination.total === 0" icon="/static/order-empty.png" :text="t('暂无订单')" />
-    <view v-if="state.pagination.total > 0">
-      <view
-        class="bg-white order-list-card-box ss-r-10 ss-m-t-14 ss-m-20"
-        v-for="order in state.pagination.list"
-        :key="order.id"
-        @tap="onOrderDetail(order.id)"
-      >
-        <view class="order-card-header ss-flex ss-col-center ss-row-between ss-p-x-20">
-          <view class="order-no">{{ t('订单号：') }}{{ order.no }}</view>
-          <text v-if="order.deliveryType === 3" class="ss-font-24">{{ t('同城配送') }}</text>
-          <view class="order-state ss-font-26" :class="formatOrderColor(order)">
-            {{ formatOrderStatus(order) }}
+      <view v-if="state.pagination.total > 0">
+        <view
+          class="bg-white order-list-card-box ss-r-10 ss-m-t-14 ss-m-20"
+          v-for="order in state.pagination.list"
+          :key="order.id"
+          @tap="onOrderDetail(order.id)"
+        >
+          <view class="order-card-header ss-flex ss-col-center ss-row-between ss-p-x-20">
+            <view class="order-no">{{ t('订单号：') }}{{ order.no }}</view>
+            <text v-if="order.deliveryType === 3" class="ss-font-24">{{ t('同城配送') }}</text>
+            <view class="order-state ss-font-26" :class="formatOrderColor(order)">
+              {{ formatOrderStatus(order) }}
+            </view>
           </view>
-        </view>
-        <view class="border-bottom" v-for="item in order.items" :key="item.id">
-          <s-goods-item
-            :img="item.picUrl"
-            :title="item.spuName"
-            :skuText="item.properties.map((property) => property.valueName).join(' ')"
-            :price="item.price"
-            :num="item.count"
-          />
-        </view>
-        <view class="pay-box ss-m-t-30 ss-flex ss-row-right ss-p-r-20">
-          <view class="ss-flex ss-col-center">
-            <view class="discounts-title pay-color"
-              >{{ t('共') }} {{ order.productCount }} {{ t('件商品,总金额:') }}</view
-            >
-            <view class="discounts-money pay-color price-emphasis">
-              ￥{{ fen2yuan(order.payPrice) }}
+          <view class="border-bottom" v-for="item in order.items" :key="item.id">
+            <s-goods-item
+              :img="item.picUrl"
+              :title="item.spuName"
+              :skuText="item.properties.map((property) => property.valueName).join(' ')"
+              :price="item.price"
+              :num="item.count"
+            />
+          </view>
+          <view class="pay-box ss-m-t-30 ss-flex ss-row-right ss-p-r-20">
+            <view class="ss-flex ss-col-center">
+              <view class="discounts-title pay-color"
+                >{{ t('共') }} {{ order.productCount }} {{ t('件商品,总金额:') }}</view
+              >
+              <view class="discounts-money pay-color price-emphasis">
+                ￥{{ fen2yuan(order.payPrice) }}
+              </view>
+            </view>
+          </view>
+          <view
+            class="order-card-footer ss-flex ss-col-center ss-p-x-20"
+            :class="order.buttons.length > 3 ? 'ss-row-between' : 'ss-row-right'"
+          >
+            <view class="ss-flex ss-col-center">
+              <button
+                v-if="order.buttons.includes('combination')"
+                class="tool-btn ss-reset-button"
+                @tap.stop="onOrderGroupon(order)"
+              >
+                {{ t('拼团详情') }}
+              </button>
+              <button
+                v-if="order.buttons.length === 0"
+                class="tool-btn ss-reset-button"
+                @tap.stop="onOrderDetail(order.id)"
+              >
+                {{ t('查看详情') }}
+              </button>
+              <button
+                v-if="order.buttons.includes('confirm')"
+                class="tool-btn ss-reset-button"
+                @tap.stop="onConfirm(order)"
+              >
+                {{ t('确认收货') }}
+              </button>
+              <button
+                v-if="order.buttons.includes('express')"
+                class="tool-btn ss-reset-button"
+                @tap.stop="onExpress(order.id)"
+              >
+                {{ t('查看物流') }}
+              </button>
+              <button
+                v-if="order.buttons.includes('cancel')"
+                class="tool-btn ss-reset-button"
+                @tap.stop="onCancel(order.id)"
+              >
+                {{ t('取消订单') }}
+              </button>
+              <button
+                v-if="order.buttons.includes('comment')"
+                class="tool-btn ss-reset-button"
+                @tap.stop="onComment(order.id)"
+              >
+                {{ t('评价') }}
+              </button>
+              <button
+                v-if="order.buttons.includes('delete')"
+                class="delete-btn ss-reset-button"
+                @tap.stop="onDelete(order.id)"
+              >
+                {{ t('删除订单') }}
+              </button>
+              <button
+                v-if="order.buttons.includes('pay')"
+                class="tool-btn ss-reset-button ui-BG-Main-Gradient"
+                @tap.stop="onPay(order.payOrderId)"
+              >
+                {{ t('继续支付') }}
+              </button>
             </view>
           </view>
         </view>
-        <view
-          class="order-card-footer ss-flex ss-col-center ss-p-x-20"
-          :class="order.buttons.length > 3 ? 'ss-row-between' : 'ss-row-right'"
-        >
-          <view class="ss-flex ss-col-center">
-            <button
-              v-if="order.buttons.includes('combination')"
-              class="tool-btn ss-reset-button"
-              @tap.stop="onOrderGroupon(order)"
-            >
-              {{ t('拼团详情') }}
-            </button>
-            <button
-              v-if="order.buttons.length === 0"
-              class="tool-btn ss-reset-button"
-              @tap.stop="onOrderDetail(order.id)"
-            >
-              {{ t('查看详情') }}
-            </button>
-            <button
-              v-if="order.buttons.includes('confirm')"
-              class="tool-btn ss-reset-button"
-              @tap.stop="onConfirm(order)"
-            >
-              {{ t('确认收货') }}
-            </button>
-            <button
-              v-if="order.buttons.includes('express')"
-              class="tool-btn ss-reset-button"
-              @tap.stop="onExpress(order.id)"
-            >
-              {{ t('查看物流') }}
-            </button>
-            <button
-              v-if="order.buttons.includes('cancel')"
-              class="tool-btn ss-reset-button"
-              @tap.stop="onCancel(order.id)"
-            >
-              {{ t('取消订单') }}
-            </button>
-            <button
-              v-if="order.buttons.includes('comment')"
-              class="tool-btn ss-reset-button"
-              @tap.stop="onComment(order.id)"
-            >
-              {{ t('评价') }}
-            </button>
-            <button
-              v-if="order.buttons.includes('delete')"
-              class="delete-btn ss-reset-button"
-              @tap.stop="onDelete(order.id)"
-            >
-              {{ t('删除订单') }}
-            </button>
-            <button
-              v-if="order.buttons.includes('pay')"
-              class="tool-btn ss-reset-button ui-BG-Main-Gradient"
-              @tap.stop="onPay(order.payOrderId)"
-            >
-              {{ t('继续支付') }}
-            </button>
-          </view>
-        </view>
       </view>
-    </view>
 
-    <!-- 加载更多 -->
-    <uni-load-more
-      v-if="state.pagination.total > 0"
-      :status="state.loadStatus"
-      :content-text="{
-        contentdown: t('上拉加载更多'),
-      }"
-      @tap="loadMore"
-    />
-    <!-- #ifdef H5 -->
+      <!-- 加载更多 -->
+      <uni-load-more
+        v-if="state.pagination.total > 0"
+        :status="state.loadStatus"
+        :content-text="{
+          contentdown: t('上拉加载更多'),
+        }"
+        @tap="loadMore"
+      />
+      <!-- #ifdef H5 -->
     </s-web-account>
     <!-- #endif -->
   </s-layout>

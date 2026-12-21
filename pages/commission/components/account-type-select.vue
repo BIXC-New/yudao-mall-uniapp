@@ -148,7 +148,6 @@
     }
 
     .modal-content {
-
       .container-list {
         height: 96rpx;
         border-bottom: 2rpx solid rgba(#dfdfdf, 0.5);

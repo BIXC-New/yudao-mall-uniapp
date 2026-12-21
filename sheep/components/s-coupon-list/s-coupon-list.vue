@@ -28,9 +28,9 @@
                     : data.discountPercent / 10.0
                 }}
               </view>
-              <view class="value-discount ss-m-b-10 ss-m-l-4" v-if="data.discountType === 2"
-                >{{ t('折') }}</view
-              >
+              <view class="value-discount ss-m-b-10 ss-m-l-4" v-if="data.discountType === 2">{{
+                t('折')
+              }}</view>
             </view>
           </view>
         </view>

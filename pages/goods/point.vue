@@ -2,11 +2,7 @@
 <template>
   <s-layout :onShareAppMessage="shareInfo" navbar="goods">
     <!-- 标题栏 -->
-    <detailNavbar
-      :active="sections.active"
-      :opacity="sections.opacity"
-      @select="goToSection"
-    />
+    <detailNavbar :active="sections.active" :opacity="sections.opacity" @select="goToSection" />
     <!-- 骨架屏 -->
     <detailSkeleton v-if="state.skeletonLoading" />
     <!-- 下架/售罄提醒 -->

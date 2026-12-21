@@ -39,7 +39,9 @@
             <text class="hero-price">¥{{ formatCents(campaign.fixedPrice) }}</text>
             <text class="hero-rule">{{ t('活动商品任选一件，每人限一次。') }}</text>
           </template>
-          <text v-else-if="endsAt" class="hero-rule">{{ t('活动至{time}', { time: endsAt }) }}</text>
+          <text v-else-if="endsAt" class="hero-rule">{{
+            t('活动至{time}', { time: endsAt })
+          }}</text>
         </view>
         <view v-if="heroPhoto" class="hero-media">
           <image :src="heroPhoto" mode="aspectFill" @error="onImageError(heroItem)" />
@@ -92,8 +94,8 @@
         status === 'loading'
           ? '正在加载商品'
           : status === 'error'
-            ? '活动暂时加载不出来'
-            : '活动已结束或暂无可选商品',
+          ? '活动暂时加载不出来'
+          : '活动已结束或暂无可选商品',
       )
     "
     :action="status === 'error' ? t('重试') : ''"
@@ -186,7 +188,8 @@
     badPhotos.value = {};
     status.value = 'loading';
     if (
-      scope.unavailable || !props.pageActive ||
+      scope.unavailable ||
+      !props.pageActive ||
       (listMode.value &&
         (!pageKeyValid(props.pageKey) ||
           (props.activityId != null && !activityIdValid(props.activityId))))

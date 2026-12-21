@@ -40,7 +40,11 @@
         {{ t('忘记密码') }}
       </button>
 
-      <login-captcha v-if="captchaRequired === true && !compact && !stageOpen" ref="captcha" :busy="pending" />
+      <login-captcha
+        v-if="captchaRequired === true && !compact && !stageOpen"
+        ref="captcha"
+        :busy="pending"
+      />
       <button
         class="ss-reset-button login-btn-start"
         :disabled="pending || captchaRequired === null"
@@ -181,7 +185,10 @@
   async function verifyAndLogin() {
     const required = captchaRequired.value;
     if (
-      pending.value || disposed || required === null || props.agreeStatus !== true ||
+      pending.value ||
+      disposed ||
+      required === null ||
+      props.agreeStatus !== true ||
       sheep.$store('modal').auth !== 'accountLogin' ||
       (required && props.compact && !stageOpen.value)
     ) {
@@ -202,8 +209,11 @@
       if (required) {
         const captchaVerification = await challenge.verify();
         if (
-          !captchaVerification || disposed || sheep.$store('modal').auth !== 'accountLogin' ||
-          attempt !== verificationAttempt || captcha.value !== challenge ||
+          !captchaVerification ||
+          disposed ||
+          sheep.$store('modal').auth !== 'accountLogin' ||
+          attempt !== verificationAttempt ||
+          captcha.value !== challenge ||
           (props.compact && !stageOpen.value)
         ) {
           return;

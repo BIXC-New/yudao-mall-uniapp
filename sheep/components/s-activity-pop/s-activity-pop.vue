@@ -5,9 +5,7 @@
       <view class="title ss-m-t-16 ss-m-l-20 ss-flex">{{ t('优惠') }}</view>
       <view v-if="state.rewardActivity && state.rewardActivity.id > 0">
         <view class="titleLi">{{ t('促销') }}</view>
-        <view
-          class="model-content"
-        >
+        <view class="model-content">
           <view
             class="actBox"
             v-for="(item, index) in getRewardActivityRuleGroupDescriptions(state.rewardActivity)"
@@ -34,10 +32,7 @@
         </view>
       </view>
       <view class="titleLi">{{ t('可领优惠券') }}</view>
-      <view
-        class="model-content"
-        v-if="state.couponInfo.length"
-      >
+      <view class="model-content" v-if="state.couponInfo.length">
         <view class="actBox" v-for="item in state.couponInfo" :key="item.id">
           <view class="boxCont ss-flex ss-col-top ss-m-b-40">
             <view class="model-content-tag2">
@@ -109,7 +104,6 @@
 </script>
 <style lang="scss" scoped>
   .model-box {
-
     .title {
       justify-content: center;
       font-size: 36rpx;

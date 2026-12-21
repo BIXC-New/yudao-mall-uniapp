@@ -125,55 +125,61 @@
                   :num="item.count"
                 >
                   <template #tool>
-                <view class="ss-flex">
-                  <button
-                    class="ss-reset-button apply-btn"
-                    v-if="[10, 20, 30].includes(state.orderInfo.status) && item.afterSaleStatus === 0"
-                    @tap.stop="
-                      sheep.$router.go('/pages/order/aftersale/apply', {
-                        orderId: state.orderInfo.id,
-                        itemId: item.id,
-                      })
-                    "
-                  >
-                    {{ t('申请售后') }}
-                  </button>
-                  <button
-                    class="ss-reset-button apply-btn"
-                    v-if="item.afterSaleStatus === 10"
-                    @tap.stop="
-                      sheep.$router.go('/pages/order/aftersale/detail', {
-                        id: item.afterSaleId,
-                      })
-                    "
-                  >
-                    {{ t('退款中') }}
-                  </button>
-                  <button
-                    class="ss-reset-button apply-btn"
-                    v-if="item.afterSaleStatus === 20"
-                    @tap.stop="
-                      sheep.$router.go('/pages/order/aftersale/detail', {
-                        id: item.afterSaleId,
-                      })
-                    "
-                  >
-                    {{ t('退款成功') }}
-                  </button>
-                </view>
-              </template>
-              <template #priceSuffix>
-                <text
-                  v-if="item.deliveryExcluded || (state.orderInfo.status === 10 && item.afterSaleStatus === 20)"
-                  class="tag-btn"
-                >
-                  {{ t('已退款，不随包裹发货') }}
-                </text>
-                <button class="ss-reset-button tag-btn" v-else-if="item.status_text">
-                  {{ item.status_text }}
-                </button>
-              </template>
-            </s-goods-item>
+                    <view class="ss-flex">
+                      <button
+                        class="ss-reset-button apply-btn"
+                        v-if="
+                          [10, 20, 30].includes(state.orderInfo.status) &&
+                          item.afterSaleStatus === 0
+                        "
+                        @tap.stop="
+                          sheep.$router.go('/pages/order/aftersale/apply', {
+                            orderId: state.orderInfo.id,
+                            itemId: item.id,
+                          })
+                        "
+                      >
+                        {{ t('申请售后') }}
+                      </button>
+                      <button
+                        class="ss-reset-button apply-btn"
+                        v-if="item.afterSaleStatus === 10"
+                        @tap.stop="
+                          sheep.$router.go('/pages/order/aftersale/detail', {
+                            id: item.afterSaleId,
+                          })
+                        "
+                      >
+                        {{ t('退款中') }}
+                      </button>
+                      <button
+                        class="ss-reset-button apply-btn"
+                        v-if="item.afterSaleStatus === 20"
+                        @tap.stop="
+                          sheep.$router.go('/pages/order/aftersale/detail', {
+                            id: item.afterSaleId,
+                          })
+                        "
+                      >
+                        {{ t('退款成功') }}
+                      </button>
+                    </view>
+                  </template>
+                  <template #priceSuffix>
+                    <text
+                      v-if="
+                        item.deliveryExcluded ||
+                        (state.orderInfo.status === 10 && item.afterSaleStatus === 20)
+                      "
+                      class="tag-btn"
+                    >
+                      {{ t('已退款，不随包裹发货') }}
+                    </text>
+                    <button class="ss-reset-button tag-btn" v-else-if="item.status_text">
+                      {{ item.status_text }}
+                    </button>
+                  </template>
+                </s-goods-item>
               </view>
             </view>
           </view>
@@ -352,12 +358,14 @@
     detailUnavailable: false,
     refreshing: false,
   });
-  const paymentSyncPending = computed(() =>
-    state.orderInfo.status === 0 && [10, 20, 30].includes(state.orderInfo.payOrderStatus),
+  const paymentSyncPending = computed(
+    () => state.orderInfo.status === 0 && [10, 20, 30].includes(state.orderInfo.payOrderStatus),
   );
   const orderStatusText = computed(() => {
-    if (!state.orderInfo.id) return state.detailUnavailable ? t('暂无法查看订单') : t('正在加载订单');
-    if (paymentSyncPending.value && state.orderInfo.payOrderStatus === 10) return t('已付款，订单状态更新中');
+    if (!state.orderInfo.id)
+      return state.detailUnavailable ? t('暂无法查看订单') : t('正在加载订单');
+    if (paymentSyncPending.value && state.orderInfo.payOrderStatus === 10)
+      return t('已付款，订单状态更新中');
     if (state.orderInfo.payOrderStatus === 20) return t('该订单已有退款');
     if (state.orderInfo.payOrderStatus === 30) return t('支付已关闭');
     if (state.paymentCheckPending && state.orderInfo.status === 0) return t('支付结果确认中');

@@ -1,17 +1,10 @@
 <!-- 拼团订单的详情 -->
 <template>
-  <s-layout
-    :title="t('拼团详情')"
-    class="detail-wrap"
-    :onShareAppMessage="shareInfo"
-  >
+  <s-layout :title="t('拼团详情')" class="detail-wrap" :onShareAppMessage="shareInfo">
     <view v-if="state.loading"></view>
     <view v-if="state.data && !state.loading">
       <!-- 团长信息 + 活动信息 -->
-      <view
-        class="recharge-box"
-        v-if="state.data.headRecord"
-      >
+      <view class="recharge-box" v-if="state.data.headRecord">
         <s-goods-item
           class="goods-box"
           :img="state.data.headRecord.picUrl"
@@ -93,7 +86,13 @@
         <view class="ss-m-t-60 ss-flex ss-flex-wrap ss-row-center">
           <!-- 团长 -->
           <view class="header-avatar ss-m-r-24 ss-m-b-20">
-            <image :src="sheep.$url.cdn(state.data.headRecord.avatar) || sheep.$url.static('/static/img/shop/default_avatar.png')" class="avatar-img"></image>
+            <image
+              :src="
+                sheep.$url.cdn(state.data.headRecord.avatar) ||
+                sheep.$url.static('/static/img/shop/default_avatar.png')
+              "
+              class="avatar-img"
+            ></image>
             <view class="header-tag ss-flex ss-col-center ss-row-center">{{ t('团长') }}</view>
           </view>
           <!-- 团员 -->
@@ -102,7 +101,13 @@
             v-for="item in state.data.memberRecords"
             :key="item.id"
           >
-            <image :src="sheep.$url.cdn(item.avatar) || sheep.$url.static('/static/img/shop/default_avatar.png')" class="avatar-img"></image>
+            <image
+              :src="
+                sheep.$url.cdn(item.avatar) ||
+                sheep.$url.static('/static/img/shop/default_avatar.png')
+              "
+              class="avatar-img"
+            ></image>
             <view
               class="header-tag ss-flex ss-col-center ss-row-center"
               v-if="item.is_leader == '1'"

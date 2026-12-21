@@ -66,115 +66,141 @@
             <view v-else class="product-gallery__empty">{{ t('暂无商品图片') }}</view>
           </view>
           <view class="web-product-info">
-          <view v-if="hasSettlementPromotion" class="product-offer">
-            <view class="product-offer__copy">
-              <text class="product-offer__label">{{ t(activeOffer.promotionType === 4 ? '限时折扣' : '会员折扣') }}</text>
-              <view class="product-offer__price">
-                <text>￥{{ fen2yuan(activeOffer.promotionPrice) }}</text>
-                <text class="product-offer__old">￥{{ fen2yuan(activeOffer.price) }}</text>
-              </view>
-            </view>
-            <view class="product-offer__time" v-if="activeOffer.promotionEndTime > Date.now()">
-              <text>{{ t('距结束仅剩') }}</text>
-              <s-count-down
-                :tipText="' '" :bgColor="bgColor" :dayText="':'" :hourText="':'" :minuteText="':'"
-                :secondText="' '" :datatime="activeOffer.promotionEndTime / 1000" :isDay="false"
-              />
-            </view>
-          </view>
-          <!-- 价格+标题 -->
-          <view class="title-card detail-card">
-            <text class="title-text">{{ state.goodsInfo.name }}</text>
-            <text v-if="state.goodsInfo.introduction" class="subtitle-text">{{ state.goodsInfo.introduction }}</text>
-            <view
-              class="price-row ss-flex ss-row-between ss-col-center"
-              v-if="!hasSettlementPromotion"
-            >
-              <view class="price-box ss-flex ss-col-bottom">
-                <view class="price-text ss-m-r-16">
-                  {{ fen2yuan(state.selectedSku.price ?? state.goodsInfo.price) }}
-                </view>
-                <view
-                  class="origin-price-text"
-                  v-if="shownMarketPrice > shownPrice"
-                >
-                  {{ fen2yuan(shownMarketPrice) }}
+            <view v-if="hasSettlementPromotion" class="product-offer">
+              <view class="product-offer__copy">
+                <text class="product-offer__label">{{
+                  t(activeOffer.promotionType === 4 ? '限时折扣' : '会员折扣')
+                }}</text>
+                <view class="product-offer__price">
+                  <text>￥{{ fen2yuan(activeOffer.promotionPrice) }}</text>
+                  <text class="product-offer__old">￥{{ fen2yuan(activeOffer.price) }}</text>
                 </view>
               </view>
-              <view class="sales-text">
-                {{ formatSales('exact', state.goodsInfo.salesCount) }}
+              <view class="product-offer__time" v-if="activeOffer.promotionEndTime > Date.now()">
+                <text>{{ t('距结束仅剩') }}</text>
+                <s-count-down
+                  :tipText="' '"
+                  :bgColor="bgColor"
+                  :dayText="':'"
+                  :hourText="':'"
+                  :minuteText="':'"
+                  :secondText="' '"
+                  :datatime="activeOffer.promotionEndTime / 1000"
+                  :isDay="false"
+                />
               </view>
             </view>
-            <view v-if="state.couponInfo.length || visibleRewards.length" class="discounts-box ss-flex ss-row-between">
-              <!-- 查看优惠劵的描述 -->
+            <!-- 价格+标题 -->
+            <view class="title-card detail-card">
+              <text class="title-text">{{ state.goodsInfo.name }}</text>
+              <text v-if="state.goodsInfo.introduction" class="subtitle-text">{{
+                state.goodsInfo.introduction
+              }}</text>
               <view
-                class="tag ss-m-r-10"
-                v-for="coupon in state.couponInfo.slice(0, 1)"
-                :key="coupon.id"
-                @tap="onOpenActivity"
+                class="price-row ss-flex ss-row-between ss-col-center"
+                v-if="!hasSettlementPromotion"
               >
-                {{ formatCouponCondition(coupon) }}
-              </view>
-              <!-- 查看满减送的描述 -->
-              <view class="tag-content">
-                <view class="tag-box ss-flex">
-                  <!-- 最多打印 3 条，所以需要扣除优惠劵已打印的 -->
-                  <view
-                    v-for="item in visibleRewards"
-                    :key="item"
-                    class="tag ss-m-r-10"
-                    @tap="onOpenActivity"
-                  >
-                    <text>{{ item }}</text>
+                <view class="price-box ss-flex ss-col-bottom">
+                  <view class="price-text ss-m-r-16">
+                    {{ fen2yuan(state.selectedSku.price ?? state.goodsInfo.price) }}
+                  </view>
+                  <view class="origin-price-text" v-if="shownMarketPrice > shownPrice">
+                    {{ fen2yuan(shownMarketPrice) }}
                   </view>
                 </view>
+                <view class="sales-text">
+                  {{ formatSales('exact', state.goodsInfo.salesCount) }}
+                </view>
               </view>
-              <!-- 领取优惠劵的按钮 -->
               <view
-                class="get-coupon-box ss-flex ss-col-center ss-m-l-20"
-                @tap="onOpenActivity"
-                v-if="state.couponInfo.length"
+                v-if="state.couponInfo.length || visibleRewards.length"
+                class="discounts-box ss-flex ss-row-between"
               >
-                <view class="discounts-title ss-m-r-8">{{ t('领券') }}</view>
-                <text class="cicon-forward"></text>
+                <!-- 查看优惠劵的描述 -->
+                <view
+                  class="tag ss-m-r-10"
+                  v-for="coupon in state.couponInfo.slice(0, 1)"
+                  :key="coupon.id"
+                  @tap="onOpenActivity"
+                >
+                  {{ formatCouponCondition(coupon) }}
+                </view>
+                <!-- 查看满减送的描述 -->
+                <view class="tag-content">
+                  <view class="tag-box ss-flex">
+                    <!-- 最多打印 3 条，所以需要扣除优惠劵已打印的 -->
+                    <view
+                      v-for="item in visibleRewards"
+                      :key="item"
+                      class="tag ss-m-r-10"
+                      @tap="onOpenActivity"
+                    >
+                      <text>{{ item }}</text>
+                    </view>
+                  </view>
+                </view>
+                <!-- 领取优惠劵的按钮 -->
+                <view
+                  class="get-coupon-box ss-flex ss-col-center ss-m-l-20"
+                  @tap="onOpenActivity"
+                  v-if="state.couponInfo.length"
+                >
+                  <view class="discounts-title ss-m-r-8">{{ t('领券') }}</view>
+                  <text class="cicon-forward"></text>
+                </view>
+              </view>
+              <view v-if="state.goodsInfo.deliveryTypes?.includes(3)" class="local-delivery">
+                <text>{{ t('支持同城配送') }}</text>
+                <button
+                  class="ss-reset-button local-delivery__action"
+                  @tap.stop="checkLocalDelivery"
+                  >{{ t('检查当前位置') }}</button
+                >
               </view>
             </view>
-            <view v-if="state.goodsInfo.deliveryTypes?.includes(3)" class="local-delivery">
-              <text>{{ t('支持同城配送') }}</text>
-              <button class="ss-reset-button local-delivery__action" @tap.stop="checkLocalDelivery">{{ t('检查当前位置') }}</button>
-            </view>
-          </view>
 
-          <button
-            v-if="state.goodsInfo.stock > 0"
-            class="ss-reset-button detail-card product-option"
-            hover-class="product-press" @tap="openSku('choose')"
-          >
-            <view class="product-option__text">
-              <text class="product-option__label">{{ t('规格与数量') }}</text>
-              <text class="product-option__hint">{{ selectedOptionLabel }}</text>
-            </view>
-            <text class="cicon-forward" aria-hidden="true" />
-          </button>
-
-          <!-- #ifdef H5 -->
-          <view v-if="storefront" class="web-buy-actions buy-box">
             <button
-              class="ss-reset-button web-service-btn"
+              v-if="state.goodsInfo.stock > 0"
+              class="ss-reset-button detail-card product-option"
               hover-class="product-press"
-              @tap="sheep.$router.go('/pages/chat/index', { spuId: state.goodsInfo.id })"
+              @tap="openSku('choose')"
             >
-              <text class="cicon-headset" aria-hidden="true" /> {{ t('联系客服') }}
+              <view class="product-option__text">
+                <text class="product-option__label">{{ t('规格与数量') }}</text>
+                <text class="product-option__hint">{{ selectedOptionLabel }}</text>
+              </view>
+              <text class="cicon-forward" aria-hidden="true" />
             </button>
-            <template v-if="state.goodsInfo.stock > 0">
-              <button class="ss-reset-button add-btn" hover-class="product-press" @tap="onCartAction">
-                {{ t(inCart ? '去结算' : '加入购物车') }}
+
+            <!-- #ifdef H5 -->
+            <view v-if="storefront" class="web-buy-actions buy-box">
+              <button
+                class="ss-reset-button web-service-btn"
+                hover-class="product-press"
+                @tap="sheep.$router.go('/pages/chat/index', { spuId: state.goodsInfo.id })"
+              >
+                <text class="cicon-headset" aria-hidden="true" /> {{ t('联系客服') }}
               </button>
-              <button class="ss-reset-button buy-btn" hover-class="product-press" @tap="openSku('buy')">{{ t('立即购买') }}</button>
-            </template>
-            <button v-else class="ss-reset-button disabled-btn" disabled>{{ t('已售罄') }}</button>
-          </view>
-          <!-- #endif -->
+              <template v-if="state.goodsInfo.stock > 0">
+                <button
+                  class="ss-reset-button add-btn"
+                  hover-class="product-press"
+                  @tap="onCartAction"
+                >
+                  {{ t(inCart ? '去结算' : '加入购物车') }}
+                </button>
+                <button
+                  class="ss-reset-button buy-btn"
+                  hover-class="product-press"
+                  @tap="openSku('buy')"
+                  >{{ t('立即购买') }}</button
+                >
+              </template>
+              <button v-else class="ss-reset-button disabled-btn" disabled>{{
+                t('已售罄')
+              }}</button>
+            </view>
+            <!-- #endif -->
           </view>
           <!-- 保留规格面板实例，切换购买和加购时不丢失已选 SKU。 -->
           <s-select-sku
@@ -217,11 +243,7 @@
         <!-- 详情 tabbar -->
         <detail-tabbar class="web-compact-actions" v-model="state.goodsInfo">
           <view class="buy-box" v-if="state.goodsInfo.stock > 0">
-            <button
-              class="ss-reset-button add-btn"
-              hover-class="product-press"
-              @tap="onCartAction"
-            >
+            <button class="ss-reset-button add-btn" hover-class="product-press" @tap="onCartAction">
               {{ t(inCart ? '去结算' : '加入购物车') }}
             </button>
             <button
@@ -516,7 +538,11 @@
 
   async function getSettlementByIds(detail, scope, revision) {
     const reply = await OrderApi.getSettlementProduct(state.goodsId, scope.sessionEpoch);
-    if (!shouldApplyOffer(revision, detail, scope) || reply?.code !== 0 || reply.data?.length !== 1) {
+    if (
+      !shouldApplyOffer(revision, detail, scope) ||
+      reply?.code !== 0 ||
+      reply.data?.length !== 1
+    ) {
       return;
     }
     const data = reply.data[0];
@@ -558,20 +584,26 @@
     }
   }
 
-  watch([() => state.goodsInfo, promotionScope], ([detail, scope]) => {
-    const revision = ++quoteRevision;
-    state.showActivityModel = false;
-    state.settlementSku = {};
-    state.rewardActivity = {};
-    applySkuOffer(state.selectedSku);
-    for (const sku of detail?.skus || []) {
-      applySkuOffer(sku);
-    }
-    if (detail?.id && state.goodsId && !scope.unavailable) {
-      void getSettlementByIds(detail, scope, revision).catch(() => {});
-    }
-  }, { flush: 'sync' });
-  onUnmounted(() => { quoteRevision++; });
+  watch(
+    [() => state.goodsInfo, promotionScope],
+    ([detail, scope]) => {
+      const revision = ++quoteRevision;
+      state.showActivityModel = false;
+      state.settlementSku = {};
+      state.rewardActivity = {};
+      applySkuOffer(state.selectedSku);
+      for (const sku of detail?.skus || []) {
+        applySkuOffer(sku);
+      }
+      if (detail?.id && state.goodsId && !scope.unavailable) {
+        void getSettlementByIds(detail, scope, revision).catch(() => {});
+      }
+    },
+    { flush: 'sync' },
+  );
+  onUnmounted(() => {
+    quoteRevision++;
+  });
 
   let productRequest = 0;
   async function loadProduct(quiet = false) {
@@ -632,11 +664,13 @@
     state.goodsId = options.id;
     void loadProduct();
     void getCoupon().catch(() => {});
-    ActivityApi.getActivityListBySpuId(state.goodsId).then((res) => {
-      if (res?.code === 0) {
-        state.activityList = res.data || [];
-      }
-    }).catch(() => {});
+    ActivityApi.getActivityListBySpuId(state.goodsId)
+      .then((res) => {
+        if (res?.code === 0) {
+          state.activityList = res.data || [];
+        }
+      })
+      .catch(() => {});
   });
 </script>
 

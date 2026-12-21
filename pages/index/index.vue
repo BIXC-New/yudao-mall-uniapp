@@ -288,8 +288,10 @@
   const fallbackStatus = ref('loading');
   const fallbackLocale = computed(() => {
     const locale = getLocale();
-    return !storefrontFailed.value && appStore.decorationStatus === 'ready' &&
-      appStore.templateLocale === locale && needsCatalog.value
+    return !storefrontFailed.value &&
+      appStore.decorationStatus === 'ready' &&
+      appStore.templateLocale === locale &&
+      needsCatalog.value
       ? locale
       : '';
   });

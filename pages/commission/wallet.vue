@@ -197,7 +197,6 @@
   import { resetPagination } from '@/sheep/helper/utils';
   import PayTransferApi from '@/sheep/api/pay/transfer';
 
-
   const state = reactive({
     showMoney: false,
     summary: {}, // 分销信息

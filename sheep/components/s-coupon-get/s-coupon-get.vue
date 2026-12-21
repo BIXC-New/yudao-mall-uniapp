@@ -10,9 +10,7 @@
   >
     <view class="model-box">
       <view class="title ss-m-t-16 ss-m-l-20 ss-flex">{{ t('优惠券') }}</view>
-      <view
-        class="model-content"
-      >
+      <view class="model-content">
         <view class="subtitle ss-m-l-20">{{ t('可使用优惠券') }}</view>
         <view v-for="item in state.couponInfo" :key="item.id">
           <s-coupon-list :data="item">
@@ -50,7 +48,7 @@
   const emits = defineEmits(['get', 'close']);
 
   const state = reactive({
-    couponInfo: computed(() => props.modelValue)
+    couponInfo: computed(() => props.modelValue),
   });
 
   // 领取优惠劵

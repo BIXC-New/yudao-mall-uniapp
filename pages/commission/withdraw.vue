@@ -117,7 +117,11 @@
             :placeholder="t('请选择银行')"
             suffixIcon="right"
             disabled
-            :styles="{ disableColor: 'var(--ui-BG)', borderColor: 'var(--ui-Border)', color: 'var(--ui-TC)' }"
+            :styles="{
+              disableColor: 'var(--ui-BG)',
+              borderColor: 'var(--ui-Border)',
+              color: 'var(--ui-TC)',
+            }"
           />
         </picker>
       </view>
@@ -175,7 +179,6 @@
   import DictApi from '@/sheep/api/system/dict';
   import SLayout from '@/sheep/components/s-layout/s-layout.vue';
   import { getWeixinPayChannelCode, goBindWeixin } from '@/sheep/platform/pay';
-
 
   const state = reactive({
     accountInfo: {

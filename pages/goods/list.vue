@@ -429,12 +429,16 @@
     return getList();
   });
 
-  watch(promotionScope, () => {
-    if (initialized) {
-      emptyList();
-      void getList();
-    }
-  }, { flush: 'sync' });
+  watch(
+    promotionScope,
+    () => {
+      if (initialized) {
+        emptyList();
+        void getList();
+      }
+    },
+    { flush: 'sync' },
+  );
 
   onLoad((options) => {
     initialized = true;
